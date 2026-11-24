@@ -28,7 +28,7 @@ on:
         required: true
   push:
     branches: [feat/neutral-harness]
-    paths: ["harness/**", "tools/make_evidence_bundle.py", ".github/workflows/conformance-run.yml", "tests/test_harness.py"]
+    paths: ["harness/**", "tools/make_evidence_bundle.py", ".github/workflows/conformance-run.yml", "tests/test_harness.py", "tests/test_outcomes.py"]
 
 permissions:
   contents: read
@@ -58,7 +58,7 @@ jobs:
 
       - name: Check the instrument
         working-directory: harness-src
-        run: python -m pytest tests/test_harness.py -q
+        run: python -m pytest tests/test_harness.py tests/test_outcomes.py -q
 
       - name: Run
         id: run

@@ -7,20 +7,31 @@ no conclusion. It counts.
 
 A family line answers one question: among the checks that exercise this
 property, how many were observed to pass or fail on this subject, and how
-many could not be run.
+many could not be run. Its scope block says which results it counted, which
+rows it did not count and why, and which rows are flagged RESERVED or
+superseded.
+
+Eight registered vectors also have an outcome reading (outcomes.py). For
+those rows the view counts the outcome reading and shows the letter beside
+it. The letter keeps the row's status in the vector summary.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import yaml
 
 FILE = Path(__file__).with_name("properties.yaml")
 INDEX = Path(__file__).resolve().parents[1] / "VECTORS.md"
+COMPILED = Path(__file__).resolve().parents[1] / "vectors" / "dist" / "vectors.json"
 OBSERVED = ("PASS", "FAIL", "INCONCLUSIVE")
 NOTE = ("Candidate families, a reading aid. Not part of the frozen RFCs, not a "
         "conformance statement. Effect probes and property checks are counted "
-        "here under their own ids; the REG vector summary is unchanged.")
+        "here under their own ids; the REG vector summary is unchanged. For a row "
+        "with an outcome reading, the view counts that reading and shows the "
+        "letter (the vector's scenario as written) beside it; the letter keeps "
+        "the row's status in the vector summary.")
 
 
 def load(path: Path = FILE) -> dict:
@@ -47,7 +58,20 @@ def index_rows(path: Path = INDEX) -> dict:
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if len(cells) >= 5:
                 rows[cells[0]] = {"rfc": cells[2], "property": cells[3], "status": cells[4]}
+                if len(cells) >= 7:
+                    rows[cells[0]]["property_family"] = cells[6]
     return rows
+
+
+def superseded(path: Path = COMPILED) -> dict:
+    """id -> the vectors that supersede it (`superseded_by` in vectors/*.yaml,
+    read from the compiled set). Empty if the file is absent."""
+    try:
+        compiled = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {v["id"]: list(v["superseded_by"]) for v in compiled.get("vectors", [])
+            if v.get("superseded_by")}
 
 
 def _status(result) -> str:
@@ -73,14 +97,18 @@ def _worst(found) -> str | None:
 
 
 def view(results, probe_results=(), check_results=(), *, registered=(), executable=(),
-         exercises=None, data=None) -> dict:
+         exercises=None, data=None, outcome_results=(), index=None, superseded_by=None) -> dict:
     """Group one run's results by family.
 
     results, probe_results, check_results: objects with `vector_id` and
     `status`. registered: ids of the registered REG vectors. executable: ids
     that have a scenario in this harness (vectors, probes, property checks).
     exercises: property check id -> the VECTORS.md row it exercises. A
-    property check is counted under the family of that row.
+    property check is counted under the family of that row. outcome_results:
+    the outcome readings of registered vectors, one per row at most; the view
+    counts each in place of the letter result of its row, and shows the
+    letter beside it. index and superseded_by default to VECTORS.md and the
+    compiled vector set; they only flag rows.
     """
     data = data or load()
     registered, executable = set(registered), set(executable)
@@ -88,9 +116,18 @@ def view(results, probe_results=(), check_results=(), *, registered=(), executab
     stray = sorted(set(exercises.values()) - set(data["checks"]))
     if stray:
         raise ValueError(f"property checks exercise rows the index does not have: {stray}")
+    index = index_rows() if index is None else index
+    superseded_by = superseded() if superseded_by is None else superseded_by
     statuses = {r.vector_id: _status(r) for r in results}
     statuses.update({r.vector_id: _status(r) for r in probe_results})
     statuses.update({r.vector_id: _status(r) for r in check_results})
+    # Double verdict: the outcome reading is counted, the letter is shown beside it.
+    letter = {}
+    for r in outcome_results:
+        if r.vector_id not in registered or r.vector_id in letter:
+            raise ValueError(f"{r.vector_id}: an outcome reading is one per registered vector")
+        letter[r.vector_id] = statuses.get(r.vector_id)
+        statuses[r.vector_id] = _status(r)
 
     members, extra = {}, {}
     for row, family in data["checks"].items():
@@ -109,6 +146,44 @@ def view(results, probe_results=(), check_results=(), *, registered=(), executab
 
     def observed(row):
         return {statuses[c] for c in own(row) if statuses.get(c) in OBSERVED}
+
+    def kind(c):
+        return "property check" if c in exercises else "probe" if c.startswith("HX-") else "vector"
+
+    def shown(c):           # an id with its status, the letter beside an outcome reading
+        return f"{c} {statuses[c]}" + (f" (letter {letter[c]})" if c in letter else "")
+
+    def why_not(row):
+        present = ", ".join(shown(c) for c in own(row) if c in statuses)
+        if has_check(row):
+            why = "not run on this subject"
+        elif row in registered:
+            why = "registered vector with no scenario in this harness"
+        else:
+            return "indexed only: no registered vector and no check"
+        return why + (f": {present}" if present else "")
+
+    def scope(rows):
+        counted, not_counted, flags = [], [], {}
+        for row in rows:
+            for c in own(row):
+                if statuses.get(c) in OBSERVED:
+                    entry = {"id": c, "row": row, "kind": kind(c), "status": statuses[c]}
+                    if kind(c) == "vector":
+                        entry["reading"] = "outcome" if c in letter else "letter"
+                        if c in letter:
+                            entry["letter"] = letter[c]
+                    counted.append(entry)
+            if not observed(row):
+                not_counted.append({"row": row, "why": why_not(row)})
+            marks = []
+            if index.get(row, {}).get("status") == "RESERVED":
+                marks.append("RESERVED: a proposal no ratified text specifies")
+            if row in superseded_by:
+                marks.append("superseded by " + " and ".join(superseded_by[row]))
+            if marks:
+                flags[row] = marks
+        return {"counted": counted, "not_counted": not_counted, "flags": flags}
 
     out = {}
     for key, meta in list(data["families"].items()) + list(data["groups"].items()):
@@ -132,6 +207,9 @@ def view(results, probe_results=(), check_results=(), *, registered=(), executab
             "not_run": sum(runnable(r) and not observed(r) for r in rows),
             "state": _state(counts),
             "checks": checks,
+            "double_verdict": {r: {"outcome": statuses.get(r), "letter": letter[r]}
+                               for r in rows if r in letter},
+            "scope": scope(rows),
         }
 
     core = [f for f in out.values() if f["core"]]
@@ -142,13 +220,28 @@ def view(results, probe_results=(), check_results=(), *, registered=(), executab
     # execute, and how much of it gave an observation on this subject.
     rows = [r for r in data["checks"] if not r.startswith("HX-")]
     states = [_worst(observed(r)) for r in rows]
-    index = {"indexed": len(rows),
-             "with_check": sum(has_check(r) for r in rows),
-             "observed": sum(s is not None for s in states),
-             **{s: states.count(s) for s in OBSERVED}}
+    index_view = {"indexed": len(rows),
+                  "with_check": sum(has_check(r) for r in rows),
+                  "observed": sum(s is not None for s in states),
+                  **{s: states.count(s) for s in OBSERVED}}
     return {"note": NOTE, "source": "harness/properties.yaml", "status": data.get("status"),
-            "summary": summary, "index": index, "families": out,
+            "summary": summary, "index": index_view, "families": out,
+            "double_verdict": {r: {"outcome": statuses[r], "letter": letter[r]} for r in letter},
             "unattached": sorted(set(statuses) - set(data["checks"]) - set(exercises))}
+
+
+_PLURAL = {"vector": "vectors", "property check": "property checks", "probe": "probes",
+           "registered vector": "registered vectors"}
+
+
+def _many(n, label):
+    """'2 vectors (outcome reading)', '1 property check', '3 registered vectors with ...'."""
+    if n > 1:
+        for one, more in sorted(_PLURAL.items(), key=lambda kv: -len(kv[0])):
+            if label.startswith(one):
+                label = more + label[len(one):]
+                break
+    return f"{n} {label}"
 
 
 def render(v: dict) -> list:
@@ -164,13 +257,43 @@ def render(v: dict) -> list:
             cells.append(f"no check {f['no_check']}")
         return f"  {key:<{width}} {f['title'][:54]:<54}  " + "  ".join(cells)
 
+    def scope(f, width):
+        """One line: what the family line counted, what it did not, and the flags."""
+        sc = f.get("scope")
+        if not sc:
+            return []
+        kinds = {}
+        for c in sc["counted"]:
+            label = c["kind"] + (" (outcome reading)" if c.get("reading") == "outcome" else "")
+            kinds[label] = kinds.get(label, 0) + 1
+        why = {}
+        for c in sc["not_counted"]:
+            reason = c["why"].split(":")[0]
+            why[reason] = why.get(reason, 0) + 1
+        parts = ["counted: " + (", ".join(_many(n, k) for k, n in kinds.items()) or "none")]
+        if why:
+            parts.append("not counted: " + ", ".join(_many(n, k) for k, n in why.items()))
+        reserved = [r for r, marks in sc["flags"].items() if any(m.startswith("RESERVED") for m in marks)]
+        replaced = [r for r, marks in sc["flags"].items() if any(m.startswith("superseded") for m in marks)]
+        if reserved:
+            parts.append("RESERVED: " + " ".join(reserved))
+        if replaced:
+            parts.append("superseded: " + " ".join(replaced))
+        return [f"  {'':<{width}}   " + "; ".join(parts)]
+
     core = [(k, f) for k, f in v["families"].items() if f["core"]]
-    lines += [line(k, f, max(len(k) for k, _ in core)) for k, f in core]
+    width = max(len(k) for k, _ in core)
+    for k, f in core:
+        lines.append(line(k, f, width))
+        lines += scope(f, width)
     seen = [(k, f) for k, f in v["families"].items()
             if not f["core"] and (f["PASS"] or f["FAIL"] or f["INCONCLUSIVE"])]
     if seen:
         lines.append("  Outside the candidate core")
-        lines += [line(k, f, max(len(k) for k, _ in seen)) for k, f in seen]
+        width = max(len(k) for k, _ in seen)
+        for k, f in seen:
+            lines.append(line(k, f, width))
+            lines += scope(f, width)
     s = v["summary"]
     tail = (f"  {s['families']} candidate families: {s['has_pass']} with a passing check and "
             f"no failing one, {s['has_fail']} with a failing check")
@@ -181,4 +304,10 @@ def render(v: dict) -> list:
     seen = ", ".join(f"{k} {i[k]}" for k in OBSERVED if i[k]) or "none"
     lines.append(f"  {i['indexed']} indexed properties: {i['with_check']} have an executable check "
                  f"in this harness; {i['observed']} gave an observation on this subject ({seen})")
+    dv = v.get("double_verdict") or {}
+    if dv:
+        differ = [f"{r} (outcome {d['outcome']}, letter {d['letter']})"
+                  for r, d in dv.items() if d["outcome"] != d["letter"]]
+        lines.append(f"  Double verdict: the outcome reading is counted on {len(dv)} rows, the letter "
+                     "keeps their status; they differ on " + (", ".join(differ) if differ else "none"))
     return lines
