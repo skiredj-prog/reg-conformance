@@ -1,5 +1,28 @@
 # Changelog
 
+## Non publié — REG Evidence Lab, phase 1 (brouillon)
+
+Décidée par l'auteur le 29 novembre 2026, périmètre `reg-conformance` seul ; « REG Evidence Lab » est un nom de travail. Aucune modification normative : aucun RFC, vecteur, statut d'index, attendu ni résultat ne change. Le harnais (`harness/`), le runner et le noyau de référence sont inchangés : une même commande donne le même rapport qu'à `e44c7d5`. TENIR-Gov n'est pas touché. Rien ici n'est une certification.
+
+### Added
+
+- `evidence-lab/` : un chemin hypothèse, expérience, preuve, publication, contestation, fait de ce que la suite a déjà. Format d'affirmation bornée par ses preuves (`schema/evidence-bounded-claim-v1.schema.json`, `certifying` et `normative` toujours faux). Première affirmation, **EBC-0001**, un résultat négatif : sur le noyau de référence embarqué à `e44c7d5` (tag `v0.7.1`), le vecteur C1 passe et le contrôle de propriété PX-CT-R3-001 échoue (un jeton de trois espaces est admis). Ses fichiers bruts sont dans `cases/EBC-0001/` : prédictions gelées avant le run, runs sous Python 3.12.3 et 3.13.18, rejeu sur `v0.7.0`, appels directs au noyau. Reproduction indépendante : non établie.
+- `tools/check_claims.py` : vérifie chaque affirmation contre ses preuves, en dix règles (schéma ; intégrité du paquet et du dossier du cas ; liaison à la révision ; résultats ; résultats négatifs complets ; empreintes et lignes de code citées ; prédiction gelée avant le run ; base des énoncés et rejeu reproduit ; indépendance jamais inférée ; formulations que `CLAIMS.md` interdit, contestations retenues).
+- `tools/replay_claim.py` : rejeu mécanique d'une affirmation à la révision qu'elle nomme (worktree détaché, arbre vérifié, vérification de l'instrument de cette révision, commande exacte, outil de paquet de cette même révision), qui conclut REPRODUCED, NOT_REPRODUCED ou REFUSED. L'indépendance y est consignée telle que déclarée, jamais inférée.
+- `tools/evidence_status.py` : les deux verdicts d'un run, jugés sur le rapport et non sur le seul code de sortie (un plantage sort aussi en 1) : l'expérience (`COMPLETED`, `UNQUALIFIED`, `FAILED`) et le résultat scientifique (`FAIL_OBSERVED`, `INCONCLUSIVE_OBSERVED`, `NO_FAIL_OBSERVED`, `NO_RESULT`). Aucun statut ne dit qu'une propriété est satisfaite.
+- Workflow `REG Evidence Lab - Claims` (`evidence-lab.yml`) : vérification et rejeu de chaque affirmation enregistrée ; un rejeu par la CI de ce dépôt n'est pas une reproduction indépendante. Deux formulaires d'issue publics (`.github/ISSUE_TEMPLATE/`) : proposer une affirmation ; reproduire ou contester une affirmation enregistrée.
+- Tests : `tests/test_evidence_status.py` (désormais dans la vérification de l'instrument du workflow `REG Conformance - Run`), `tests/test_evidence_claims.py`.
+
+### Changed
+
+- Workflow `REG Conformance - Run` : passe `--checks` (17 contrôles de propriété) ; la vérification de l'instrument est consignée (`instrument.log`) et conditionne le run ; le paquet est construit et publié dans tous les cas, avec `experiment.json` ; le workflow tourne aussi sur les pull requests qui touchent le harnais, les outils de paquet ou le workflow. **Changement de comportement** : par défaut (`fail_on: experiment`), le job ne rougit plus sur un FAIL ou un INCONCLUSIVE de vecteur REG, seulement quand l'expérience échoue ; `fail_on: vectors` rétablit la règle d'avant, `fail_on: all` l'étend aux sondes et aux contrôles. Un appel `workflow_call` doit désormais viser une révision qui contient `tools/evidence_status.py` et `tests/test_evidence_status.py`.
+- `tools/make_evidence_bundle.py` : options `--instrument-log`, `--instrument-exit-code`, `--harness-exit-code`, `--expect-sets` et `--fail-on` ; un rapport absent ou illisible n'est plus fatal, le paquet garde alors ce que le run a laissé. `verdict.json` ne change pas (même schéma, mêmes octets pour un même rapport) ; il n'est pas écrit quand l'expérience échoue.
+- `RESULTS.md`, `README.md` : fichiers du paquet, run de `v0.7.1` avec les contrôles de propriété conservé dans le registre, commande de rejeu.
+
+### Constaté, non corrigé
+
+- La note de lacune que le noyau de référence déclare pour CT-R3-001 (« Credential format validation limited to null/empty check ») ne correspond pas à son code pour une valeur nulle : `None` est admis par l'interface en processus (EBC-0001, énoncé S5). Non corrigée ici : le noyau est le sujet de l'affirmation, et le modifier changerait le résultat qu'elle cite.
+
 ## v0.7.1 — 2026-11-24
 
 Version de correctif, décidée par l'auteur le 24 novembre 2026 (19:01 UTC) : les errata ratifiés du manuscrit v7.2, le glossaire partagé en vigueur et les textes de la suite alignés sur eux. Aucun vecteur, statut, attendu ni résultat ne change : la suite reste v0.4.0 (61 vecteurs), et les RFC gelées et la révision RFC-4 v0.3 sont inchangées. Ce que cette version ne contient pas : aucune version de REG-ARCH n'est ratifiée (la v0.4.1 est une candidate, que son registre dit non citable comme norme) ; ni le port TenirGov du candidat TENIR-Gov 5.7.7, non publié, ni le renommage I8 → BUD dans `tenir_governance`, prévu en 5.8.0 ; ni les 17 contrôles de propriété, qui demandent un run séparé. La seule version de TENIR-Gov épinglée en CI reste 5.7.0 (`47ef67e`). Aucune capacité n'est démontrée ; aucun résultat publié ne porte sur un produit.

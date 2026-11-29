@@ -45,6 +45,8 @@ python -m harness --port harness.ports.reference:ReferencePort --probes
 
 **What a result means.** A run observes behaviour on chosen cases, for one revision of one subject. It is not a proof and not a certification. [`CLAIMS.md`](CLAIMS.md) states what may be said from a result; [`RESULTS.md`](RESULTS.md) lists the runs published so far.
 
+**Claims bounded by their evidence.** [`evidence-lab/`](evidence-lab/README.md) (phase 1, draft) registers claims that say what a run shows and no more: each statement with its basis, scope, refuter and limit, every FAIL as a counterexample. `python tools/check_claims.py` checks each one against its evidence, and `python tools/replay_claim.py` replays it at the revision it names. Anyone can report a replay or contest a claim. The first claim, EBC-0001, is a negative result on the bundled reference kernel.
+
 **Explore.** [Vector lab](https://skiredj-prog.github.io/reg-conformance/lab/) · [Crosswalk](https://skiredj-prog.github.io/reg-conformance/crosswalk/)
 
 ## REG+

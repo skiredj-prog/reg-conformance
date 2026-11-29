@@ -2,14 +2,27 @@ name: REG Conformance - Run
 
 # One run = one subject revision, one evidence bundle.
 #
-# Three ways in:
+# Ways in:
 #   - "Run workflow" button on this repository (workflow_dispatch)
 #   - `uses:` from another repository (workflow_call), so a runtime owner runs
 #     the suite from their own repository without write access to this one
-#   - push to the harness branch, which runs the reference target as a self-check
+#   - a pull request that changes the harness, the bundle tools or this
+#     workflow, and a push to the harness branch: the reference target runs as
+#     a self-check, bound to the commit under review
 #
-# A green run is not a certification. FAIL makes the job fail; gaps and
-# ADAPTER_REQUIRED do not, and are listed in the bundle.
+# Two verdicts, kept apart (tools/evidence_status.py):
+#   - the experiment: did the run take place, on an instrument that passed its
+#     own check, and did it leave complete evidence? If not, the run gives no
+#     scientific result and the job fails;
+#   - the scientific result: what the REG vectors, the effect probes and the
+#     property checks observed. A FAIL there is a result of the experiment,
+#     not a failure of it. The bundle is published with it, and experiment.json,
+#     the step name and the summary say FAIL.
+# `fail_on` decides only the colour of the job. By default the job fails only
+# when the experiment fails; `vectors` restores the rule of this workflow
+# before Evidence Lab phase 1 (red on a REG vector FAIL or INCONCLUSIVE).
+# The bundle is uploaded before that decision, whatever it is. A green run is
+# not a certification.
 
 on:
   workflow_dispatch:
@@ -19,6 +32,11 @@ on:
         type: choice
         options: [reference]
         default: reference
+      fail_on:
+        description: "When the job turns red (the bundle is published in every case)"
+        type: choice
+        options: [experiment, vectors, all]
+        default: experiment
   workflow_call:
     inputs:
       target: {type: string, default: reference}
@@ -26,9 +44,19 @@ on:
         description: "reg-conformance commit to run"
         type: string
         required: true
+      fail_on:
+        description: "experiment (default), vectors or all"
+        type: string
+        default: experiment
+  pull_request:
+    paths: ["harness/**", "tools/make_evidence_bundle.py", "tools/evidence_status.py",
+            ".github/workflows/conformance-run.yml", "tests/test_harness.py",
+            "tests/test_evidence_status.py"]
   push:
     branches: [feat/neutral-harness]
-    paths: ["harness/**", "tools/make_evidence_bundle.py", ".github/workflows/conformance-run.yml", "tests/test_harness.py"]
+    paths: ["harness/**", "tools/make_evidence_bundle.py", "tools/evidence_status.py",
+            ".github/workflows/conformance-run.yml", "tests/test_harness.py",
+            "tests/test_evidence_status.py"]
 
 permissions:
   contents: read
@@ -41,12 +69,15 @@ jobs:
       fail-fast: false
       matrix:
         target: [reference]
+    env:
+      FAIL_ON: ${{ inputs.fail_on || 'experiment' }}
     steps:
       - name: Check out the harness
         uses: actions/checkout@v4
         with:
           repository: skiredj-prog/reg-conformance
-          ref: ${{ inputs.harness_ref || github.sha }}
+          # On a pull request, the commit under review, not GitHub's ephemeral merge commit.
+          ref: ${{ inputs.harness_ref || github.event.pull_request.head.sha || github.sha }}
           path: harness-src
 
       - uses: actions/setup-python@v5
@@ -57,35 +88,58 @@ jobs:
         run: python -m pip install -r harness-src/requirements.txt pytest
 
       - name: Check the instrument
-        working-directory: harness-src
-        run: python -m pytest tests/test_harness.py -q
-
-      - name: Run
-        id: run
+        id: instrument
         working-directory: harness-src
         shell: bash
         run: |
-          # The harness exits 2 on gaps and 1 on FAIL: capture the code, decide later.
+          # A failing instrument check stops the experiment, but its log is kept.
           set +e
           set -uo pipefail
-          out="$RUNNER_TEMP/run"; mkdir -p "$out"
+          mkdir -p "$RUNNER_TEMP/run"
+          python -m pytest tests/test_harness.py tests/test_evidence_status.py -q 2>&1 | tee "$RUNNER_TEMP/run/instrument.log"
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Run
+        id: run
+        if: steps.instrument.outputs.code == '0'
+        working-directory: harness-src
+        shell: bash
+        run: |
+          # The harness exits 2 on gaps, 1 on FAIL and 3 on INCONCLUSIVE, and an
+          # uncaught exception also exits 1: capture the code, judge the report later.
+          set +e
+          set -uo pipefail
+          out="$RUNNER_TEMP/run"
+          rm -f "$out/report.json"
           args=(--port harness.ports.reference:ReferencePort)
-          python -m harness "${args[@]}" --probes --output "$out/report.json" 2>&1 | tee "$out/run.log"
+          python -m harness "${args[@]}" --probes --checks --output "$out/report.json" 2>&1 | tee "$out/run.log"
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit 0
 
       - name: Build the evidence bundle
+        id: bundle
+        if: always()
         working-directory: harness-src
         shell: bash
+        env:
+          INSTRUMENT_CODE: ${{ steps.instrument.outputs.code }}
+          HARNESS_CODE: ${{ steps.run.outputs.code }}
+          TARGET: ${{ matrix.target }}
         run: |
+          # Empty codes mean "not run"; experiment.json then says so.
+          set -euo pipefail
           python tools/make_evidence_bundle.py --report "$RUNNER_TEMP/run/report.json" \
-            --log "$RUNNER_TEMP/run/run.log" --out "$RUNNER_TEMP/evidence" \
-            --zip "$RUNNER_TEMP/reg-evidence-${{ matrix.target }}.zip" | tee "$RUNNER_TEMP/bundle.txt"
+            --log "$RUNNER_TEMP/run/run.log" --instrument-log "$RUNNER_TEMP/run/instrument.log" \
+            --instrument-exit-code "$INSTRUMENT_CODE" --harness-exit-code "$HARNESS_CODE" \
+            --expect-sets vectors,probes,checks --fail-on "$FAIL_ON" \
+            --out "$RUNNER_TEMP/evidence" \
+            --zip "$RUNNER_TEMP/reg-evidence-$TARGET.zip" | tee "$RUNNER_TEMP/bundle.txt"
+          python tools/evidence_status.py outputs "$RUNNER_TEMP/evidence" >> "$GITHUB_OUTPUT"
           {
-            echo "### REG Conformance run: ${{ matrix.target }}"
-            echo
-            echo "Not a certification. One subject revision, one run."
+            python tools/evidence_status.py summary "$RUNNER_TEMP/evidence" --target "$TARGET"
             echo
             echo '```'
             cat "$RUNNER_TEMP/bundle.txt"
@@ -95,16 +149,29 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: reg-evidence-${{ matrix.target }}
           path: ${{ runner.temp }}/evidence/
           if-no-files-found: error
 
-      - name: Fail on FAIL only
+      # Named after the result, so that the run's page shows it without opening a log.
+      - name: "Result: ${{ steps.bundle.outputs.headline || 'no bundle built' }}"
+        if: always()
         shell: bash
+        env:
+          EXPERIMENT: ${{ steps.bundle.outputs.experiment }}
+          SCIENTIFIC: ${{ steps.bundle.outputs.scientific }}
+          HEADLINE: ${{ steps.bundle.outputs.headline }}
         run: |
-          case "${{ steps.run.outputs.code }}" in
-            0|2) echo "no FAIL (code ${{ steps.run.outputs.code }}: 2 means gaps or adapter required)";;
-            3)   echo "INCONCLUSIVE results present"; exit 1;;
-            *)   echo "FAIL results present"; exit 1;;
-          esac
+          echo "experiment: ${EXPERIMENT:-unknown}"
+          echo "scientific result: ${SCIENTIFIC:-unknown}"
+          if [ "$SCIENTIFIC" = "FAIL_OBSERVED" ]; then
+            echo "::warning title=Scientific result: FAIL observed::${HEADLINE}. A result of the experiment, published in the bundle; not a failure of the run."
+          fi
+
+      - name: "Job status (fail_on: ${{ env.FAIL_ON }})"
+        if: always()
+        working-directory: harness-src
+        shell: bash
+        run: python tools/evidence_status.py gate "$RUNNER_TEMP/evidence" --fail-on "$FAIL_ON"

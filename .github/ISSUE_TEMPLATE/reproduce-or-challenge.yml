@@ -1,0 +1,99 @@
+name: Reproduce or challenge a registered claim
+description: Report a replay of an evidence-bounded claim, or contest its method, scope, evidence or a counterexample.
+title: "[EBC-0001] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form reports on one claim of the REG Evidence Lab register, in `evidence-lab/claims/`. The procedure is in `evidence-lab/README.md`, section Challenge.
+
+        - A **reproduction** runs the claim's command again, at the revision the claim names. `python tools/replay_claim.py evidence-lab/claims/EBC-0001.yaml --by "your name"` does it and writes `replay.json` and a bundle.
+        - A **challenge** contests a statement of the claim: its method, its scope, its evidence, or a counterexample.
+
+        **This repository is public, so everything you write here is public.** Leave out confidential material, personal data, credentials and code that is not public.
+  - type: input
+    id: claim
+    attributes:
+      label: Claim
+      description: The claim's id, as in evidence-lab/claims/.
+      placeholder: EBC-0001
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What this report is
+      options:
+        - "reproduction: I replayed the claim"
+        - "method: the experiment does not test what the claim says"
+        - "scope: a statement says more than its evidence"
+        - "evidence: a file, a digest or a binding is wrong"
+        - "counterexample: an input the claim does not account for"
+    validations:
+      required: true
+  - type: input
+    id: statements
+    attributes:
+      label: Statements concerned
+      description: Ids from the claim (S1, S2 ...), or "all".
+      placeholder: S1, S3
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Your relation to the claim and to its subject
+      description: Recorded as you give it. Only a third party's report, once accepted, can make a reproduction independent.
+      options:
+        - "third party: neither the claim's author nor the subject's owner, and working for neither"
+        - "the subject's owner, or working for the subject's owner"
+        - "the claim's author"
+        - "working for the claim's author, an AI assistant included"
+        - "I prefer not to say"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result of your replay, if you ran one
+      options:
+        - "REPRODUCED: every stated result was observed again"
+        - "NOT_REPRODUCED: at least one stated result differs"
+        - "REFUSED: the replay could not run (revision, tree or instrument check)"
+        - "no replay: this report is a challenge without one"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: What you ran, and where
+      description: The header of replay.json gives most of it.
+      render: text
+      value: |
+        command: python tools/replay_claim.py evidence-lab/claims/EBC-0001.yaml --by "..."
+        reg-conformance revision of the replay tool:
+        Python:
+        operating system:
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Attach replay.json and the bundle (as a zip), or link to them, with the SHA-256 of the bundle's SHA256SUMS. For a counterexample, give the exact input and what the subject returned.
+    validations:
+      required: true
+  - type: textarea
+    id: argument
+    attributes:
+      label: Your argument
+      description: For a challenge, what the statement says, what you say instead, and the observation that would settle it.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before you submit
+      options:
+        - label: Nothing in this report is confidential, personal or covered by a non-disclosure agreement.
+          required: true
+        - label: I understand that a replay by the claim's author or by this repository's CI is mechanical, not independent, and that the replay tool records independence as declared and never infers it.
+          required: true
+        - label: I understand that the decision on this report is recorded in the claim with who took it, and that an upheld challenge stops the statements it names from staying established.
+          required: true

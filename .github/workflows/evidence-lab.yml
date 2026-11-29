@@ -1,0 +1,140 @@
+name: REG Evidence Lab - Claims
+
+# Every registered evidence-bounded claim (evidence-lab/claims/EBC-*.yaml),
+# checked against its evidence and replayed mechanically at the revision it
+# names. See evidence-lab/README.md.
+#
+# The colour of this job says whether the register holds. It turns red when a
+# claim does not match its evidence (tools/check_claims.py), when a replay is
+# REFUSED (it could not be replayed: revision, tree or instrument check) or
+# when it is NOT_REPRODUCED (it was replayed and a stated result was not
+# observed again). A FAIL that a claim reports, such as PX-CT-R3-001 in
+# EBC-0001, is that claim's content: reproduced, it keeps this job green.
+# The replay records are uploaded in every case.
+#
+# A replay run here is this repository's CI replaying its own claims: a
+# mechanical replay, never an independent reproduction. Not a certification.
+
+on:
+  pull_request:
+    paths: ["evidence-lab/**", "tools/check_claims.py", "tools/replay_claim.py",
+            "tools/evidence_status.py", "tests/test_evidence_claims.py",
+            ".github/workflows/evidence-lab.yml"]
+  push:
+    branches: [main]
+    paths: ["evidence-lab/**", "tools/check_claims.py", "tools/replay_claim.py",
+            "tools/evidence_status.py", "tests/test_evidence_claims.py",
+            ".github/workflows/evidence-lab.yml"]
+  workflow_dispatch:
+    inputs:
+      claim:
+        description: "One claim file, e.g. evidence-lab/claims/EBC-0001.yaml (empty: every registered claim)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  claims:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Each replay checks out its claim's own revision from this history.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pytest
+
+      - name: Tests of the claim checker and the replay tool
+        run: python -m pytest -q -p no:cacheprovider tests/test_evidence_claims.py
+
+      - name: Claims to check
+        shell: bash
+        env:
+          CLAIM: ${{ inputs.claim }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/replays"
+          if [ -n "${CLAIM:-}" ]; then
+            if ! [[ "$CLAIM" =~ ^evidence-lab/claims/EBC-[0-9]{4}\.yaml$ ]] || [ ! -f "$CLAIM" ]; then
+              echo "::error::The claim input is not a registered claim file (evidence-lab/claims/EBC-nnnn.yaml)."
+              exit 1
+            fi
+            printf '%s\n' "$CLAIM" > "$RUNNER_TEMP/claims.txt"
+          else
+            ls evidence-lab/claims/EBC-*.yaml > "$RUNNER_TEMP/claims.txt"
+          fi
+          cat "$RUNNER_TEMP/claims.txt"
+
+      - name: Every claim against its evidence
+        id: check
+        shell: bash
+        run: |
+          set +e
+          set -uo pipefail
+          mapfile -t claims < "$RUNNER_TEMP/claims.txt"
+          python tools/check_claims.py "${claims[@]}" 2>&1 | tee "$RUNNER_TEMP/replays/check-claims.txt"
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Mechanical replay of each claim, at its own revision
+        id: replay
+        shell: bash
+        run: |
+          set +e
+          set -uo pipefail
+          mapfile -t claims < "$RUNNER_TEMP/claims.txt"
+          by="GitHub Actions run ${GITHUB_RUN_ID} of ${GITHUB_REPOSITORY} (${GITHUB_EVENT_NAME}): this repository's CI, not an independent reproduction"
+          worst=0
+          {
+            echo "### REG Evidence Lab: claims"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/replays/check-claims.txt"
+            echo '```'
+            echo
+            echo "| Claim | Mechanical replay | Why |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for claim in "${claims[@]}"; do
+            id=$(basename "$claim" .yaml)
+            python tools/replay_claim.py "$claim" --out "$RUNNER_TEMP/replays/$id" --by "$by" < /dev/null \
+              | tee "$RUNNER_TEMP/replays/$id.txt"
+            code=${PIPESTATUS[0]}
+            if [ "$code" -gt "$worst" ]; then worst=$code; fi
+            python -c 'import json, sys; r = json.load(open(sys.argv[1], encoding="utf-8")); print("| " + sys.argv[2] + " | " + r["result"] + " | " + r["why"] + " |")' \
+              "$RUNNER_TEMP/replays/$id/replay.json" "$id" >> "$GITHUB_STEP_SUMMARY" \
+              || echo "| $id | no record | the replay tool did not write replay.json |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          {
+            echo
+            echo "A replay run by this repository's CI is mechanical, never an independent reproduction."
+            echo "How to replay or challenge a claim: evidence-lab/README.md, section Challenge. Not a certification."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "code=$worst" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reg-evidence-lab-replays
+          path: ${{ runner.temp }}/replays/
+          if-no-files-found: warn
+
+      - name: Register status
+        if: always()
+        shell: bash
+        env:
+          CHECK: ${{ steps.check.outputs.code }}
+          REPLAY: ${{ steps.replay.outputs.code }}
+        run: |
+          echo "check_claims exit code: ${CHECK:-not run} (0: every claim matches its evidence)"
+          echo "worst replay exit code: ${REPLAY:-not run} (0 REPRODUCED, 1 NOT_REPRODUCED, 2 REFUSED)"
+          [ "${CHECK:-1}" = "0" ] && [ "${REPLAY:-1}" = "0" ]

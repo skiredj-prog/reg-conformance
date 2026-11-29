@@ -1,0 +1,161 @@
+name: Propose an evidence-bounded claim
+description: Submit a hypothesis, an experiment and its evidence for the REG Evidence Lab register. A claim says what a run shows, within the limits of that run.
+title: "[claim] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An evidence-bounded claim follows five steps: hypothesis, experiment, evidence, publication, challenge (`evidence-lab/README.md`). Its format is `evidence-lab/schema/evidence-bounded-claim-v1.schema.json`, and `evidence-lab/claims/EBC-0001.yaml` is a complete example.
+
+        A proposal is admissible when its predictions were written before the run, the run used the neutral harness on a revision with a clean worktree, every FAIL is reported as a counterexample, and every statement has a basis, a scope, a refuter and a limit. A maintainer turns an accepted proposal into a claim file, and `tools/check_claims.py` must pass on it before it is registered. A registered claim is not a certification and changes no RFC, vector or expected result.
+
+        **This repository is public, so everything you write here is public.** Leave out confidential material, personal data, credentials and code that is not public.
+  - type: input
+    id: row
+    attributes:
+      label: Hypothesis, as a row of VECTORS.md
+      description: The indexed property you put to the test.
+      placeholder: CT-R3-001
+    validations:
+      required: true
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis
+      description: The affirmation put to the test, about one subject, in one sentence.
+      placeholder: The bundled reference kernel rejects a request whose credential is malformed.
+    validations:
+      required: true
+  - type: dropdown
+    id: family
+    attributes:
+      label: Candidate property family
+      description: From harness/properties.yaml. The families are candidates, not part of the frozen RFCs.
+      options:
+        - "EGP-01 Valid authority for every effect"
+        - "EGP-02 The effect conforms to what was authorized"
+        - "EGP-03 Validity holds until the effect, at the declared bound"
+        - "EGP-04 Shared constraints hold under concurrency"
+        - "EGP-05 A replay produces no additional effect"
+        - "EGP-06 A refusal or a suspension produces no governed effect"
+        - "EGP-07 The justification is auditable and reproducible"
+        - "EGP-08 The history is tamper-evident"
+        - "EGP-09 Recovery without forbidden repetition"
+        - "EGP-10 Uncertainty about the effect is preserved"
+        - "EGP-11 Authority closure, in-flight work included"
+        - "EGP-12 Progress under declared conditions"
+        - "EGP-13 Degraded evidence never widens what is admitted"
+        - "EGP-14 Admissibility is distinct from authorization"
+        - "none, or I am not sure"
+    validations:
+      required: true
+  - type: dropdown
+    id: prediction
+    attributes:
+      label: When were your predictions written?
+      description: A prediction written after a run is an explanation to test on a new run, not a prediction.
+      options:
+        - "before any run, and frozen with a digest and a time"
+        - "after a first run"
+        - "no written predictions"
+    validations:
+      required: true
+  - type: textarea
+    id: predictions
+    attributes:
+      label: Predictions
+      description: Link to the frozen file, its SHA-256 and the time it was frozen (UTC).
+  - type: textarea
+    id: experiment
+    attributes:
+      label: Experiment
+      description: The exact command, the port and the instrument check, at a reg-conformance revision given as a full 40-character SHA.
+      render: yaml
+      value: |
+        harness_revision:
+        port: harness.ports.reference:ReferencePort
+        command: python -m harness --port harness.ports.reference:ReferencePort --probes --checks
+        instrument_check: python -m pytest tests/test_harness.py -q
+    validations:
+      required: true
+  - type: textarea
+    id: subject
+    attributes:
+      label: Subject
+      description: What was tested, at the evidence level its report gives (spec.md, RFC-7 §8.2; the bundled reference kernel reports level 1), and whether it is a production implementation.
+      render: yaml
+      value: |
+        name:
+        repository:
+        revision:
+        evidence_level: 1
+        production_implementation: false
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results, as the report gives them
+      description: One line per result you rely on; set is vectors, probes or checks.
+      render: yaml
+      value: |
+        - {id: C1, set: vectors, status: PASS}
+        - {id: PX-CT-R3-001, set: checks, status: FAIL}
+    validations:
+      required: true
+  - type: textarea
+    id: statements
+    attributes:
+      label: Statements
+      description: "Status is one of established, supported, compatible, not_established, refuted. The refuter is the observation that would make the statement false; the limit says, in the same statement, what it does not cover."
+      render: yaml
+      value: |
+        - id: S1
+          text:
+          status:
+          basis: ["result:..."]
+          scope:
+          refuter:
+          limit:
+    validations:
+      required: true
+  - type: textarea
+    id: counterexamples
+    attributes:
+      label: Counterexamples
+      description: Every FAIL in your bundle, with the input, what was observed and what was expected. Negative results are published, not left out.
+  - type: textarea
+    id: not_established
+    attributes:
+      label: What the claim does not establish
+      description: At least one line, as explicit as what it does establish.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence bundle
+      description: Attach the bundle that make_evidence_bundle.py wrote (as a zip), or link to it, with the SHA-256 of its SHA256SUMS.
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Your relation to the subject
+      options:
+        - "third party: not the subject's owner, and not working for them"
+        - "the subject's owner, or working for the subject's owner"
+        - "I prefer not to say"
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before you submit
+      options:
+        - label: Nothing in this proposal is confidential, personal or covered by a non-disclosure agreement.
+          required: true
+        - label: Every FAIL in the bundle is listed as a counterexample.
+          required: true
+        - label: I understand that a registered claim is not a certification, and that it can be challenged and requalified.
+          required: true

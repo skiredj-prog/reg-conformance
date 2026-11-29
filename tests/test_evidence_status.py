@@ -1,0 +1,222 @@
+"""The two verdicts of one run: the experiment, and what its tests observed.
+
+Part of the instrument check of the workflow `REG Conformance - Run`: a FAIL
+observed by a test is a result and leaves a complete bundle; a crash, an
+instrument that fails its own check or a report that is not this run's is a
+failed experiment and gives no scientific result. The harness exit code alone
+cannot tell them apart (an uncaught exception exits with 1, like a FAIL).
+"""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import evidence_status as ES  # noqa: E402
+import make_evidence_bundle as B  # noqa: E402
+from harness.__main__ import main as harness_main  # noqa: E402
+
+ALL = ("vectors", "probes", "checks")
+
+
+@pytest.fixture(scope="module")
+def run(tmp_path_factory):
+    """One real run of the reference kernel with probes and checks."""
+    out = tmp_path_factory.mktemp("run") / "report.json"
+    code = harness_main(["--port", "harness.ports.reference:ReferencePort", "--probes", "--checks",
+                         "--output", str(out)])
+    return code, json.loads(out.read_text(encoding="utf-8")), out
+
+
+def _fails(report):
+    ids = [r["vector_id"] for r in report["results"] if r["status"] == "FAIL"]
+    for block in ("harness_probes", "property_checks"):
+        ids += [r["vector_id"] for r in (report.get(block) or {}).get("results", [])
+                if r["status"] == "FAIL"]
+    return sorted(ids)
+
+
+def test_a_completed_run_lists_every_fail_as_a_counterexample(run):
+    code, report, _ = run
+    doc = ES.build_experiment(report, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL)
+    assert doc["experiment"]["status"] == "COMPLETED"
+    assert doc["experiment"]["sets_in_report"] == list(ALL)
+    sci = doc["scientific_result"]
+    assert sorted(x["id"] for x in sci["counterexamples"]) == _fails(report)
+    if _fails(report):
+        assert sci["status"] == "FAIL_OBSERVED"
+    else:
+        assert sci["status"] in ("INCONCLUSIVE_OBSERVED", "NO_FAIL_OBSERVED")
+    assert sci["conformance_status"] == report["conformance_status"]
+    assert doc["certifying"] is False
+
+
+def test_a_refuted_property_check_does_not_fail_the_experiment(run):
+    code, report, _ = run
+    checks = [r for r in report["property_checks"]["results"] if r["status"] == "FAIL"]
+    if not checks:
+        pytest.skip("no property check fails on this kernel at this revision")
+    doc = ES.build_experiment(report, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL)
+    x = next(c for c in doc["scientific_result"]["counterexamples"] if c["id"] == checks[0]["vector_id"])
+    assert x["set"] == "checks" and x["row"] == report["property_checks"]["exercises"][x["id"]]
+    assert x["not_observed"], "a counterexample travels with what it does not establish"
+    assert ES.gate(doc, "experiment")[0] is False
+    assert ES.gate(doc, "vectors")[0] is False
+    assert ES.gate(doc, "all")[0] is True
+
+
+def test_a_crash_is_not_a_fail():
+    doc = ES.build_experiment(None, "missing", instrument_exit_code=0, harness_exit_code=1,
+                              expect_sets=ALL)
+    assert doc["experiment"]["status"] == "FAILED"
+    assert [f["code"] for f in doc["experiment"]["failures"]] == ["REPORT_MISSING"]
+    assert doc["scientific_result"]["status"] == "NO_RESULT"
+    assert doc["scientific_result"]["counterexamples"] == []
+    assert ES.gate(doc, "experiment")[0] is True
+    assert "FAILED" in ES.headline(doc)
+
+
+def test_an_instrument_that_fails_its_check_stops_the_experiment():
+    doc = ES.build_experiment(None, "missing", instrument_exit_code=1, harness_exit_code=None,
+                              expect_sets=ALL)
+    assert [f["code"] for f in doc["experiment"]["failures"]] == ["INSTRUMENT_FAILED"]
+    assert doc["scientific_result"]["status"] == "NO_RESULT"
+
+
+def test_a_report_that_is_not_this_runs_is_refused(run):
+    code, report, _ = run
+    doc = ES.build_experiment(report, instrument_exit_code=0, harness_exit_code=0 if code else 1,
+                              expect_sets=ALL)
+    assert "EXIT_CODE_MISMATCH" in [f["code"] for f in doc["experiment"]["failures"]]
+    assert doc["scientific_result"]["status"] == "NO_RESULT"
+
+
+def test_a_report_that_contradicts_itself_is_refused(run):
+    code, report, _ = run
+    bad = copy.deepcopy(report)
+    bad["summary"]["FAIL"] = 1
+    doc = ES.build_experiment(bad, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL)
+    assert "REPORT_INCONSISTENT" in [f["code"] for f in doc["experiment"]["failures"]]
+
+
+def test_a_set_asked_for_and_absent_fails_the_experiment(run):
+    code, report, _ = run
+    bad = copy.deepcopy(report)
+    del bad["property_checks"]
+    doc = ES.build_experiment(bad, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL)
+    assert [f["code"] for f in doc["experiment"]["failures"]] == ["SET_MISSING"]
+
+
+def test_an_exit_code_the_harness_never_returns_fails_the_experiment(run):
+    _, report, _ = run
+    doc = ES.build_experiment(report, instrument_exit_code=0, harness_exit_code=137, expect_sets=ALL)
+    codes = [f["code"] for f in doc["experiment"]["failures"]]
+    assert "HARNESS_EXIT_UNEXPECTED" in codes
+
+
+def _with_vector_fail(report):
+    bad = copy.deepcopy(report)
+    target = next(r for r in bad["results"] if r["status"] == "PASS")
+    target["status"], target["details"] = "FAIL", "test double"
+    bad["summary"]["PASS"] -= 1
+    bad["summary"]["FAIL"] = bad["summary"].get("FAIL", 0) + 1
+    bad["exit_code"] = 1
+    return bad, target["vector_id"]
+
+
+def test_a_vector_fail_is_a_result_and_the_old_rule_is_one_option(run):
+    _, report, _ = run
+    bad, vid = _with_vector_fail(report)
+    doc = ES.build_experiment(bad, instrument_exit_code=0, harness_exit_code=1, expect_sets=ALL)
+    assert doc["experiment"]["status"] == "COMPLETED"
+    assert doc["scientific_result"]["status"] == "FAIL_OBSERVED"
+    assert vid in doc["scientific_result"]["sets"]["vectors"]["FAIL"]
+    assert ES.gate(doc, "experiment")[0] is False
+    assert ES.gate(doc, "vectors")[0] is True
+    assert ES.gate(doc, "all")[0] is True
+
+
+def test_inconclusive_only(run):
+    code, report, _ = run
+    bad = copy.deepcopy(report)
+    for r in bad["property_checks"]["results"]:
+        if r["status"] == "FAIL":
+            r["status"] = "INCONCLUSIVE"
+    if not any(r["status"] == "INCONCLUSIVE" for r in bad["property_checks"]["results"]):
+        bad["property_checks"]["results"][0]["status"] = "INCONCLUSIVE"
+    if any(r["status"] in ("FAIL", "INCONCLUSIVE") for r in bad["results"]):
+        pytest.skip("this kernel has a vector FAIL or INCONCLUSIVE at this revision")
+    doc = ES.build_experiment(bad, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL)
+    assert doc["scientific_result"]["status"] == "INCONCLUSIVE_OBSERVED"
+    assert ES.gate(doc, "vectors")[0] is False
+    assert ES.gate(doc, "all")[0] is True
+
+
+def test_no_status_says_that_a_property_holds(run):
+    code, report, _ = run
+    doc = ES.build_experiment(report, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL)
+    assert "does not mean" in doc["statement"]
+    assert "Not a certification" in ES.summary(doc)
+
+
+def test_unknown_policy_or_set_is_refused(run):
+    code, report, _ = run
+    with pytest.raises(ValueError):
+        ES.build_experiment(report, harness_exit_code=code, fail_on="never")
+    with pytest.raises(ValueError):
+        ES.build_experiment(report, harness_exit_code=code, expect_sets=("vectors", "proofs"))
+
+
+def _bundle(argv):
+    assert B.main(argv) == 0
+
+
+def test_bundle_old_call_keeps_verdict_json_unchanged_and_says_unqualified(run, tmp_path):
+    _, report, path = run
+    _bundle(["--report", str(path), "--out", str(tmp_path / "b")])
+    names = sorted(p.name for p in (tmp_path / "b").iterdir())
+    assert names == ["SHA256SUMS", "environment.json", "experiment.json", "report.json", "verdict.json"]
+    verdict = json.loads((tmp_path / "b" / "verdict.json").read_text(encoding="utf-8"))
+    assert verdict == json.loads(json.dumps(B.build_verdict(report)))
+    exp = json.loads((tmp_path / "b" / "experiment.json").read_text(encoding="utf-8"))
+    assert exp["experiment"]["status"] == "UNQUALIFIED" and len(exp["experiment"]["reserves"]) == 2
+
+
+def test_bundle_without_a_report_keeps_what_the_run_left(tmp_path):
+    (tmp_path / "run.log").write_text("Traceback (most recent call last):\n", encoding="utf-8")
+    (tmp_path / "instrument.log").write_text("87 passed\n", encoding="utf-8")
+    _bundle(["--report", str(tmp_path / "absent.json"), "--log", str(tmp_path / "run.log"),
+             "--instrument-log", str(tmp_path / "instrument.log"), "--instrument-exit-code", "0",
+             "--harness-exit-code", "1", "--expect-sets", "vectors,probes,checks",
+             "--out", str(tmp_path / "b"), "--zip", str(tmp_path / "b.zip")])
+    b = tmp_path / "b"
+    names = sorted(p.name for p in b.iterdir())
+    assert names == ["SHA256SUMS", "environment.json", "experiment.json", "instrument.log", "run.log"]
+    sums = dict(line.split("  ")[::-1] for line in (b / "SHA256SUMS").read_text().splitlines())
+    assert set(sums) == set(names) - {"SHA256SUMS"}
+    for name, digest in sums.items():
+        assert B.sha256(b / name) == digest
+    exp = json.loads((b / "experiment.json").read_text(encoding="utf-8"))
+    assert exp["experiment"]["status"] == "FAILED"
+    assert exp["ci"]["job_fails"] is True
+
+
+def test_bundle_of_a_completed_run_records_both_verdicts(run, tmp_path):
+    code, report, path = run
+    (tmp_path / "instrument.log").write_text("ok\n", encoding="utf-8")
+    _bundle(["--report", str(path), "--instrument-log", str(tmp_path / "instrument.log"),
+             "--instrument-exit-code", "0", "--harness-exit-code", str(code),
+             "--expect-sets", "vectors,probes,checks", "--fail-on", "experiment",
+             "--out", str(tmp_path / "b")])
+    exp = ES.load(tmp_path / "b")
+    assert exp["experiment"]["status"] == "COMPLETED"
+    assert exp["ci"] == {"fail_on": "experiment", "rule": ES.FAIL_ON["experiment"],
+                         "job_fails": False, "why": exp["ci"]["why"]}
+    assert (tmp_path / "b" / "verdict.json").is_file()

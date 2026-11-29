@@ -2,9 +2,18 @@
 """Assemble the evidence bundle of one harness run.
 
     make_evidence_bundle.py --report report.json --log run.log --out DIR [--zip FILE]
+        [--instrument-log FILE --instrument-exit-code N] [--harness-exit-code N]
+        [--expect-sets vectors,probes,checks] [--fail-on experiment|vectors|all]
 
-Writes into DIR: the report and log unchanged, environment.json, verdict.json
-and SHA256SUMS, then optionally a zip of DIR.
+Writes into DIR: the report and the logs unchanged, environment.json,
+experiment.json, verdict.json and SHA256SUMS, then optionally a zip of DIR.
+
+experiment.json keeps two verdicts apart (tools/evidence_status.py): whether
+the experiment took place and left complete evidence, and what its tests
+observed. A FAIL is a result: the bundle is built and published with it. A
+missing or unreadable report is not fatal either: the bundle then keeps what
+the run left (logs, environment, experiment.json saying FAILED), and has no
+verdict.json, because a failed experiment gives no scientific result.
 
 verdict.json is a summary for machines. It is derived from the report only and
 is never a certification: `certifying` is always false.
@@ -19,6 +28,9 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_status as ES  # noqa: E402
 
 LEVELS = {1: "SEMANTIC_MAPPING", 2: "ADAPTER_TESTED", 3: "NATIVE_CONFORMANT"}
 
@@ -107,19 +119,41 @@ def build_verdict(report: dict) -> dict:
 
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("--report", required=True)
+    p.add_argument("--report", required=True,
+                   help="report written by the harness; if it is missing or unreadable, "
+                        "experiment.json records it and the bundle is still built")
     p.add_argument("--log", default="")
+    p.add_argument("--instrument-log", default="",
+                   help="output of the instrument check run before the harness")
+    p.add_argument("--instrument-exit-code", default="",
+                   help="exit code of that check; empty if it was not run")
+    p.add_argument("--harness-exit-code", default="",
+                   help="exit code of `python -m harness`; empty if it was not run")
+    p.add_argument("--expect-sets", default="vectors",
+                   help="comma-separated sets the command asked for: vectors, probes, checks")
+    p.add_argument("--fail-on", default="experiment", choices=sorted(ES.FAIL_ON),
+                   help="the CI rule for the job status, recorded in experiment.json")
     p.add_argument("--out", required=True)
     p.add_argument("--zip", default="")
     args = p.parse_args(argv)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    report_path = out / "report.json"
-    shutil.copyfile(args.report, report_path)
-    if args.log and Path(args.log).is_file():
-        shutil.copyfile(args.log, out / "run.log")
-    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report, problem = None, None
+    if Path(args.report).is_file():
+        report_path = out / "report.json"
+        shutil.copyfile(args.report, report_path)
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            if not isinstance(report, dict):
+                raise ValueError("not a JSON object")
+        except ValueError as e:
+            report, problem = None, f"unreadable: {e}"
+    else:
+        problem = "missing"
+    for source, name in ((args.log, "run.log"), (args.instrument_log, "instrument.log")):
+        if source and Path(source).is_file():
+            shutil.copyfile(source, out / name)
 
     try:
         freeze = subprocess.check_output([sys.executable, "-m", "pip", "freeze"],
@@ -133,8 +167,16 @@ def main(argv=None):
                "GITHUB_RUN_ATTEMPT", "GITHUB_WORKFLOW", "GITHUB_EVENT_NAME", "RUNNER_OS",
                "ImageOS", "ImageVersion")}}
     (out / "environment.json").write_text(json.dumps(env, indent=2), encoding="utf-8")
-    verdict = build_verdict(report)
-    (out / "verdict.json").write_text(json.dumps(verdict, indent=2), encoding="utf-8")
+    sets = [x.strip() for x in args.expect_sets.split(",") if x.strip()]
+    experiment = ES.build_experiment(report, problem,
+                                     instrument_exit_code=args.instrument_exit_code,
+                                     harness_exit_code=args.harness_exit_code,
+                                     expect_sets=sets, fail_on=args.fail_on)
+    verdict = None
+    if experiment["experiment"]["status"] != "FAILED":
+        verdict = build_verdict(report)
+        (out / "verdict.json").write_text(json.dumps(verdict, indent=2), encoding="utf-8")
+    (out / "experiment.json").write_text(json.dumps(experiment, indent=2), encoding="utf-8")
 
     names = sorted(f.name for f in out.iterdir() if f.is_file() and f.name != "SHA256SUMS")
     (out / "SHA256SUMS").write_text(
@@ -143,6 +185,13 @@ def main(argv=None):
         with zipfile.ZipFile(args.zip, "w", zipfile.ZIP_DEFLATED) as z:
             for n in names + ["SHA256SUMS"]:
                 z.write(out / n, n)
+    two = (f"experiment {experiment['experiment']['status']} | "
+           f"scientific result {experiment['scientific_result']['status']}")
+    if verdict is None:
+        codes = ", ".join(f["code"] for f in experiment["experiment"]["failures"])
+        print(f"bundle: {out} | {two} ({codes}) | no verdict.json: a failed experiment gives "
+              f"no scientific result | certifying: false")
+        return 0
     v = verdict["reg_vectors"]
     s = (verdict.get("property_view") or {}).get("summary")
     by_property = (f"properties (candidate families) {s['has_pass']}/{s['families']} with a passing "
@@ -155,7 +204,7 @@ def main(argv=None):
     print(f"bundle: {out} | level {verdict['evidence_level']} {verdict['evidence_label']} | "
           f"REG {v['status']} {v['summary']['PASS']}/{v['total']} PASS | "
           f"probes {verdict['effect_probes']['results'] or 'not run'} | {by_check} | "
-          f"{by_property}certifying: false")
+          f"{by_property}{two} | certifying: false")
     return 0
 
 

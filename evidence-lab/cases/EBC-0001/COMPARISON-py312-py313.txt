@@ -1,0 +1,11 @@
+A: run-e44c7d5-py312/bundle/report.json
+   {'harness': 'e44c7d5c46d216207400843ab4e063e1d4a587f6', 'tree_sha256': 'a7a3354b633b43875ca9771c65716018380fff1856093d3af000385740bb15d7', 'python': '3.12.3', 'ran_at': '2026-11-29T19:52:09Z'}
+B: run-e44c7d5-py313/report.json
+   {'harness': 'e44c7d5c46d216207400843ab4e063e1d4a587f6', 'tree_sha256': 'a7a3354b633b43875ca9771c65716018380fff1856093d3af000385740bb15d7', 'python': '3.13.18', 'ran_at': '2026-11-29T19:53:14Z'}
+ids: A 82, B 82; present in one only: none
+status differences: none
+details differences (same status): none
+vector summary equal: True; exit codes: A 2, B 2
+C1: A PASS, B PASS
+PX-CT-R3-001: A FAIL, B FAIL
+exit 0
