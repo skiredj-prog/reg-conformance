@@ -26,6 +26,12 @@ body:
       placeholder: The bundled reference kernel rejects a request whose credential is malformed.
     validations:
       required: true
+  - type: textarea
+    id: auxiliary
+    attributes:
+      label: Auxiliary hypotheses
+      description: What the port or the experiment assumes that no normative text states, for example which input counts as malformed. EBC-0001 rests on one, H-A, that a whitespace-only token is a malformed credential (statement S2). A statement that rests on one says so in its own text.
+      placeholder: "H-A: a token of whitespace only is a malformed credential. The port's choice; RFC-3 does not state it."
   - type: dropdown
     id: family
     attributes:

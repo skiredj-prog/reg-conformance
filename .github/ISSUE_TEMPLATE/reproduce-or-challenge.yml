@@ -56,6 +56,7 @@ body:
     id: result
     attributes:
       label: Result of your replay, if you ran one
+      description: "For EBC-0001, a refusal in which test_reference_kernel_on_the_property_checks alone fails may be a non-reproduction (S1, limit): choose REFUSED and attach instrument.log."
       options:
         - "REPRODUCED: every stated result was observed again"
         - "NOT_REPRODUCED: at least one stated result differs"

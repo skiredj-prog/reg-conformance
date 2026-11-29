@@ -6,23 +6,55 @@ name: REG Conformance - Run
 #   - "Run workflow" button on this repository (workflow_dispatch)
 #   - `uses:` from another repository (workflow_call), so a runtime owner runs
 #     the suite from their own repository without write access to this one
-#   - a pull request that changes the harness, the bundle tools or this
-#     workflow, and a push to the harness branch: the reference target runs as
-#     a self-check, bound to the commit under review
+#   - every pull request, and every push to the harness branch: the reference
+#     target runs as a self-check, bound to the commit under review. Every
+#     pull request, with no path filter, so that the conformance gate below
+#     reports on each one and can be made a required check: a change to
+#     kernel/, runner.py or VECTORS.md changes results as much as a change to
+#     harness/. A change to vectors/ changes what the results are compared
+#     with, not the results: COH-V11 of the workflow `coherence` checks it.
 #
 # Two verdicts, kept apart (tools/evidence_status.py):
 #   - the experiment: did the run take place, on an instrument that passed its
 #     own check, and did it leave complete evidence? If not, the run gives no
-#     scientific result and the job fails;
+#     scientific result and both gates fail. The instrument check covers the
+#     harness, the port's mapping and the experiment classifier, on test
+#     doubles. It asserts neither the reference kernel's own results nor the
+#     wiring of the gates: a change in them is published as a result, and
+#     judged by the conformance gate, instead of stopping the run;
 #   - the scientific result: what the REG vectors, the effect probes and the
 #     property checks observed. A FAIL there is a result of the experiment,
 #     not a failure of it. The bundle is published with it, and experiment.json,
 #     the step name and the summary say FAIL.
-# `fail_on` decides only the colour of the job. By default the job fails only
-# when the experiment fails; `vectors` restores the rule of this workflow
-# before Evidence Lab phase 1 (red on a REG vector FAIL or INCONCLUSIVE).
-# The bundle is uploaded before that decision, whatever it is. A green run is
-# not a certification.
+# Two gates, two decisions on the same run: publishing a result, negative
+# ones included, and admitting a change are not the same decision.
+#   - The research gate, last step of the `run` job: `fail_on` decides its
+#     colour. By default it is red only when the experiment is not COMPLETED
+#     (FAILED or UNQUALIFIED); `vectors` restores the rule of this workflow
+#     before Evidence Lab phase 1, `all` extends it to the probes and the
+#     property checks.
+#   - The conformance gate, job `conformance-gate`, check `conformance gate
+#     (reference)`, whatever `fail_on` says: red when the experiment is not
+#     COMPLETED or left no bundle, on a REG vector FAIL or INCONCLUSIVE in the
+#     bundle (the rule of this workflow before phase 1), when the reference
+#     kernel's known results change ($BASELINE: the property checks by id,
+#     and the index tally), and when the wiring of the two gates changes
+#     (tests/test_ci_gates.py).
+#     What it does not do: it compares no vector by id with an earlier run
+#     (two vectors that swap a PASS and a gap keep the tally; COH-V11 compares
+#     each vector with the result vectors/*.yaml publishes); it judges a
+#     commit with that commit's own vectors, kernel and tools, and a pull
+#     request by its head commit, not by its merge with the base; it reads the
+#     newest bundle of its name in the workflow run (when a re-run of the run
+#     job leaves none, an earlier attempt's, of the same commit); and it
+#     protects a merge only once the repository owner makes it a required
+#     check of main, with branches kept up to date before merging. For a
+#     workflow_call, the calling job is red when either job is: on a REG
+#     vector FAIL or INCONCLUSIVE whatever `fail_on` says, as before phase 1.
+# The bundle, when one is built, is uploaded before either decision. A
+# `fail_on` other than experiment, vectors or all, which workflow_call cannot
+# refuse, builds none. A green run is not a certification, and a green
+# conformance gate is not a conformance level.
 
 on:
   workflow_dispatch:
@@ -33,7 +65,7 @@ on:
         options: [reference]
         default: reference
       fail_on:
-        description: "When the job turns red (the bundle is published in every case)"
+        description: "Colour of the research gate, job run. The conformance gate ignores it: red on a REG vector FAIL or INCONCLUSIVE. The bundle is published in every case"
         type: choice
         options: [experiment, vectors, all]
         default: experiment
@@ -45,21 +77,20 @@ on:
         type: string
         required: true
       fail_on:
-        description: "experiment (default), vectors or all"
+        description: "Colour of the research gate, job run: experiment (default), vectors or all. The conformance gate, and with it the calling job, is red on a REG vector FAIL or INCONCLUSIVE whatever this says"
         type: string
         default: experiment
   pull_request:
-    paths: ["harness/**", "tools/make_evidence_bundle.py", "tools/evidence_status.py",
-            ".github/workflows/conformance-run.yml", "tests/test_harness.py",
-            "tests/test_evidence_status.py"]
   push:
     branches: [feat/neutral-harness]
-    paths: ["harness/**", "tools/make_evidence_bundle.py", "tools/evidence_status.py",
-            ".github/workflows/conformance-run.yml", "tests/test_harness.py",
-            "tests/test_evidence_status.py"]
 
 permissions:
   contents: read
+
+env:
+  # The reference kernel's known results: left out of the instrument check, run
+  # by the conformance gate as its baseline.
+  BASELINE: tests/test_harness.py::test_reference_kernel_on_the_property_checks
 
 jobs:
   run:
@@ -93,10 +124,16 @@ jobs:
         shell: bash
         run: |
           # A failing instrument check stops the experiment, but its log is kept.
+          # The instrument is the harness, the port's mapping and the experiment
+          # classifier, checked on test doubles. The reference kernel's own known
+          # results are left out, and so is the wiring of the gates
+          # (tests/test_ci_gates.py): the conformance gate checks both, so that a
+          # changed result is published before any gate judges it.
           set +e
           set -uo pipefail
           mkdir -p "$RUNNER_TEMP/run"
-          python -m pytest tests/test_harness.py tests/test_evidence_status.py -q 2>&1 | tee "$RUNNER_TEMP/run/instrument.log"
+          python -m pytest tests/test_harness.py tests/test_evidence_status.py -q \
+            --deselect "$BASELINE" 2>&1 | tee "$RUNNER_TEMP/run/instrument.log"
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit 0
@@ -107,8 +144,9 @@ jobs:
         working-directory: harness-src
         shell: bash
         run: |
-          # The harness exits 2 on gaps, 1 on FAIL and 3 on INCONCLUSIVE, and an
-          # uncaught exception also exits 1: capture the code, judge the report later.
+          # The harness code follows the REG vectors only (2 on gaps, 1 on a FAIL,
+          # 3 on an INCONCLUSIVE; a probe or property-check FAIL leaves it unchanged),
+          # and an uncaught exception also exits 1: capture it, judge the report later.
           set +e
           set -uo pipefail
           out="$RUNNER_TEMP/run"
@@ -170,8 +208,95 @@ jobs:
             echo "::warning title=Scientific result: FAIL observed::${HEADLINE}. A result of the experiment, published in the bundle; not a failure of the run."
           fi
 
-      - name: "Job status (fail_on: ${{ env.FAIL_ON }})"
+      - name: "Research gate (fail_on: ${{ env.FAIL_ON }})"
         if: always()
         working-directory: harness-src
         shell: bash
         run: python tools/evidence_status.py gate "$RUNNER_TEMP/evidence" --fail-on "$FAIL_ON"
+
+  # A second decision on the bundle the run job published, kept apart from the
+  # research gate (see the header). `always()`, so that it judges even a failed
+  # run, and turns red, rather than being skipped: a skipped required check
+  # would not block a merge. Each of its three checks runs whatever the others
+  # give, so that the summary says which one is red.
+  conformance-gate:
+    name: conformance gate (${{ matrix.target }})
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [reference]
+    steps:
+      - name: Check out the harness
+        uses: actions/checkout@v4
+        with:
+          repository: skiredj-prog/reg-conformance
+          ref: ${{ inputs.harness_ref || github.event.pull_request.head.sha || github.sha }}
+          path: harness-src
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch the bundle the run published
+        uses: actions/download-artifact@v4
+        with:
+          name: reg-evidence-${{ matrix.target }}
+          path: ${{ runner.temp }}/evidence
+
+      - name: "Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)"
+        id: vectors
+        if: ${{ !cancelled() }}
+        working-directory: harness-src
+        shell: bash
+        run: python tools/evidence_status.py gate "$RUNNER_TEMP/evidence" --fail-on vectors
+
+      - name: Install the test dependencies
+        if: ${{ !cancelled() }}
+        run: python -m pip install -r harness-src/requirements.txt pytest
+
+      - name: "Conformance gate: the reference kernel's known results are unchanged"
+        id: known
+        if: ${{ !cancelled() }}
+        working-directory: harness-src
+        shell: bash
+        run: python -m pytest "$BASELINE" -q -p no:cacheprovider
+
+      - name: "Conformance gate: the two gates are wired as documented"
+        id: wiring
+        if: ${{ !cancelled() }}
+        working-directory: harness-src
+        shell: bash
+        run: python -m pytest tests/test_ci_gates.py -q -p no:cacheprovider
+
+      - name: What this gate says
+        if: ${{ !cancelled() }}
+        working-directory: harness-src
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          VECTORS: ${{ steps.vectors.outcome }}
+          KNOWN: ${{ steps.known.outcome }}
+          WIRING: ${{ steps.wiring.outcome }}
+        run: |
+          {
+            echo "### Conformance gate ($TARGET)"
+            echo
+            echo "| Check | Outcome |"
+            echo "|---|---|"
+            echo "| No REG vector FAIL or INCONCLUSIVE in the bundle (\`fail_on: vectors\`) | ${VECTORS:-not run} |"
+            echo "| The reference kernel's known results are unchanged (\`$BASELINE\`) | ${KNOWN:-not run} |"
+            echo "| The two gates are wired as documented (\`tests/test_ci_gates.py\`) | ${WIRING:-not run} |"
+            echo
+            echo '```'
+            python tools/evidence_status.py gate "$RUNNER_TEMP/evidence" --fail-on vectors 2>&1 || true
+            echo '```'
+            echo
+            echo "Green means: the experiment completed and left its bundle, no REG vector reported FAIL or"
+            echo "INCONCLUSIVE, the reference kernel's known results are unchanged and the two gates are wired"
+            echo "as documented. It is a regression check on one subject, not a conformance level and not a"
+            echo "certification, and it says nothing of the run's conformance status."
+          } >> "$GITHUB_STEP_SUMMARY"

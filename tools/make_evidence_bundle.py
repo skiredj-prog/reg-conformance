@@ -132,7 +132,7 @@ def main(argv=None):
     p.add_argument("--expect-sets", default="vectors",
                    help="comma-separated sets the command asked for: vectors, probes, checks")
     p.add_argument("--fail-on", default="experiment", choices=sorted(ES.FAIL_ON),
-                   help="the CI rule for the job status, recorded in experiment.json")
+                   help="the research gate's rule, recorded in experiment.json")
     p.add_argument("--out", required=True)
     p.add_argument("--zip", default="")
     args = p.parse_args(argv)

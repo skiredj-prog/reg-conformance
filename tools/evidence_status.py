@@ -33,10 +33,10 @@ HARNESS_CODES = (0, 1, 2, 3)      # harness/__main__.py: 0 none, 1 FAIL, 2 gaps,
 SETS = ("vectors", "probes", "checks")
 SET_NAMES = {"vectors": "REG vectors", "probes": "effect probes", "checks": "property checks"}
 FAIL_ON = {
-    "experiment": "the job fails only when the experiment fails",
-    "vectors": ("the job also fails on a REG vector FAIL or INCONCLUSIVE "
+    "experiment": "the research gate fails only when the experiment is not COMPLETED",
+    "vectors": ("the research gate also fails on a REG vector FAIL or INCONCLUSIVE "
                 "(the rule of this workflow before Evidence Lab phase 1)"),
-    "all": ("the job also fails on any FAIL or INCONCLUSIVE, in the REG vectors, "
+    "all": ("the research gate also fails on any FAIL or INCONCLUSIVE, in the REG vectors, "
             "the effect probes or the property checks"),
 }
 STATEMENT = ("Two verdicts, kept apart. `experiment` says whether the run took place with a "
@@ -203,8 +203,8 @@ def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
 
 
 def gate(doc: dict, fail_on: str):
-    """(job fails, why) under one policy. The scientific result is never
-    hidden by the gate: it only decides the colour of the CI job."""
+    """(gate fails, why) under one policy. The scientific result is never
+    hidden by a gate: a gate only decides the colour of the CI step that runs it."""
     exp, sci = doc["experiment"], doc["scientific_result"]
     if exp["status"] != "COMPLETED":
         return True, f"experiment {exp['status']}"
@@ -279,8 +279,8 @@ def summary(doc: dict, target: str = "") -> str:
         if sci.get("note"):
             lines += ["", sci["note"]]
     ci = doc["ci"]
-    lines += ["", f"Job status rule, `fail_on: {ci['fail_on']}`: {ci['rule']}. "
-                  f"This job {'fails' if ci['job_fails'] else 'passes'}: {ci['why']}.",
+    lines += ["", f"Research gate, `fail_on: {ci['fail_on']}`: {ci['rule']}. "
+                  f"It {'fails' if ci['job_fails'] else 'passes'}: {ci['why']}.",
               "", "Not a certification. One subject revision, one run."]
     return "\n".join(lines) + "\n"
 

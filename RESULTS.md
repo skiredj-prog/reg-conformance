@@ -25,8 +25,12 @@ By property, from the vectors and the probes only: 9 of 14 candidate families
 with a passing check, none with a failing check, 5 not exercised. This reading
 leaves out the property checks. One of them, `PX-CT-R3-001`, fails on this
 kernel (see [Run it yourself](#run-it-yourself)) and counts under family
-EGP-01, valid authority for every effect. The run therefore does not show that
-no family has a failing check.
+EGP-01, valid authority for every effect. That FAIL is observed (claim
+EBC-0001, S1). It counts against the family only under the port's choice of a
+token of three spaces as a malformed credential, an auxiliary hypothesis that
+no normative text states (S2), and it is not a demonstrated violation of the
+family's property (S3). The run therefore does not show that no family has a
+failing check.
 
 Quote it as:
 
@@ -58,7 +62,13 @@ bounded by its evidence. They are not published runs of the workflow.
 By property, from the vectors, the probes and the property checks: 9 of 14
 candidate families with a passing check and no failing one, 1 with a failing
 check (EGP-01, valid authority for every effect: `C1` passes and
-`PX-CT-R3-001` fails), 4 not exercised.
+`PX-CT-R3-001` fails), 4 not exercised. The failing check, `PX-CT-R3-001`,
+reports one submitted case, a token of three spaces admitted. It counts
+against the family only under the port's choice of that token as malformed,
+an auxiliary hypothesis that RFC-3 does not state (claim EBC-0001, S2). It is
+not a demonstrated violation of the family's property either: the check stops
+at an admission decision, the request it admits is never committed, and the
+port declares no effect channel, so no effect is observed (S3).
 
 Quote it as:
 
@@ -66,9 +76,12 @@ Quote it as:
 > `reg-conformance` at `e44c7d5` (tag `v0.7.1`), evidence level 1: 15 of 61
 > REG vectors passed (1 not applicable, 1 adapter required, 44 implementation
 > gaps); 0 of 4 effect probes executed (4 adapter required); 5 of 17 property
-> checks executed, 4 passed and 1 failed (`PX-CT-R3-001`), 12 adapter
-> required. By property: 9 of 14 candidate families with a passing check and
-> no failing one, 1 with a failing check, 4 not exercised. Bundle:
+> checks executed, 4 passed and 1 failed (`PX-CT-R3-001`: a token of three
+> spaces admitted, a malformed credential only under an auxiliary hypothesis
+> that RFC-3 does not state, and not a demonstrated violation of the family's
+> property; claim EBC-0001), 12 adapter required. By property: 9 of 14
+> candidate families with a passing check and no failing one, 1 with a failing
+> check, 4 not exercised. Bundle:
 > `evidence-lab/cases/EBC-0001/run-e44c7d5-py312/bundle/`, `SHA256SUMS`
 > `sha256:3859822b102d46cb998677f3507bb4ceda2c1647501aae1f108be219ec100419`.
 
@@ -108,28 +121,35 @@ so that they stay available; `v0.7.0` has no release page yet.
 ```
 git clone https://github.com/skiredj-prog/reg-conformance
 cd reg-conformance
-pip install -r requirements.txt pytest
+python3 -m venv ../venv && . ../venv/bin/activate     # Python 3.10 or later
+python -m pip install -r requirements.txt pytest
 python -m harness --port harness.ports.reference:ReferencePort --probes --checks
 python -m pytest tests/test_harness.py
 ```
 
-The first command should print `PASS: 15  NOT_APPLICABLE: 1  ADAPTER_REQUIRED: 1  IMPLEMENTATION_GAP: 44`
-for the vectors. Unlike the published run, it also runs the property checks.
+The harness command should print `PASS: 15  NOT_APPLICABLE: 1  ADAPTER_REQUIRED: 1  IMPLEMENTATION_GAP: 44`
+for the vectors, and writes its report to `results/port-run.json`. Unlike the published run, it also runs the property checks.
 Of the seventeen property checks, five run on the reference
-kernel: four pass and one fails. `PX-CT-R3-001`: the kernel admits a blank
-credential, a gap its own register declares. `PX-REG-STATE-001` passes since
+kernel: four pass and one fails. `PX-CT-R3-001`: the kernel admits a token
+of three spaces, which the port submits as a malformed credential, an
+auxiliary hypothesis that RFC-3 does not state (claim EBC-0001, S2); the
+kernel's own register declares row CT-R3-001 an implementation gap. `PX-REG-STATE-001` passes since
 v0.7.0: a measurement that is not a finite number (None, NaN, inf) is held as
 insufficient evidence, never admitted. The five checks that depend on a
 declared bound do not run: the kernel declares none. The reading by candidate
-property family follows. The second command checks the instrument: each
+property family follows. `python -m pytest tests/test_harness.py` checks the instrument: each
 effect probe and each property check is run against a deliberately faulty
-test double and must report `FAIL`.
+test double and must report `FAIL`. It also asserts the reference kernel's
+current results (`test_reference_kernel_on_the_property_checks`), so a change
+to them fails it. The workflow leaves that test out of its instrument check and
+runs it in its conformance gate, so that a changed result is published before
+it is judged.
 
-To replay claim EBC-0001, which rests on the first command at `v0.7.1`, at
+To replay claim EBC-0001, which rests on the harness command at `v0.7.1`, at
 the revision it names and with the instrument check of that revision:
 
 ```
-python tools/replay_claim.py evidence-lab/claims/EBC-0001.yaml --by "your name"
+python tools/replay_claim.py evidence-lab/claims/EBC-0001.yaml --by "your name" --out ../replay-1
 ```
 
 How to report the replay, or contest the claim: [`evidence-lab/README.md`](evidence-lab/README.md), section Challenge.

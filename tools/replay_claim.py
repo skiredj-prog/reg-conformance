@@ -5,8 +5,8 @@
                     [--independent] [--keep-worktree]
 
 1. Checks out the claim's harness revision in a detached git worktree outside
-   this repository's tree, and refuses if its tree is not the one the claim
-   names.
+   this repository's tree, without converting line endings, and refuses if
+   its tree is not the one the claim names.
 2. Runs the claim's instrument check there. An instrument that fails its own
    check gives no replay: REFUSED.
 3. Runs the claim's command there, exactly, and builds the bundle with the
@@ -17,8 +17,10 @@
    or whose report is not bound to that revision with a clean worktree.
 5. Compares every result the claim states with the new report.
 
-Writes DIR/replay.json and the new bundle, then prints the result:
-REPRODUCED (exit 0), NOT_REPRODUCED (exit 1) or REFUSED (exit 2).
+Writes DIR/replay.json and the new bundle, then prints the result on its
+line `replay`: REPRODUCED (exit 0), NOT_REPRODUCED (exit 1) or REFUSED
+(exit 2). A crash also exits 1, and a usage error or a non-empty DIR exits
+2, without that line.
 
 A replay is mechanical. Whoever runs it may declare it independent with
 --independent; the tool records that declaration and never infers it. A
@@ -30,6 +32,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import shlex
 import shutil
@@ -49,13 +52,23 @@ from check_claims import replayed_part_sha256, report_results  # noqa: E402
 
 SCHEMA = "reg-evidence-replay/1"
 
+# Every child Python runs in UTF-8 mode, and what it writes is read as UTF-8.
+# On Windows before Python 3.15 a pipe otherwise takes the ANSI code page, and
+# the harness's first check mark (U+2713) stops it before it writes its report.
+CHILD_ENV = {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+UTF8 = {"encoding": "utf-8", "errors": "replace"}
+
+
+def child(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, env={**os.environ, **CHILD_ENV}, **UTF8, **kw)
+
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def git(*args, cwd=ROOT, check=True):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=check)
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, check=check, **UTF8)
 
 
 def sets_of(command: str):
@@ -87,7 +100,7 @@ def replay(claim_path: Path, out: Path, python: str, by: str, independent: bool,
               "command": exp["command"], "instrument_check": exp["instrument_check"],
               "by": by, "independent": {"declared_by_replayer": independent,
                                         "note": "Recorded as declared. The tool never infers independence."},
-              "environment": {"python": None, "platform": platform.platform()},
+              "environment": {"python": None, "platform": platform.platform(), "child_env": CHILD_ENV},
               "verifier": {"note": "Today's replay tool, its experiment classifier and the claim checker it "
                                    "reads results with; the harness, its instrument check and the "
                                    "bundle tool are the claim's revision's.",
@@ -113,30 +126,33 @@ def replay(claim_path: Path, out: Path, python: str, by: str, independent: bool,
     wt = work / "harness"
     if keep:
         record["worktree"] = str(wt)
-    added = git("worktree", "add", "--detach", "--quiet", str(wt), rev, check=False)
+    # The claim's revision may predate .gitattributes (e44c7d5 does): check it out as
+    # stored, whatever core.autocrlf says, so that the harness reads, and its report
+    # binds, the bytes of the tree the claim names.
+    added = git("-c", "core.autocrlf=false", "-c", "core.eol=lf", "worktree", "add", "--detach",
+                "--quiet", str(wt), rev, check=False)
     if added.returncode != 0:
         shutil.rmtree(work, ignore_errors=True)
         return done("REFUSED", "could not check out the claim's revision: " + added.stderr.strip())
     try:
-        record["environment"]["python"] = subprocess.run(
-            [python, "-c", "import platform; print(platform.python_version())"],
-            capture_output=True, text=True).stdout.strip()
+        record["environment"]["python"] = child(
+            [python, "-c", "import platform; print(platform.python_version())"]).stdout.strip()
         got_tree = git("rev-parse", "HEAD^{tree}", cwd=wt).stdout.strip()
         if got_tree != tree:
             return done("REFUSED", f"tree {got_tree} at {rev} is not the tree {tree} the claim names")
-        freeze = subprocess.run([python, "-m", "pip", "freeze"], capture_output=True, text=True).stdout
+        freeze = child([python, "-m", "pip", "freeze"]).stdout
         (out / "pip-freeze.txt").write_text(freeze, encoding="utf-8")
         record["environment"]["pip_freeze_sha256"] = sha256(out / "pip-freeze.txt")
 
         instrument = shlex.split(exp["instrument_check"])[1:] + ["-p", "no:cacheprovider"]
-        p = subprocess.run([python, *instrument], cwd=wt, capture_output=True, text=True)
+        p = child([python, *instrument], cwd=wt)
         (out / "instrument.log").write_text(p.stdout + p.stderr, encoding="utf-8")
         record["instrument_exit_code"] = p.returncode
         if p.returncode != 0:
             return done("REFUSED", "the instrument check failed at the claim's revision: no replay")
 
         command = shlex.split(exp["command"])[1:] + ["--output", str(out / "report.json")]
-        p = subprocess.run([python, *command], cwd=wt, capture_output=True, text=True)
+        p = child([python, *command], cwd=wt)
         (out / "run.log").write_text(p.stdout + p.stderr, encoding="utf-8")
         record["harness_exit_code"] = p.returncode
         dirty = git("status", "--porcelain", cwd=wt).stdout.strip()
@@ -163,9 +179,8 @@ def replay(claim_path: Path, out: Path, python: str, by: str, independent: bool,
             return done("REFUSED", "the report is not bound to the claim's revision with a clean worktree")
 
         bundle_tool = wt / "tools" / "make_evidence_bundle.py"
-        b = subprocess.run([python, str(bundle_tool), "--report", str(out / "report.json"),
-                            "--log", str(out / "run.log"), "--out", str(out / "bundle")],
-                           cwd=wt, capture_output=True, text=True)
+        b = child([python, str(bundle_tool), "--report", str(out / "report.json"),
+                   "--log", str(out / "run.log"), "--out", str(out / "bundle")], cwd=wt)
         record["bundle"] = {"tool": f"tools/make_evidence_bundle.py at {rev}", "exit_code": b.returncode,
                             "sha256sums": (out / "bundle" / "SHA256SUMS").read_text(encoding="utf-8")
                             if (out / "bundle" / "SHA256SUMS").is_file() else None}

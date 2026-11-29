@@ -68,7 +68,9 @@ def test_a_refuted_property_check_does_not_fail_the_experiment(run):
     assert x["set"] == "checks" and x["row"] == report["property_checks"]["exercises"][x["id"]]
     assert x["not_observed"], "a counterexample travels with what it does not establish"
     assert ES.gate(doc, "experiment")[0] is False
-    assert ES.gate(doc, "vectors")[0] is False
+    # Whatever this kernel's vectors give: the instrument does not assert the subject's results.
+    vector_fail = bool(report["summary"]["FAIL"] or report["summary"]["INCONCLUSIVE"])
+    assert ES.gate(doc, "vectors")[0] is vector_fail
     assert ES.gate(doc, "all")[0] is True
 
 
@@ -101,7 +103,9 @@ def test_a_report_that_is_not_this_runs_is_refused(run):
 def test_a_report_that_contradicts_itself_is_refused(run):
     code, report, _ = run
     bad = copy.deepcopy(report)
-    bad["summary"]["FAIL"] = 1
+    # Flip the vector FAIL count, so that the exit code the summary implies is not the
+    # report's, whatever this kernel's vectors give.
+    bad["summary"]["FAIL"] = 0 if report["summary"]["FAIL"] else 1
     doc = ES.build_experiment(bad, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL)
     assert "REPORT_INCONSISTENT" in [f["code"] for f in doc["experiment"]["failures"]]
 
@@ -146,9 +150,11 @@ def test_a_vector_fail_is_a_result_and_the_old_rule_is_one_option(run):
 def test_inconclusive_only(run):
     code, report, _ = run
     bad = copy.deepcopy(report)
-    for r in bad["property_checks"]["results"]:
-        if r["status"] == "FAIL":
-            r["status"] = "INCONCLUSIVE"
+    # Whatever this kernel's probes and checks give: no FAIL is left in either set.
+    for block in ("harness_probes", "property_checks"):
+        for r in bad[block]["results"]:
+            if r["status"] == "FAIL":
+                r["status"] = "INCONCLUSIVE"
     if not any(r["status"] == "INCONCLUSIVE" for r in bad["property_checks"]["results"]):
         bad["property_checks"]["results"][0]["status"] = "INCONCLUSIVE"
     if any(r["status"] in ("FAIL", "INCONCLUSIVE") for r in bad["results"]):

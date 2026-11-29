@@ -11,25 +11,36 @@ that form, and a mechanical replay of a claim at the revision it names.
 
 Its first entry, [EBC-0001](claims/EBC-0001.yaml), is a negative result. On
 the reference kernel bundled with this suite, vector C1 passes and property
-check PX-CT-R3-001 fails. A pass of C1 does not establish the property of
-the family C1 belongs to: passing a set of tests does not establish every
-property those tests stand near.
+check PX-CT-R3-001 fails: a token of three spaces is admitted. That such a
+token is a malformed credential is an auxiliary hypothesis, H-A, which no
+normative text states: RFC-3 never uses the word, and within the port's
+mapping the choice of the malformed token is the port's. Read with H-A, the
+case refutes the hypothesis under test, that the kernel rejects a request
+whose credential is malformed, and a pass of C1 is not, on its own,
+sufficient evidence for the property of the family C1 belongs to. That is an
+insufficiency of evidence, not a demonstrated violation of the property: the
+check stops at an admission decision, the request it admits is never
+committed, no effect is observed, and whether the request lacked valid
+authority rests on H-A as well.
 
 ## The five steps
 
 | Step | What it holds | Where |
 |---|---|---|
 | 01 Hypothesis | A row of the index (its property, its RFC, its status), the candidate family it belongs to, and predictions written and frozen before any run | [`VECTORS.md`](../VECTORS.md), [`harness/properties.yaml`](../harness/properties.yaml) (families EGP-01 to EGP-14), `cases/<id>/PREDICTIONS-*.md` |
-| 02 Experiment | REG vectors, effect probes and property checks, run through the neutral harness after its instrument check | [`lab/index.html`](../lab/index.html) (REG Vector Lab), [`vectors/`](../vectors/), [`harness/scenarios.py`](../harness/scenarios.py), `python -m harness --probes --checks` |
+| 02 Experiment | REG vectors, effect probes and property checks, run through the neutral harness after its instrument check | [`lab/index.html`](../lab/index.html) (REG Vector Lab), [`vectors/`](../vectors/), [`harness/scenarios.py`](../harness/scenarios.py), `python -m harness --port harness.ports.reference:ReferencePort --probes --checks` |
 | 03 Evidence | The report, bound to a harness revision with a clean worktree, in a bundle with digests, with two verdicts kept apart | [`tools/make_evidence_bundle.py`](../tools/make_evidence_bundle.py), [`tools/evidence_status.py`](../tools/evidence_status.py), workflow `REG Conformance - Run` |
 | 04 Publication | An evidence-bounded claim: each statement with a status, a basis, a scope, a refuter and a limit; every FAIL listed as a counterexample; what is not established, listed | [`schema/`](schema/evidence-bounded-claim-v1.schema.json), [`claims/`](claims/), [`tools/check_claims.py`](../tools/check_claims.py) |
 | 05 Challenge | Mechanical replays at the claim's revision, reports of independent reproduction, challenges and the decisions on them | [`tools/replay_claim.py`](../tools/replay_claim.py), workflow `REG Evidence Lab - Claims`, the two issue forms |
 
 ## Two verdicts of one run
 
-The harness exit code mixes two things: it is 1 on a FAIL, and also on an
-uncaught exception. `tools/evidence_status.py` judges a run on its report and
-gives two verdicts.
+The harness exit code cannot tell them apart. It follows the REG vectors
+only: 1 on a vector FAIL, 3 on a vector INCONCLUSIVE, 2 on implementation
+gaps or adapter-required results, 0 otherwise. A FAIL of a probe or a
+property check leaves it unchanged, which is why the run of EBC-0001 exits 2,
+and an uncaught exception also exits 1. `tools/evidence_status.py` judges a
+run on its report and gives two verdicts.
 
 - **The experiment**: `COMPLETED`; `UNQUALIFIED` when no instrument check or
   no harness exit code was recorded; `FAILED` when the instrument failed its
@@ -44,19 +55,59 @@ No status says that a property holds. `NO_FAIL_OBSERVED` says that no test
 that ran failed.
 
 The workflow `REG Conformance - Run` runs `--probes --checks`, builds the
-bundle in every case, uploads it before the job status is decided, and
-records both verdicts in `experiment.json`. A FAIL observed by a test is a
-result of the experiment, not a failure of it: by default the job turns red
-only when the experiment fails. `fail_on: vectors` restores the rule of the
-workflow before phase 1 (red on a REG vector FAIL or INCONCLUSIVE), and
-`fail_on: all` extends it to probes and property checks. The policy decides
-the colour of the job and nothing else.
+bundle whatever the run gives, uploads it before any gate decides, and records
+both verdicts in `experiment.json` (a `fail_on` other than `experiment`,
+`vectors` or `all`, which a `workflow_call` can pass, builds none). Its instrument check
+covers the harness, the port's mapping and the classifier, on test doubles. It
+asserts neither the reference kernel's own results nor the wiring of the
+gates, so that a change in them is published as a result instead of stopping
+the run. Then two gates take two decisions on that one bundle, because
+publishing a result and admitting a change are not the same decision:
+
+- **The research gate** (last step of the job `run`). A FAIL observed by a
+  test is a result of the experiment, not a failure of it: by default it
+  turns red only when the experiment is not `COMPLETED` (`FAILED` or
+  `UNQUALIFIED`). `fail_on: vectors` restores the rule of the workflow before
+  phase 1, and `fail_on: all` extends it to the probes and the property
+  checks.
+- **The conformance gate** (job `conformance-gate`, check
+  `conformance gate (reference)`), whatever `fail_on` says. Red when the
+  experiment is not `COMPLETED` or left no bundle, on a REG vector FAIL or
+  INCONCLUSIVE (the rule of the workflow before phase 1, kept for
+  regressions and integrations), when the reference kernel's known results
+  change (`test_reference_kernel_on_the_property_checks` in
+  `tests/test_harness.py`: the property checks by id, and how many rows of
+  the index are observed passing and failing), and when the wiring of the two gates changes
+  (`tests/test_ci_gates.py`). It runs on every pull request, so that it can
+  be made a required check.
+
+Neither gate changes what the bundle says. A green conformance gate is not a
+conformance level: on the reference kernel, the run's conformance status is
+`INCOMPLETE`. What the conformance gate does not do:
+
+- It blocks a merge only once the repository owner makes
+  `conformance gate (reference)` a required check of `main`, with branches
+  kept up to date before merging. No change to the files can make that
+  setting.
+- It judges a pull request by its head commit, not by its merge with `main`,
+  and with that commit's own vectors, kernel and tools: a pull request that
+  changes a vector's expected result or the gate itself is judged by its own
+  version. The workflow does not run by itself on `main` after a merge; *Run
+  workflow* runs it there.
+- It compares no vector by id with an earlier run: two vectors that swap a
+  PASS and a gap keep the tally. COH-V11, in the workflow `coherence`,
+  compares each vector's result with the one `vectors/*.yaml` publishes.
+- It reads the newest bundle of its name in the workflow run: when a re-run
+  of the job `run` leaves none, it judges an earlier attempt's, of the same
+  commit.
+- For a `workflow_call`, the calling job is red when either job is: on a REG
+  vector FAIL or INCONCLUSIVE whatever `fail_on` says, as before phase 1.
 
 ## The register
 
 | Claim | Kind | Subject | Statements | Independent reproduction |
 |---|---|---|---|---|
-| [EBC-0001](claims/EBC-0001.yaml) | negative result | the reference kernel bundled with this suite, at `e44c7d5` (tag `v0.7.1`), evidence level 1, not a production implementation | 4 established, 1 refuted (the hypothesis), 1 not established | not established |
+| [EBC-0001](claims/EBC-0001.yaml) | negative result | the reference kernel bundled with this suite, at `e44c7d5` (tag `v0.7.1`), evidence level 1, not a production implementation | 4 established (S3 under an auxiliary hypothesis, H-A), 1 refuted (S2: the hypothesis taken with H-A), 1 not established | not established |
 
 The case's raw files, its frozen predictions and the comparison of each
 prediction with what was observed are in [`cases/EBC-0001/`](cases/EBC-0001/).
@@ -71,21 +122,71 @@ evidence.
 ### Replay a claim
 
 ```bash
-git clone https://github.com/skiredj-prog/reg-conformance
+git clone https://github.com/skiredj-prog/reg-conformance    # a full clone, without --depth
 cd reg-conformance
+python3 -m venv ../venv && . ../venv/bin/activate               # Python 3.10 or later
 python -m pip install -r requirements.txt pytest
-python tools/replay_claim.py evidence-lab/claims/EBC-0001.yaml --by "your name"
+python tools/check_claims.py
+python tools/replay_claim.py evidence-lab/claims/EBC-0001.yaml --by "your name" --out ../replay-1
 ```
 
-The clone must be a full one: the claim's revision has to be in its history.
+On Windows, in PowerShell, calling the venv's Python by its path (no
+activation needed):
+
+```powershell
+git clone https://github.com/skiredj-prog/reg-conformance
+cd reg-conformance
+py -3 -m venv ..\venv                                             # Python 3.10 or later: py -0p lists them
+..\venv\Scripts\python.exe -m pip install -r requirements.txt pytest
+..\venv\Scripts\python.exe tools\check_claims.py
+..\venv\Scripts\python.exe tools\replay_claim.py evidence-lab\claims\EBC-0001.yaml --by "your name" --out ..\replay-1
+```
+
+In a fresh clone, the repository's `.gitattributes` keeps the evidence byte
+for byte whatever `core.autocrlf` says, and the replay runs the claim's
+harness in UTF-8 mode: Git for Windows converts line endings by default,
+which breaks every digest check, and a Windows pipe takes the ANSI code page,
+which stopped the harness at its first check mark. A clone made with
+`core.autocrlf=true` before `.gitattributes` existed keeps the files Git
+converted then, even after `git pull` or `git checkout` of a later revision:
+the digest checks still fail and `git status` lists those files as modified.
+Clone again, or check every file out again with `git rm -r -q --cached .`
+then `git reset -q --hard` (this discards uncommitted changes).
+
+The clone must be a full one. `check_claims.py` and the tests read the
+claim's revision in the clone's history: in a shallow clone the checker
+reports that the claim does not match its evidence, and the tests of
+`tests/test_evidence_claims.py` that need that revision are skipped, each
+with the reason `e44c7d5 is not in this clone (shallow clone?)` (`git fetch
+--unshallow` completes the clone). The replay fetches the
+revision itself, which needs the network. Python 3.9 fails the instrument
+check of the claim's revision.
+
 The tool checks out that revision in a detached worktree outside the
-repository's tree and refuses if its tree is not the one the claim names. It
+repository's tree, without converting line endings (the claim's revision
+predates `.gitattributes`), and refuses if its tree is not the one the claim
+names. It
 runs the claim's instrument check there and refuses to replay if the check
 fails. It then runs the claim's command exactly, builds the bundle with the
 bundle tool of that same revision, and compares every result the claim
-states with the new report. It writes `replay.json`, the run's logs and the
-bundle, and prints `REPRODUCED` (exit 0), `NOT_REPRODUCED` (exit 1) or
-`REFUSED` (exit 2).
+states with the new report. Its record goes into `--out`, an empty or new
+directory (a temporary one by default): `replay.json`, `pip-freeze.txt`,
+`instrument.log`, `run.log`, `report.json` and the bundle.
+
+The line `replay` gives the result, `REPRODUCED`, `NOT_REPRODUCED` or
+`REFUSED`, and the exit code is 0, 1 or 2 accordingly. Read the line rather
+than the code alone: a crash also exits 1, and a usage error or a non-empty
+`--out` exits 2, without that line. A refusal is no result either way. When
+the instrument check is the cause, `instrument.log` says why, often the
+environment: a module missing from the venv, or a Python older than 3.10.
+For EBC-0001 the cause can also be a changed result: the instrument check of
+the claim's revision asserts the reference kernel's own results
+(`test_reference_kernel_on_the_property_checks` in `tests/test_harness.py`),
+so a replay in which C1 or PX-CT-R3-001 changed is refused there, not
+reported `NOT_REPRODUCED` (EBC-0001, S1, limit). If that test alone fails,
+rerun with `--keep-worktree`, run the claim's command in the worktree it
+keeps, and report the replay as a possible non-reproduction, with
+`instrument.log` and the output of that run.
 
 The workflow `REG Evidence Lab - Claims` does the same for every registered
 claim on each pull request that touches the register, and uploads the
@@ -105,6 +206,14 @@ green.
   (neither the claim's author nor the subject's owner, working for neither),
   with its bundle digest and a link, accepted by a maintainer who is named in
   `accepted_by`. `tools/check_claims.py` refuses any other path to it.
+- A replay's bundle never has the digests of the committed one:
+  `report.json` and `verdict.json` carry the time of the run and `run.log`
+  the record's path. `environment.json` records the replayer's Python,
+  platform and packages, and the CI run if any: it keeps the committed digest
+  only where all of these are the same. Agreement is checked result by result, in `replay.json`; the digests
+  identify one replayer's bundle. The tool writes only the record; a
+  maintainer adds it to the claim. Since `run.log` holds the record's
+  absolute path on the replayer's machine, read it before sharing the bundle.
 
 ### Report or contest
 
@@ -136,6 +245,11 @@ data, credentials and code that is not public.
   suite. It is not TENIR-Gov, nor a production implementation, nor any
   product; [`CLAIMS.md`](../CLAIMS.md) says what must not be said of a level 1
   result.
+- Not yet a public procedure for deciding challenges. A maintainer decides
+  today and is named in `decided_by`; acceptance criteria, conflicts of
+  interest and a history of verdict changes beyond the git log are still to
+  be written. The checker's rules apply to the maintainer's claims and
+  decisions as to anyone's.
 - A hypothesis lab, for hypotheses that are not rows of the index, is not
   part of this phase.
 - A public page on the site comes after the review of this phase.

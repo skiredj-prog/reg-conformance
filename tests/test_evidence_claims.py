@@ -244,3 +244,33 @@ def test_the_replay_tool_writes_a_relative_record_directory_outside_the_worktree
     assert rec["result"] == "REPRODUCED", rec["why"]
     assert (tmp_path / "rel-out" / "report.json").is_file()
     assert (tmp_path / "rel-out" / "bundle" / "SHA256SUMS").is_file()
+
+
+@needs_history
+def test_the_replay_runs_its_children_in_utf8_whatever_the_pipe_encoding(tmp_path, monkeypatch):
+    """On Windows before Python 3.15 a pipe takes the ANSI code page: the harness
+    stopped at its first check mark and the replay was REFUSED (REPORT_MISSING).
+    PYTHONIOENCODING=cp1252 gives the children that pipe encoding on any platform."""
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    monkeypatch.delenv("PYTHONUTF8", raising=False)
+    rec = RC.replay(CLAIM, tmp_path / "out", sys.executable, "test", False, False)
+    assert rec["result"] == "REPRODUCED", rec["why"]
+    assert rec["environment"]["child_env"] == {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+
+
+@needs_history
+def test_the_replay_checks_out_the_claims_revision_as_stored_whatever_core_autocrlf_says(tmp_path, monkeypatch):
+    """The claim's revision predates .gitattributes. Under core.autocrlf=true, the
+    default of Git for Windows, its worktree was checked out with CRLF, and the
+    report bound the harness to RFC and source digests that are not the repository's.
+    GIT_CONFIG_COUNT adds the setting and keeps the rest of the git configuration."""
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.autocrlf")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "true")
+    rec = RC.replay(CLAIM, tmp_path / "out", sys.executable, "test", False, False)
+    assert rec["result"] == "REPRODUCED", rec["why"]
+    bundle = ROOT / yaml.safe_load(CLAIM.read_text(encoding="utf-8"))["evidence"]["bundle"]["path"]
+    got, want = (json.loads((d / "report.json").read_text(encoding="utf-8"))["evidence_binding"]
+                 for d in (tmp_path / "out", bundle))
+    assert got["specification_sha256"] == want["specification_sha256"]
+    assert got["harness"]["source_tree_sha256"] == want["harness"]["source_tree_sha256"]
