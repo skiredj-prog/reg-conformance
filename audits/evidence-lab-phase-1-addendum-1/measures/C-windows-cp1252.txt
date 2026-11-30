@@ -1,0 +1,8 @@
+== tools of 16f45a6, PYTHONIOENCODING=cp1252, PYTHONUTF8 unset: exit=2
+  instrument check ...... passed
+  experiment ............ FAILED (harness exit code 1)
+  replay ................ REFUSED: the replay is not a completed experiment: REPORT_MISSING
+== tools of d1e83cf, PYTHONIOENCODING=cp1252, PYTHONUTF8 unset: exit=0
+  instrument check ...... passed
+  experiment ............ COMPLETED (harness exit code 2)
+  replay ................ REPRODUCED: 3 of 3 stated results observed again

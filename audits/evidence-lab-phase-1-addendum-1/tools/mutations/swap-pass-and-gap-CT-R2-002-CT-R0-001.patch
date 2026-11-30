@@ -1,0 +1,15 @@
+diff --git a/runner.py b/runner.py
+index 1c61c64..ca80405 100644
+--- a/runner.py
++++ b/runner.py
+@@ -302,6 +302,10 @@ class BaseAdapter(ABC):
+     def run_vector(self, vid: str) -> ConformanceResult: ...
+ 
+     def _r(self, vid, status, details="", gap_note=""):
++        if vid == "CT-R2-002" and status == ReportingState.PASS:  # simulated swap
++            status, gap_note = ReportingState.IMPLEMENTATION_GAP, "simulated swap"
++        elif vid == "CT-R0-001" and status == ReportingState.IMPLEMENTATION_GAP:  # simulated swap
++            status, details, gap_note = ReportingState.PASS, "simulated swap", ""
+         return ConformanceResult(vid, status, self.interface_mode,
+                                  int(self.evidence_level), details, gap_note)
+     def _pass(self, v, d=""): return self._r(v, ReportingState.PASS, d)

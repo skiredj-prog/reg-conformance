@@ -1,0 +1,4 @@
+== tools of 16f45a6, core.autocrlf=true: exit=0;   replay ................ REPRODUCED: 3 of 3 stated results observed again
+   report binds rfc-3.md 56f1ee184174 and the harness source b4c1f9ce6f9c ; the committed bundle binds 959035a287c4 a7a3354b633b
+== tools of d1e83cf, core.autocrlf=true: exit=0;   replay ................ REPRODUCED: 3 of 3 stated results observed again
+   report binds rfc-3.md 959035a287c4 and the harness source a7a3354b633b ; the committed bundle binds 959035a287c4 a7a3354b633b

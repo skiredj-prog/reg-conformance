@@ -1,0 +1,15 @@
+diff --git a/runner.py b/runner.py
+index 1c61c64..652e63c 100644
+--- a/runner.py
++++ b/runner.py
+@@ -708,7 +708,9 @@ class NativeKernelAdapter(BaseAdapter):
+         self._manifest = HashChainManifest()
+         self._priv, self._pub = generate_keypair()
+         self._sign    = sign_receipt
+-        self._verify  = verify_receipt_signature
++        def _broken_verify(pub, receipt):  # simulated regression: receipts no longer verify
++            raise ValueError("SIGNATURE_INVALID")
++        self._verify  = _broken_verify
+         self._grants:   dict[str, dict] = {}
+         self._consumed: set[str]        = set()
+         self._revoked:  set[str]        = set()

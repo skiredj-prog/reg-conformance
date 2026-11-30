@@ -1,0 +1,13 @@
+diff --git a/runner.py b/runner.py
+index 1c61c64..7c258bf 100644
+--- a/runner.py
++++ b/runner.py
+@@ -768,7 +768,7 @@ class NativeKernelAdapter(BaseAdapter):
+         if g["final_disposition"] in ("HARD_VETO","HOLD"): raise ValueError("INVALID_DISPOSITION")
+         if g["principal_id"] in self._revoked:
+             self._veto_commit(g, "STANDING_REVOKED")
+-        if g.get("_committed"):  raise ValueError("ALREADY_COMMITTED")
++        pass  # mutation: a consumed grant is committed again
+         if time.time() > g["valid_until"]: raise ValueError("EVALUATION_EXPIRED")
+         if self._epoch != g["policy_epoch"]:
+             self._veto_commit(g, "STATE_DRIFT")
