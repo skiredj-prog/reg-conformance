@@ -235,6 +235,16 @@ green.
   identify one replayer's bundle. The tool writes only the record; a
   maintainer adds it to the claim. Since `run.log` holds the record's
   absolute path on the replayer's machine, read it before sharing the bundle.
+- The harness source digest (`harness.source_tree_sha256`, in `report.json`
+  and `verdict.json`) also depends on the platform, even when every file has
+  the same bytes: the runner hashes the files of its worktree in the order
+  `sorted()` gives their paths, and on Windows, Python's `pathlib` orders
+  paths without regard to case. For EBC-0001, a replay on a Windows 11 laptop
+  bound `c311b1fa…`, where the committed bundle, made under Linux, binds
+  `a7a3354b…`. Neither `tools/replay_claim.py` nor `tools/check_claims.py`
+  compares that digest: the replay checks the revision and its git tree, the
+  checker the revision its bundle's report names, and these are the same on
+  every platform.
 
 ### Report or contest
 
