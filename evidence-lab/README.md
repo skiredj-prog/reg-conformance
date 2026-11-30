@@ -169,8 +169,8 @@ harness in UTF-8 mode: Git for Windows converts line endings by default,
 which breaks every digest check, and a Windows pipe takes the ANSI code page,
 which stopped the harness at its first check mark. A clone made with
 `core.autocrlf=true` before `.gitattributes` existed keeps the files Git
-converted then, even after `git pull` or `git checkout` of a later revision:
-the digest checks still fail and `git status` lists those files as modified.
+converted then, even after `git pull` or `git checkout` of a later revision,
+and `git status` can still show a clean tree while the digest checks fail.
 Clone again, or check every file out again with `git rm -r -q --cached .`
 then `git reset -q --hard` (this discards uncommitted changes).
 
