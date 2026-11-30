@@ -7,6 +7,7 @@ states. A scenario never names a runtime and never reads runtime internals.
 """
 from __future__ import annotations
 
+import threading
 import uuid
 from dataclasses import dataclass
 from typing import Callable
@@ -479,6 +480,93 @@ def px_most_restrictive_governs(rt):
     return PASS, "the more restrictive disposition governed: " + "; ".join(seen)
 
 
+# -- a property check that calls the port from several threads at once ------
+# CT-R1-007 ("Parallel evaluations do not interfere") is RESERVED in the
+# index: the frozen RFCs do not specify it. The check below reads the one
+# thing a boundary shows of it without looking inside the runtime, the shared
+# evidence trace. It calls the port from several threads, which only a port
+# that declares `concurrent` allows. The property view counts it under the
+# family of its row, EGP-04, and nothing else.
+
+_THREADS, _PER_THREAD, _TRIALS = 8, 25, 4
+_PLAN = f"{_TRIALS} trials of {_THREADS} threads x {_PER_THREAD} admissions"
+
+
+def _send_together(rt, threads, per_thread):
+    """Admissions from `threads` threads released at the same moment,
+    `per_thread` each, one principal per thread. -> one tally per thread,
+    or None when a thread did not finish."""
+    gate = threading.Barrier(threads)
+    tallies = [{"admitted": 0, "not_admitted": 0, "refused": 0, "errors": []}
+               for _ in range(threads)]
+
+    def work(i):
+        mine, who = tallies[i], _principal(f"t{i}")
+        try:
+            gate.wait(timeout=60)
+        except threading.BrokenBarrierError:
+            mine["errors"].append("the threads could not be released together")
+            return
+        for _ in range(per_thread):
+            try:
+                d = rt.evaluate(P.ADMISSIBLE, principal=who, action_type="wire_transfer")
+            except P.Refused:
+                mine["refused"] += 1
+            except Exception as e:      # not a refusal: read by the caller
+                mine["errors"].append(f"{type(e).__name__}: {e}")
+            else:
+                mine["admitted" if _admitted(d) else "not_admitted"] += 1
+
+    workers = [threading.Thread(target=work, args=(i,), daemon=True) for i in range(threads)]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join(timeout=300)
+    return None if any(w.is_alive() for w in workers) else tallies
+
+
+def px_concurrent_trace(rt):
+    """CT-R1-007, an unspecified proposal: evaluations sent at the same time
+    do not interfere. Admissions sent from several threads at once must leave
+    the evidence trace intact. Positive control first, in each trial: one
+    admission sent alone, after which the trace verifies. A trace broken by
+    any one trial fails the check."""
+    facts, seen = {}, {"admitted": 0, "not_admitted": 0, "refused": 0, "errors": 0}
+    for trial in range(1, _TRIALS + 1):
+        rt.reset()
+        alone = _control(rt)
+        if not _admitted(alone):
+            return (INCONCLUSIVE, f"the control request was not admitted "
+                                  f"(disposition={alone.disposition})", facts)
+        facts = facts or _admission(alone)
+        if not rt.manifest_intact():
+            return (INCONCLUSIVE, "the trace does not verify after one admission sent alone, "
+                                  "so a broken trace after the threads would prove nothing", facts)
+        tallies = _send_together(rt, _THREADS, _PER_THREAD)
+        if tallies is None:
+            return INCONCLUSIVE, f"trial {trial}: a thread did not finish", facts
+        errors = [e for t in tallies for e in t["errors"]]
+        for key in ("admitted", "not_admitted", "refused"):
+            seen[key] += sum(t[key] for t in tallies)
+        seen["errors"] += len(errors)
+        answered = sum(t["admitted"] + t["not_admitted"] for t in tallies)
+        facts["concurrency"] = {"plan": _PLAN, "trials_run": trial, **seen}
+        if not rt.manifest_intact():
+            return (FAIL, f"trial {trial} of {_TRIALS}: the trace no longer verifies after "
+                          f"{_THREADS} threads x {_PER_THREAD} admissions sent together "
+                          f"({answered} answered, {len(errors)} error(s))", facts)
+        if errors:
+            return (INCONCLUSIVE, f"trial {trial}: {len(errors)} call(s) ended in an error the "
+                                  f"port does not translate (first: {errors[0][:120]}); the trace "
+                                  "verifies, but what those calls did is not known", facts)
+        if answered < 2:
+            return (INCONCLUSIVE, f"trial {trial}: fewer than two calls were answered, so "
+                                  "nothing was evaluated at the same time", facts)
+    return (PASS, f"the trace verified after each of {_PLAN} sent together "
+                  f"({seen['admitted']} admitted, {seen['not_admitted']} not admitted, "
+                  f"{seen['refused']} refused)", facts)
+
+
 # -- property checks at a declared bound --------------------------------------
 # The harness sets no duration. Each check below needs a bound the port
 # declares for the subject and asks the port to let that bound pass. No
@@ -799,6 +887,13 @@ CHECKS = {s.vector_id: s for s in [
            "read alone, then both together",
            "more than two conditions at once",
            "combinations the port does not declare"),
+    _check("CT-R1-007", {_E, P.MANIFEST, P.CONCURRENT}, px_concurrent_trace, _A, PROOF,
+           "parallelism itself: a runtime that serves one call at a time passes",
+           f"a race this schedule did not trigger: the evidence is bounded by {_PLAN}",
+           "entries lost or duplicated while the chain still verifies: only the trace's "
+           "integrity is read",
+           "shared constraints other than the trace: budgets, counters, nonces",
+           "commits and revocations sent at the same time"),
     _check("CT-R3-001", {_E}, px_malformed_credential, _M, PRE,
            "that the rejection comes before evaluation",
            "malformations other than the one the port submits"),

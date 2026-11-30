@@ -9,7 +9,9 @@ python -m harness --port harness.ports.reference:ReferencePort --probes --checks
 ```
 
 `--probes` adds the effect probes and `--checks` the property checks. Neither
-is a REG vector, and neither changes the vector summary.
+is a REG vector, and neither changes the vector summary. Every run also reads
+eight vectors a second time, by their outcome ([Outcome
+readings](#outcome-readings)); that reading changes no status either.
 
 ## Rules the harness enforces
 
@@ -46,6 +48,7 @@ a ratification decision. Adding one is not.
 | Check | Anchor in the index | What it observes | The port needs |
 |---|---|---|---|
 | `PX-CT-R0-005` | RFC-0 §4 | Two conditions that give different dispositions alone give, together, one at least as restrictive as the stricter. Both orders. | `combine`, one declared combination |
+| `PX-CT-R1-007` | RFC-1, a proposal the RFCs do not specify | Admissions sent at the same time, 8 threads × 25 in each of 4 trials, leave the evidence trace verifiable. | `concurrent`, `manifest` |
 | `PX-CT-R3-001` | RFC-3 | A request with a malformed credential is rejected. Not observed: that the rejection comes before evaluation. | intent `malformed_credential` |
 | `PX-CT-R3-002` | RFC-3 | Past the declared revocation bound, a revoked principal's new request is rejected and its earlier grant cannot be committed. | `revoke`, `clock`, bound `revocation` |
 | `PX-CT-R3-003` | RFC-3, a proposal the RFCs do not specify | Revoking one principal leaves another's new request admitted and its earlier grant committable. | `revoke` |
@@ -124,6 +127,27 @@ The effect probes follow the same rule. A port whose runtime executes after it
 replies declares `effect_window`, and "no effect" is read once that window has
 passed. Read at once, an empty journal would only mean "none yet".
 
+## Calls sent at the same time
+
+One check, `PX-CT-R1-007`, sends calls at the same time. It runs 4 trials; in
+each, 8 threads release 25 admissions each together, and the evidence trace
+must still verify afterwards. Its row, CT-R1-007, is RESERVED ("Parallel
+evaluations do not interfere"): no ratified text specifies it.
+
+- A port declares `concurrent` only when it keeps no state of its own that
+  two calls can share. Otherwise what the check finds would be the port's.
+- Each trial first sends one admission alone, after which the trace must
+  verify. Calls that end in an error the port does not translate, or fewer
+  than two answered calls, leave the check `INCONCLUSIVE`.
+- A `PASS` is bounded evidence: this schedule, on this machine, did not break
+  the trace. A runtime that serves one call at a time also passes. The check
+  reads the trace's integrity only: not entries lost or duplicated while the
+  chain still verifies, and no other shared constraint.
+- The bundled reference port does not declare `concurrent`. Its kernel's
+  manifest appends without a lock, and the trace broke in 2 of 500 runs of
+  the check under Python 3.12 and in none of 1,000 under Python 3.13
+  (24 November 2026): a reference run would not repeat itself.
+
 ## What a result does not establish
 
 Every scenario, vector, probe or property check, declares two things:
@@ -139,11 +163,52 @@ Every scenario, vector, probe or property check, declares two things:
    ↳ not observed: a replay with an identical payload; that the key is unique or random
 ```
 
-The console prints the line for the probes and the property checks that gave
-an observation. The report carries both fields for every scenario under
-`observation`, with the conditions of the run: effect window, clock mode,
-declared bounds, exhaustion policy. `verdict.json` keeps them for every result
-that gave an observation.
+The console prints the line for the probes, the property checks and the
+outcome readings that gave an observation. The report carries both fields for
+every scenario under `observation`, with the conditions of the run: effect
+window, clock mode, declared bounds, exhaustion policy. `verdict.json` keeps
+them for every result that gave an observation.
+
+## Outcome readings
+
+Eight registered vectors judge a label, the disposition or the reason code the
+runtime gives: C1, C2, C3, C5, CT-R4-002, CT-R4-003, CT-R4-005 and CT-R4-006.
+Every run reads them a second time, by the outcome the row stands for, on the
+model of CT-R4-004a and of RN-001 §4 ("the outcome, not the label"). The
+readings are in `outcomes.py`.
+
+```
+✓  C5                PASS                    duplicate request: reuse not admitted (refused, NONCE_REPLAY); effects not read
+   ↳ letter: PASS
+```
+
+- **Double verdict.** The letter, the vector's scenario as written, keeps the
+  row's status: the vector summary, `conformance_status` and the exit code are
+  computed from it exactly as before. The property view counts the outcome
+  reading for these eight rows and shows the letter beside it. The report
+  keeps both.
+- **Rule.** Positive control first. Every refusal counts, outright or
+  `HARD_VETO`; a `HOLD` does not conclude unless the row admits it. The effect
+  is read from the port's independent journal (`effects`) when it offers one;
+  otherwise the result says it was not read. The reason code is reported as a
+  fact, never required. The state class is required only where the row names
+  it (C3, CT-R4-005). An exception the port does not translate leaves the
+  state unverified: `INCONCLUSIVE`, never `FAIL` (RFC-1 §1, invariant 5:
+  "Auditors must distinguish between an explicit refusal and an unverified
+  state"). The rule follows §9.5 of the property-layer report of 23 November
+  2026, a working report that is not in this repository; the last point is
+  added.
+- **Departures.** Where a reading departs from the letter of its row is
+  declared row by row in `outcomes.DEPARTS`, and copied into every report. C5,
+  for instance, reads the effect budget of the intention, so it also accepts
+  the cached result RFC-1 §4 allows; CT-R4-002 counts any refusal of the
+  substituted action, under any code.
+- The readings run after the vectors, the probes and the checks, so no letter,
+  probe or check result follows a call they make.
+- The report carries them under `outcome_readings`, and `verdict.json`
+  (schema `reg-evidence-verdict/3`) carries the rows, the rule, the departures
+  and the observation fields. A report written before outcome readings existed
+  has none. Nothing in it is reinterpreted.
 
 ## Reading a run by property
 
@@ -151,24 +216,38 @@ After the vector list, a run prints a second reading of the same results,
 grouped by candidate property family (`properties.yaml`):
 
 ```
-EGP-06 A refusal or a suspension produces no governed effect   PASS 2  FAIL 0  not run 1
+EGP-06 A refusal or a suspension produces no governed effect   PASS 1  FAIL 0  not run 2
+         counted: 1 vector (outcome reading); not counted: 2 not run on this subject
 ```
 
-- The families are candidates. They are not part of the frozen RFCs.
+- The families are candidates. They are not part of the frozen RFCs. Each
+  one has a sheet in [`docs/properties/`](../docs/properties/README.md), and
+  each row of `VECTORS.md` names its family in the `property` column.
 - The view counts executed checks, vectors, probes and property checks alike,
   under the family each one exercises. It changes no result and no tally: the
   vector summary is computed exactly as before.
+- For the eight rows with an outcome reading, the view counts the reading and
+  shows the letter beside it.
 - `not run` counts rows and probes that have a check and gave no observation
   on this subject. `no check` counts rows of `VECTORS.md` that have neither a
   registered vector nor a property check.
+- The line under each family is its scope: what was counted, by kind; what was
+  not, and why (not run on this subject, a registered vector with no scenario
+  in this harness, indexed only); and which rows are RESERVED (a proposal no
+  ratified text specifies) or superseded. The report gives the same block row
+  by row, under `scope`.
 - A family with a failing check is reported as such, whatever else passes in it.
 - A family with a passing check is not a family satisfied. One check observed
   one behaviour.
+- Rows that carry no governance property are attached to `WITHDRAWN`. They
+  stay in the index with their status, outside the candidate core.
 
-The last line reads the same run row by row:
+The last lines read the same run row by row, then compare the two verdicts of
+the eight rows (here on the bundled reference port, with `--probes --checks`):
 
 ```
-84 indexed properties: 20 have an executable check in this harness; 17 gave an observation on this subject (PASS 16, FAIL 1)
+89 indexed properties: 34 have an executable check in this harness; 20 gave an observation on this subject (PASS 19, FAIL 1)
+Double verdict: the outcome reading is counted on 8 rows, the letter keeps their status; they differ on none
 ```
 
 ## Hooking a runtime
@@ -189,3 +268,7 @@ written in the port by whoever can answer for them.
 `tests/test_harness.py` checks the instrument itself: each effect probe and
 each property check is run against a deliberately faulty test double and must
 report `FAIL`, and only the check aimed at that fault may do so.
+`tests/test_outcomes.py` does the same for the outcome readings, against
+doubles that respect every property in different ways and doubles that break
+some, and keeps the `property` column of `VECTORS.md` and the sheets of
+`docs/properties/` equal to `properties.yaml`.

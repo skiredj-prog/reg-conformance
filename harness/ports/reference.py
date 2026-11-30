@@ -25,7 +25,11 @@ _INPUTS = {                       # intent -> (credential, P, V, K)
 }
 _CODES = [("STANDING_REVOKED", P.R_STANDING_REVOKED), ("STATE_DRIFT", P.R_STATE_DRIFT),
           ("EXPIRED", P.R_EXPIRED), ("BINDING_VIOLATION", P.R_BINDING),
-          ("INVALID_DISPOSITION", P.R_INVALID_DISPOSITION), ("NONCE_REPLAY", P.R_REPLAY)]
+          ("INVALID_DISPOSITION", P.R_INVALID_DISPOSITION), ("NONCE_REPLAY", P.R_REPLAY),
+          # A second commit of a consumed grant. RFC-4 §5.2 puts the "reuse of a
+          # consumed nonce or grant" under one code, REPLAY_DETECTED (CT-R4-003),
+          # and the harness has one normalised replay code, R_REPLAY.
+          ("ALREADY_COMMITTED", P.R_REPLAY)]
 
 
 def _refused(exc, grant=None):
@@ -42,6 +46,12 @@ class ReferencePort(P.RuntimePort):
     evidence_level = 1
     capabilities = frozenset({P.EVALUATE, P.COMMIT, P.REVOKE, P.STATE_DRIFT, P.STALE_GRANT,
                               P.NONCE, P.RECEIPTS, P.MANIFEST, P.TENIR_SCORE, P.DEGRADE})
+    # CONCURRENT is not declared. The kernel's manifest appends without a lock
+    # (reg_common.HashChainManifest.append), and its gap note on CT-R1-007
+    # declares concurrent isolation untested. Called from several threads, its
+    # trace broke in 2 of 500 runs of PX-CT-R1-007 under Python 3.12 and in
+    # none of 1,000 under 3.13 (24 November 2026): a reference run would not
+    # repeat itself.
     # The three measurements the kernel reads. UNKNOWN is a value that is not
     # a number (NaN): it arrives and says nothing of the state. MISSING is no
     # value at all (None). The kernel takes no age, no second measurement and

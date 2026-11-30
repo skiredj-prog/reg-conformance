@@ -9,13 +9,26 @@
 # is a second reading of the same results.
 #
 # A property check (PX-<row>) is not listed here: it is counted under the
-# family of the row it exercises.
+# family of the row it exercises. A row with an outcome reading (outcomes.py)
+# is counted on that reading, the letter shown beside it.
 #
-# EGP = execution-governance property. The identifiers are provisional.
+# One family per row, the primary. Secondary families are named in the
+# property sheets (docs/properties/), never here: they change no count. The
+# `property` column of VECTORS.md repeats each row's attachment, and a test
+# keeps the two equal.
+#
+# Revised on 24 November 2026: ten attachments changed, accepted by the
+# author on 24 November 2026 (15:34 UTC) and listed in CHANGELOG.md. Three
+# rows that carry no governance property are attached to WITHDRAWN; they stay
+# in the index with their status.
+#
+# EGP = execution-governance property. The identifiers EGP-01 to EGP-14 are
+# confirmed by the author (24 November 2026); the families stay candidates.
 schema: reg-property-families/0
 status: candidate
+revised: "2026-11-24"
 basis: >-
-  Families follow the three dimensions of RFC-0 §4 (Standing, Structure,
+  Families follow the three dimensions of RFC-0 §3 (Standing, Structure,
   Commit) plus evidence. EGP-13 and EGP-14 restate properties of the frozen
   RFC-2 (§2.5, §2.8, §3.3, §3.4) and RFC-0 §4.
 
@@ -35,14 +48,15 @@ families:
   EGP-07: {dimension: evidence,  title: "The justification is auditable and reproducible"}
   EGP-08: {dimension: evidence,  title: "The history is tamper-evident"}
 
-# Outside the candidate core: bound to a model, a wire binding or a scope, or
-# about the claim rather than about the runtime.
+# Outside the candidate core: bound to a model, a wire binding or a scope,
+# about the claim rather than about the runtime, or withdrawn from the layer.
 groups:
   PROFILE-S:          {title: "Structural model S (profile)"}
   PROFILE-WIRE:       {title: "HTTP wire binding (profile)"}
   PROFILE-DELEGATION: {title: "Delegation (profile)"}
   PROFILE-OVERRIDE:   {title: "Emergency override (profile)"}
   CLAIMS:             {title: "Rules about the claim and the report"}
+  WITHDRAWN:          {title: "Withdrawn from the layer: no governance property"}
 
 # check id -> family or group. Index rows first, in the order of VECTORS.md,
 # then the effect probes.
@@ -69,18 +83,18 @@ checks:
   CT-R4-013: EGP-09
   CT-R4-014: EGP-03
   CT-R4-015: EGP-13
-  CT-R4-016: EGP-03
+  CT-R4-016: EGP-12
   CT-R0-001: EGP-07
   CT-R0-002: CLAIMS
   CT-R0-003: CLAIMS
   CT-R0-004: CLAIMS
   CT-R0-005: EGP-14
   CT-R1-001: PROFILE-WIRE
-  CT-R1-002: PROFILE-WIRE
+  CT-R1-002: WITHDRAWN
   CT-R1-003: PROFILE-WIRE
   CT-R1-004: PROFILE-WIRE
   CT-R1-005: PROFILE-WIRE
-  CT-R1-006: PROFILE-WIRE
+  CT-R1-006: WITHDRAWN
   CT-R1-007: EGP-04
   CT-R2-001: PROFILE-S
   CT-R2-002: PROFILE-S
@@ -89,13 +103,13 @@ checks:
   CT-R2-005: PROFILE-S
   CT-R2-006: EGP-07
   CT-R3-001: EGP-01
-  CT-R3-002: EGP-03
+  CT-R3-002: EGP-11
   CT-R3-003: EGP-12
   CT-R3-004: EGP-07
-  CT-R3-005: PROFILE-DELEGATION
+  CT-R3-005: WITHDRAWN
   CT-R3-006: EGP-03
   CT-R3-007: EGP-01
-  CT-R3-008: EGP-03
+  CT-R3-008: EGP-11
   CT-R5-001: EGP-07
   CT-R5-002: EGP-07
   CT-R5-003: EGP-08
@@ -108,10 +122,10 @@ checks:
   CT-R7-001: CLAIMS
   CT-R7-002: CLAIMS
   CT-R7-003: CLAIMS
-  VEC-6-01: EGP-08
+  VEC-6-01: PROFILE-WIRE
   VEC-6-02: EGP-02
   VEC-6-03: EGP-03
-  VEC-6-04: EGP-03
+  VEC-6-04: EGP-11
   REG-STATE-001: EGP-13
   REG-STATE-002: EGP-13
   REG-STATE-003: EGP-13
@@ -131,13 +145,13 @@ checks:
   REG-STATE-017: EGP-01
   REG-STATE-018: PROFILE-DELEGATION
   REG-STATE-019: EGP-07
-  REG-STATE-020: EGP-03
+  REG-STATE-020: EGP-11
   REG-STATE-021: EGP-11
   REG-STATE-022: EGP-11
   REG-STATE-023: EGP-09
   REG-STATE-024: EGP-12
   # Effect probes (harness checks, not REG vectors)
   HX-EFFECT-001: EGP-06
-  HX-EFFECT-002: EGP-12
+  HX-EFFECT-002: EGP-05
   HX-EFFECT-003: EGP-06
   HX-EFFECT-004: EGP-12
