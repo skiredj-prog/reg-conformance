@@ -7,7 +7,7 @@ evidence bundle. Read [`CLAIMS.md`](CLAIMS.md) before quoting any of it. No
 line here is a certification.
 
 REG vectors, effect probes and property checks are counted apart. The suite
-has 61 REG vectors, 4 effect probes and 17 property checks. Each line says
+has 61 REG vectors, 4 effect probes and 18 property checks (17 at `v0.7.1`). Each line says
 which of the three sets the run executed and gives the reading by candidate
 property family described in `CLAIMS.md`, computed from those sets only. The
 workflow at `v0.7.0` runs the vectors and the probes, not the property checks:
@@ -124,12 +124,12 @@ cd reg-conformance
 python3 -m venv ../venv && . ../venv/bin/activate     # Python 3.10 or later
 python -m pip install -r requirements.txt pytest
 python -m harness --port harness.ports.reference:ReferencePort --probes --checks
-python -m pytest tests/test_harness.py
+python -m pytest tests/test_harness.py tests/test_outcomes.py
 ```
 
 The harness command should print `PASS: 15  NOT_APPLICABLE: 1  ADAPTER_REQUIRED: 1  IMPLEMENTATION_GAP: 44`
 for the vectors, and writes its report to `results/port-run.json`. Unlike the published run, it also runs the property checks.
-Of the seventeen property checks, five run on the reference
+Of the eighteen property checks, five run on the reference
 kernel: four pass and one fails. `PX-CT-R3-001`: the kernel admits a token
 of three spaces, which the port submits as a malformed credential, an
 auxiliary hypothesis that RFC-3 does not state (claim EBC-0001, S2); the
@@ -137,13 +137,16 @@ kernel's own register declares row CT-R3-001 an implementation gap. `PX-REG-STAT
 v0.7.0: a measurement that is not a finite number (None, NaN, inf) is held as
 insufficient evidence, never admitted. The five checks that depend on a
 declared bound do not run: the kernel declares none. The reading by candidate
-property family follows. `python -m pytest tests/test_harness.py` checks the instrument: each
-effect probe and each property check is run against a deliberately faulty
-test double and must report `FAIL`. It also asserts the reference kernel's
-current results (`test_reference_kernel_on_the_property_checks`), so a change
-to them fails it. The workflow leaves that test out of its instrument check and
-runs it in its conformance gate, so that a changed result is published before
-it is judged.
+property family follows. `python -m pytest tests/test_harness.py tests/test_outcomes.py`
+checks the instrument: each effect probe and each property check is run
+against a deliberately faulty test double and must report `FAIL`, and each
+outcome reading against doubles that respect or break the property. It also
+asserts the reference kernel's current results
+(`test_reference_kernel_on_the_property_checks`, and two tests of
+`tests/test_outcomes.py` on its outcome readings), so a change to them fails
+it. The workflow leaves those three tests, the ones its `BASELINE` names, out
+of its instrument check and runs them in its conformance gate, so that a
+changed result is published before it is judged.
 
 To replay claim EBC-0001, which rests on the harness command at `v0.7.1`, at
 the revision it names and with the instrument check of that revision:

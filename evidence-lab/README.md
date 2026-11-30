@@ -57,12 +57,13 @@ that ran failed.
 The workflow `REG Conformance - Run` runs `--probes --checks`, builds the
 bundle whatever the run gives, uploads it before any gate decides, and records
 both verdicts in `experiment.json` (a `fail_on` other than `experiment`,
-`vectors` or `all`, which a `workflow_call` can pass, builds none). Its instrument check
-covers the harness, the port's mapping and the classifier, on test doubles. It
-asserts neither the reference kernel's own results nor the wiring of the
-gates, so that a change in them is published as a result instead of stopping
-the run. Then two gates take two decisions on that one bundle, because
-publishing a result and admitting a change are not the same decision:
+`vectors` or `all`, which a `workflow_call` can pass, builds none). Its
+instrument check covers the harness, the port's mapping, the outcome readings
+and the classifier, on test doubles. It asserts neither the reference
+kernel's own results nor the wiring of the gates, so that a change in them is
+published as a result instead of stopping the run. Then two gates take two
+decisions on that one bundle, because publishing a result and admitting a
+change are not the same decision:
 
 - **The research gate** (last step of the job `run`). A FAIL observed by a
   test is a result of the experiment, not a failure of it: by default it
@@ -75,11 +76,18 @@ publishing a result and admitting a change are not the same decision:
   experiment is not `COMPLETED` or left no bundle, on a REG vector FAIL or
   INCONCLUSIVE (the rule of the workflow before phase 1, kept for
   regressions and integrations), when the reference kernel's known results
-  change (`test_reference_kernel_on_the_property_checks` in
-  `tests/test_harness.py`: the property checks by id, and how many rows of
-  the index are observed passing and failing), and when the wiring of the two gates changes
-  (`tests/test_ci_gates.py`). It runs on every pull request, so that it can
-  be made a required check.
+  change, and when `tests/test_ci_gates.py` finds the wiring of the two gates
+  changed (the triggers, the instrument check, and the commands, conditions
+  and environment of the steps that decide). The known results are the tests
+  that the workflow's `BASELINE` names:
+  `test_reference_kernel_on_the_property_checks` in `tests/test_harness.py`
+  (the property checks by id, and how many rows of the index are observed
+  passing and failing), and two tests of `tests/test_outcomes.py` (the eight
+  outcome readings pass, and the report and `verdict.json` record them). The
+  wiring test guards against a mistake, not against a change that rewrites
+  the workflow and the test together, nor against a pytest that its
+  environment turns off (`PYTEST_ADDOPTS`). The gate runs on every pull
+  request, so that it can be made a required check.
 
 Neither gate changes what the bundle says. A green conformance gate is not a
 conformance level: on the reference kernel, the run's conformance status is
@@ -87,21 +95,34 @@ conformance level: on the reference kernel, the run's conformance status is
 
 - It blocks a merge only once the repository owner makes
   `conformance gate (reference)` a required check of `main`, with branches
-  kept up to date before merging. No change to the files can make that
-  setting.
+  kept up to date before merging (a merge queue would also need
+  `merge_group:` among the triggers, or the required check never reports on
+  the queued merge; there the gate would judge the merge with `main`). No
+  change to the files can make that setting.
 - It judges a pull request by its head commit, not by its merge with `main`,
   and with that commit's own vectors, kernel and tools: a pull request that
   changes a vector's expected result or the gate itself is judged by its own
   version. The workflow does not run by itself on `main` after a merge; *Run
   workflow* runs it there.
-- It compares no vector by id with an earlier run: two vectors that swap a
-  PASS and a gap keep the tally. COH-V11, in the workflow `coherence`,
-  compares each vector's result with the one `vectors/*.yaml` publishes.
+- Apart from the eight rows with an outcome reading (C1, C2, C3, C5,
+  CT-R4-002, CT-R4-003, CT-R4-005, CT-R4-006), whose letter and reading it
+  expects to pass, it checks no vector by id, and its tally counts only the
+  rows of the index observed passing and failing: a vector that moves
+  between `IMPLEMENTATION_GAP`, `ADAPTER_REQUIRED` and `NOT_APPLICABLE` keeps
+  it, and so do two other vectors that swap a PASS and a gap. COH-V11, in the
+  workflow `coherence`, compares each vector's result with the one
+  `vectors/*.yaml` publishes; it protects a merge only if that workflow's job
+  `check` is a required check too.
+- It judges no effect probe, and neither the evidence level and label nor the
+  conformance status the bundle states.
 - It reads the newest bundle of its name in the workflow run: when a re-run
   of the job `run` leaves none, it judges an earlier attempt's, of the same
   commit.
 - For a `workflow_call`, the calling job is red when either job is: on a REG
-  vector FAIL or INCONCLUSIVE whatever `fail_on` says, as before phase 1.
+  vector FAIL or INCONCLUSIVE whatever `fail_on` says, as before phase 1. The
+  call runs the definition of its `uses:` reference on the code at
+  `harness_ref`: both should name the same commit, since the wiring test reads
+  the workflow file of the code it runs on.
 
 ## The register
 

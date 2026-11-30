@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import evidence_status as ES  # noqa: E402
 import make_evidence_bundle as B  # noqa: E402
 from harness.__main__ import main as harness_main  # noqa: E402
+from harness.outcomes import DEPARTS, ROWS  # noqa: E402
 
 ALL = ("vectors", "probes", "checks")
 
@@ -226,3 +227,25 @@ def test_bundle_of_a_completed_run_records_both_verdicts(run, tmp_path):
     assert exp["ci"] == {"fail_on": "experiment", "rule": ES.FAIL_ON["experiment"],
                          "job_fails": False, "why": exp["ci"]["why"]}
     assert (tmp_path / "b" / "verdict.json").is_file()
+
+
+def test_the_outcome_readings_reach_verdict_json_whatever_they_give(run):
+    """The record of the outcome readings, from the report to verdict.json /3, on
+    the real run. Which reading passes is the reference kernel's result: the
+    conformance gate checks it (tests/test_outcomes.py, in $BASELINE), not the
+    instrument."""
+    _, report, _ = run
+    readings = report["outcome_readings"]
+    rows = readings["rows"]
+    assert list(rows) == list(ROWS)
+    letter = {r["vector_id"]: r["status"] for r in report["results"]}
+    assert {vid: row["letter"] for vid, row in rows.items()} == {vid: letter[vid] for vid in ROWS}
+    assert readings["departures"] == DEPARTS
+    assert report["property_view"]["double_verdict"] == rows
+    verdict = B.build_verdict(report)
+    assert verdict["schema"] == "reg-evidence-verdict/3" and verdict["certifying"] is False
+    assert verdict["outcome_readings"]["rows"] == rows
+    assert verdict["outcome_readings"]["departures"] == DEPARTS
+    concluded = {vid for vid, row in rows.items() if row["outcome"] in ("PASS", "FAIL", "INCONCLUSIVE")}
+    assert set(verdict["outcome_readings"]["observation"]) == concluded
+    assert verdict["reg_vectors"]["summary"] == report["summary"]

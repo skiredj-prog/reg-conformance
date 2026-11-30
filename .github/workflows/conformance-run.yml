@@ -18,10 +18,11 @@ name: REG Conformance - Run
 #   - the experiment: did the run take place, on an instrument that passed its
 #     own check, and did it leave complete evidence? If not, the run gives no
 #     scientific result and both gates fail. The instrument check covers the
-#     harness, the port's mapping and the experiment classifier, on test
-#     doubles. It asserts neither the reference kernel's own results nor the
-#     wiring of the gates: a change in them is published as a result, and
-#     judged by the conformance gate, instead of stopping the run;
+#     harness, the port's mapping, the outcome readings and the experiment
+#     classifier, on test doubles. It asserts neither the reference kernel's
+#     own results ($BASELINE) nor the wiring of the gates: a change in them is
+#     published as a result, and judged by the conformance gate, instead of
+#     stopping the run;
 #   - the scientific result: what the REG vectors, the effect probes and the
 #     property checks observed. A FAIL there is a result of the experiment,
 #     not a failure of it. The bundle is published with it, and experiment.json,
@@ -38,19 +39,38 @@ name: REG Conformance - Run
 #     COMPLETED or left no bundle, on a REG vector FAIL or INCONCLUSIVE in the
 #     bundle (the rule of this workflow before phase 1), when the reference
 #     kernel's known results change ($BASELINE: the property checks by id,
-#     and the index tally), and when the wiring of the two gates changes
-#     (tests/test_ci_gates.py).
-#     What it does not do: it compares no vector by id with an earlier run
-#     (two vectors that swap a PASS and a gap keep the tally; COH-V11 compares
-#     each vector with the result vectors/*.yaml publishes); it judges a
-#     commit with that commit's own vectors, kernel and tools, and a pull
-#     request by its head commit, not by its merge with the base; it reads the
-#     newest bundle of its name in the workflow run (when a re-run of the run
-#     job leaves none, an earlier attempt's, of the same commit); and it
-#     protects a merge only once the repository owner makes it a required
-#     check of main, with branches kept up to date before merging. For a
-#     workflow_call, the calling job is red when either job is: on a REG
-#     vector FAIL or INCONCLUSIVE whatever `fail_on` says, as before phase 1.
+#     the index tally, and the outcome readings of the eight rows that have
+#     one, with their record in the report and in verdict.json), and when
+#     tests/test_ci_gates.py finds the wiring of the two gates changed (the
+#     triggers, the instrument check, and the commands, conditions and
+#     environment of the steps that decide). That test guards against a
+#     mistake, not against a change that rewrites the workflow and the test
+#     together, nor against a pytest that its environment turns off
+#     (PYTEST_ADDOPTS).
+#     What it does not do: apart from the eight rows with an outcome reading
+#     (C1, C2, C3, C5, CT-R4-002, CT-R4-003, CT-R4-005, CT-R4-006), whose
+#     letter and reading it expects to pass, it checks no vector by id, and
+#     its tally counts only the index rows observed PASS and FAIL, so a vector
+#     that moves between IMPLEMENTATION_GAP, ADAPTER_REQUIRED and
+#     NOT_APPLICABLE keeps it, and so do two other vectors that swap a PASS
+#     and a gap (COH-V11, in the workflow `coherence`, compares each vector
+#     with the result vectors/*.yaml publishes, and protects a merge only if
+#     that workflow's job `check` is a required check too); it judges no
+#     effect probe, and neither the evidence level and label nor the
+#     conformance status the bundle states; it judges a commit with that
+#     commit's own vectors, kernel and tools, and a pull request by its head
+#     commit, not by its merge with the base; it reads the newest bundle of
+#     its name in the workflow run (when a re-run of the run job leaves none,
+#     an earlier attempt's, of the same commit); and it protects a merge only
+#     once the repository owner makes it a required check of main, with
+#     branches kept up to date before merging (a merge queue would also need
+#     `merge_group:` among the triggers, or the required check never reports
+#     on the queued merge; there github.sha is the queued merge commit, so the
+#     gate would judge the merge with main). For a workflow_call, the calling
+#     job is red when either job is: on a REG vector FAIL or INCONCLUSIVE
+#     whatever `fail_on` says, as before phase 1. The call runs the
+#     definition of its `uses:` reference on the code at `harness_ref`: both
+#     should name the same commit.
 # The bundle, when one is built, is uploaded before either decision. A
 # `fail_on` other than experiment, vectors or all, which workflow_call cannot
 # refuse, builds none. A green run is not a certification, and a green
@@ -73,7 +93,7 @@ on:
     inputs:
       target: {type: string, default: reference}
       harness_ref:
-        description: "reg-conformance commit to run"
+        description: "reg-conformance commit to run: the commit of the `uses:` reference, since the wiring check reads the workflow file at this commit, not the definition that runs"
         type: string
         required: true
       fail_on:
@@ -88,9 +108,15 @@ permissions:
   contents: read
 
 env:
-  # The reference kernel's known results: left out of the instrument check, run
-  # by the conformance gate as its baseline.
-  BASELINE: tests/test_harness.py::test_reference_kernel_on_the_property_checks
+  # The reference kernel's known results, as pytest node ids separated by
+  # spaces: left out of the instrument check, run by the conformance gate as
+  # its baseline. The property checks by id and the index tally; the outcome
+  # readings of the eight rows that have one, and their record in the report
+  # and in verdict.json.
+  BASELINE: >-
+    tests/test_harness.py::test_reference_kernel_on_the_property_checks
+    tests/test_outcomes.py::test_the_reference_port_passes_every_reading_without_reading_effects
+    tests/test_outcomes.py::test_the_bundle_verdict_carries_the_outcome_readings
 
 jobs:
   run:
@@ -124,16 +150,18 @@ jobs:
         shell: bash
         run: |
           # A failing instrument check stops the experiment, but its log is kept.
-          # The instrument is the harness, the port's mapping and the experiment
-          # classifier, checked on test doubles. The reference kernel's own known
-          # results are left out, and so is the wiring of the gates
+          # The instrument is the harness, the port's mapping, the outcome readings
+          # and the experiment classifier, checked on test doubles. The reference
+          # kernel's own known results are left out (each test of $BASELINE, as
+          # --deselect=<id>), and so is the wiring of the gates
           # (tests/test_ci_gates.py): the conformance gate checks both, so that a
           # changed result is published before any gate judges it.
           set +e
           set -uo pipefail
           mkdir -p "$RUNNER_TEMP/run"
+          read -ra known <<< "$BASELINE"
           python -m pytest tests/test_harness.py tests/test_outcomes.py tests/test_evidence_status.py -q \
-            --deselect "$BASELINE" 2>&1 | tee "$RUNNER_TEMP/run/instrument.log"
+            "${known[@]/#/--deselect=}" 2>&1 | tee "$RUNNER_TEMP/run/instrument.log"
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit 0
@@ -263,7 +291,9 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: harness-src
         shell: bash
-        run: python -m pytest "$BASELINE" -q -p no:cacheprovider
+        run: |
+          read -ra known <<< "$BASELINE"
+          python -m pytest "${known[@]}" -q -p no:cacheprovider
 
       - name: "Conformance gate: the two gates are wired as documented"
         id: wiring
@@ -288,12 +318,14 @@ jobs:
             echo "| Check | Outcome |"
             echo "|---|---|"
             echo "| No REG vector FAIL or INCONCLUSIVE in the bundle (\`fail_on: vectors\`) | ${VECTORS:-not run} |"
-            echo "| The reference kernel's known results are unchanged (\`$BASELINE\`) | ${KNOWN:-not run} |"
+            echo "| The reference kernel's known results are unchanged (the tests of \`BASELINE\`) | ${KNOWN:-not run} |"
             echo "| The two gates are wired as documented (\`tests/test_ci_gates.py\`) | ${WIRING:-not run} |"
             echo
             echo '```'
             python tools/evidence_status.py gate "$RUNNER_TEMP/evidence" --fail-on vectors 2>&1 || true
             echo '```'
+            echo
+            echo "\`BASELINE\`: ${BASELINE// /, }."
             echo
             echo "Green means: the experiment completed and left its bundle, no REG vector reported FAIL or"
             echo "INCONCLUSIVE, the reference kernel's known results are unchanged and the two gates are wired"
