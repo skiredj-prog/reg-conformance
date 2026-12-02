@@ -24,11 +24,11 @@
 # Change control: a change of meaning is a MAJOR bump; a new term or a new
 # alias is MINOR; a typo or a pending item closed is PATCH.
 
-version: "1.0.0"
+version: "1.0.1"
 status: in force         # ratified by the author on 2026-11-24 (15:40 UTC) on 711ee31, reg-conformance#88
-ratified: "2026-11-24"   # two items stay pending, declared below: GL-INV-I8 (port label) and GL-INV-BUD (rename in tenir_governance, 5.8.0)
+ratified: "2026-11-24"   # one item stays pending, declared below: GL-INV-BUD (rename in tenir_governance, 5.8.0); GL-INV-I8 (port label) closed in 1.0.1
 date: "2026-11-19"
-amended: "2026-11-24"   # suite revision after the ratified ERRATA-v7.2.md (τ_R, T6/T8 citations, reg-conformance#87); pending items restated before ratification
+amended: "2026-12-02"   # 1.0.1: GL-INV-I8 pending item closed with the port of reg-conformance#91. Before: 2026-11-24, suite revision after the ratified ERRATA-v7.2.md (τ_R, T6/T8 citations, reg-conformance#87); pending items restated before ratification
 
 sources:
   manuscript: {file: manuscript/v7.2.md, release: "7.2", commit: 98bf685, doi: "10.5281/zenodo.24249646 (checked on Zenodo on 2026-11-23: the record's Markdown file has the same MD5 as v7.2.md at tag 7.2)"}
@@ -90,8 +90,7 @@ terms:
         - specs/evidence-type-specs-v1.md
         - README.md
         - CHANGELOG.md
-    pending:
-      - {where: [harness/ports/tenir_gov.py], change: "write 'BUD (named I8 in tenir_governance)' for the budget invariant", after: "the TenirGov port of the 5.7.7 candidate lands (it rewrites these lines; left out of the suite revision of 2026-11-24, reg-conformance#87, to avoid a conflict)"}
+        - harness/ports/tenir_gov.py   # 'BUD, named I8 in tenir_governance'
 
   - id: GL-INV-BUD
     canonical: BUD

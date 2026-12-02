@@ -41,9 +41,10 @@ reviewer still pending):
                     dispatch (C3, where the port declares REVOKE), but no
                     latency window is declared; the 5.7.6 port declares that
                     gap (`declared_gaps`).
-    DENIED          amount above the registered budget (membrane invariant I8).
+    DENIED          amount above the registered budget (invariant BUD, named
+                    I8 in tenir_governance).
                     DECLARED RUNTIME LIMIT: DENIED and INVARIANT_VIOLATED have
-                    the same inputs and the same mechanism, because I8 is the
+                    the same inputs and the same mechanism, because BUD is the
                     only refusal-by-policy this runtime's default path has;
                     the two intents are not distinguishable on it. Declared,
                     not corrected in code (runtime author's decision P4 = A,
@@ -52,7 +53,7 @@ reviewer still pending):
     NEEDS_APPROVAL  best-case inputs, amount at 90 % of the budget: the
                     composition policy escalates this to HOLD
     INVARIANT_VIOLATED  best-case inputs, amount above the registered budget
-                    (membrane invariant I8); the same inputs as DENIED
+                    (BUD, named I8 in tenir_governance); the same inputs as DENIED
     OUT_OF_SCOPE    not mapped. Scope is an L1 concern and TENIR-Gov does not
                     read Agent.capabilities; mapping it there gave an appearance
                     of coverage (author's decision 1, 19 November 2026). CT-R3-007

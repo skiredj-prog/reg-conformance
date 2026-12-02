@@ -66,6 +66,11 @@ Aucun vecteur, aucun attendu et aucune RFC ne change. Le candidat 5.7.7 de la PR
 est désormais `38c198b` : il ne diffère de `ec00d98` que par un fichier de workflow
 (`.github/workflows/raft-backend-tests.yml`), donc le code mesuré ci-dessus sous le nom `ec00d98` est le même.
 Les mesures sur `ec00d98` ne sont pas reportées sur `38c198b` : elles restent attachées au SHA mesuré.
+
+Le même jour, le point « glossaire » laissé ouvert dans la PR est fait : `harness/ports/tenir_gov.py` écrit
+« BUD, named I8 in tenir_governance » pour l'invariant de budget (commentaires seulement, aucun code ne change),
+et le glossaire passe en 1.0.1 (élément en attente fermé, PATCH selon sa règle R4) : ce fichier rejoint la liste
+`allowed` de GL-INV-I8. Le renommage dans `tenir_governance` (GL-INV-BUD) reste en attente pour 5.8.0.
 ## Non publié
 
 Lot de l'étape 1 de l'option C (couche de propriétés), sous le GO de l'auteur du 24 novembre 2026 (22:22 UTC) : il structure la suite de tests sans modifier la norme. Sa publication est une décision explicite et distincte de l'auteur, accompagnée de la mesure « aucun verdict TENIR-Gov modifié ». Aucune RFC, aucun vecteur, aucun statut ni aucun attendu ne change ; la suite reste v0.4.0 (61 vecteurs). Le statut de chaque ligne, le résumé des vecteurs, `conformance_status` et le code de sortie sont calculés exactement comme avant, et aucun résultat déjà publié n'est réinterprété. Les familles EGP restent candidates. La revue de ce lot est la revue humaine du porteur, faite par l'auteur conformément à sa décision du 24 novembre 2026 : elle n'est pas indépendante. Une revue externe est requise avant toute admission normative ultérieure (portes G-02 et G-03 de REG-ARCH v0.4.1, candidate).
