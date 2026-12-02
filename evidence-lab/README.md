@@ -191,7 +191,11 @@ names. It
 runs the claim's instrument check there and refuses to replay if the check
 fails. It then runs the claim's command exactly, builds the bundle with the
 bundle tool of that same revision, and compares every result the claim
-states with the new report. Its record goes into `--out`, an empty or new
+states with the new report. A bundle tool that records the experiment (from
+phase 1 on) is given the exit codes, the instrument log and the sets that
+the replay captured, and the replay is refused if that bundle records the
+experiment otherwise; EBC-0001's, at `e44c7d5`, takes none of these and is
+called as before. The replay's record goes into `--out`, an empty or new
 directory (a temporary one by default): `replay.json`, `pip-freeze.txt`,
 `instrument.log`, `run.log`, `report.json` and the bundle.
 

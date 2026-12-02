@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import check_claims as CC  # noqa: E402
+import evidence_status as ES  # noqa: E402
 import replay_claim as RC  # noqa: E402
 
 SCHEMA = json.loads(CC.SCHEMA.read_text(encoding="utf-8"))
@@ -257,6 +258,67 @@ def test_the_replay_runs_its_children_in_utf8_whatever_the_pipe_encoding(tmp_pat
     rec = RC.replay(CLAIM, tmp_path / "out", sys.executable, "test", False, False)
     assert rec["result"] == "REPRODUCED", rec["why"]
     assert rec["environment"]["child_env"] == {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+
+
+def _git(*args) -> str:
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def _claim_at_head(tmp_path) -> Path:
+    """A test claim at this checkout's HEAD, whose bundle tool records the experiment.
+
+    It keeps EBC-0001's command, runs one quick test as its instrument check and
+    states no result: what these tests look at is the bundle, not a result."""
+    claim = yaml.safe_load(CLAIM.read_text(encoding="utf-8"))
+    claim["id"] = "EBC-TEST"
+    claim["experiment"]["harness"].update(revision=_git("rev-parse", "HEAD"), tree=_git("rev-parse", "HEAD^{tree}"))
+    claim["experiment"]["instrument_check"] = ("python -m pytest tests/test_evidence_status.py -q "
+                                               "-k test_a_crash_is_not_a_fail")
+    claim["evidence"]["results"] = []
+    path = tmp_path / "claim.yaml"
+    path.write_text(yaml.safe_dump(claim, sort_keys=False), encoding="utf-8")
+    return path
+
+
+def test_the_replay_gives_the_bundle_tool_what_it_captured(tmp_path):
+    """Codex review of pull request #92 (2 December 2026): at a revision whose bundle
+    tool records the experiment, the replay called it without the exit codes and
+    the sets it had captured. replay.json said COMPLETED and REPRODUCED, and the
+    bundle's experiment.json UNQUALIFIED, instrument not run: the experiment gate
+    failed on that bundle."""
+    rec = RC.replay(_claim_at_head(tmp_path), tmp_path / "out", sys.executable, "test", False, False)
+    assert rec["result"] == "REPRODUCED", rec["why"]
+    assert rec["bundle"]["options_given"] == list(RC.CAPTURED)
+    bundle = tmp_path / "out" / "bundle"
+    exp = json.loads((bundle / "experiment.json").read_text(encoding="utf-8"))["experiment"]
+    assert exp["status"] == rec["experiment"]["status"] == rec["bundle"]["experiment"] == "COMPLETED"
+    assert exp["instrument_check"] == "passed" and exp["harness_exit_code"] == rec["harness_exit_code"]
+    assert exp["sets_requested"] == ["vectors", "probes", "checks"]
+    assert (bundle / "instrument.log").read_bytes() == (tmp_path / "out" / "instrument.log").read_bytes()
+    assert ES.main(["gate", str(bundle), "--fail-on", "experiment"]) == 0
+
+
+def test_the_replay_refuses_a_bundle_that_records_the_experiment_otherwise(tmp_path, monkeypatch):
+    """A replay never says REPRODUCED over its own bundle when that bundle records
+    another status. Called as before the fix, without what the replay captured,
+    the bundle tool of HEAD records UNQUALIFIED."""
+    monkeypatch.setattr(RC, "bundle_options", lambda *args: [])
+    rec = RC.replay(_claim_at_head(tmp_path), tmp_path / "out", sys.executable, "test", False, False)
+    assert rec["result"] == "REFUSED"
+    assert rec["why"] == ("the bundle built at the claim's revision records the experiment UNQUALIFIED, "
+                          "the replay found it COMPLETED")
+
+
+@needs_history
+def test_the_bundle_tool_of_ebc_0001s_revision_is_called_as_before(tmp_path):
+    """EBC-0001's revision predates these options: its bundle tool is given none,
+    and writes no experiment.json for the replay to compare."""
+    old = tmp_path / "make_evidence_bundle.py"
+    old.write_bytes(subprocess.run(["git", "-C", str(ROOT), "show", f"{REVISION}:tools/make_evidence_bundle.py"],
+                                   capture_output=True, check=True).stdout)
+    assert RC.bundle_options(sys.executable, old, tmp_path) == []
+    assert RC.bundle_options(sys.executable, ROOT / "tools" / "make_evidence_bundle.py", ROOT) == list(RC.CAPTURED)
 
 
 # runner.build_evidence_binding of the claim's revision (runner.py at e44c7d5) hashes

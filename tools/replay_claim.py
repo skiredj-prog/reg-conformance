@@ -10,11 +10,16 @@
 2. Runs the claim's instrument check there. An instrument that fails its own
    check gives no replay: REFUSED.
 3. Runs the claim's command there, exactly, and builds the bundle with the
-   bundle tool of that same revision. The instrument, the harness and the
-   bundle tool are the ones frozen with the claim; only this tool and its
-   experiment classifier are today's, and the record gives their digests.
-4. Refuses a run that is not a completed experiment (tools/evidence_status.py)
-   or whose report is not bound to that revision with a clean worktree.
+   bundle tool of that same revision. A bundle tool that records the
+   experiment is given what the replay captured: the instrument check's log
+   and exit code, the harness exit code and the sets the command asks for.
+   An older one, such as EBC-0001's at e44c7d5, takes none of these options
+   and is called without them. The instrument, the harness and the bundle
+   tool are the ones frozen with the claim; only this tool and its experiment
+   classifier are today's, and the record gives their digests.
+4. Refuses a run that is not a completed experiment (tools/evidence_status.py),
+   whose report is not bound to that revision with a clean worktree, or whose
+   bundle judges the experiment otherwise.
 5. Compares every result the claim states with the new report.
 
 Writes DIR/replay.json and the new bundle, then prints the result on its
@@ -34,6 +39,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shlex
 import shutil
 import subprocess
@@ -74,6 +80,19 @@ def git(*args, cwd=ROOT, check=True):
 def sets_of(command: str):
     words = shlex.split(command)
     return ["vectors"] + [s for flag, s in (("--probes", "probes"), ("--checks", "checks")) if flag in words]
+
+
+# What the replay captured, for a bundle tool that records the experiment
+# (tools/make_evidence_bundle.py since Evidence Lab phase 1). Called without
+# them, that tool records an experiment UNQUALIFIED, instrument not run, while
+# the replay found it COMPLETED (Codex review of pull request #92, 2 December 2026).
+CAPTURED = ("--instrument-log", "--instrument-exit-code", "--harness-exit-code", "--expect-sets")
+
+
+def bundle_options(python: str, tool: Path, cwd: Path) -> list:
+    """The options of CAPTURED that the bundle tool at `tool` takes, read from its own --help."""
+    text = child([python, str(tool), "--help"], cwd=cwd).stdout
+    return [o for o in CAPTURED if re.search(rf"(?<![\w-]){re.escape(o)}(?![\w-])", text)]
 
 
 def compare(stated, report) -> list:
@@ -179,13 +198,33 @@ def replay(claim_path: Path, out: Path, python: str, by: str, independent: bool,
             return done("REFUSED", "the report is not bound to the claim's revision with a clean worktree")
 
         bundle_tool = wt / "tools" / "make_evidence_bundle.py"
-        b = child([python, str(bundle_tool), "--report", str(out / "report.json"),
-                   "--log", str(out / "run.log"), "--out", str(out / "bundle")], cwd=wt)
-        record["bundle"] = {"tool": f"tools/make_evidence_bundle.py at {rev}", "exit_code": b.returncode,
+        captured = {"--instrument-log": str(out / "instrument.log"),
+                    "--instrument-exit-code": str(record["instrument_exit_code"]),
+                    "--harness-exit-code": str(record["harness_exit_code"]),
+                    "--expect-sets": ",".join(sets_of(exp["command"]))}
+        given = bundle_options(python, bundle_tool, wt)
+        call = [python, str(bundle_tool), "--report", str(out / "report.json"),
+                "--log", str(out / "run.log"), "--out", str(out / "bundle")]
+        for option in given:
+            call += [option, captured[option]]
+        b = child(call, cwd=wt)
+        record["bundle"] = {"tool": f"tools/make_evidence_bundle.py at {rev}", "options_given": given,
+                            "exit_code": b.returncode,
                             "sha256sums": (out / "bundle" / "SHA256SUMS").read_text(encoding="utf-8")
                             if (out / "bundle" / "SHA256SUMS").is_file() else None}
         if b.returncode != 0:
             return done("REFUSED", "the bundle tool of the claim's revision failed")
+        # A bundle tool that records the experiment must find what the replay found.
+        judged = out / "bundle" / "experiment.json"
+        if judged.is_file():
+            try:
+                theirs = json.loads(judged.read_text(encoding="utf-8"))["experiment"]["status"]
+            except (ValueError, KeyError, TypeError):
+                theirs = "unreadable"
+            record["bundle"]["experiment"] = theirs
+            if theirs != status["experiment"]["status"]:
+                return done("REFUSED", f"the bundle built at the claim's revision records the experiment "
+                                       f"{theirs}, the replay found it {status['experiment']['status']}")
 
         rows = compare(claim["evidence"]["results"], report)
         same = all(r["same"] for r in rows)
