@@ -108,10 +108,16 @@ def report_results(report: dict) -> dict:
 
 
 def git_line(path: str, rev: str, line: int, root: Path = ROOT):
-    """Line `line` of `path` at `rev`, from the git objects of the clone at `root`."""
+    """Line `line` of `path` at `rev`, from the git objects of the clone at `root`.
+
+    Read as UTF-8 whatever the locale: under Windows, text mode would otherwise
+    decode with the ANSI code page, and runner.py at e44c7d5, which EBC-0001
+    cites, cannot be decoded as cp932 or GBK (Codex review of pull request #92,
+    2 December 2026). The replay tool reads its git output the same way.
+    """
     try:
         text = subprocess.check_output(["git", "-C", str(root), "show", f"{rev}:{path}"],
-                                       text=True, stderr=subprocess.DEVNULL)
+                                       encoding="utf-8", errors="replace", stderr=subprocess.DEVNULL)
     except (OSError, subprocess.CalledProcessError):
         return None
     lines = text.splitlines()

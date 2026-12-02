@@ -199,6 +199,28 @@ def test_a_decided_challenge_names_who_decided(lab):
     _has(lab(undecided), "challenge CH-1 is REJECTED without decided_by")
 
 
+@needs_history
+def test_a_code_basis_is_read_as_utf8_whatever_the_locale(monkeypatch):
+    """Codex review of pull request #92 (2 December 2026): under Windows with a
+    Japanese or Chinese ANSI code page, Python decodes a subprocess's text with
+    that code page unless the call names an encoding. runner.py at e44c7d5, which
+    two code bases of EBC-0001 quote, cannot be decoded as cp932, and the check
+    stopped on a UnicodeDecodeError. Here a text-mode subprocess that names no
+    encoding decodes as cp932, as on such a Windows."""
+    real = subprocess.check_output
+
+    def ansi_code_page(cmd, **kw):
+        text = kw.pop("text", None) or kw.pop("universal_newlines", None)
+        if text and kw.get("encoding") is None and kw.get("errors") is None:
+            return real(cmd, **kw).decode("cp932")
+        return real(cmd, **kw, text=True) if text else real(cmd, **kw)
+
+    monkeypatch.setattr(CC.subprocess, "check_output", ansi_code_page)
+    errors, line = CC.check_claim(CLAIM, SCHEMA)
+    assert errors == [], errors
+    assert "matches its evidence" in line
+
+
 def _json_replays(claim):
     return [r for r in claim["challenge"]["mechanical_replays"] if r["record"].endswith("replay.json")]
 
