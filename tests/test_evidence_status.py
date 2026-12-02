@@ -111,6 +111,78 @@ def test_a_report_that_contradicts_itself_is_refused(run):
     assert "REPORT_INCONSISTENT" in [f["code"] for f in doc["experiment"]["failures"]]
 
 
+def _codes(doc):
+    return [f["code"] for f in doc["experiment"]["failures"]]
+
+
+def test_an_exit_code_that_does_not_follow_from_the_summary_is_refused(run):
+    """The rule of the test above on its own: summary and results agree, the
+    report's exit code is not the one they imply."""
+    code, report, _ = run
+    bad = copy.deepcopy(report)
+    bad["exit_code"] = 0 if code else 1
+    doc = ES.build_experiment(bad, instrument_exit_code=0, harness_exit_code=bad["exit_code"], expect_sets=ALL)
+    assert _codes(doc) == ["REPORT_INCONSISTENT"]
+    assert "exit_code" in doc["experiment"]["failures"][0]["text"]
+
+
+def _fail_left_out_of_the_results(report):
+    """The summary counts a vector FAIL and the exit code follows; the detailed results omit it."""
+    bad, vid = _with_vector_fail(report)
+    bad["results"] = [r for r in bad["results"] if r["vector_id"] != vid]
+    return bad
+
+
+def test_a_fail_the_summary_counts_and_the_results_omit_fails_the_experiment(run):
+    """Codex review of pull request #92 (2 December 2026): the exit code was
+    checked against the summary, never the summary against the detailed results,
+    which the scientific result and the gates read. A report with summary.FAIL = 1,
+    exit_code = 1 and results = [] was a COMPLETED experiment, and the
+    conformance gate (fail_on: vectors) passed on it."""
+    _, report, _ = run
+    review = copy.deepcopy(report)
+    review["summary"]["FAIL"], review["exit_code"], review["results"] = 1, 1, []
+    for bad in (review, _fail_left_out_of_the_results(report)):
+        doc = ES.build_experiment(bad, instrument_exit_code=0, harness_exit_code=1, expect_sets=ALL)
+        assert doc["experiment"]["status"] == "FAILED"
+        assert "REPORT_INCONSISTENT" in _codes(doc)
+        assert "FAIL: 1 in the summary, 0 in the results" in doc["experiment"]["failures"][0]["text"]
+        assert doc["scientific_result"]["status"] == "NO_RESULT"
+        for policy in ES.FAIL_ON:
+            assert ES.gate(doc, policy)[0] is True, policy
+
+
+def test_the_conformance_gate_is_red_on_the_bundle_of_such_a_report(run, tmp_path):
+    """The same case through the bundle tool and the command the conformance gate runs."""
+    _, report, _ = run
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(_fail_left_out_of_the_results(report)), encoding="utf-8")
+    _bundle(["--report", str(path), "--instrument-exit-code", "0", "--harness-exit-code", "1",
+             "--expect-sets", "vectors,probes,checks", "--out", str(tmp_path / "b")])
+    assert ES.main(["gate", str(tmp_path / "b"), "--fail-on", "vectors"]) == 1
+    assert not (tmp_path / "b" / "verdict.json").exists()
+
+
+def test_an_empty_result_list_is_not_a_complete_run(run):
+    """Consistent and empty: a summary of zeros and no vector result, exit code 0,
+    was a COMPLETED experiment with no FAIL observed, and so was a run whose
+    property checks, asked for, listed none."""
+    code, report, _ = run
+    empty = copy.deepcopy(report)
+    empty["summary"] = {k: 0 for k in report["summary"]}
+    empty["results"], empty["exit_code"], empty["conformance_status"] = [], 0, "CONFORMANT"
+    doc = ES.build_experiment(empty, instrument_exit_code=0, harness_exit_code=0, expect_sets=ALL)
+    assert doc["experiment"]["status"] == "FAILED"
+    assert sorted(set(_codes(doc))) == ["REPORT_INCONSISTENT", "SET_MISSING"]
+    assert ES.gate(doc, "vectors")[0] is True
+    no_checks = copy.deepcopy(report)
+    no_checks["property_checks"]["results"] = []
+    doc = ES.build_experiment(no_checks, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL)
+    assert _codes(doc) == ["SET_MISSING"]
+    assert "property checks were asked for and the report lists none" in doc["experiment"]["failures"][0]["text"]
+    assert ES.gate(doc, "all")[0] is True
+
+
 def test_a_set_asked_for_and_absent_fails_the_experiment(run):
     code, report, _ = run
     bad = copy.deepcopy(report)

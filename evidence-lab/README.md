@@ -45,8 +45,9 @@ run on its report and gives two verdicts.
 - **The experiment**: `COMPLETED`; `UNQUALIFIED` when no instrument check or
   no harness exit code was recorded; `FAILED` when the instrument failed its
   own check, or the report is missing, unreadable, incomplete, inconsistent
-  with itself or not this run's, or a set the command asked for is absent. A
-  failed experiment gives no scientific result.
+  with itself (its exit code, or its detailed vector results, against its own
+  vector summary) or not this run's, or a set the command asked for is absent
+  or empty. A failed experiment gives no scientific result.
 - **The scientific result**: `FAIL_OBSERVED`, `INCONCLUSIVE_OBSERVED`,
   `NO_FAIL_OBSERVED` or `NO_RESULT`. Every FAIL is listed as a
   counterexample, with what it does not establish.

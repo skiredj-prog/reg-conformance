@@ -69,6 +69,35 @@ def _expected_exit_code(summary: dict) -> int:
     return 2 if summary.get("IMPLEMENTATION_GAP") or summary.get("ADAPTER_REQUIRED") else 0
 
 
+def _results_against_summary(report: dict) -> list:
+    """Where the detailed vector results differ from the report's own summary.
+
+    The exit code follows from the summary, while the scientific result and the
+    gates read the detailed results. A summary that counts a FAIL the results
+    do not list would otherwise turn a reported failure into a green gate
+    (Codex review of pull request #92, 2 December 2026). The harness counts
+    the summary on the very results it writes (runner.generate_report), so the
+    two differ only in a report that something else wrote or changed. The
+    vector set's size, when the report gives it, must be the number of
+    results, so that an empty list with an empty summary is not a complete run
+    either.
+    """
+    summary, results = report["summary"], report["results"]
+    if not isinstance(summary, dict) or not isinstance(results, list):
+        return ["the vector summary is not a mapping or the vector results are not a list"]
+    counted = {}
+    for r in results:
+        status = r.get("status") if isinstance(r, dict) else None
+        counted[status] = counted.get(status, 0) + 1
+    out = [f"{status}: {summary.get(status, 0)} in the summary, {counted.get(status, 0)} in the results"
+           for status in sorted(set(summary) | set(counted), key=str)
+           if summary.get(status, 0) != counted.get(status, 0)]
+    total = (report.get("vector_sets") or {}).get("total")
+    if total is not None and total != len(results):
+        out.append(f"{len(results)} results for a vector set of {total}")
+    return out
+
+
 def _family_of(report: dict) -> dict:
     """check or vector id -> candidate family, from the run's property view."""
     out = {}
@@ -155,7 +184,12 @@ def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
         if absent:
             fail("REPORT_INCOMPLETE", f"the report lacks {', '.join(absent)}")
         else:
-            if report["exit_code"] != _expected_exit_code(report["summary"]):
+            differ = _results_against_summary(report)
+            if differ:
+                fail("REPORT_INCONSISTENT", "the report's detailed vector results do not match its own "
+                                            "vector summary: " + "; ".join(differ))
+            if isinstance(report["summary"], dict) and \
+                    report["exit_code"] != _expected_exit_code(report["summary"]):
                 fail("REPORT_INCONSISTENT", f"the report's exit_code {report['exit_code']} does not "
                                             "follow from its own vector summary")
             if harness_exit_code is not None and harness_exit_code != report["exit_code"]:
@@ -165,6 +199,8 @@ def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
             for s in expect_sets:
                 if s not in present:
                     fail("SET_MISSING", f"{SET_NAMES[s]} were asked for and are absent from the report")
+                elif not _set_results(report, s):
+                    fail("SET_MISSING", f"{SET_NAMES[s]} were asked for and the report lists none")
 
     if failures:
         status = "FAILED"
