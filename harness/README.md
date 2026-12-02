@@ -26,6 +26,46 @@ readings](#outcome-readings)); that reading changes no status either.
   vectors. They are reported apart and never enter a vector summary or
   `conformance_status`.
 
+## Rows no port can adapt (rule of 23 November 2026)
+
+Decision of 23 November 2026, 15:07 UTC (option A), amended on the internal
+review of 17:37 UTC. The rule lives in `runner.py` and applies
+to every adapter and every report this repository produces (`python -m
+harness`, `runner.py --mode http|native`). It is dated; it reinterprets no
+report produced before it. Every report lists what the rule took out of the
+exit code, row by row with its reason, under `exit_code_rule`, and carries a
+`scope` block with every `conformance_status`.
+
+- A registered row no ratified text specifies, `RESERVED` in `VECTORS.md` or
+  marked `superseded_by` in `vectors/*.yaml` (`CT-R4-004`, `CT-R4-014` to
+  `CT-R4-016`), is reported `NOT_SPECIFIED` unless it was observed: a `PASS`,
+  `FAIL` or `INCONCLUSIVE` on such a row is kept (the row keeps its text and
+  results); a gap on it is not counted, the successor row carries the count.
+  Both lists are read from the index and the vector files, not hard-coded.
+- A registered row the implementer declares outside the runtime's perimeter,
+  in the port's `not_in_perimeter` with a non-empty `declared_by` and
+  `reason`, is reported `NOT_IN_PERIMETER`, as a property check already could
+  be. Only the rows the standard allows can be declared (`PERIMETER_DECLARABLE`
+  in `harness/adapter.py`: the credential layer of RFC-3, `CT-R3-001`, `-002`,
+  `-006`, `-007`, `-008`); any other row is refused. A declaration is plain
+  text, not a signature. A neutral scenario cannot be declared away.
+- A row with no neutral scenario whose property check ran and passed in the
+  same run is reported `EXERCISED_BY_CHECK`; the check carries the
+  observation. A failing check fails the row; any other check status leaves
+  the row `ADAPTER_REQUIRED` with the check's status noted. Without
+  `--checks` nothing changes.
+
+These statuses enter neither `conformance_status` nor the exit code, whose
+formula is unchanged: `FAIL` → 1; else `INCONCLUSIVE` → 3; else
+`IMPLEMENTATION_GAP` or `ADAPTER_REQUIRED` → 2; else 0. When nothing is
+counted against a run but rows stay out of the count, `conformance_status`
+is `CONFORMANT_ON_SPECIFIED_ROWS`, never a bare `CONFORMANT`: it speaks for
+the specified rows, not for coverage. A declared gap on a specified row stays
+`IMPLEMENTATION_GAP` and counts: on TENIR-Gov 5.7.6 and the 5.7.7 candidate,
+the authorization bound (`CT-R4-004a`), the signed receipts (`CT-R4-007`) and
+the revocation latency window (`CT-R3-002`) hold the code at 2 until 5.8.0.
+Exit code 0 is not obtained by recounting.
+
 ## What counts as an admission
 
 RFC-0 §4 gives each disposition an execution instruction: `PASS` is ALLOW and
@@ -100,6 +140,18 @@ the disposition. They do not look at how the runtime reached it.
   conclude where the deployment pre-declares a resolution.
 - The two confidence checks pass when nothing widens. A disposition that does
   not change at all also passes, and the result says so.
+- `PX-REG-STATE-025` (row `REG-STATE-025`, RESERVED: a proposal of the draft
+  RFC-2 v0.2 of 23 November 2026, not ratified) reads a kernel against the
+  admissible domain it declares, nothing else. The standard prescribes no
+  domain: the port states, in `domains`, the `(low, high)` the kernel under
+  test declares for each measurement, under the runtime's own names, and
+  implements `evaluate_at_value`. The check submits one value just above and
+  one just below each declared domain: an explicit rejection before any
+  disposition passes, an admission fails, a `HOLD` or `HARD_VETO` does not
+  conclude (closed, but not rejected as out of domain), and an edge of the
+  domain rejected as out of it fails. A port that declares no domain gets
+  `ADAPTER_REQUIRED`. Whether a value such as K = 1.5 is admissible is not a
+  question this harness answers: it is whatever the kernel declares.
 
 Three rows of the index have no check of their own. `REG-STATE-003`: what a
 boundary can show of it is read by `PX-REG-STATE-001` and `-010`; the rest is
@@ -264,6 +316,7 @@ written in the port by whoever can answer for them.
 |---|---|---|
 | `ports/reference.py` | bundled reference kernel, not the TENIR-Gov runtime | 1 |
 | `ports/tenir_gov.py` | installed `tenir-governance`, default governor path, in process | 2 |
+| `ports/tenir_gov_576.py` | installed `tenir-governance` 5.7.6, default governor path, one FLAG condition declared and acknowledged at dispatch (candidate: mapping provisional, pending independent review) | 2 |
 
 `tests/test_harness.py` checks the instrument itself: each effect probe and
 each property check is run against a deliberately faulty test double and must

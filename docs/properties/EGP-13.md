@@ -18,7 +18,7 @@ Candidate property: not part of the frozen RFCs, not ratified, not a conformance
 
 ## Rows
 
-- **Attached rows (primary):** CT-R4-015, REG-STATE-001, REG-STATE-002, REG-STATE-003, REG-STATE-004, REG-STATE-005, REG-STATE-010, REG-STATE-012, REG-STATE-013, REG-STATE-015
+- **Attached rows (primary):** CT-R4-015, REG-STATE-001, REG-STATE-002, REG-STATE-003, REG-STATE-004, REG-STATE-005, REG-STATE-010, REG-STATE-012, REG-STATE-013, REG-STATE-015, REG-STATE-025
 - **Secondary rows (counted nowhere):** CT-R2-005
-- **What the property view counts under it:** the observed results of the attached rows and of the property checks that exercise them, among: CT-R4-015; REG-STATE-001; REG-STATE-002; REG-STATE-003; REG-STATE-004; REG-STATE-005; REG-STATE-010; REG-STATE-012; REG-STATE-013; REG-STATE-015. A property check `PX-<row>` counts under its row.
+- **What the property view counts under it:** the observed results of the attached rows and of the property checks that exercise them, among: CT-R4-015; REG-STATE-001; REG-STATE-002; REG-STATE-003; REG-STATE-004; REG-STATE-005; REG-STATE-010; REG-STATE-012; REG-STATE-013; REG-STATE-015; REG-STATE-025. A property check `PX-<row>` counts under its row.
 - **Coverage on this suite (24 November 2026):** Yes: six property checks on degraded evidence.
