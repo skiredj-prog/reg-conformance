@@ -287,6 +287,38 @@ def test_bundle_without_a_report_keeps_what_the_run_left(tmp_path):
     assert exp["ci"]["job_fails"] is True
 
 
+def test_a_bundle_is_never_built_into_a_directory_that_holds_other_files(run, tmp_path):
+    """Codex review of pull request #92 (2 December 2026): a run whose report was
+    missing, bundled into the directory of an earlier completed run, kept that
+    run's report.json and verdict.json beside its own experiment.json (FAILED),
+    and SHA256SUMS and the zip listed them. A non-empty directory, or a file in
+    its place, is now refused and left as it was."""
+    code, _, path = run
+    b = tmp_path / "b"
+    _bundle(["--report", str(path), "--instrument-exit-code", "0", "--harness-exit-code", str(code),
+             "--expect-sets", "vectors,probes,checks", "--out", str(b)])
+    before = {p.name: B.sha256(p) for p in b.iterdir()}
+
+    def failed_run(out):
+        return ["--report", str(tmp_path / "absent.json"), "--instrument-exit-code", "0",
+                "--harness-exit-code", "1", "--expect-sets", "vectors,probes,checks",
+                "--out", str(out), "--zip", str(tmp_path / "failed.zip")]
+
+    assert B.main(failed_run(b)) == 2
+    assert {p.name: B.sha256(p) for p in b.iterdir()} == before
+    assert not (tmp_path / "failed.zip").exists()
+    stray = tmp_path / "stray"
+    stray.mkdir()
+    (stray / "notes.txt").write_text("not a file of this run\n", encoding="utf-8")
+    assert B.main(failed_run(stray)) == 2
+    assert [p.name for p in stray.iterdir()] == ["notes.txt"]
+    a_file = tmp_path / "a-file"
+    a_file.write_text("x\n", encoding="utf-8")
+    assert B.main(failed_run(a_file)) == 2
+    assert a_file.read_text(encoding="utf-8") == "x\n"
+    assert not (tmp_path / "failed.zip").exists()
+
+
 def test_bundle_of_a_completed_run_records_both_verdicts(run, tmp_path):
     code, report, path = run
     (tmp_path / "instrument.log").write_text("ok\n", encoding="utf-8")

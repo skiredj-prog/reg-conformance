@@ -7,6 +7,8 @@
 
 Writes into DIR: the report and the logs unchanged, environment.json,
 experiment.json, verdict.json and SHA256SUMS, then optionally a zip of DIR.
+DIR must be empty or new, so that no file of another run enters the bundle,
+its digests or its zip: a non-empty DIR exits 2 and is left as it was.
 
 experiment.json keeps two verdicts apart (tools/evidence_status.py): whether
 the experiment took place and left complete evidence, and what its tests
@@ -146,11 +148,18 @@ def main(argv=None):
                    help="comma-separated sets the command asked for: vectors, probes, checks")
     p.add_argument("--fail-on", default="experiment", choices=sorted(ES.FAIL_ON),
                    help="the research gate's rule, recorded in experiment.json")
-    p.add_argument("--out", required=True)
+    p.add_argument("--out", required=True, help="empty or new directory for the bundle")
     p.add_argument("--zip", default="")
     args = p.parse_args(argv)
 
     out = Path(args.out)
+    # A reused directory would keep the files of an earlier run (its report,
+    # its verdict.json) beside this run's experiment.json, and SHA256SUMS and
+    # the zip would list them (Codex review of pull request #92, 2 December 2026).
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        print(f"{out} is not an empty directory: a bundle is written into an empty or new "
+              "directory, so that no file of another run enters it", file=sys.stderr)
+        return 2
     out.mkdir(parents=True, exist_ok=True)
     report, problem = None, None
     if Path(args.report).is_file():
