@@ -24,11 +24,11 @@
 # Change control: a change of meaning is a MAJOR bump; a new term or a new
 # alias is MINOR; a typo or a pending item closed is PATCH.
 
-version: "1.0.1"
+version: "1.1.0"
 status: in force         # ratified by the author on 2026-11-24 (15:40 UTC) on 711ee31, reg-conformance#88
 ratified: "2026-11-24"   # one item stays pending, declared below: GL-INV-BUD (rename in tenir_governance, 5.8.0); GL-INV-I8 (port label) closed in 1.0.1
 date: "2026-11-19"
-amended: "2026-12-02"   # 1.0.1: GL-INV-I8 pending item closed with the port of reg-conformance#91. Before: 2026-11-24, suite revision after the ratified ERRATA-v7.2.md (τ_R, T6/T8 citations, reg-conformance#87); pending items restated before ratification
+amended: "2026-12-02"   # 1.1.0: new term GL-OUTCOME-SCOPE (scope statuses of the harness of reg-conformance#91). 1.0.1: GL-INV-I8 pending item closed with the port of reg-conformance#91. Before: 2026-11-24, suite revision after the ratified ERRATA-v7.2.md (τ_R, T6/T8 citations, reg-conformance#87); pending items restated before ratification
 
 sources:
   manuscript: {file: manuscript/v7.2.md, release: "7.2", commit: 98bf685, doi: "10.5281/zenodo.24249646 (checked on Zenodo on 2026-11-23: the record's Markdown file has the same MD5 as v7.2.md at tag 7.2)"}
@@ -400,6 +400,29 @@ terms:
     kind: enum
     definition: "Result of one test in one run (CLAIMS.md, in force from v0.7.0; vectors/schema.json `native`)."
     finding: verified
+    note: "The harness also reports three scope statuses that are not test results; see GL-OUTCOME-SCOPE."
+
+  - id: GL-OUTCOME-SCOPE
+    canonical: "scope status: NOT_SPECIFIED | NOT_IN_PERIMETER | EXERCISED_BY_CHECK"
+    kind: enum
+    definition: >
+      Status of a registered row that says why the row has no test result of
+      its own in a run. NOT_SPECIFIED: no ratified text specifies the row
+      (RESERVED in VECTORS.md, or superseded_by in vectors/*.yaml), and it was
+      not observed. NOT_IN_PERIMETER: the port declares the row outside the
+      runtime's perimeter, among the rows the standard lets it declare
+      (PERIMETER_DECLARABLE, credential layer of RFC-3). EXERCISED_BY_CHECK:
+      a row with no neutral scenario whose property check ran and passed in
+      the same run. None of the three enters conformance_status or the exit
+      code, and none is a PASS.
+    defined_in: "runner.py ReportingState; harness/README.md; rule of 23 November 2026 (standard author's decision, 15:07 UTC, as recorded in runner.py)"
+    finding: verified
+    note: >
+      Also the value of the `native` field of vectors/schema.json for
+      NOT_SPECIFIED. NOT_IN_PERIMETER was a property-check status before it
+      became a row status. A declaration of perimeter is plain text, not a
+      signature (harness/README.md); the comment in runner.py that says
+      "signed reason" is older wording.
 
   - id: GL-CLAIM-LEVEL
     canonical: "level 1 semantic mapping | level 2 adapter-tested | level 3 native-conformant"
