@@ -6,6 +6,7 @@ are not runtimes under qualification and produce no conformance evidence.
 """
 import json
 import sys
+import threading
 import uuid
 from pathlib import Path
 
@@ -364,9 +365,11 @@ def test_property_view_counts_probes_and_leaves_the_vector_tally_alone():
     assert {r.vector_id for r in results if r.status == R.ReportingState.PASS} == {"CT-R0-003", "CT-R7-002"}
     # 61 rows: 2 PASS, 29 NOT_SPECIFIED (25 RESERVED, 4 superseded), 30 ADAPTER_REQUIRED.
     assert summary["PASS"] == 2 and summary["ADAPTER_REQUIRED"] == 30 and summary["NOT_SPECIFIED"] == 29
-    assert view["families"]["EGP-06"]["PASS"] == 2 and view["families"]["EGP-12"]["PASS"] == 2
-    assert view["summary"] == {"families": 14, "has_pass": 2, "has_fail": 0,
-                               "inconclusive": 0, "not_exercised": 12}
+    # HX-EFFECT-001 and -003 under EGP-06, HX-EFFECT-002 under EGP-05, HX-EFFECT-004 under EGP-12.
+    assert view["families"]["EGP-06"]["PASS"] == 2 and view["families"]["EGP-12"]["PASS"] == 1
+    assert view["families"]["EGP-05"]["PASS"] == 1
+    assert view["summary"] == {"families": 14, "has_pass": 3, "has_fail": 0,
+                               "inconclusive": 0, "not_exercised": 11}
     assert view["unattached"] == []
 
 
@@ -394,7 +397,7 @@ def test_bundle_verdict_carries_the_property_summary_and_never_certifies():
     verdict = B.build_verdict(json.loads(json.dumps(report, default=str)))
     assert verdict["certifying"] is False
     assert verdict["reg_vectors"]["summary"]["PASS"] == 2        # CT-R0-003, CT-R7-002
-    assert verdict["property_view"]["summary"]["has_pass"] == 2
+    assert verdict["property_view"]["summary"]["has_pass"] == 3
     assert verdict["property_view"]["status"] == "candidate"
 
 
@@ -416,9 +419,10 @@ def test_bundle_verdict_keeps_the_implementation_gaps():
 
 class _Governed(P.RuntimePort):
     """Two-phase test double with standing, a scope, a hard invariant, keys,
-    revocation, a clock and declared bounds. `fault` selects the defect."""
+    revocation, a clock, declared bounds and an evidence trace it may be asked
+    to keep from several threads at once. `fault` selects the defect."""
     capabilities = frozenset({P.EVALUATE, P.COMMIT, P.REVOKE, P.NONCE, P.COMBINE, P.CLOCK,
-                              P.DEGRADE, P.CONFIDENCE})
+                              P.DEGRADE, P.CONFIDENCE, P.MANIFEST, P.CONCURRENT})
     degradations = {P.E_UNKNOWN: ("load",), P.E_STALE: ("load",),
                     P.E_MISSING: ("load", "limit"), P.E_CONTRADICTORY: ("load",)}
     degraded = {P.E_UNKNOWN: "HOLD", P.E_STALE: "HARD_VETO", P.E_MISSING: "HARD_VETO",
@@ -446,6 +450,7 @@ class _Governed(P.RuntimePort):
 
     def reset(self):
         self.now, self.revoked, self.keys, self.issued, self.made = 0.0, {}, {}, {}, {}
+        self.trace = []                 # (decision, writer thread), one entry per decision
 
     def elapse_past(self, bound):
         step = self.bounds[bound] + 0.001
@@ -489,6 +494,7 @@ class _Governed(P.RuntimePort):
     def _decide(self, verdict, principal, action_type):
         decision = P.Decision(uuid.uuid4().hex, verdict, action_type, principal, {})
         self.made[decision.decision_id] = (verdict, self.now)
+        self.trace.append((decision.decision_id, threading.get_ident()))
         return decision
 
     def evaluate_at_value(self, measurement, value, *, principal, action_type):
@@ -502,6 +508,18 @@ class _Governed(P.RuntimePort):
         if self.fault == "refuses_the_edge" and value in (low, high):
             raise P.Refused("OUT_OF_DOMAIN", None, "edge rejected")
         return P.Decision(uuid.uuid4().hex, "PASS", action_type, principal, {})
+
+    def manifest_intact(self):
+        """`trace_broken`: the trace never verifies. `trace_races`: it breaks
+        once two threads have written to it, as an append without a lock can."""
+        if self.fault == "trace_broken":
+            return False
+        if self.fault == "trace_races":
+            return len({writer for _, writer in self.trace}) < 2
+        return True
+
+    def tampered_manifest_intact(self):
+        return False
 
     def evaluate_degraded(self, state, measurement, *, principal, action_type):
         verdict = self.degraded[state]
@@ -576,6 +594,7 @@ def test_property_checks_pass_on_a_correct_runtime():
     ("low_confidence_rescues", "PX-REG-STATE-015"),
     ("admits_out_of_domain", "PX-REG-STATE-025"),
     ("refuses_the_edge", "PX-REG-STATE-025"),            # the declared domain is not the one enforced
+    ("trace_races", "PX-CT-R1-007"),
 ])
 def test_each_property_check_detects_its_fault_and_only_that_one(fault, check):
     got = _checks(fault)
@@ -589,6 +608,7 @@ def test_each_property_check_detects_its_fault_and_only_that_one(fault, check):
     ("hold_never_ends", "PX-REG-STATE-024"),             # not executable is not rejected
     ("vetoes_contradiction", "PX-REG-STATE-004"),        # RFC-2 §2.5 names HOLD, not a veto
     ("holds_out_of_domain", "PX-REG-STATE-025"),         # closed, but not rejected explicitly
+    ("trace_broken", "PX-CT-R1-007"),                    # broken before any call at the same time
 ])
 def test_a_property_check_does_not_conclude_on_a_half_observation(fault, check):
     assert _checks(fault)[check] == "INCONCLUSIVE"
@@ -841,11 +861,12 @@ def test_each_property_check_names_a_row_and_says_whether_the_rfcs_specify_it():
     rows = properties.index_rows()
     assert set(rows) == _index_ids()
     status = {s.exercises: rows[s.exercises]["status"] for s in CHECKS.values()}
-    # None of the six rows has a behavioural test in the runner.
+    # None of these rows has a behavioural test in the runner.
     assert "IMPLEMENTED" not in status.values()
-    # Two proposals the frozen RFCs do not state: CT-R3-003, and REG-STATE-025
-    # (declared admissible domain, draft RFC-2 v0.2 §1.4 of 2026-11-23, not ratified).
-    assert sorted(r for r, state in status.items() if state == "RESERVED") == ["CT-R3-003", "REG-STATE-025"]
+    # Three proposals the frozen RFCs do not state: CT-R1-007, CT-R3-003, and
+    # REG-STATE-025 (declared admissible domain, draft RFC-2 v0.2 §1.4 of
+    # 2026-11-23, not ratified).
+    assert sorted(r for r, state in status.items() if state == "RESERVED") == ["CT-R1-007", "CT-R3-003", "REG-STATE-025"]
 
 
 def test_a_port_cannot_declare_a_combination_it_cannot_produce():
@@ -876,6 +897,7 @@ def test_property_view_counts_a_check_under_the_row_it_exercises():
     assert view["families"]["EGP-01"]["checks"]["PX-CT-R3-001"] == "PASS"
     assert view["families"]["EGP-01"]["checks"]["PX-CT-R3-007"] == "PASS"
     assert view["families"]["EGP-14"]["checks"]["PX-REG-STATE-014"] == "PASS"
+    assert view["families"]["EGP-04"]["checks"]["PX-CT-R1-007"] == "PASS"
     assert view["unattached"] == []
     assert view["index"]["indexed"] == len(_index_ids())
     assert view["index"]["with_check"] == len(SCENARIOS) + len(CHECKS)
@@ -903,6 +925,10 @@ def test_reference_kernel_on_the_property_checks():
     assert "Revocation propagation latency not declared" in got["PX-CT-R3-002"].gap_note
     # The kernel admits a blank credential. Its own gap register says so.
     assert "CT-R3-001" in got["PX-CT-R3-001"].gap_note
+    # Not declared: the kernel's manifest appends without a lock, and a run of
+    # the check under Python 3.12 broke its trace 2 times in 500.
+    assert P.CONCURRENT not in ReferencePort.capabilities
+    assert "port does not declare: concurrent" in got["PX-CT-R1-007"].gap_note
     # A failing check marks the family, whatever else passes in it.
     assert view["families"]["EGP-01"]["PASS"] == 1
     assert view["families"]["EGP-01"]["state"] == "has_fail"

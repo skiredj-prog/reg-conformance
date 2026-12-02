@@ -21,6 +21,10 @@ STALE_GRANT = "stale_grant"      # obtain a grant that is already expired
 NONCE = "nonce"                  # caller-supplied nonce, replay must be refused
 RECEIPTS = "receipts"            # signed decision receipts, verifiable
 MANIFEST = "manifest"            # append-only evidence ledger, tamper-evident
+# The port may be called from several threads at once. Declare it only when
+# the port itself keeps no state two calls can share: what a check sending
+# calls at the same time finds is then the runtime's, not the port's.
+CONCURRENT = "concurrent"
 TENIR_SCORE = "tenir_score"      # exposes the TENIR S = K/(P*V+eps) computation
 EFFECTS = "effects"              # effects observable independently of the runtime
 COMBINE = "combine"              # one attempt that meets several conditions at once
@@ -32,7 +36,7 @@ RECORDED_VERIFICATION = "recorded_verification"  # verify a disposition from wha
 UNKNOWN_OUTCOME = "unknown_outcome"  # a crossing whose external outcome is ambiguous (timeout)
 
 ALL_CAPABILITIES = frozenset({
-    EVALUATE, COMMIT, REVOKE, STATE_DRIFT, STALE_GRANT, NONCE,
+    EVALUATE, COMMIT, REVOKE, STATE_DRIFT, STALE_GRANT, NONCE, CONCURRENT,
     RECEIPTS, MANIFEST, TENIR_SCORE, EFFECTS, COMBINE, CLOCK, DEGRADE, CONFIDENCE,
     THRESHOLDS, RECORDED_VERIFICATION, UNKNOWN_OUTCOME})
 

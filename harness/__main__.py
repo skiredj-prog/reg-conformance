@@ -9,6 +9,7 @@ import sys
 import runner as R
 from . import properties
 from .adapter import EXIT_CODE_RULE_DATE, PortAdapter, load_port
+from .outcomes import DEPARTS, OUTCOMES, RULE, run_outcomes
 from .scenarios import CHECKS, PHASES, PROBES, SCENARIOS
 
 
@@ -93,12 +94,38 @@ def main(argv=None):
             "exercises": exercises,
             "rows": rows,
             "results": [R.asdict(r) for r in checks]}
+    # Outcome readings: a second verdict on eight vectors, beside the letter.
+    # Run after everything above, so that no letter, probe or check result
+    # follows a call they make. The letter keeps each row's status: summary,
+    # conformance_status and exit code are computed from it as before.
+    outcomes, outcome_facts = run_outcomes(adapter)
+    letter = {r.vector_id: r.status.value for r in results}
+    print("\n  Outcome readings (a second verdict; the letter keeps the row's status)")
+    for r in outcomes:
+        print(f"  {R.MARKS.get(r.status.value, '?')}  {r.vector_id:<16}  {r.status.value:<22}  {r.details or r.gap_note}")
+        print(f"     ↳ letter: {letter.get(r.vector_id)}")
+        if r.status.value in properties.OBSERVED:
+            print("     ↳ not observed: " + "; ".join(OUTCOMES[r.vector_id].not_observed))
+    report["outcome_readings"] = {
+        "note": ("A second verdict on eight registered vectors, on the outcome the row stands for. "
+                 "The letter keeps the row's status: the vector summary, conformance_status and "
+                 "the exit code are computed from it. The property view counts this reading for "
+                 "these rows and shows the letter beside it. A report written before this block "
+                 "existed has no outcome reading; nothing in it is reinterpreted."),
+        "rule": RULE,
+        "rows": {r.vector_id: {"outcome": r.status.value, "letter": letter.get(r.vector_id)}
+                 for r in outcomes},
+        "departures": DEPARTS,
+        "results": [R.asdict(r) for r in outcomes],
+        "facts": outcome_facts,
+        "observation": {vid: {"at": sc.at, "not_observed": list(sc.not_observed)}
+                        for vid, sc in OUTCOMES.items()}}
     print("\n  " + "  ".join(f"{k}: {v}" for k, v in report["summary"].items() if v))
 
     # A second reading of the same results, by candidate property family.
     view = properties.view(results, probes, checks, registered=R.VECTORS,
                            executable=set(SCENARIOS) | set(PROBES) | set(CHECKS),
-                           exercises=exercises)
+                           exercises=exercises, outcome_results=outcomes)
     report["property_view"] = view
     print("\n" + "\n".join(properties.render(view)))
 

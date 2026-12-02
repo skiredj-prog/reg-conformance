@@ -42,12 +42,13 @@ def build_verdict(report: dict) -> dict:
     view = report.get("property_view") or {}
     admission = report.get("admission") or {}
     observation = report.get("observation") or {}
+    outcomes = report.get("outcome_readings") or {}
     seen = {r["vector_id"] for r in report["results"] + probes + checks.get("results", [])
             if r["status"] in ("PASS", "FAIL", "INCONCLUSIVE")}
     return {
         # /2 adds property_checks, property_view, admission and observation.
-        # Every /1 field is unchanged.
-        "schema": "reg-evidence-verdict/2",
+        # /3 adds outcome_readings. Every /1 and /2 field is unchanged.
+        "schema": "reg-evidence-verdict/3",
         "certifying": False,
         "statement": ("Diagnostic result of one harness run. Not a certification, not a "
                       "conformance claim, and not evidence about any build other than the "
@@ -103,6 +104,18 @@ def build_verdict(report: dict) -> dict:
             "checks": {vid: entry for vid, entry in (observation.get("checks") or {}).items()
                        if vid in seen},
         } if observation else None,
+        # A second verdict on eight vectors, beside the letter. The letter keeps
+        # the row's status in reg_vectors above; the property view counts the
+        # outcome. Absent from reports written before outcome readings existed.
+        "outcome_readings": {
+            "note": outcomes.get("note"),
+            "rule": outcomes.get("rule"),
+            "rows": outcomes.get("rows", {}),
+            "departures": outcomes.get("departures", {}),
+            "observation": {vid: entry for vid, entry in (outcomes.get("observation") or {}).items()
+                            if (outcomes.get("rows") or {}).get(vid, {}).get("outcome")
+                            in ("PASS", "FAIL", "INCONCLUSIVE")},
+        } if outcomes else None,
         "ran_at": report.get("ran_at"),
     }
 
