@@ -319,6 +319,104 @@ def test_a_bundle_is_never_built_into_a_directory_that_holds_other_files(run, tm
     assert not (tmp_path / "failed.zip").exists()
 
 
+def test_a_report_without_a_field_the_verdict_reads_is_a_failed_experiment_in_a_finished_bundle(
+        run, tmp_path):
+    """Codex review of pull request #92 (2 December 2026, on c29cbae): a report
+    without evidence_level was a COMPLETED experiment, and the bundle tool then
+    stopped on a KeyError while writing verdict.json, leaving no experiment.json
+    and no SHA256SUMS. The experiment now fails, and the bundle is finished."""
+    code, report, _ = run
+    bad = copy.deepcopy(report)
+    del bad["evidence_level"]
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(bad), encoding="utf-8")
+    b = tmp_path / "b"
+    _bundle(["--report", str(path), "--instrument-exit-code", "0", "--harness-exit-code", str(code),
+             "--expect-sets", "vectors,probes,checks", "--out", str(b), "--zip", str(tmp_path / "b.zip")])
+    names = sorted(p.name for p in b.iterdir())
+    assert names == ["SHA256SUMS", "environment.json", "experiment.json", "report.json"]
+    sums = dict(line.split("  ")[::-1] for line in (b / "SHA256SUMS").read_text().splitlines())
+    assert set(sums) == set(names) - {"SHA256SUMS"}
+    assert (tmp_path / "b.zip").is_file()
+    exp = ES.load(b)
+    assert exp["experiment"]["failures"] == [{"code": "REPORT_INCOMPLETE",
+                                              "text": "the report lacks evidence_level"}]
+    assert ES.main(["gate", str(b), "--fail-on", "experiment"]) == 1
+
+
+CHANGES = ("deleted", None, "", 0, 1, [], {}, "x")
+
+
+def _places(node, path=()):
+    """Every key of every mapping, and the first, the first FAIL and the last item of every list."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield path + (k,)
+            yield from _places(v, path + (k,))
+    elif isinstance(node, list) and node:
+        fails = [i for i, r in enumerate(node) if isinstance(r, dict) and r.get("status") == "FAIL"]
+        for i in sorted({0, len(node) - 1, *fails[:1]}):
+            yield path + (i,)
+            yield from _places(node[i], path + (i,))
+
+
+def test_no_change_in_one_place_of_a_report_stops_the_bundle_half_built(run):
+    """The same defect, place by place: each place of the real report is changed in
+    one way. Either the experiment fails, and the bundle writes no verdict.json, or
+    the classification and verdict.json both read the report as it is; and the CI
+    summary of the bundle reads its experiment.json either way. Before this
+    rule, a block of another form (harness_probes as a list, a family as null, a
+    result without vector_id, ...) stopped one or the other with an exception."""
+    code, report, _ = run
+    doc = copy.deepcopy(report)
+    stopped = []
+    for path in list(_places(doc)):
+        parent = doc
+        for step in path[:-1]:
+            parent = parent[step]
+        key = path[-1]
+        old = parent[key]
+        kept = list(parent.items()) if isinstance(parent, dict) else None
+        for change in CHANGES:
+            if change == "deleted":
+                del parent[key]
+            else:
+                parent[key] = copy.deepcopy(change)
+            for sets in (("vectors",), ALL):
+                try:
+                    exp = ES.build_experiment(doc, instrument_exit_code=0, harness_exit_code=code,
+                                              expect_sets=sets)
+                    ES.summary(exp), ES.headline(exp)
+                    if exp["experiment"]["status"] != "FAILED":
+                        B.build_verdict(doc)
+                except Exception as e:  # noqa: BLE001 - any exception is the defect
+                    stopped.append(f"{path} {change!r} {sets}: {type(e).__name__} {e}")
+            if kept is None:
+                if change == "deleted":
+                    parent.insert(key, old)
+                else:
+                    parent[key] = old
+            else:
+                parent.clear()
+                parent.update(kept)
+    assert doc == report
+    assert not stopped, f"{len(stopped)} changes stop it, first: {stopped[:3]}"
+
+
+def test_the_bundle_line_reads_a_property_view_of_another_form(run, tmp_path):
+    """The line the bundle tool prints, once the bundle is complete, read the
+    property view's summary by key and stopped the tool on any other form."""
+    code, report, _ = run
+    odd = copy.deepcopy(report)
+    odd["property_view"]["summary"] = "x"
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(odd), encoding="utf-8")
+    _bundle(["--report", str(path), "--instrument-exit-code", "0", "--harness-exit-code", str(code),
+             "--expect-sets", "vectors,probes,checks", "--out", str(tmp_path / "b")])
+    assert ES.load(tmp_path / "b")["experiment"]["status"] == "COMPLETED"
+    assert (tmp_path / "b" / "verdict.json").is_file()
+
+
 def test_bundle_of_a_completed_run_records_both_verdicts(run, tmp_path):
     code, report, path = run
     (tmp_path / "instrument.log").write_text("ok\n", encoding="utf-8")

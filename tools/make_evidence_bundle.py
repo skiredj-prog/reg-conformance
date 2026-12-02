@@ -215,16 +215,19 @@ def main(argv=None):
               f"no scientific result | certifying: false")
         return 0
     v = verdict["reg_vectors"]
+    # Read with defaults: this line is printed after the bundle is complete,
+    # and a report the harness did not write may give these in another form.
     s = (verdict.get("property_view") or {}).get("summary")
-    by_property = (f"properties (candidate families) {s['has_pass']}/{s['families']} with a passing "
-                   f"check and no failing one, {s['has_fail']} with a failing check | ") if s else ""
+    by_property = (f"properties (candidate families) {s.get('has_pass')}/{s.get('families')} with a "
+                   f"passing check and no failing one, {s.get('has_fail')} with a failing check | "
+                   ) if s and isinstance(s, dict) else ""
     c = list(verdict["property_checks"]["results"].values())
     ran = [x for x in c if x in ("PASS", "FAIL", "INCONCLUSIVE")]
     by_check = (f"property checks {ran.count('PASS')} PASS, {ran.count('FAIL')} FAIL, "
                 f"{ran.count('INCONCLUSIVE')} inconclusive, {len(c) - len(ran)} not run"
                 if c else "property checks not run")
     print(f"bundle: {out} | level {verdict['evidence_level']} {verdict['evidence_label']} | "
-          f"REG {v['status']} {v['summary']['PASS']}/{v['total']} PASS | "
+          f"REG {v['status']} {v['summary'].get('PASS', 0)}/{v['total']} PASS | "
           f"probes {verdict['effect_probes']['results'] or 'not run'} | {by_check} | "
           f"{by_property}{two} | certifying: false")
     return 0

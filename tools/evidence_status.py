@@ -69,6 +69,78 @@ def _expected_exit_code(summary: dict) -> int:
     return 2 if summary.get("IMPLEMENTATION_GAP") or summary.get("ADAPTER_REQUIRED") else 0
 
 
+# The fields of a report that this module and the bundle's verdict.json
+# (make_evidence_bundle.build_verdict) read in every report. The harness
+# writes all of them (runner.generate_report).
+REQUIRED = ("summary", "results", "exit_code", "conformance_status", "evidence_level", "vector_sets")
+# Blocks a report may leave out; the same tools read each one as a mapping.
+BLOCKS = ("evidence_binding", "harness_probes", "property_checks", "property_view", "admission",
+          "observation", "outcome_readings")
+
+
+def _mapping(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _unusable(report: dict) -> list:
+    """Where the report gives a field in another form than the one it is read in.
+
+    The classification accepted a report that the bundle could not read to
+    write verdict.json: without evidence_level, the bundle tool stopped with
+    a KeyError and left no experiment.json and no SHA256SUMS (Codex review of
+    pull request #92, 2 December 2026, on c29cbae). Each rule below is one
+    form in which this module or make_evidence_bundle.build_verdict reads a
+    field, or the CI summary of the bundle shows it, so that a report they
+    cannot read is a failed experiment and its bundle is still built.
+    Evidence level 3 is read, and the bundle tool refuses it on purpose: a
+    port run cannot carry it. The vector summary and the vector result list
+    as wholes are checked by _results_against_summary. The harness writes no
+    report that breaks a rule here.
+    """
+    out = []
+
+    def mapping(value, name, none=True):
+        if not (isinstance(value, dict) or (none and value is None)):
+            out.append(f"{name} is not a mapping")
+        return _mapping(value)
+
+    def results(value, name):
+        if not isinstance(value, list):
+            out.append(f"{name} is not a list")
+            return
+        bad = [i for i, r in enumerate(value)
+               if not (isinstance(r, dict) and isinstance(r.get("vector_id"), str)
+                       and isinstance(r.get("status"), str))]
+        if bad:
+            out.append(f"{name}[{bad[0]}] is not a result with a vector_id and a status")
+
+    level = report["evidence_level"]
+    if type(level) is not int or level not in (1, 2, 3):
+        out.append(f"evidence_level is {level!r}, not 1, 2 or 3")
+    if not (isinstance(report["vector_sets"], dict) and "total" in report["vector_sets"]):
+        out.append("vector_sets is not a mapping with a total")
+    if isinstance(report["results"], list):
+        results(report["results"], "results")
+    block = {k: mapping(report.get(k), k) for k in BLOCKS}
+    for k in ("harness_probes", "property_checks"):
+        if "results" in block[k]:
+            results(block[k]["results"], f"{k}.results")
+    mapping(block["evidence_binding"].get("harness"), "evidence_binding.harness")
+    mapping(block["property_checks"].get("exercises"), "property_checks.exercises")
+    mapping(block["outcome_readings"].get("observation"), "outcome_readings.observation")
+    for fid, family in mapping(block["property_view"].get("families"), "property_view.families").items():
+        family = mapping(family, f"property_view.families.{fid}", none=False)
+        mapping(family.get("checks"), f"property_view.families.{fid}.checks")
+    for vid, row in mapping(block["outcome_readings"].get("rows"), "outcome_readings.rows").items():
+        mapping(row, f"outcome_readings.rows.{vid}", none=False)
+    for vid, seen in mapping(block["observation"].get("checks"), "observation.checks").items():
+        not_observed = mapping(seen, f"observation.checks.{vid}").get("not_observed")
+        if not (not_observed is None or (isinstance(not_observed, list)
+                                         and all(isinstance(x, str) for x in not_observed))):
+            out.append(f"observation.checks.{vid}.not_observed is not a list of strings")
+    return out
+
+
 def _results_against_summary(report: dict) -> list:
     """Where the detailed vector results differ from the report's own summary.
 
@@ -180,9 +252,13 @@ def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
             fail("REPORT_" + ("MISSING" if (report_problem or "missing") == "missing" else "UNREADABLE"),
                  f"no usable report: {report_problem or 'missing'}")
     else:
-        absent = [k for k in ("summary", "results", "exit_code", "conformance_status") if k not in report]
+        absent = [k for k in REQUIRED if k not in report]
+        unusable = [] if absent else _unusable(report)
         if absent:
             fail("REPORT_INCOMPLETE", f"the report lacks {', '.join(absent)}")
+        elif unusable:
+            fail("REPORT_INCOMPLETE", "the report gives fields in a form the tools that read it "
+                                      "cannot use: " + "; ".join(unusable))
         else:
             differ = _results_against_summary(report)
             if differ:
@@ -208,7 +284,7 @@ def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
         status = "UNQUALIFIED"
     else:
         status = "COMPLETED"
-    binding = (report or {}).get("evidence_binding") or {}
+    binding = _mapping(_mapping(report).get("evidence_binding"))
     experiment = {
         "status": status,
         "failures": failures,
@@ -219,7 +295,7 @@ def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
         "report": "present" if report is not None else (report_problem or "missing"),
         "sets_requested": list(expect_sets),
         "sets_in_report": present,
-        "harness_revision": (binding.get("harness") or {}).get("revision"),
+        "harness_revision": _mapping(binding.get("harness")).get("revision"),
         "subject": binding.get("subject"),
     }
     if status == "FAILED":
