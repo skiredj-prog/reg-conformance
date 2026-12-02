@@ -2,7 +2,7 @@
 
 ## Non publié — candidat préparé le 23 novembre 2026
 
-Candidat hors de toute révision publiée : rien n'est poussé, fusionné ni étiqueté. Il prépare la condition 1 de levée du HOLD sur la qualification REG de TENIR-Gov 5.7.6 (décision de l'auteur du 22 novembre 2026 : PASS provenance, HOLD REG, sur le commit `1881c90` seulement). La correspondance du port 5.7.6 est provisoire et attend une revue indépendante. Aucun résultat publié ne change. `conformance-target.json` épingle toujours TENIR-Gov 5.7.0 (`47ef67e`), et le tag `v0.7.0` n'est pas touché.
+Candidat hors de toute révision publiée : poussé en PR brouillon (#91) le 25 novembre 2026, ni fusionné ni étiqueté. Il prépare la condition 1 de levée du HOLD sur la qualification REG de TENIR-Gov 5.7.6 (décision de l'auteur du 22 novembre 2026 : PASS provenance, HOLD REG, sur le commit `1881c90` seulement). La correspondance du port 5.7.6 est provisoire et attend une revue indépendante. Aucun résultat publié ne change. `conformance-target.json` épingle toujours TENIR-Gov 5.7.0 (`47ef67e`), et le tag `v0.7.0` n'est pas touché.
 
 ### Added
 
@@ -56,6 +56,16 @@ Voici la correspondance, pour qu'un lecteur retrouve l'état dans le dépôt rej
 Les objets remplacés restent restaurables depuis le dossier de levée du HOLD, dossier
 `e-decisions-23-11/historique/`. Aucun résultat de ce dépôt ne change, et le port n'est pas modifié par
 cette note : seul ce fichier l'est.
+
+### Note du 2 décembre 2026 — remise en état contre `main`
+
+`main` (`ccfd817`, fusion de #93 : couche de propriétés, étape 1 de l'option C) est fusionnée dans cette
+branche. Les quatre conflits (CHANGELOG.md, VECTORS.md, harness/__main__.py, tests/test_harness.py) sont
+résolus comme dans la mesure en bac à sable du 29 novembre 2026, et la fiche EGP-13 compte REG-STATE-025.
+Aucun vecteur, aucun attendu et aucune RFC ne change. Le candidat 5.7.7 de la PR #146 de `tenir_governance`
+est désormais `38c198b` : il ne diffère de `ec00d98` que par un fichier de workflow
+(`.github/workflows/raft-backend-tests.yml`), donc le code mesuré ci-dessus sous le nom `ec00d98` est le même.
+Les mesures sur `ec00d98` ne sont pas reportées sur `38c198b` : elles restent attachées au SHA mesuré.
 ## Non publié
 
 Lot de l'étape 1 de l'option C (couche de propriétés), sous le GO de l'auteur du 24 novembre 2026 (22:22 UTC) : il structure la suite de tests sans modifier la norme. Sa publication est une décision explicite et distincte de l'auteur, accompagnée de la mesure « aucun verdict TENIR-Gov modifié ». Aucune RFC, aucun vecteur, aucun statut ni aucun attendu ne change ; la suite reste v0.4.0 (61 vecteurs). Le statut de chaque ligne, le résumé des vecteurs, `conformance_status` et le code de sortie sont calculés exactement comme avant, et aucun résultat déjà publié n'est réinterprété. Les familles EGP restent candidates. La revue de ce lot est la revue humaine du porteur, faite par l'auteur conformément à sa décision du 24 novembre 2026 : elle n'est pas indépendante. Une revue externe est requise avant toute admission normative ultérieure (portes G-02 et G-03 de REG-ARCH v0.4.1, candidate).
