@@ -117,8 +117,9 @@ To be completed before any ratification; the last column is the author's.
 
 ## 5. Discriminating tests required before ratification
 
-Not written yet. Each with a deliberately faulty double that the reading must
-refuse:
+Written in `tests/test_rn002_discrimination.py` (author's GO of 2 December
+2026), against the readings as they are; no reading was changed. Each case
+uses a deliberately faulty double that the reading must refuse:
 
 - identical replay; same key with a different payload; consumed grant
   presented again;
@@ -128,6 +129,25 @@ refuse:
   closed;
 - every reading on a port without an independent journal: the result must say
   the effect was not read.
+
+Result on the readings of `harness/outcomes.py` today: 5 cases already
+discriminate, 4 do not and are kept as strict `xfail` tests, each stating what
+this note asks:
+
+| Case | Today |
+|---|---|
+| identical replay answered from the cache (C5) | discriminates: one effect, original decision returned |
+| consumed grant accepted again, second effect unseen, no journal (CT-R4-003) | discriminates: INCONCLUSIVE, budget not read |
+| same key, different payload, answered from the cache (C5) | **does not**: the reading never presents a different payload |
+| consumed grant answered with the cached commit (CT-R4-003) | **does not**: the reading reads the budget and passes; `tests/test_outcomes.py` counts this double as correct, the competing reading |
+| HOLD at commit, no declared resumption condition (CT-R4-006) | **does not**: any refusal at commit passes, HOLD included; the port contract has no field for a resumption condition |
+| suspension that resumes without re-verifying (C3) | discriminates: INCONCLUSIVE |
+| revocation in flight (REG-STATE-021) | no reading exists, so nothing can pass it |
+| no journal, decision issued (all rows) | discriminates: every pass says the effect was not read |
+| no journal, outright refusal (C1, C2) | **does not**: the pass does not say the effect was not read |
+
+Closing a gap means changing a reading, which is a separate decision; the
+strict `xfail` then fails until the test is turned into an ordinary one.
 
 ## 6. What ratification would and would not do
 
