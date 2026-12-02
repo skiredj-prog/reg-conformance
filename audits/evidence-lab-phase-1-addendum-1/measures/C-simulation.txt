@@ -1,0 +1,238 @@
+vector_regression:  1 file changed, 3 insertions(+), 1 deletion(-)
+kernel_fix:  1 file changed, 1 insertion(+), 1 deletion(-)
+pass_to_gap:  3 files changed, 959 insertions(+), 1 deletion(-)
+outcome_regression:  1 file changed, 1 insertion(+), 1 deletion(-)
+wiring_change:  1 file changed, 1 insertion(+)
+instrument_fails:  1 file changed, 1 insertion(+), 1 deletion(-)
+harness_crashes:  1 file changed, 1 insertion(+), 1 deletion(-)
+
+##### scenario normal (fail_on: experiment)
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 129 passed, 2 skipped, 3 deselected in 4.33s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-normal/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-normal/run/runner_temp/evidence | level 1 SEMANTIC_MAPP]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result]
+   success   Research gate (fail_on: experiment)  [exit 0: ok: experiment COMPLETED; fail_on=experiment does not apply to this result]
+== job conformance-gate: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   success   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   success   Conformance gate: the reference kernel's known results are unchanged  [exit 0: 3 passed in 0.82s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.06s]
+   success   What this gate says  [exit 0]
+
+##### scenario normal-vectors (fail_on: vectors)
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 129 passed, 2 skipped, 3 deselected in 3.19s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-normal-vectors/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-normal-vectors/run/runner_temp/evidence | level 1 SEMAN]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result]
+   success   Research gate (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+== job conformance-gate: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   success   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   success   Conformance gate: the reference kernel's known results are unchanged  [exit 0: 3 passed in 0.42s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.08s]
+   success   What this gate says  [exit 0]
+
+##### scenario normal-all (fail_on: all)
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 129 passed, 2 skipped, 3 deselected in 2.78s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-normal-all/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-normal-all/run/runner_temp/evidence | level 1 SEMANTIC_]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result]
+   failure   Research gate (fail_on: all)  [exit 1: FAIL: fail_on=all: property checks: PX-CT-R3-001]
+== job conformance-gate: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   success   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   success   Conformance gate: the reference kernel's known results are unchanged  [exit 0: 3 passed in 0.50s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.06s]
+   success   What this gate says  [exit 0]
+
+##### scenario vector_regression (fail_on: experiment)
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 128 passed, 3 skipped, 3 deselected in 2.59s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-vector_regression/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-vector_regression/run/runner_temp/evidence | level 1 SE]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (REG vectors FAIL: CT-R4-007; property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (REG vectors FAIL: CT-R4-007; property checks ]
+   success   Research gate (fail_on: experiment)  [exit 0: ok: experiment COMPLETED; fail_on=experiment does not apply to this result]
+== job conformance-gate: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   failure   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 1: FAIL: fail_on=vectors: REG vectors: CT-R4-007]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   failure   Conformance gate: the reference kernel's known results are unchanged  [exit 1: 1 failed, 2 passed in 0.56s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.06s]
+   success   What this gate says  [exit 0]
+
+##### scenario kernel_fix (fail_on: experiment)
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 128 passed, 3 skipped, 3 deselected in 2.56s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-kernel_fix/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-kernel_fix/run/runner_temp/evidence | level 1 SEMANTIC_]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result NO_FAIL_OBSERVED  [exit 0: scientific result: NO_FAIL_OBSERVED]
+   success   Research gate (fail_on: experiment)  [exit 0: ok: experiment COMPLETED; fail_on=experiment does not apply to this result]
+== job conformance-gate: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   success   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   failure   Conformance gate: the reference kernel's known results are unchanged  [exit 1: 1 failed, 2 passed in 0.49s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.05s]
+   success   What this gate says  [exit 0]
+
+##### scenario pass_to_gap (fail_on: experiment)
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 129 passed, 2 skipped, 3 deselected in 3.00s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-pass_to_gap/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-pass_to_gap/run/runner_temp/evidence | level 1 SEMANTIC]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result]
+   success   Research gate (fail_on: experiment)  [exit 0: ok: experiment COMPLETED; fail_on=experiment does not apply to this result]
+== job conformance-gate: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   success   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   failure   Conformance gate: the reference kernel's known results are unchanged  [exit 1: 1 failed, 2 passed in 0.43s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.06s]
+   success   What this gate says  [exit 0]
+
+##### scenario outcome_regression (fail_on: experiment)
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 129 passed, 2 skipped, 3 deselected in 2.57s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-outcome_regression/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-outcome_regression/run/runner_temp/evidence | level 1 S]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result]
+   success   Research gate (fail_on: experiment)  [exit 0: ok: experiment COMPLETED; fail_on=experiment does not apply to this result]
+== job conformance-gate: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   success   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   failure   Conformance gate: the reference kernel's known results are unchanged  [exit 1: 2 failed, 1 passed in 0.42s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.06s]
+   success   What this gate says  [exit 0]
+
+##### scenario wiring_change (fail_on: experiment)
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 129 passed, 2 skipped, 3 deselected in 2.50s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-wiring_change/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-wiring_change/run/runner_temp/evidence | level 1 SEMANT]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result]
+   success   Research gate (fail_on: experiment)  [exit 0: ok: experiment COMPLETED; fail_on=experiment does not apply to this result]
+== job conformance-gate: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   success   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   success   Conformance gate: the reference kernel's known results are unchanged  [exit 0: 3 passed in 0.45s]
+   failure   Conformance gate: the two gates are wired as documented  [exit 1: 1 failed, 4 passed in 0.07s]
+   success   What this gate says  [exit 0]
+
+##### scenario instrument_fails (fail_on: experiment)
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0:   rootdir: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/sc/instrument_fails]
+   skipped   Run
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-instrument_fails/run/runner_temp/evidence | experiment ]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment FAILED (INSTRUMENT_FAILED); no scientific result  [exit 0: scientific result: NO_RESULT]
+   failure   Research gate (fail_on: experiment)  [exit 1: FAIL: experiment FAILED]
+== job conformance-gate: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   failure   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 1: FAIL: experiment FAILED]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   success   Conformance gate: the reference kernel's known results are unchanged  [exit 0: 3 passed in 0.37s]
+   failure   Conformance gate: the two gates are wired as documented  [exit 1: 1 failed, 4 passed in 0.11s]
+   success   What this gate says  [exit 0]
+
+##### scenario harness_crashes (fail_on: experiment)
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 129 passed, 2 skipped, 3 deselected in 2.67s]
+   success   Run  [exit 0: AttributeError: module 'harness.ports.reference' has no attribute 'NoSuchPort']
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-harness_crashes/run/runner_temp/evidence | experiment F]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment FAILED (REPORT_MISSING); no scientific result  [exit 0: scientific result: NO_RESULT]
+   failure   Research gate (fail_on: experiment)  [exit 1: FAIL: experiment FAILED]
+== job conformance-gate: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   failure   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 1: FAIL: experiment FAILED]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   success   Conformance gate: the reference kernel's known results are unchanged  [exit 0: 3 passed in 0.43s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.06s]
+   success   What this gate says  [exit 0]
+
+##### scenario no_bundle (fail_on: experiment)
+== job run: failure
+   failure   Check out the harness  [checkout failed (scenario)]
+   skipped   actions/setup-python@v5
+   skipped   Install harness dependencies
+   skipped   Check the instrument
+   skipped   Run
+   failure   Build the evidence bundle  [no such directory: harness-src]
+   failure   actions/upload-artifact@v4  [no files found: error]
+   success   Result: no bundle built  [exit 0: scientific result: unknown]
+   failure   Research gate (fail_on: experiment)  [no such directory: harness-src]
+== job conformance-gate: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   failure   Fetch the bundle the run published  [artifact reg-evidence-reference not found]
+   failure   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 1: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-no_bun]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   success   Conformance gate: the reference kernel's known results are unchanged  [exit 0: 3 passed in 0.45s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.06s]
+   success   What this gate says  [exit 0]

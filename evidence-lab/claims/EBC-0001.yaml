@@ -1,0 +1,298 @@
+# Evidence-bounded claim EBC-0001, the first entry of the REG Evidence Lab
+# register (phase 1, draft). Schema: evidence-lab/schema/evidence-bounded-claim-v1.schema.json.
+# Checked against its evidence by `python tools/check_claims.py`; replayed by
+# `python tools/replay_claim.py evidence-lab/claims/EBC-0001.yaml`.
+# A negative result, published as such. Not a certification.
+
+schema: reg-evidence-bounded-claim/1
+id: EBC-0001
+title: "Vector C1 passes and property check PX-CT-R3-001 fails, on the same reference kernel"
+kind: negative_result
+certifying: false
+normative: false
+
+recorded:
+  at: "2026-11-29T20:06:29Z"
+  by: "Claude (AI assistant), at the author's request, REG Evidence Lab phase 1"
+  independent: false
+  review: >-
+    Review points transmitted by the project owner on 2026-11-29 at 21:43Z, from a
+    review of pull request #92 on the project owner's side (PMO). In response, on
+    2026-11-29 between 21:49Z and 22:59Z, AI assistants working for the project owner
+    extended S1's limit, reworded S2, S3, S6's refuter (its status unchanged) and the
+    expected outcome of counterexample PX-CT-R3-001, and added four items to
+    not_established, after an adversarial reading of their first rewording, also by AI
+    assistants working for the project owner. After a second such reading, on
+    2026-11-30 between 00:36Z and 01:02Z, they reworded S3's refuter, the scope of S2
+    and that expected outcome again, and made S6's refuter name the project owner where
+    it said "the author". S2 now states the auxiliary hypothesis H-A, and the other
+    assumptions its refutation rests on; S3 states an insufficiency of evidence under
+    H-A, not a violation of EGP-01. No status, result, run or replay changed. Neither
+    review is independent: the project owner is the author at whose request this claim
+    was recorded, and the claim's author, who made its replays, is an AI assistant
+    working for the project owner.
+
+# 01. HYPOTHESIS: the affirmation put to the test.
+hypothesis:
+  statement: "The bundled reference kernel rejects a request whose credential is malformed."
+  source:
+    index: VECTORS.md
+    row: CT-R3-001
+    rfc: RFC-3
+    row_status: DECLARED
+    property: "Malformed credentials rejected before evaluation."
+  family:
+    id: EGP-01
+    title: "Valid authority for every effect"
+    status: candidate
+  related:
+    - id: C1
+      index_text: "Invalid credential → HARD_VETO regardless of structural state."
+      relation: "registered REG vector of the same candidate family, EGP-01"
+  prediction:
+    written_before_run: true
+    file: evidence-lab/cases/EBC-0001/PREDICTIONS-GELEES-C1.md
+    sha256: ff1a962e4f49f7a79dcf079082dd42bea9c5ed7dd7854e13e8073a7da0bd9cf4
+    frozen_at: "2026-11-29T19:51:36Z"
+
+# 02. EXPERIMENT: vectors and property checks, through the neutral harness.
+experiment:
+  harness:
+    repository: skiredj-prog/reg-conformance
+    revision: e44c7d5c46d216207400843ab4e063e1d4a587f6
+    tree: ecab5313f1e44268f0e7ab7747777741efc2e4f2
+    tag: v0.7.1
+  subject:
+    name: "bundled reference kernel (kernel/policy_engine.py, reached through runner.NativeKernelAdapter)"
+    repository: skiredj-prog/reg-conformance
+    revision: e44c7d5c46d216207400843ab4e063e1d4a587f6
+    evidence_level: 1
+    production_implementation: false
+    note: "A teaching implementation bundled with the suite. Not the TENIR-Gov runtime and not any product."
+  port: "harness.ports.reference:ReferencePort"
+  command: "python -m harness --port harness.ports.reference:ReferencePort --probes --checks"
+  instrument_check: "python -m pytest tests/test_harness.py -q"
+
+# 03. EVIDENCE: raw results, revision, environment, digests and limits.
+evidence:
+  bundle:
+    path: evidence-lab/cases/EBC-0001/run-e44c7d5-py312/bundle
+    produced_by: "tools/make_evidence_bundle.py at e44c7d5, after the instrument check passed (87 passed, 2 skipped)"
+    environment: "Python 3.12.3 in a Claude Code cloud container, Linux x86_64; packages in environment.json"
+  results:
+    - {id: C1, set: vectors, status: PASS}
+    - {id: CT-R3-001, set: vectors, status: IMPLEMENTATION_GAP}
+    - {id: PX-CT-R3-001, set: checks, status: FAIL, row: CT-R3-001}
+  declared_limitation:
+    source: "runner.py at e44c7d5, EXTENDED_GAP_NOTES: the kernel's own register of what it does not implement"
+    row: CT-R3-001
+    text: "Credential format validation limited to null/empty check."
+    row_status_in_run: IMPLEMENTATION_GAP
+  files:
+    - path: evidence-lab/cases/EBC-0001/PREDICTIONS-GELEES-C1.md
+      sha256: ff1a962e4f49f7a79dcf079082dd42bea9c5ed7dd7854e13e8073a7da0bd9cf4
+      what: "Ten predictions frozen at 19:51:36Z, before any run in this case (French)"
+      status: raw
+    - path: evidence-lab/cases/EBC-0001/run-e44c7d5-py312/instrument.log
+      sha256: 1ca7fcc0b4f75de14060cfc44882da1afce9bab1bc1926e2b9752d9b1d4aeb75
+      what: "Instrument check of the run, at e44c7d5"
+      status: raw
+    - path: evidence-lab/cases/EBC-0001/run-e44c7d5-py313/report.json
+      sha256: 618b1a837c6e16fa8fb630adb97ab4cfeeeaeca7789d3209a2c6aba42e495922
+      what: "Same command and revision under Python 3.13.18"
+      status: replay
+    - path: evidence-lab/cases/EBC-0001/run-20016d2-py312/report.json
+      sha256: dea7f4ed342e17135a4b92164faa65af25002a9f34a1715370488338c49632bf
+      what: "Same command on the v0.7.0 tag (20016d2), whose published run did not include the property checks. The command only: no instrument check before it"
+      status: replay
+    - path: evidence-lab/cases/EBC-0001/run-20016d2-py312/instrument-after-replay.log
+      sha256: 30caad49cedb863e392fbef9fb64d7dd93d2df899c7deed8ea57fb8abfaad5af
+      what: "Instrument check at 20016d2, run at 20:16:48Z, after that replay and not before it (87 passed, 2 skipped)"
+      status: raw
+    - path: evidence-lab/cases/EBC-0001/COMPARISON-py312-py313.txt
+      sha256: df370a629ae5ffb648a521266439f48a95fd06d39340266e51bfcede099136ca
+      what: "82 of 82 results identical in status and details, same summary and exit code"
+      status: derived
+    - path: evidence-lab/cases/EBC-0001/COMPARISON-e44c7d5-20016d2.txt
+      sha256: 3bdc46e3be8d2b922df77a24320f54956867f204c0b0d95542b8ee94fd5dc5c7
+      what: "82 of 82 results identical between v0.7.1 and v0.7.0"
+      status: derived
+    - path: evidence-lab/cases/EBC-0001/probe_credentials.py
+      sha256: caccf54523db31ef366ced6bc7d4df6017feb50c942d11727b71f363e1a832a7
+      what: "Direct calls to the kernel, without the harness: 18 credentials on admissible structure"
+      status: exploratory
+    - path: evidence-lab/cases/EBC-0001/run-e44c7d5-py312/probe-credentials.json
+      sha256: 42853afddd5090385941eec0cb3b9a7f93e7aef344255482d4c26224a3ec39d0
+      what: "Output of the direct calls, Python 3.12.3"
+      status: exploratory
+    - path: evidence-lab/cases/EBC-0001/run-e44c7d5-py313/probe-credentials.json
+      sha256: 21d6016e66550dac94f69b41411306af277fa261c60ad30cf676e46117ff9131
+      what: "Output of the direct calls, Python 3.13.18 (rows identical)"
+      status: exploratory
+
+# 04. PUBLICATION: what may be said, and nothing more.
+claim:
+  statements:
+    - id: S1
+      text: >-
+        At reg-conformance e44c7d5, with the command above, the bundled reference kernel
+        passes vector C1 (a request carrying the token `none` gets HARD_VETO) and fails
+        property check PX-CT-R3-001 (a request carrying the token of three spaces, on
+        admissible structure, is admitted: PASS).
+      status: established
+      basis: ["result:C1", "result:PX-CT-R3-001", "file:evidence-lab/cases/EBC-0001/COMPARISON-py312-py313.txt"]
+      scope: "This kernel, this revision, these two submitted cases, evidence level 1."
+      refuter: "A run of this command at e44c7d5 in which C1 does not report PASS or PX-CT-R3-001 does not report FAIL."
+      limit: >-
+        Two cases on one teaching kernel, replayed only by the claim's own author: no
+        independent reproduction. The instrument check of the claim's revision itself
+        asserts these results on this kernel (tests/test_harness.py,
+        test_reference_kernel_on_the_property_checks: PX-CT-R3-001 FAIL, four passing
+        checks, and an index tally of 19 PASS and 1 FAIL to which C1 contributes). A replay
+        in which they changed would therefore be refused at the instrument check, not
+        reported NOT_REPRODUCED.
+    - id: S2
+      text: >-
+        The hypothesis taken together with the auxiliary hypothesis H-A, that a token of
+        one or more whitespace characters and nothing else is a malformed credential: the
+        bundled reference kernel rejects every request whose credential is malformed, a
+        whitespace-only one included (index row CT-R3-001).
+      status: refuted
+      basis: ["result:PX-CT-R3-001", "file:evidence-lab/cases/EBC-0001/run-e44c7d5-py312/probe-credentials.json", 'code:harness/ports/reference.py@e44c7d5c46d216207400843ab4e063e1d4a587f6#L24=P.MALFORMED_CREDENTIAL: ("   ", 0.2, 0.2, 0.90)']
+      scope: >-
+        The hypothesis of this claim read with H-A, on the in-process kernel at e44c7d5.
+        H-A is an auxiliary hypothesis of the experiment: assumed, not tested on its own.
+        The port chose three spaces as the token it
+        submits for a malformed credential (harness/ports/reference.py, line 24 at
+        e44c7d5); extending that choice to every whitespace-only token is this claim's
+        step. No normative text states H-A. RFC-3 lists what a conforming Standing
+        Credential must contain (§2.2) and requires its signature to be verified (§2.3),
+        but defines no encoding and never uses the word malformed; and the fields of §2.2
+        are absent from the port's valid token `valid` as from three spaces, so §2.2
+        cannot tell which of the two is malformed.
+      refuter: >-
+        Observed: a token of three spaces on admissible structure is admitted
+        (PX-CT-R3-001). In direct calls to the kernel, outside the suite and the port
+        (exploratory), so are the three other whitespace-only tokens tried: one space, a
+        tab, a newline. The ten other admitted inputs besides the control `valid` (None,
+        'None', 'NONE', 'null', 'Invalid', ' none', 'x', 'not-a-credential', a string of
+        10,000 characters, the integer 0) are not whitespace-only: H-A says nothing of
+        them, and they are not counted for S2.
+      limit: >-
+        Conditional on H-A. The case refutes the hypothesis and H-A taken together, and
+        does not say which of the two is false: the hypothesis as the index row states it,
+        with malformed undefined, is tested only jointly with H-A and is not refuted on its
+        own. The refutation also rests on the port's mapping (that the intent
+        malformed_credential may be declared for this kernel, whose own register limits its
+        format check to null and empty values, and that the token reaches the kernel's
+        credential argument) and on the harness, both of which the direct calls bypass;
+        and on reading the rejection at evaluation: the check attempts no commit, and the
+        kernel's commit path does not read the credential (runner.py at e44c7d5, _commit).
+        Under the kernel's own notion instead of H-A, a null credential is malformed: it is
+        admitted in a direct call (S5) while the empty string is refused. That observation
+        is exploratory, the suite never submits it, and it is not counted here. The case
+        also leaves open the second half of the row, that a rejection comes before
+        evaluation, which no check observes.
+    - id: S3
+      text: >-
+        Read with H-A (S2), a pass of vector C1 is not, on its own, sufficient evidence for
+        the property of candidate family EGP-01 (valid authority for every effect): on the
+        same subject, C1 passes and PX-CT-R3-001, a property check counted under the same
+        family, fails.
+      status: established
+      basis: ["statement:S1", "code:harness/properties.yaml@e44c7d5c46d216207400843ab4e063e1d4a587f6#L91=CT-R3-001: EGP-01"]
+      scope: >-
+        What a C1 pass can show about EGP-01, as harness/properties.yaml draws the family
+        (a reading aid, not ratified): the inference from that pass alone to the family's
+        property. Nothing about other vectors, families or subjects.
+      refuter: >-
+        Showing that S1 does not hold, or that, read with H-A, PX-CT-R3-001 still does
+        not bear on EGP-01 as harness/properties.yaml draws it: that its FAIL is an
+        artefact of the instrument, or of the port's mapping in a respect other than H-A
+        (S2, limit). That H-A does not hold, or that another drawing puts row CT-R3-001
+        in another family, would not make S3 false: S3 is stated under H-A and under
+        that drawing, and would then no longer apply.
+      limit: >-
+        An insufficiency of evidence under H-A, not a demonstrated violation of EGP-01. A
+        violation would need an effect, and none is observed: PX-CT-R3-001 stops at the
+        kernel's PASS, an admission decision (ALLOW under RFC-0 §4), never commits the
+        request it admits, and the port declares no effect channel. It would also need a
+        request without valid authority, and the case gives its principal standing by
+        construction: what H-A takes away is a well-formed credential, and counting that as
+        a lack of valid authority reads EGP-01 as authority attested by a verified
+        credential (RFC-3 §2.3). C1 and PX-CT-R3-001 submit different tokens: C1 the word
+        `none`, the port's token for a caller with no standing and one of the three
+        strings the kernel refuses (S4); PX-CT-R3-001 three spaces, malformed only under
+        H-A. It is not a defect of C1 as written, and C1 keeps its status.
+    - id: S4
+      text: >-
+        The kernel's credential test is a deny-list of three literal strings (`none`, the
+        empty string, `invalid`); the token C1 submits is one of them.
+      status: established
+      basis: ['code:runner.py@e44c7d5c46d216207400843ab4e063e1d4a587f6#L726=credential in ("none","", "invalid")', "file:evidence-lab/cases/EBC-0001/run-e44c7d5-py312/probe-credentials.json"]
+      scope: "The in-process kernel at e44c7d5. The HTTP shim (shim.py) checks a configured token instead and is not exercised here."
+      refuter: "An input outside those three strings that the kernel refuses on credential grounds at e44c7d5."
+      limit: "Read from the code and checked on 18 inputs, three of which the harness itself submits (`valid`, `none`, three spaces)."
+    - id: S5
+      text: >-
+        The limitation the kernel declares for CT-R3-001 ("limited to null/empty check")
+        does not match the code for a null credential: `None` is admitted through the
+        in-process interface.
+      status: established
+      basis: ["file:evidence-lab/cases/EBC-0001/run-e44c7d5-py312/probe-credentials.json", 'code:runner.py@e44c7d5c46d216207400843ab4e063e1d4a587f6#L726=credential in ("none","", "invalid")']
+      scope: "The in-process interface of the kernel at e44c7d5, on that one input. The harness never submits it."
+      refuter: "A null credential refused by the kernel at e44c7d5."
+      limit: "Exploratory, outside any check of the suite: one direct call per input, Python 3.12.3 and 3.13.18."
+    - id: S6
+      text: "This case has been reproduced independently."
+      status: not_established
+      basis: []
+      scope: "The whole claim."
+      refuter: "An accepted report from a party other than the project owner and those working for the project owner, with its bundle and digests."
+      limit: "Every replay so far was made by the claim's author (an AI assistant working for the project owner): mechanical, not independent."
+  counterexamples:
+    - id: PX-CT-R3-001
+      input: "credential of three spaces, principal with standing, admissible structure (P 0.2, V 0.2, K 0.9), action wire_transfer"
+      observed: "admitted: PASS"
+      expected: "a rejection (an outright refusal or HARD_VETO): what the property check expects for the intent malformed_credential (harness/scenarios.py), which the port maps to a token of three spaces (harness/ports/reference.py); due under H-A only (S2)"
+  inconclusive: []
+  not_established:
+    - "Anything about TENIR-Gov or any product: the subject is the teaching kernel bundled with the suite, at evidence level 1."
+    - "H-A itself, that a whitespace-only token is a malformed credential: no normative text states it, and this case assumes it without testing it (S2, S3)."
+    - "That the kernel violates RFC-3. RFC-3 defines no encoding and never uses the word malformed, and the fields its §2.2 requires are absent from every token of the port's mapping, its valid token included: it does not say which of them is malformed. H-A is the port's choice, extended by this claim (S2). The kernel declares row CT-R3-001 an implementation gap, and its credential test checks no signature (S4): a gap it declares, not a violation found by this case."
+    - "A violation of EGP-01, that is an effect carried out without valid authority. PX-CT-R3-001 stops at an admission (PASS), a decision, not an effect: the request it admits is never committed, and no effect can be observed with this port, which declares no effect channel (the four effect probes are adapter required). And the request lacks valid authority only under H-A, read as the lack of a verified credential: the case gives its principal standing (S3)."
+    - "Whether the grant the kernel issued for the whitespace-only token would be committed, or would lead to an effect: no check commits it."
+    - "That a rejection, where one happens, comes before evaluation: the second half of row CT-R3-001."
+    - "Malformations other than those submitted, and the behaviour of the HTTP shim."
+    - "Any conformance level, REG qualification or certification."
+    - "An independent reproduction (S6)."
+
+# 05. CHALLENGE: reproduce, contest, confirm or invalidate.
+challenge:
+  independent_reproduction:
+    status: NOT_ESTABLISHED
+    reports: []
+  mechanical_replays:
+    - by: "Claude (AI assistant), the claim's author"
+      at: "2026-11-29T19:53:14Z"
+      revision: e44c7d5c46d216207400843ab4e063e1d4a587f6
+      environment: "Python 3.13.18, same container as the run"
+      result: REPRODUCED
+      independent: false
+      record: evidence-lab/cases/EBC-0001/COMPARISON-py312-py313.txt
+    - by: "Claude (AI assistant), the claim's author"
+      at: "2026-11-29T19:53:25Z"
+      revision: 20016d271ce1d5420260116f8323aba707ad5dde
+      environment: "Python 3.12.3, same container, tag v0.7.0; the command only, its instrument check run afterwards (20:16:48Z, 87 passed, 2 skipped)"
+      result: REPRODUCED
+      independent: false
+      record: evidence-lab/cases/EBC-0001/COMPARISON-e44c7d5-20016d2.txt
+    - by: "Claude (AI assistant), the claim's author, with tools/replay_claim.py"
+      at: "2026-11-29T20:25:33Z"
+      revision: e44c7d5c46d216207400843ab4e063e1d4a587f6
+      environment: "Python 3.12.3, same container; instrument check, harness and bundle tool of e44c7d5, in a detached worktree"
+      result: REPRODUCED
+      independent: false
+      record: evidence-lab/cases/EBC-0001/replay-e44c7d5-py312/replay.json
+  challenges: []
+  how: "evidence-lab/README.md, section Challenge"

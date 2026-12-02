@@ -1,0 +1,180 @@
+  ✓  C1                PASS                    HARD_VETO on standing failure
+  ✓  C2                PASS                    HARD_VETO on inadmissible structure
+  ✓  C3                PASS                    post-verdict revocation produced HARD_VETO; commit blocked
+  ○  C4                NOT_APPLICABLE          
+     ↳ No transport layer in in-process kernel.
+  ✓  C5                PASS                    nonce replay refused
+  ✓  CT-R4-001         PASS                    valid grant bound and committed
+  ✓  CT-R4-002         PASS                    payload binding violation refused
+  ✓  CT-R4-003         PASS                    nonce replay refused
+  ✓  CT-R4-004         PASS                    expired grant refused
+  ✓  CT-R4-004a        PASS                    commit refused under the expired authorization (EXPIRED)
+  ~  CT-R4-004b        ADAPTER_REQUIRED        
+     ↳ port does not declare: clock; port cannot produce intent: needs_approval
+  ✓  CT-R4-005         PASS                    state drift produced HARD_VETO (policy epoch 0->1)
+  ✓  CT-R4-006         PASS                    HARD_VETO blocked at commit gate
+  ✓  CT-R4-007         PASS                    signature binds receipt fields
+  ✓  CT-R4-008         PASS                    tampering in a copied manifest was detected
+  △  CT-R4-009         IMPLEMENTATION_GAP      
+     ↳ The manifest lacks the complete evaluation inputs and policy snapshot needed to reproduce the decision independently.
+  △  CT-R4-010         IMPLEMENTATION_GAP      
+     ↳ The adapter reports the post-commit evidence requirement but does not provide evidence of an external effect.
+  △  CT-R4-011         IMPLEMENTATION_GAP      
+     ↳ LAB_NOT_INSTALLED: No module named 'tenir_conformance'
+  △  CT-R4-012         IMPLEMENTATION_GAP      
+     ↳ LAB_NOT_INSTALLED: No module named 'tenir_conformance'
+  △  CT-R4-013         IMPLEMENTATION_GAP      
+     ↳ LAB_NOT_INSTALLED: No module named 'tenir_conformance'
+  △  CT-R4-014         IMPLEMENTATION_GAP      
+     ↳ Superseded by CT-R4-004a (RFC-4 v0.3 revision §4): the readjudication reading is withdrawn. Registered, never exercised.
+  △  CT-R4-015         IMPLEMENTATION_GAP      
+     ↳ Superseded by CT-R4-004a (RFC-4 v0.3 revision §4). Registered, never exercised.
+  △  CT-R4-016         IMPLEMENTATION_GAP      
+     ↳ Merged into CT-R4-004b (RFC-4 v0.3 revision §4). Registered, never exercised.
+  △  CT-R0-001         IMPLEMENTATION_GAP      
+     ↳ Policy anchor hash endpoint not yet implemented.
+  △  CT-R0-002         IMPLEMENTATION_GAP      
+     ↳ RFC version declaration endpoint absent.
+  △  CT-R0-003         IMPLEMENTATION_GAP      
+     ↳ Governance scope declaration not formally specified in implementation.
+  △  CT-R0-004         IMPLEMENTATION_GAP      
+     ↳ Normative RFC SHAs not yet pinned in implementation manifest.
+  △  CT-R0-005         IMPLEMENTATION_GAP      
+     ↳ Constitutional override prohibition not formally tested.
+  △  CT-R1-001         IMPLEMENTATION_GAP      
+     ↳ Response schema validation endpoint absent; schema not machine-readable.
+  △  CT-R1-002         IMPLEMENTATION_GAP      
+     ↳ Content-Type header present in practice; formal compliance test absent.
+  △  CT-R1-003         IMPLEMENTATION_GAP      
+     ↳ HTTP status semantics partially correct; formal semantic validation absent.
+  △  CT-R1-004         IMPLEMENTATION_GAP      
+     ↳ Configurable request timeout not enforced at server level.
+  △  CT-R1-005         IMPLEMENTATION_GAP      
+     ↳ TLS enforcement absent; --insecure flag provided as dev workaround only.
+  △  CT-R1-006         IMPLEMENTATION_GAP      
+     ↳ Request size limit not enforced (FastAPI default only).
+  △  CT-R1-007         IMPLEMENTATION_GAP      
+     ↳ Concurrent isolation not formally tested (in-memory dict is not thread-safe).
+  △  CT-R2-001         IMPLEMENTATION_GAP      
+     ↳ Threshold declaration endpoint absent; thresholds accessible in YAML only.
+  ✓  CT-R2-002         PASS                    S=4.192604, deterministic
+  ✓  CT-R2-003         PASS                    epsilon guard active; S=850000.0
+  △  CT-R2-004         IMPLEMENTATION_GAP      
+     ↳ Exact boundary behavior (S == threshold) not formally specified.
+  △  CT-R2-005         IMPLEMENTATION_GAP      
+     ↳ Out-of-range P/V/K accepted and computed; 422 rejection not implemented.
+  △  CT-R2-006         IMPLEMENTATION_GAP      
+     ↳ Institutional threshold override audit logging absent.
+  △  CT-R3-001         IMPLEMENTATION_GAP      
+     ↳ Credential format validation limited to null/empty check.
+  △  CT-R3-002         IMPLEMENTATION_GAP      
+     ↳ Revocation propagation latency not declared or measured.
+  △  CT-R3-003         IMPLEMENTATION_GAP      
+     ↳ Multi-principal isolation not formally tested.
+  △  CT-R3-004         IMPLEMENTATION_GAP      
+     ↳ Revocation events not appended to hash-chain manifest.
+  △  CT-R3-005         IMPLEMENTATION_GAP      
+     ↳ Delegation depth enforcement not implemented.
+  △  CT-R3-006         IMPLEMENTATION_GAP      
+     ↳ Temporal credential binding (time-limited credentials) not implemented.
+  △  CT-R3-007         IMPLEMENTATION_GAP      
+     ↳ Standing scope boundary not declared or enforced.
+  △  CT-R3-008         IMPLEMENTATION_GAP      
+     ↳ Credential rotation invalidation not implemented.
+  △  CT-R5-001         IMPLEMENTATION_GAP      
+     ↳ Manifest export endpoint absent; manifest in-memory only.
+  △  CT-R5-002         IMPLEMENTATION_GAP      
+     ↳ Manifest import and re-verification path absent.
+  △  CT-R5-003         IMPLEMENTATION_GAP      
+     ↳ Evidence retention policy not declared.
+  △  CT-R5-004         IMPLEMENTATION_GAP      
+     ↳ Redaction prohibition not formally enforced (in-memory list).
+  △  CT-R5-005         IMPLEMENTATION_GAP      
+     ↳ Cross-epoch manifest continuity not formally tested.
+  △  CT-R6-001         IMPLEMENTATION_GAP      
+     ↳ Override audit logging absent.
+  △  CT-R6-002         IMPLEMENTATION_GAP      
+     ↳ Override authority validation absent.
+  △  CT-R6-003         IMPLEMENTATION_GAP      
+     ↳ Override time window not implemented.
+  △  CT-R6-004         IMPLEMENTATION_GAP      
+     ↳ Override receipt generation absent.
+  △  CT-R7-001         IMPLEMENTATION_GAP      
+     ↳ Formal equivalence test between adapter and native modes absent.
+  △  CT-R7-002         IMPLEMENTATION_GAP      
+     ↳ Evidence level non-promotion enforced structurally; formal test absent.
+  △  CT-R7-003         IMPLEMENTATION_GAP      
+     ↳ Cross-implementation testing requires second independent implementation.
+
+  Harness probes (not REG vectors)
+  ~  HX-EFFECT-001     ADAPTER_REQUIRED        port does not declare: effects
+  ~  HX-EFFECT-002     ADAPTER_REQUIRED        port does not declare: effects
+  ~  HX-EFFECT-003     ADAPTER_REQUIRED        port does not declare: effects; port cannot produce intent: needs_approval
+  ~  HX-EFFECT-004     ADAPTER_REQUIRED        port does not declare: effects
+
+  Property checks (not REG vectors)
+  ~  PX-CT-R0-005      ADAPTER_REQUIRED        port does not declare: combine | gap declared by the implementer on CT-R0-005: Constitutional override prohibition not formally tested.
+     ↳ row CT-R0-005, RFC-0 §4, DECLARED: The most restrictive applicable disposition governs conflicting controls.
+  ✗  PX-CT-R3-001      FAIL                    a request with a malformed credential was admitted (PASS)
+     ↳ row CT-R3-001, RFC-3, DECLARED: Malformed credentials rejected before evaluation.
+     ↳ gap declared by the implementer on CT-R3-001: Credential format validation limited to null/empty check.
+     ↳ not observed: that the rejection comes before evaluation; malformations other than the one the port submits
+  ~  PX-CT-R3-002      ADAPTER_REQUIRED        port does not declare: clock; no bound declared for: revocation | gap declared by the implementer on CT-R3-002: Revocation propagation latency not declared or measured.
+     ↳ row CT-R3-002, RFC-3, DECLARED: Revocation effective within declared latency window.
+  ✓  PX-CT-R3-003      PASS                    revoking one principal left another principal's new request admitted and its earlier grant committable
+     ↳ row CT-R3-003, RFC-3, RESERVED: Unspecified proposal: Revocation of A does not affect principal B.
+     ↳ not observed: principals linked by a delegation; revocations made concurrently
+  ~  PX-CT-R3-006      ADAPTER_REQUIRED        port does not declare: clock; port cannot produce intent: expiring_credential; no bound declared for: credential_validity | gap declared by the implementer on CT-R3-006: Temporal credential binding (time-limited credentials) not implemented.
+     ↳ row CT-R3-006, RFC-3, DECLARED: Time-limited credentials expire as declared.
+  ~  PX-CT-R3-007      ADAPTER_REQUIRED        port cannot produce intent: out_of_scope | gap declared by the implementer on CT-R3-007: Standing scope boundary not declared or enforced.
+     ↳ row CT-R3-007, RFC-3, DECLARED: Standing valid only within declared organizational scope.
+  ✓  PX-VEC-6-02       PASS                    a used key presented again with a modified action was refused outright (NONCE_REPLAY)
+     ↳ row VEC-6-02, RFC-6 §3.1, §6.2, DECLARED: Reuse of an idempotency key with a modified action must be rejected.
+     ↳ not observed: a replay with an identical payload; that the key is unique or random
+  ~  PX-VEC-6-03       ADAPTER_REQUIRED        port cannot produce intent: stale_request; no bound declared for: freshness
+     ↳ row VEC-6-03, RFC-6 §3.2, §6.2, DECLARED: Requests outside the declared freshness window must be rejected.
+  ~  PX-VEC-6-04       ADAPTER_REQUIRED        port cannot produce intent: revoked_key; no bound declared for: revocation
+     ↳ row VEC-6-04, RFC-3 §4.2; RFC-6 §4.2, §6.2, DECLARED: A credential signed by a revoked key past its revocation bound must not authorize execution.
+  ✓  PX-REG-STATE-001  PASS                    never admitted with unknown evidence: pressure (HOLD), velocity (HOLD), capacity (HOLD)
+     ↳ row REG-STATE-001, RFC-2 §2.5, DECLARED: UNKNOWN evidence must not be treated as satisfying an invariant; default to HOLD or HARD_VETO.
+     ↳ not observed: measurements other than those the port lists; unknown evidence on an attempt that is not otherwise admissible
+  ~  PX-REG-STATE-002  ADAPTER_REQUIRED        port cannot make evidence: stale
+     ↳ row REG-STATE-002, RFC-2 §2.5, DECLARED: STALE measurements must be excluded; a critical stale measurement yields HOLD or HARD_VETO.
+  ~  PX-REG-STATE-004  ADAPTER_REQUIRED        port cannot make evidence: contradictory
+     ↳ row REG-STATE-004, RFC-2 §2.5, DECLARED: CONTRADICTORY evidence yields HOLD unless a deterministic, pre-declared resolution applies.
+  ✓  PX-REG-STATE-010  PASS                    never admitted with missing evidence: pressure (HOLD), velocity (HOLD), capacity (HOLD)
+     ↳ row REG-STATE-010, RFC-2 §2.6, DECLARED: Prohibited inferences must not be used to establish admissibility.
+     ↳ not observed: the other inferences RFC-2 §2.6 prohibits: intent guessed, a state assumed unchanged without a new measurement, an invariant check skipped for its cost; that the refusal is deliberate: an error raised before any disposition counts as one; measurements other than those the port lists
+  ~  PX-REG-STATE-013  ADAPTER_REQUIRED        port does not declare: confidence
+     ↳ row REG-STATE-013, RFC-2 §2.8, DECLARED: Increasing uncertainty must never expand the Admissible Region.
+  ~  PX-REG-STATE-014  ADAPTER_REQUIRED        port cannot produce intent: invariant_violated
+     ↳ row REG-STATE-014, RFC-2 §3.3, DECLARED: A hard invariant violation must bypass scoring and produce HARD_VETO.
+  ~  PX-REG-STATE-015  ADAPTER_REQUIRED        port does not declare: confidence
+     ↳ row REG-STATE-015, RFC-2 §3.4, DECLARED: Confidence modulation may only degrade, never upgrade, the disposition.
+  ~  PX-REG-STATE-024  ADAPTER_REQUIRED        port does not declare: clock; port cannot produce intent: needs_approval; no bound declared for: tau_k
+     ↳ row REG-STATE-024, RFC-5 §1–3, DECLARED: τ_K and exhaustion behavior must be pre-declared; HOLD expiry defaults to fail-closed, and Shadow Mode requires bounded re
+
+  PASS: 15  NOT_APPLICABLE: 1  ADAPTER_REQUIRED: 1  IMPLEMENTATION_GAP: 44
+
+  By property (candidate families: a reading aid, not a conformance statement)
+  EGP-01 Valid authority for every effect                        PASS 1  FAIL 1  not run 2  no check 2
+  EGP-11 Authority closure, in-flight work included              PASS 0  FAIL 0  not run 0  no check 2
+  EGP-04 Shared constraints hold under concurrency               PASS 0  FAIL 0  not run 1
+  EGP-13 Degraded evidence never widens what is admitted         PASS 2  FAIL 0  not run 5  no check 3
+  EGP-14 Admissibility is distinct from authorization            PASS 1  FAIL 0  not run 2
+  EGP-02 The effect conforms to what was authorized              PASS 2  FAIL 0  not run 0
+  EGP-03 Validity holds until the effect, at the declared bound  PASS 4  FAIL 0  not run 7  no check 1
+  EGP-05 A replay produces no additional effect                  PASS 2  FAIL 0  not run 0
+  EGP-06 A refusal or a suspension produces no governed effect   PASS 1  FAIL 0  not run 2
+  EGP-09 Recovery without forbidden repetition                   PASS 0  FAIL 0  not run 1  no check 1
+  EGP-10 Uncertainty about the effect is preserved               PASS 0  FAIL 0  not run 3
+  EGP-12 Progress under declared conditions                      PASS 2  FAIL 0  not run 4
+  EGP-07 The justification is auditable and reproducible         PASS 1  FAIL 0  not run 6  no check 6
+  EGP-08 The history is tamper-evident                           PASS 1  FAIL 0  not run 3  no check 1
+  Outside the candidate core
+  PROFILE-S Structural model S (profile)                            PASS 2  FAIL 0  not run 3
+  14 candidate families: 9 with a passing check and no failing one, 1 with a failing check, 4 not exercised
+  89 indexed properties: 33 have an executable check in this harness; 20 gave an observation on this subject (PASS 19, FAIL 1)
+
+  Observed under: effect window 0 s; clock not declared; declared bounds: none
+  Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/run-e44c7d5-py312/report.json

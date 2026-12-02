@@ -1,0 +1,93 @@
+{
+  "schema": "reg-evidence-replay/1",
+  "certifying": false,
+  "claim": "EBC-0001",
+  "claim_file_sha256": "20070060b37bace6517d9a80278fe46eafe4074db414bfa1aaf8d291c034ffa1",
+  "replayed_part_sha256": "0eeef95c7f6142b25a420c1c39c270e6cdd985eddbb1cf9fcff530f695b70476",
+  "revision": "e44c7d5c46d216207400843ab4e063e1d4a587f6",
+  "tree": "ecab5313f1e44268f0e7ab7747777741efc2e4f2",
+  "command": "python -m harness --port harness.ports.reference:ReferencePort --probes --checks",
+  "instrument_check": "python -m pytest tests/test_harness.py -q",
+  "by": "Claude (AI assistant), the claim's author, with tools/replay_claim.py",
+  "independent": {
+    "declared_by_replayer": false,
+    "note": "Recorded as declared. The tool never infers independence."
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+    "pip_freeze_sha256": "240ac7189d6b14b7a4034eaef88cff8a9e52d33ba41babb3b85cdddb2d07fe2d"
+  },
+  "verifier": {
+    "note": "Today's replay tool, its experiment classifier and the claim checker it reads results with; the harness, its instrument check and the bundle tool are the claim's revision's.",
+    "files": {
+      "tools/replay_claim.py": "c2e4fd549adafbf5f76bd9655319ba59cd9fb9f4b90cbcb6a48ce97c07a5581f",
+      "tools/evidence_status.py": "425a3e69775690b9a766c32a52acc50f20689481c4d2e6fea7c81b0e8ffdcd1f",
+      "tools/check_claims.py": "43d0ba410a9f3fa18374c237e3b07eb19b3953d9fd4ccdaae331d3a031535af0"
+    }
+  },
+  "started_at": "2026-11-29T20:25:33Z",
+  "instrument_exit_code": 0,
+  "harness_exit_code": 2,
+  "experiment": {
+    "status": "COMPLETED",
+    "failures": [],
+    "reserves": [],
+    "instrument_check": "passed",
+    "instrument_exit_code": 0,
+    "harness_exit_code": 2,
+    "report": "present",
+    "sets_requested": [
+      "vectors",
+      "probes",
+      "checks"
+    ],
+    "sets_in_report": [
+      "vectors",
+      "probes",
+      "checks"
+    ],
+    "harness_revision": "e44c7d5c46d216207400843ab4e063e1d4a587f6",
+    "subject": {
+      "repository": "local-reference-kernel",
+      "revision": "e44c7d5c46d216207400843ab4e063e1d4a587f6",
+      "version": null,
+      "worktree_state": "clean"
+    }
+  },
+  "scientific_result": {
+    "status": "FAIL_OBSERVED",
+    "conformance_status": "INCOMPLETE"
+  },
+  "bundle": {
+    "tool": "tools/make_evidence_bundle.py at e44c7d5c46d216207400843ab4e063e1d4a587f6",
+    "exit_code": 0,
+    "sha256sums": "704e471619baf360d023882b8d0deeea948e85950906749fdb565a8675fe25b9  environment.json\n713620674154cabe36f92f247d27f1a3ff2f57f3585897b4cc3aa0e04a03adeb  report.json\n118bde9b6e3ef2b18d285aef5f488c742b47acfab01aa491b05478066393ea9e  run.log\n14e5a3538176293cdd8b2aed2c4b57ec78af46226b5a341d20a6cd8119623054  verdict.json\n"
+  },
+  "comparisons": [
+    {
+      "id": "C1",
+      "set": "vectors",
+      "stated": "PASS",
+      "observed": "PASS",
+      "same": true
+    },
+    {
+      "id": "CT-R3-001",
+      "set": "vectors",
+      "stated": "IMPLEMENTATION_GAP",
+      "observed": "IMPLEMENTATION_GAP",
+      "same": true
+    },
+    {
+      "id": "PX-CT-R3-001",
+      "set": "checks",
+      "stated": "FAIL",
+      "observed": "FAIL",
+      "same": true
+    }
+  ],
+  "result": "REPRODUCED",
+  "why": "3 of 3 stated results observed again",
+  "finished_at": "2026-11-29T20:25:35Z"
+}

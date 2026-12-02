@@ -111,6 +111,12 @@ gives what that test does not establish.
   after one declared window.
 - That a family with a passing check is satisfied, or that a subject
   "satisfies" a number of families. One check observed one behaviour.
+- That a family with a failing check is violated, or that a subject violates
+  a property or an RFC, on a failing check alone. The check saw one behaviour
+  it does not admit, on the case the port submitted and at the point where it
+  observes. That is a violation only if the case is one the property covers
+  and the point is the one the property names ([EBC-0001](evidence-lab/claims/EBC-0001.yaml),
+  S2 and S3).
 
 ## Mappings written by someone other than the runtime's owner
 

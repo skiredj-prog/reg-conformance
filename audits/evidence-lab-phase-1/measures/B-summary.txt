@@ -1,0 +1,17 @@
+main tool A1-e44c7d5-checks exit=0
+branch tool old call A1-e44c7d5-checks exit=0
+branch tool new call A1-e44c7d5-checks exit=0
+  verdict.json A1-e44c7d5-checks main vs branch old-call: identical bytes
+  verdict.json A1-e44c7d5-checks main vs branch new-call: identical bytes
+  files main: SHA256SUMS environment.json report.json run.log verdict.json 
+  files branch old call: SHA256SUMS environment.json experiment.json report.json run.log verdict.json 
+  files branch new call: SHA256SUMS environment.json experiment.json instrument.log report.json run.log verdict.json 
+main tool A2-e44c7d5-probes exit=0
+branch tool old call A2-e44c7d5-probes exit=0
+branch tool new call A2-e44c7d5-probes exit=0
+  verdict.json A2-e44c7d5-probes main vs branch old-call: identical bytes
+  verdict.json A2-e44c7d5-probes main vs branch new-call: identical bytes
+  files main: SHA256SUMS environment.json report.json run.log verdict.json 
+  files branch old call: SHA256SUMS environment.json experiment.json report.json run.log verdict.json 
+  files branch new call: SHA256SUMS environment.json experiment.json instrument.log report.json run.log verdict.json 
+main tool, missing report: exit=1

@@ -1,0 +1,55 @@
+
+##### before (16f45a6), scenario normal
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 102 passed, 2 skipped in 1.47s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-before-normal/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-before-normal/run/runner_temp/evidence | level 1 SEMANT]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result]
+   success   Job status (fail_on: experiment)  [exit 0: ok: experiment COMPLETED; fail_on=experiment does not apply to this result]
+== job conformance-gate: not in this workflow
+before-vector_regression:  1 file changed, 3 insertions(+), 1 deletion(-)
+
+##### before (16f45a6), scenario vector_regression
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 3 failed, 98 passed, 3 skipped in 1.46s]
+   skipped   Run
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-before-vector_regression/run/runner_temp/evidence | exp]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment FAILED (INSTRUMENT_FAILED); no scientific result  [exit 0: scientific result: NO_RESULT]
+   failure   Job status (fail_on: experiment)  [exit 1: FAIL: experiment FAILED]
+== job conformance-gate: not in this workflow
+before-kernel_fix:  1 file changed, 1 insertion(+), 1 deletion(-)
+
+##### before (16f45a6), scenario kernel_fix
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 1 failed, 100 passed, 3 skipped in 1.75s]
+   skipped   Run
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-before-kernel_fix/run/runner_temp/evidence | experiment]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment FAILED (INSTRUMENT_FAILED); no scientific result  [exit 0: scientific result: NO_RESULT]
+   failure   Job status (fail_on: experiment)  [exit 1: FAIL: experiment FAILED]
+== job conformance-gate: not in this workflow
+before-pass_to_gap:  2 files changed, 5 insertions(+), 1 deletion(-)
+
+##### before (16f45a6), scenario pass_to_gap
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 1 failed, 101 passed, 2 skipped in 1.45s]
+   skipped   Run
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-before-pass_to_gap/run/runner_temp/evidence | experimen]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment FAILED (INSTRUMENT_FAILED); no scientific result  [exit 0: scientific result: NO_RESULT]
+   failure   Job status (fail_on: experiment)  [exit 1: FAIL: experiment FAILED]
+== job conformance-gate: not in this workflow

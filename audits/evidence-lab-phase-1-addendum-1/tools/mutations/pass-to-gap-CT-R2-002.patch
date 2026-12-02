@@ -1,0 +1,32 @@
+diff --git a/harness/scenarios.py b/harness/scenarios.py
+index 5c8bdd3..fb02164 100644
+--- a/harness/scenarios.py
++++ b/harness/scenarios.py
+@@ -857,3 +857,6 @@ CHECKS = {s.vector_id: s for s in [
+            "that never ends",
+            _SIMULATED, bounds={P.B_TAU_K}),
+ ]}
++
++
++SCENARIOS.pop("CT-R2-002", None)  # simulated regression
+diff --git a/runner.py b/runner.py
+index 1c61c64..130644e 100644
+--- a/runner.py
++++ b/runner.py
+@@ -219,6 +219,7 @@ VECTORS = {**CORE_VECTORS, **EXTENDED_VECTORS}
+ 
+ # Gap notes for the 36 extended vectors that are IMPLEMENTATION_GAP
+ EXTENDED_GAP_NOTES: dict[str, str] = {
++    "CT-R2-002": "simulated regression: determinism test removed",
+     "CT-R0-001": "Policy anchor hash endpoint not yet implemented.",
+     "CT-R0-002": "RFC version declaration endpoint absent.",
+     "CT-R0-003": "Governance scope declaration not formally specified in implementation.",
+@@ -1025,7 +1026,7 @@ class NativeKernelAdapter(BaseAdapter):
+ 
+ # ── Extended: CT-R2-002 and CT-R2-003 ────────────────────────────────────
+ 
+-    def _v_ct_r2_002(self):
++    def _v_ct_r2_002_removed(self):
+         """S-score determinism: same P/V/K → same S and disposition."""
+         P, V, K = 0.4, (0.4*0.5)**0.5, 0.75
+         r1 = self._engine.evaluate(P, V, K)

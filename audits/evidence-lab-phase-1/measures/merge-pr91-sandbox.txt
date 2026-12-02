@@ -1,0 +1,13 @@
+# Merge of draft PR #91 (head 18c5679, base b495e27) into c9f50c3, in a sandbox clone
+# 29 Nov 2026, 20:33 UTC. The sandbox is a local clone whose push URL is /dev/null; nothing was pushed.
+
+Auto-merging CHANGELOG.md
+CONFLICT (content): Merge conflict in CHANGELOG.md
+Auto-merging VECTORS.md
+Auto-merging runner.py
+Auto-merging tools/make_evidence_bundle.py
+Auto-merging vectors/core.yaml
+Auto-merging vectors/dist/vectors.json
+Automatic merge failed; fix conflicts and then commit the result.
+
+Files left in conflict: CHANGELOG.md (both sides add a section above v0.7.1). The merge was then aborted.

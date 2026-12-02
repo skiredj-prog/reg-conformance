@@ -1,0 +1,10 @@
+# Text files are checked out with LF on every platform, so that a clone holds
+# the bytes of the repository: the runner records the digest of each RFC it
+# reads, and core.autocrlf=true, usual on Windows, would change them.
+* text=auto eol=lf
+
+# Evidence is hashed byte for byte (SHA256SUMS, claims, replay records):
+# never convert it, in either direction.
+evidence-lab/** -text
+audits/** -text
+manuscript/evidence/** -text

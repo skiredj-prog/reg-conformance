@@ -1,0 +1,25 @@
+# Merge of draft PR #91 (head 18c5679, base b495e27) into main and into the candidate, in a sandbox clone
+# 30 Nov 2026, 01:08 UTC. Push URL /dev/null; each merge aborted; nothing was pushed.
+# ccfd817 is an ancestor of d1e83cf: merging the candidate into main at ccfd817 is a fast-forward.
+
+## merge 18c5679 into ccfd817
+CONFLICT (content): Merge conflict in CHANGELOG.md
+CONFLICT (content): Merge conflict in VECTORS.md
+CONFLICT (content): Merge conflict in harness/__main__.py
+CONFLICT (content): Merge conflict in tests/test_harness.py
+Automatic merge failed; fix conflicts and then commit the result.
+  left in conflict: CHANGELOG.md, 1 hunk(s)
+  left in conflict: VECTORS.md, 1 hunk(s)
+  left in conflict: harness/__main__.py, 1 hunk(s)
+  left in conflict: tests/test_harness.py, 6 hunk(s)
+
+## merge 18c5679 into d1e83cf
+CONFLICT (content): Merge conflict in CHANGELOG.md
+CONFLICT (content): Merge conflict in VECTORS.md
+CONFLICT (content): Merge conflict in harness/__main__.py
+CONFLICT (content): Merge conflict in tests/test_harness.py
+Automatic merge failed; fix conflicts and then commit the result.
+  left in conflict: CHANGELOG.md, 1 hunk(s)
+  left in conflict: VECTORS.md, 1 hunk(s)
+  left in conflict: harness/__main__.py, 1 hunk(s)
+  left in conflict: tests/test_harness.py, 6 hunk(s)
