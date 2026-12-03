@@ -14,8 +14,9 @@ transcription `REG-ARCH.md` de sha256 `2e65722c…f846`.
 Périmètre de D-03 (arbitrage du propriétaire, 2 décembre 2026, 23:47 UTC,
 `REG_ARCH_DEC03_SCOPE_CONFIRMED`) : D-03 désigne les règles du guichet (LC-06, G-14) et
 relève du lot A. Les contrats de portes de ce répertoire sont un travail distinct du lot B.
-Les transitions du guichet restent donc à critères ABSENT, c'est-à-dire non passantes,
-jusqu'à la décision D-03.
+Dans LC-06, seul le dépôt (acte enregistré) passe : les décisions de complétude, d'examen
+et de recevabilité restent à critères ABSENT, donc non passantes, et la clôture par G-14
+reste inactive, jusqu'à la décision D-03.
 
 ## Contenu
 
@@ -47,8 +48,10 @@ jusqu'à la décision D-03.
   versionné ; son événement DECIDED cite l'identifiant de la transition et la version du
   fichier. L'option A (une porte du catalogue par transition) amenderait le catalogue.
 - Les rôles sont ceux que propose la candidate (§4), pas des nominations (REG-ARCH-004).
-  Toutes les portes sont INACTIVE tant qu'aucune autorité n'est désignée. Une désignation
-  dans un test est une hypothèse de test.
+  Les portes G-01 à G-14 sont INACTIVE tant qu'aucune autorité n'est désignée. G-Écart,
+  dont l'acteur est défini par 025, est activable sous les conditions de 025 (principal,
+  capacité, portée, liaison de confiance, version active et schéma vérifiables). Une
+  désignation dans un test est une hypothèse de test.
 
 ## Exécuter
 
@@ -70,8 +73,9 @@ Aucun workflow CI n'exécute ces tests, comme pour les contrôles de la candidat
 
 Ils établissent, au SHA du rapport, que les annexes candidates sont cohérentes avec leurs
 sources citées et se comportent comme leurs tests l'attendent : refus sans critère ou sans
-autorité, Écart créé par l'oracle de la candidate pour un refus structurel et pour lui
-seul, état cible inchangé après un refus, issue d'exécution établie seulement par G-07.
+autorité, tentative G-Écart pour un refus structurel et pour lui seul (l'oracle de la
+candidate décide de la création), état cible inchangé après un refus, issue d'une
+exécution engagée établie seulement par G-07.
 Les tests négatifs détectent les 10 mutants connus.
 
 Ils n'établissent pas :
