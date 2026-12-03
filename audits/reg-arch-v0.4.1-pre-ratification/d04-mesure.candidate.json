@@ -1,0 +1,48 @@
+{
+  "id": "REG-ARCH-D04-MEASURED-PROPERTY",
+  "version": "0.1.0-candidate",
+  "status": "CANDIDATE : gabarit de spécification d'une propriété mesurée pour la décision D-04. Non normatif. Aucun seuil universel (DEC-04).",
+  "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-04 : point de départ, point d'arrivée, unité, méthode, environnement et portée de la conclusion ; aucun seuil universel inventé.",
+  "sources": [
+    "REG-ARCH v0.4.1 candidate §11 : « latence inférieure à 200 ms » reste incomplet tant que ne sont pas définis le percentile, la population, la charge, l'environnement, la période et la version.",
+    "experiments/reg-tranche1-latence-200ms.json 0.1.3, EV-001c : T = 200 ms, valeur candidate non mesurée, « commodité de test, pas calibration ».",
+    "docs/properties/EGP-01.md à EGP-14.md (couche de propriétés, main ccfd817) : champs Observation points et What the property does not establish. Ce gabarit renvoie aux fiches EGP par identifiant, sans les recopier."
+  ],
+  "template": {
+    "fields": {
+      "property_ref": "Identifiant et version de la propriété LC-01 concernée.",
+      "egp_refs": "Fiches EGP-nn concernées, par identifiant ; liste vide si aucune.",
+      "start_point": "Événement de départ observable, nommé dans le journal (le plus proche des Observation points d'une fiche EGP).",
+      "end_point": "Événement d'arrivée observable, nommé dans le journal.",
+      "unit": "Unité de la grandeur.",
+      "method": "Statistique (percentile ou autre), population, charge, échantillonnage, nombre de mesures, traitement des valeurs manquantes.",
+      "environment": "Matériel, système, version du sujet (SHA), dépendances, réseau, horloge utilisée.",
+      "period": "Fenêtre de mesure.",
+      "scope_of_conclusion": "Ce que la mesure permet de conclure, et ce qu'elle n'établit pas (le plus proche de What the property does not establish).",
+      "threshold": "Seuil, s'il existe, avec son auteur et sa justification ; jamais par défaut.",
+      "threshold_owner": "Qui fixe le seuil (autorité métier de l'obligation, hypothèse DEC-01)."
+    },
+    "threshold_default": null,
+    "completeness_rule": "Un champ nul rend la spécification INCOMPLETE ; une propriété dont la spécification est INCOMPLETE ne passe pas G-02 (SCOPE_UNDEFINED, catégorie c)."
+  },
+  "instances": [
+    {
+      "id": "D04-LAT-01",
+      "property_ref": "prop-latency-bound (fixture FX, EV-003)",
+      "values": {
+        "egp_refs": [],
+        "start_point": null,
+        "end_point": null,
+        "unit": "ms",
+        "method": null,
+        "environment": null,
+        "period": null,
+        "scope_of_conclusion": null,
+        "threshold": "200 ms, valeur candidate non mesurée (FX EV-001c)",
+        "threshold_owner": null
+      },
+      "verdict": "INCOMPLETE",
+      "why": "Seule l'unité est définie ; le seuil existe sans auteur ni justification de calibration. Conforme au constat du §11."
+    }
+  ]
+}
