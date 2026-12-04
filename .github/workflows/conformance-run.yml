@@ -1,110 +1,173 @@
-name: REG Conformance - Run
-
-# One run = one subject revision, one evidence bundle.
-#
-# Three ways in:
-#   - "Run workflow" button on this repository (workflow_dispatch)
-#   - `uses:` from another repository (workflow_call), so a runtime owner runs
-#     the suite from their own repository without write access to this one
-#   - push to the harness branch, which runs the reference target as a self-check
-#
-# A green run is not a certification. FAIL makes the job fail; gaps and
-# ADAPTER_REQUIRED do not, and are listed in the bundle.
+name: P08 kit v2 — REG 91 exact revisions
+run-name: P08 v2 80c2963 vs e1ee3a5 — candidate 38c198b
 
 on:
   workflow_dispatch:
     inputs:
       target:
-        description: "What to run the vectors against"
+        description: "Compatibility field for the existing dispatch entry; P08 always runs all four subjects"
         type: choice
         options: [reference]
         default: reference
-  workflow_call:
-    inputs:
-      target: {type: string, default: reference}
-      harness_ref:
-        description: "reg-conformance commit to run"
-        type: string
-        required: true
-  push:
-    branches: [feat/neutral-harness]
-    paths: ["harness/**", "tools/make_evidence_bundle.py", ".github/workflows/conformance-run.yml", "tests/test_harness.py", "tests/test_outcomes.py"]
 
 permissions:
   contents: read
 
 jobs:
-  run:
+  p08:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [reference]
+    timeout-minutes: 30
+    env:
+      HARNESS_SHAS: "e1ee3a5b0e416119cd563ffac787e06ea2dc3e27 80c2963f777edf80da7f892a135238811c89f94b"
+      CANDIDATE: "38c198bc3907842fc9e4e29e095bc1a9d12cf2e9"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
     steps:
-      - name: Check out the harness
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          repository: skiredj-prog/reg-conformance
-          ref: ${{ inputs.harness_ref || github.sha }}
-          path: harness-src
-
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Install harness dependencies
-        run: python -m pip install -r harness-src/requirements.txt pytest
-
-      - name: Check the instrument
-        working-directory: harness-src
-        run: python -m pytest tests/test_harness.py tests/test_outcomes.py -q
-
-      - name: Run
-        id: run
-        working-directory: harness-src
+      - name: Verify the supplied kit and record orchestration identity
         shell: bash
         run: |
-          # The harness exits 2 on gaps and 1 on FAIL: capture the code, decide later.
+          set -euo pipefail
+          mkdir -p p08/out
+          echo 'c11d1b2d054c1a11ea57f31f22e67e0e4ff351a9a83a896314c3b5ed0d0297af  ops/p08_campaign.sh' | sha256sum --check
+          cp ops/p08_campaign.sh p08/out/p08_campaign.executed.sh
+          cp .github/workflows/conformance-run.yml p08/out/workflow.executed.yml
+          {
+            echo "orchestration_sha=$(git rev-parse HEAD)"
+            echo "requested_harness_shas=$HARNESS_SHAS"
+            echo "requested_candidate=$CANDIDATE"
+            echo "run_id=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT event=$GITHUB_EVENT_NAME"
+            python --version
+            python -m pip --version
+            uname -a
+            git ls-remote https://github.com/skiredj-prog/reg-conformance.git refs/heads/main refs/heads/claude/project-thread-cyw2pq
+          } > p08/out/orchestration.txt 2>&1
+      - name: Execute the unchanged supplied v2 kit
+        id: campaign
+        shell: bash
+        run: |
           set +e
           set -uo pipefail
-          out="$RUNNER_TEMP/run"; mkdir -p "$out"
-          args=(--port harness.ports.reference:ReferencePort)
-          python -m harness "${args[@]}" --probes --output "$out/report.json" 2>&1 | tee "$out/run.log"
-          code=${PIPESTATUS[0]}
-          echo "code=$code" >> "$GITHUB_OUTPUT"
+          bash ops/p08_campaign.sh 2>&1 | tee p08/out/campaign.log
+          rc=${PIPESTATUS[0]}
+          printf '%s\n' "$rc" > p08/out/campaign.rc
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+      - name: Preserve installed subject and environment identities
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p p08/out
+          for tag in reference 570 576 577; do
+            py="p08/.venv-$tag/bin/python"
+            if [ ! -x "$py" ]; then
+              echo "$tag environment not created" >> p08/out/identity-missing.txt
+              continue
+            fi
+            "$py" --version > "p08/out/python-$tag.txt" 2>&1
+            "$py" -m pip freeze --all > "p08/out/env-full-$tag.txt" 2>&1
+            "$py" - "$tag" > "p08/out/installed-$tag.json" 2> "p08/out/installed-$tag.stderr" <<'PY'
+          import hashlib, importlib.metadata as m, json, pathlib, sys
+          tag = sys.argv[1]
+          result = {"tag": tag, "python": sys.version, "executable": sys.executable}
+          try:
+              d = m.distribution("tenir-governance")
+          except m.PackageNotFoundError:
+              result["subject_distribution"] = None
+          else:
+              files = []
+              for f in sorted(d.files or [], key=str):
+                  p = pathlib.Path(d.locate_file(f))
+                  if p.is_file():
+                      files.append({"path": str(f), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+              result["subject_distribution"] = {"name": d.metadata["Name"], "version": d.version,
+                  "direct_url_json": d.read_text("direct_url.json"), "record": d.read_text("RECORD"), "files": files}
+          print(json.dumps(result, ensure_ascii=False, indent=2))
+          PY
+            echo "$?" > "p08/out/installed-$tag.rc"
+          done
+          if [ -d p08/tg/.git ]; then
+            git -C p08/tg rev-parse HEAD > p08/out/candidate-full-sha.txt
+            git -C p08/tg status --porcelain > p08/out/candidate-worktree.txt
+          fi
+          if [ -x p08/.venv-577/bin/python ] && [ -f p08/reg/tools/verify_installed_distribution.py ]; then
+            set +e
+            p08/.venv-577/bin/python -I p08/reg/tools/verify_installed_distribution.py tenir-governance p08/tg "$CANDIDATE" --out p08/out/candidate-installed-vs-git.json > p08/out/candidate-installed-vs-git.log 2>&1
+            echo "$?" > p08/out/candidate-installed-vs-git.rc
+          fi
           exit 0
-
-      - name: Build the evidence bundle
-        working-directory: harness-src
+      - name: Preserve full normalized fingerprints and all residual differences
+        if: always()
         shell: bash
         run: |
-          python tools/make_evidence_bundle.py --report "$RUNNER_TEMP/run/report.json" \
-            --log "$RUNNER_TEMP/run/run.log" --out "$RUNNER_TEMP/evidence" \
-            --zip "$RUNNER_TEMP/reg-evidence-${{ matrix.target }}.zip" | tee "$RUNNER_TEMP/bundle.txt"
-          {
-            echo "### REG Conformance run: ${{ matrix.target }}"
-            echo
-            echo "Not a certification. One subject revision, one run."
-            echo
-            echo '```'
-            cat "$RUNNER_TEMP/bundle.txt"
-            echo
-            cat "$RUNNER_TEMP/evidence/SHA256SUMS"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - uses: actions/upload-artifact@v4
+          python - <<'PY'
+          import hashlib, json, os, pathlib
+          out = pathlib.Path("p08/out")
+          out.mkdir(parents=True, exist_ok=True)
+          shas = os.environ["HARNESS_SHAS"].split()
+          excluded = {"source_revision", "ran_at"}
+          def norm(o):
+              if isinstance(o, dict): return {k: norm(v) for k, v in o.items() if k not in excluded}
+              if isinstance(o, list): return [norm(v) for v in o]
+              return o
+          def differences(a, b, path=""):
+              if isinstance(a, dict) and isinstance(b, dict):
+                  for k in sorted(set(a) | set(b)):
+                      if k in excluded: continue
+                      p = path + "/" + k.replace("~", "~0").replace("/", "~1")
+                      if k not in a: yield {"path": p, "kind": "absent_A", "B": b[k]}
+                      elif k not in b: yield {"path": p, "kind": "absent_B", "A": a[k]}
+                      else: yield from differences(a[k], b[k], p)
+              elif isinstance(a, list) and isinstance(b, list):
+                  if len(a) != len(b): yield {"path": path, "kind": "length", "A": len(a), "B": len(b)}
+                  for i in range(min(len(a), len(b))): yield from differences(a[i], b[i], path + "/" + str(i))
+              elif type(a) != type(b) or a != b:
+                  yield {"path": path, "kind": "type" if type(a) != type(b) else "value", "A": a, "B": b}
+          entries = []
+          for tag in ["reference", "570", "576", "577"]:
+              entry = {"subject": tag, "revisions": shas, "reports": []}
+              objects = []
+              for sha in shas:
+                  p = out / f"r-{tag}-{sha}.json"
+                  item = {"file": p.name, "exists": p.exists()}
+                  if p.exists():
+                      raw = p.read_bytes()
+                      item["raw_sha256"] = hashlib.sha256(raw).hexdigest()
+                      try:
+                          r = json.loads(raw)
+                          item["source_revision"] = r.get("source_revision")
+                          item["source_revision_matches"] = r.get("source_revision") == sha
+                          item["conformance_status"] = r.get("conformance_status")
+                          item["exit_code"] = r.get("exit_code")
+                          item["evidence_binding"] = r.get("evidence_binding")
+                          normalized = json.dumps(norm(r), sort_keys=True, ensure_ascii=False).encode()
+                          item["normalized_sha256"] = hashlib.sha256(normalized).hexdigest()
+                          (out / f"normalized-{tag}-{sha}.json").write_bytes(normalized)
+                          objects.append(r)
+                      except Exception as exc:
+                          item["parse_error"] = repr(exc)
+                  entry["reports"].append(item)
+              if len(objects) == 2:
+                  residual = list(differences(*objects))
+                  entry["comparison"] = "MATCH" if entry["reports"][0]["normalized_sha256"] == entry["reports"][1]["normalized_sha256"] else "DIFF"
+                  entry["residual_count"] = len(residual)
+                  (out / f"residual-{tag}.json").write_text(json.dumps(residual, ensure_ascii=False, indent=2))
+              else: entry["comparison"] = "NOT_AVAILABLE"
+              entries.append(entry)
+          (out / "P08-full-fingerprints.json").write_text(json.dumps({"normalization": "v2 recursive exclusion source_revision and ran_at; evidence_binding retained; json.dumps sort_keys=True ensure_ascii=False default separators UTF-8", "subjects": entries}, ensure_ascii=False, indent=2))
+          sums = [hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in sorted(out.iterdir()) if p.is_file() and p.name != "SHA256SUMS"]
+          (out / "SHA256SUMS").write_text("\n".join(sums) + "\n")
+          PY
+      - name: Preserve P08 including partial results and all failures
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: reg-evidence-${{ matrix.target }}
-          path: ${{ runner.temp }}/evidence/
+          name: P08-v2-80c2963-${{ github.run_id }}-${{ github.run_attempt }}
+          path: p08/out/
           if-no-files-found: error
-
-      - name: Fail on FAIL only
-        shell: bash
-        run: |
-          case "${{ steps.run.outputs.code }}" in
-            0|2) echo "no FAIL (code ${{ steps.run.outputs.code }}: 2 means gaps or adapter required)";;
-            3)   echo "INCONCLUSIVE results present"; exit 1;;
-            *)   echo "FAIL results present"; exit 1;;
-          esac
+          retention-days: 90
