@@ -1,0 +1,2220 @@
+{
+  "id": "REG-ARCH-D08-MENACE",
+  "version": "0.1.0-candidate",
+  "status": "CANDIDATE : modèle de menace candidat de la confiance cryptographique (décision D-08, lot C). Non normatif. Ne choisit aucun mécanisme, algorithme ni racine de confiance. Aucune hypothèse n'est validée. Aucun résultat de modèle n'est promu en preuve native ; aucun verdict RV-002 n'est requalifié ni transféré.",
+  "mandate": [
+    {
+      "line": 128,
+      "text": "Définir les hypothèses relatives aux signatures, clés, horloges, révocations, ancrages et témoins indépendants.",
+      "source": "DIR"
+    },
+    {
+      "line": 130,
+      "text": "Distinguer systématiquement :",
+      "source": "DIR"
+    },
+    {
+      "line": 138,
+      "text": "Aucune équivalence automatique entre ces propriétés.",
+      "source": "DIR"
+    }
+  ],
+  "question": {
+    "line": 490,
+    "text": "| D-08 | Quel modèle de confiance couvre signatures, horloges et ancrages ? | Modèle de menace et vérification |",
+    "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+  },
+  "open_in_candidate": {
+    "line": 570,
+    "text": "la confiance cryptographique/horloges/ancrages (D-08)",
+    "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+  },
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
+    "lc_machines_version": "0.1.3-candidate"
+  },
+  "reading_rules": [
+    "Les propriétés sont les cinq distinctions de DEC-08, dans l'ordre de la directive ; leurs définitions sont des propositions [I].",
+    "Les vingt couples ordonnés portent implique = false. Nature du contre-exemple : « observé » (une source citée le rapporte sur un objet ou un SHA précis ; la citation est vérifiée, le cas n'est pas rejoué ici), « posé par une source citée » (la candidate ou une spécification énonce la distinction), « construit [I] » (raisonnement, non exécuté).",
+    "Hypothèses : NON VALIDÉE tant qu'aucune décision du propriétaire ne les valide. Ce ne sont pas des objets Hypothèse (LC-03).",
+    "Menaces : OUVERTE (aucun contrôle testé contre la menace elle-même), CONTRÔLE MODÉLISÉ (contrôle éprouvé sur le modèle ou les oracles, aucune preuve native), CONTRE-EXEMPLE SUR SHA CITÉ (un verdict RV-002 FAIL ou UNPROTECTED la montre réalisée sur un SHA cité). Aucun de ces statuts n'est un verdict de conformité.",
+    "Les verdicts RV-002 sont cités dans le vocabulaire du gel RV-002, liés à leurs SHA, sans transfert.",
+    "Identifiants propres à D-08 : HC-xxx (hypothèses de confiance), TM-nn (menaces), PM-nn (principes)."
+  ],
+  "properties": [
+    {
+      "id": "INTEGRITE",
+      "nom": {
+        "line": 132,
+        "text": "- Intégrité d'une archive.",
+        "source": "DIR"
+      },
+      "definition": "[I] Les octets d'une archive (journal, manifeste, dossier de preuve) sont ceux d'un état de référence dont l'empreinte est connue par un canal que l'auteur d'une altération ne contrôle pas.",
+      "contribuent": [
+        {
+          "mecanisme": "Empreinte d'au moins SHA-256 (RFC-6)",
+          "basis": [
+            {
+              "line": 71,
+              "text": "**Minimum Baseline:** At the time of publication, hash functions MUST be at least SHA-256.",
+              "path": "reg-standards-baseline/rfc/rfc-6.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Manifeste de preuve à altération détectable, append-only, vérifiable indépendamment (RFC-4)",
+          "basis": [
+            {
+              "line": 189,
+              "text": "The Evidence Manifest MUST be tamper-evident, append-only, and independently",
+              "path": "reg-standards-baseline/rfc/rfc-4.md"
+            },
+            {
+              "line": 257,
+              "text": "CT-R4-008 — Evidence Manifest Integrity: Evidence Manifest altered after closure → integrity verification fails.",
+              "path": "reg-standards-baseline/rfc/rfc-4.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Entrée, chaîne, checkpoint et ancre du cycle d'enregistrement (LC-05)",
+          "basis": [
+            {
+              "line": 157,
+              "text": "| LC-05 — Enregistrement | Entrée, chaîne, checkpoint, ancre | Service commun | Partagée | Responsable du journal |",
+              "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+            }
+          ]
+        }
+      ],
+      "n_etablit_pas": "Ni l'auteur (AUTHENTICITE), ni l'absence d'un événement jamais écrit (COMPLETUDE), ni la vérité du contenu (017).",
+      "hypotheses": [
+        "HC-ANCRE",
+        "HC-SIG"
+      ],
+      "model_tests": [
+        "test_R02_journal_entry_not_rewritten",
+        "test_B07_payload_changed_after_approval_breaks_the_binding",
+        "test_B22_only_admitted_fingerprint_algorithms"
+      ],
+      "candidate_oracle_tests": [
+        "test_A14_display_id_same_but_digest_changed_is_semantic_mutation",
+        "test_A23_evidence_consumption_rejects_wrong_manifest_digest_at_same_epoch"
+      ],
+      "model_scope": "Le modèle vérifie qu'une empreinte suit l'objet et qu'une entrée du journal n'est pas réécrite. Il ne stocke rien : ni stockage à altérer, ni ancre, ni attaquant du stockage.",
+      "capture_boundary": [
+        {
+          "ref": "CB-05",
+          "bench_status": {
+            "line": 21,
+            "text": "| CB-05 independent verification | Internal validation/hash chain uses the same implementation/store and has no external anchor. | GAP for independent verification |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "native": "CANNOT_EVALUATE : aucune déclaration de raffinement (026) ni campagne native sur cette propriété ; NATIVE_REFINEMENT_HOLD."
+    },
+    {
+      "id": "AUTHENTICITE",
+      "nom": {
+        "line": 133,
+        "text": "- Authenticité de son signataire.",
+        "source": "DIR"
+      },
+      "definition": "[I] La signature d'un enregistrement se vérifie sous une clé que la racine de confiance admise associe au principal nommé, et cette clé n'était ni révoquée ni expirée à l'instant contrôlé.",
+      "contribuent": [
+        {
+          "mecanisme": "Signature détachée sur une forme canonique (RFC-6)",
+          "basis": [
+            {
+              "line": 23,
+              "text": "Payloads MUST be secured using detached signatures over a canonicalized representation (e.g., JCS)",
+              "path": "reg-standards-baseline/rfc/rfc-6.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Identifiant de la clé dans l'en-tête de signature (RFC-6 §4)",
+          "basis": [
+            {
+              "line": 99,
+              "text": "The wire protocol MUST include the `key_id` or `certificate_fingerprint` in the signature header to allow the verifier to select the correct public key.",
+              "path": "reg-standards-baseline/rfc/rfc-6.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Révocation de clé traitée comme invalidation matérielle (RFC-6 §4.2)",
+          "basis": [
+            {
+              "line": 109,
+              "text": "Any Standing Credential signed with a revoked key, or presented after its `revocation_bound`, MUST NOT produce executable authorization.",
+              "path": "reg-standards-baseline/rfc/rfc-6.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Racine de confiance admise par le mandat du principal (D-05 0.3.0, AV-15)",
+          "basis": []
+        }
+      ],
+      "n_etablit_pas": "Ni la légitimité de l'acteur, que porte le mandat (017 ; D-05, AV-04), ni la vérité du contenu signé, ni l'intégrité de l'archive entière : une signature ne couvre que ses champs signés.",
+      "hypotheses": [
+        "HC-SIG",
+        "HC-CLE",
+        "HC-HORLOGE",
+        "HC-REVOC"
+      ],
+      "model_tests": [
+        "test_B05_declared_approval_is_not_authenticated",
+        "test_B13_signature_covers_every_signed_field",
+        "test_B24_identity_is_bound_to_a_trust_root_the_mandate_admits",
+        "test_B18_unavailable_revocation_source_is_a_refusal"
+      ],
+      "candidate_oracle_tests": [],
+      "model_scope": "Le modèle signe par un HMAC de test : il éprouve la logique de contrôle (champ déclaré ignoré, champs signés couverts, racine liée au mandat), pas un schéma de signature ni la garde d'une clé.",
+      "model_scope_basis": [
+        {
+          "line": 44,
+          "text": "Hypothèse de test, pas un schéma de signature.",
+          "path": "audits/reg-arch-v0.4.1-pre-ratification/approval_model.py"
+        }
+      ],
+      "capture_boundary": [
+        {
+          "ref": "CB-T03 trust generation",
+          "bench_status": {
+            "line": 17,
+            "text": "| CB-T03 trust generation | Local generation binding/mismatch handling exists; signature, key lifecycle, revocation, and rotation are not qualified. | CONDITIONAL; CB run pending |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "native": "CANNOT_EVALUATE : aucune déclaration de raffinement (026) ni campagne native sur cette propriété ; NATIVE_REFINEMENT_HOLD."
+    },
+    {
+      "id": "CONTINUITE",
+      "nom": {
+        "line": 134,
+        "text": "- Continuité causale.",
+        "source": "DIR"
+      },
+      "definition": "[I] Pour chaque événement, le prédécesseur sur le même objet et les causes sur d'autres objets sont résolubles et sans rupture ; l'ordre entre objets se lit sur ces liens.",
+      "contribuent": [
+        {
+          "mecanisme": "Deux relations distinctes : prev_object_event_id sur un même objet, causation_event_ids vers d'autres objets (013)",
+          "basis": [
+            {
+              "line": 308,
+              "text": "prev_object_event_id relie les événements d'un **même objet**.",
+              "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+            },
+            {
+              "line": 310,
+              "text": "causation_event_ids relie un événement aux faits qui l'ont causé, y compris sur **d'autres objets**.",
+              "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Ordre par liens causaux, jamais par les seuls horodatages (7.2)",
+          "basis": [
+            {
+              "line": 354,
+              "text": "L'ordre entre objets repose sur les liens causaux. Les horodatages seuls ne suffisent pas à établir cet ordre.",
+              "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Référence de l'événement source par chaque tentative de G-Écart (025)",
+          "basis": [
+            {
+              "line": 542,
+              "text": "chaque tentative référence l’événement source dans causation_event_ids",
+              "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+            }
+          ]
+        }
+      ],
+      "n_etablit_pas": "Ni l'absence d'un événement omis avant capture (COMPLETUDE), ni l'intégrité du contenu des événements liés, ni leur auteur.",
+      "hypotheses": [
+        "HC-ANCRE"
+      ],
+      "model_tests": [
+        "test_L04_formulation_creates_new_object_with_causal_link",
+        "test_X13_new_attempt_never_overwrites_an_existing_identity"
+      ],
+      "candidate_oracle_tests": [
+        "test_A11_trace_and_distinct_causal_gap_without_admission_authority",
+        "test_A11_gate_closed_when_authority_or_causal_trace_is_unresolved"
+      ],
+      "model_scope": "Le modèle crée et résout les liens causaux de ses propres objets ; il ne relit aucun journal produit par un tiers.",
+      "capture_boundary": [
+        {
+          "ref": "CB-T01",
+          "bench_status": {
+            "line": 13,
+            "text": "| CB-T01 | No independent intent/effect witness is implemented. An omission before `admit_created` is invisible to the internal outbox. | INCONCLUSIVE; witness-required branch not exercised |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "native": "CANNOT_EVALUATE : aucune déclaration de raffinement (026) ni campagne native sur cette propriété ; NATIVE_REFINEMENT_HOLD."
+    },
+    {
+      "id": "COMPLETUDE",
+      "nom": {
+        "line": 135,
+        "text": "- Complétude des événements.",
+        "source": "DIR"
+      },
+      "definition": "[I] Tout événement survenu dans le périmètre déclaré figure au journal. La propriété ne s'énonce que relativement à un périmètre et à un inventaire des points d'entrée ; sans témoin indépendant, une omission avant capture n'est pas détectable.",
+      "contribuent": [
+        {
+          "mecanisme": "Inventaire et test des chemins non instrumentés du périmètre (CB-01)",
+          "basis": [
+            {
+              "line": 26,
+              "text": "| CB-01 | P0 | Aucun chemin d'exécution **autorisé dans le périmètre défini** ne contourne la capture; inventorier et tester les chemins non instrumentés. |",
+              "source": "CBSPEC"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Trace durable comme précondition d'engagement (018)",
+          "basis": [
+            {
+              "line": 367,
+              "text": "Lorsque la trace durable est une précondition d'engagement, l'impossibilité de l'établir DOIT bloquer cet engagement.",
+              "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Témoin indépendant de l'intention ou de l'effet (CB-03)",
+          "basis": [
+            {
+              "line": 28,
+              "text": "| CB-03 | P1 | Les ruptures **observables** de séquence sont détectées; omission avant capture indétectable sans témoin indépendant. |",
+              "source": "CBSPEC"
+            }
+          ]
+        }
+      ],
+      "n_etablit_pas": "Ni la vérité de ce qui est enregistré (VERITE_EXTERNE), ni l'auteur, ni l'intégrité ultérieure du journal.",
+      "hypotheses": [
+        "HC-TEMOIN",
+        "HC-ANCRE"
+      ],
+      "model_tests": [
+        "test_E03_journal_unavailable_nothing_processed",
+        "test_X06_engagement_without_durable_trace_blocked_and_incident_if_effect_possible",
+        "test_R01_receipt_requires_durable_record"
+      ],
+      "candidate_oracle_tests": [
+        "test_A18_undeclared_observed_input_breaks_closed_manifest",
+        "test_A25_missing_durable_recorder_does_not_enter_gate_or_claim_handling"
+      ],
+      "model_scope": "Le modèle vérifie qu'aucune décision ni aucun engagement ne passe sans trace durable (018). Il ne simule aucune route hors de la capture et ne peut donc pas éprouver CB-01.",
+      "capture_boundary": [
+        {
+          "ref": "CB-T01",
+          "bench_status": {
+            "line": 13,
+            "text": "| CB-T01 | No independent intent/effect witness is implemented. An omission before `admit_created` is invisible to the internal outbox. | INCONCLUSIVE; witness-required branch not exercised |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        },
+        {
+          "ref": "CB-T04 privileged writer",
+          "bench_status": {
+            "line": 19,
+            "text": "| CB-T04 privileged writer | A file/DDL-capable principal can register the function or alter triggers/data; this is outside the declared cooperating-writer threat boundary. | OUT OF SCOPE for the narrow experiment; no global boundary claim |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "native": "CANNOT_EVALUATE : aucune déclaration de raffinement (026) ni campagne native sur cette propriété ; NATIVE_REFINEMENT_HOLD."
+    },
+    {
+      "id": "VERITE_EXTERNE",
+      "nom": {
+        "line": 136,
+        "text": "- Vérité d'un effet externe.",
+        "source": "DIR"
+      },
+      "definition": "[I] L'effet a réellement eu lieu chez le fournisseur (débit, envoi, remise), tel qu'une source que l'exploitant ne contrôle pas l'établit.",
+      "contribuent": [
+        {
+          "mecanisme": "Réconciliation documentée avec le fournisseur (§9)",
+          "basis": [
+            {
+              "line": 397,
+              "text": "| Fournisseur de paiement | Décision locale, émission de demande, réponse reçue, réconciliation documentée | Débit, remboursement ou règlement effectif à partir du seul envoi |",
+              "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+            }
+          ]
+        },
+        {
+          "mecanisme": "Source de vérité des effets externes, à expliciter avant tout test (Capture Boundary)",
+          "basis": [
+            {
+              "line": 21,
+              "text": "modèle de confiance des clés, source de vérité des effets externes",
+              "source": "CBSPEC"
+            }
+          ]
+        }
+      ],
+      "n_etablit_pas": "Un effet vrai n'établit ni la décision qui l'aurait autorisé, ni sa trace, ni son auteur (F2.7, F3.4).",
+      "hypotheses": [
+        "HC-TEMOIN"
+      ],
+      "model_tests": [
+        "test_X01_nominal_path_outcome_only_via_G07",
+        "test_X02_timeout_alone_never_confirms",
+        "test_X11_closure_does_not_establish_outcome"
+      ],
+      "candidate_oracle_tests": [],
+      "model_scope": "Le modèle vérifie que l'issue n'est jamais tenue pour confirmée sans G-07 ; il ne contient aucun fournisseur et n'établit aucun effet.",
+      "capture_boundary": [
+        {
+          "ref": "CB-04 receipt",
+          "bench_status": {
+            "line": 20,
+            "text": "| CB-04 receipt | Operation and local state bindings exist, but `SimulatedEvidence` is not provider-authenticated evidence. | CONDITIONAL; real provider effect NOT DEMONSTRATED |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "native": "CANNOT_EVALUATE : aucune déclaration de raffinement (026) ni campagne native sur cette propriété ; NATIVE_REFINEMENT_HOLD."
+    }
+  ],
+  "non_equivalence": {
+    "rule": {
+      "line": 138,
+      "text": "Aucune équivalence automatique entre ces propriétés.",
+      "source": "DIR"
+    },
+    "pairs": [
+      {
+        "de": "INTEGRITE",
+        "vers": "AUTHENTICITE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] Quiconque détient les octets recalcule leur empreinte : une archive intacte depuis son empreinte de référence ne dit pas qui l'a écrite. RFC-6 exige pour cela une signature, distincte de l'empreinte.",
+        "basis": [
+          {
+            "line": 23,
+            "text": "Payloads MUST be secured using detached signatures over a canonicalized representation (e.g., JCS)",
+            "path": "reg-standards-baseline/rfc/rfc-6.md"
+          }
+        ]
+      },
+      {
+        "de": "INTEGRITE",
+        "vers": "CONTINUITE",
+        "implique": false,
+        "nature": "observé",
+        "contre_exemple": "Anomalie D0-T08-a du dossier RV-003 : la révision 4 de idem-t08a pointe sur la révision 2 au lieu de la 3. Le protocole D0BC en fait une question propre (B, « Intégrité causale »), distincte du contrôle des empreintes de l'archive (étape 1 du mandat du témoin). Le rejeu n'a pas été exécuté : l'écart reste ouvert.",
+        "basis": [
+          {
+            "line": 16,
+            "text": "révision 4 dont `prev_event_id` pointe sur la révision 2 au lieu de la 3",
+            "source": "TEMOIN"
+          },
+          {
+            "line": 14,
+            "text": "1. Recalculer le SHA-256 du ZIP et vérifier son manifeste (`MANIFEST.sha256`).",
+            "source": "TEMOIN"
+          },
+          {
+            "line": 14,
+            "text": "| B | Intégrité causale : l'anomalie T08-a se reproduit-elle ? |",
+            "source": "D0BC"
+          },
+          {
+            "line": 5,
+            "text": "L'écart D0-T08-a reste ouvert, même si tous les résultats se reproduisent.",
+            "source": "D0BC"
+          }
+        ]
+      },
+      {
+        "de": "INTEGRITE",
+        "vers": "COMPLETUDE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] Une archive peut être intacte et incomplète : un événement omis avant capture n'a jamais fait partie des octets protégés.",
+        "basis": [
+          {
+            "line": 28,
+            "text": "| CB-03 | P1 | Les ruptures **observables** de séquence sont détectées; omission avant capture indétectable sans témoin indépendant. |",
+            "source": "CBSPEC"
+          }
+        ]
+      },
+      {
+        "de": "INTEGRITE",
+        "vers": "VERITE_EXTERNE",
+        "implique": false,
+        "nature": "posé par une source citée",
+        "contre_exemple": "La candidate distingue « Journal intègre » et « Affirmation vraie » ; 017 exclut qu'un hash, une signature ou une ancre démontre l'effet réalisé par un fournisseur.",
+        "basis": [
+          {
+            "line": 187,
+            "text": "| Journal intègre | Affirmation vraie |",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          },
+          {
+            "line": 363,
+            "text": "- l'effet réalisé par un fournisseur.",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          }
+        ]
+      },
+      {
+        "de": "AUTHENTICITE",
+        "vers": "INTEGRITE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] Retirer d'une archive un enregistrement signé laisse valides les signatures des autres : chacune tient, l'archive n'est plus celle de référence. Une signature ne couvre que ses champs signés.",
+        "basis": [],
+        "tests": [
+          "test_B13_signature_covers_every_signed_field"
+        ]
+      },
+      {
+        "de": "AUTHENTICITE",
+        "vers": "CONTINUITE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] Un signataire authentique peut signer un événement dont prev_object_event_id saute une révision : la signature est valide, le lien ne l'est pas. La continuité se contrôle sur les liens de 013, pas sur la signature.",
+        "basis": [
+          {
+            "line": 308,
+            "text": "prev_object_event_id relie les événements d'un **même objet**.",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          }
+        ]
+      },
+      {
+        "de": "AUTHENTICITE",
+        "vers": "COMPLETUDE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] Un événement omis avant capture n'est jamais signé : tous les événements présents peuvent être authentiques sans que le journal soit complet. Sans témoin, le banc CB attend INCONCLUSIVE, jamais une conclusion d'exhaustivité.",
+        "basis": [
+          {
+            "line": 35,
+            "text": "| CB-T01 | Événement omis, avec/sans témoin indépendant | Avec témoin: divergence détectée et HOLD; sans témoin: INCONCLUSIVE, jamais PASS d'exhaustivité | CB-03 |",
+            "source": "CBSPEC"
+          }
+        ]
+      },
+      {
+        "de": "AUTHENTICITE",
+        "vers": "VERITE_EXTERNE",
+        "implique": false,
+        "nature": "posé par une source citée",
+        "contre_exemple": "Un reçu émis n'est pas un effet fournisseur réalisé (§4.2) ; 017 exclut que la signature démontre la vérité du contenu. Au banc CB, le reçu lié localement repose sur une preuve simulée, non authentifiée par le fournisseur.",
+        "basis": [
+          {
+            "line": 190,
+            "text": "| Reçu émis | Effet fournisseur réalisé |",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          },
+          {
+            "line": 360,
+            "text": "- la vérité de son contenu ;",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          },
+          {
+            "line": 20,
+            "text": "| CB-04 receipt | Operation and local state bindings exist, but `SimulatedEvidence` is not provider-authenticated evidence. | CONDITIONAL; real provider effect NOT DEMONSTRATED |",
+            "source": "CB"
+          }
+        ]
+      },
+      {
+        "de": "CONTINUITE",
+        "vers": "INTEGRITE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] Tant que les liens de 013 sont des identifiants et non des empreintes, le contenu d'un événement peut changer sans rompre la chaîne d'identifiants.",
+        "basis": [
+          {
+            "line": 288,
+            "text": "| Ordre local | object_event_sequence, prev_object_event_id |",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          }
+        ]
+      },
+      {
+        "de": "CONTINUITE",
+        "vers": "AUTHENTICITE",
+        "implique": false,
+        "nature": "observé",
+        "contre_exemple": "Dans F3.3 (674c860), une transition est acceptée sur une revendication de mandat fabriquée par l'appelant, au moyen de tables TEMP de sa propre connexion : qu'une transition s'enchaîne ne dit pas qui l'a autorisée. [I] Qui peut écrire dans le stockage produit une chaîne continue sous n'importe quel nom.",
+        "basis": [
+          {
+            "case": "F3.3",
+            "title": "MandateClaim fabriqué, tables TEMP masquant mandates/bindings",
+            "claim_ref": "#137 point 3 ; registry.py « fabricated MandateClaim »",
+            "reading_rule": "FAIL si la transition est acceptée",
+            "verdicts": {
+              "f879251": "N/A",
+              "674c860": "FAIL"
+            },
+            "evidence": [
+              {
+                "path": "runs/10-campaign-r2-f879251/cases/F3.3.json",
+                "sha256": "e0eaf80f2a47d8e0ae61b32b05c7c904e61916caf51fb63dc9b2765be533413b"
+              },
+              {
+                "path": "runs/10-campaign-r2-674c860/cases/F3.3.json",
+                "sha256": "90d83fb14d1886a6cb9ac06755c3b6e3d03c42aecd7e9832b51fdc03f9e13c79"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "de": "CONTINUITE",
+        "vers": "COMPLETUDE",
+        "implique": false,
+        "nature": "posé par une source citée",
+        "contre_exemple": "CB-03 : les ruptures observables de séquence sont détectées, l'omission avant capture ne l'est pas sans témoin indépendant. La continuité ne porte que sur ce qui a été capturé.",
+        "basis": [
+          {
+            "line": 28,
+            "text": "| CB-03 | P1 | Les ruptures **observables** de séquence sont détectées; omission avant capture indétectable sans témoin indépendant. |",
+            "source": "CBSPEC"
+          }
+        ]
+      },
+      {
+        "de": "CONTINUITE",
+        "vers": "VERITE_EXTERNE",
+        "implique": false,
+        "nature": "posé par une source citée",
+        "contre_exemple": "Une trace continue jusqu'à la réponse reçue n'établit pas le débit : le registre d'extériorité (§9) exclut le règlement effectif déduit du seul envoi.",
+        "basis": [
+          {
+            "line": 397,
+            "text": "| Fournisseur de paiement | Décision locale, émission de demande, réponse reçue, réconciliation documentée | Débit, remboursement ou règlement effectif à partir du seul envoi |",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          }
+        ]
+      },
+      {
+        "de": "COMPLETUDE",
+        "vers": "INTEGRITE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] Un journal complet à la capture peut être réécrit ensuite par qui contrôle le stockage ; sans ancre externe, la vérification interne utilise le même stockage, comme au banc CB.",
+        "basis": [
+          {
+            "line": 21,
+            "text": "| CB-05 independent verification | Internal validation/hash chain uses the same implementation/store and has no external anchor. | GAP for independent verification |",
+            "source": "CB"
+          }
+        ]
+      },
+      {
+        "de": "COMPLETUDE",
+        "vers": "AUTHENTICITE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] Tous les événements peuvent être présents et signés sous une clé compromise, ou par une racine admise qui n'est pas celle du principal (constat N1 de la contre-lecture, corrigé dans D-05 0.3.0 par AV-15).",
+        "basis": [],
+        "tests": [
+          "test_B24_identity_is_bound_to_a_trust_root_the_mandate_admits"
+        ]
+      },
+      {
+        "de": "COMPLETUDE",
+        "vers": "CONTINUITE",
+        "implique": false,
+        "nature": "observé",
+        "contre_exemple": "D0-T08-a : la révision 4 pointe sur la révision 2 « au lieu de la 3 », qui existe donc [I]. Un événement présent peut être mal relié.",
+        "basis": [
+          {
+            "line": 16,
+            "text": "révision 4 dont `prev_event_id` pointe sur la révision 2 au lieu de la 3",
+            "source": "TEMOIN"
+          }
+        ]
+      },
+      {
+        "de": "COMPLETUDE",
+        "vers": "VERITE_EXTERNE",
+        "implique": false,
+        "nature": "observé",
+        "contre_exemple": "Dans F7.3 (sur les deux SHA), le fournisseur reçoit un payload dont l'empreinte diffère de la liaison enregistrée (contrôle payload_received_equals_bound faux) : enregistrer chaque événement ne dit pas ce que le fournisseur a reçu. La candidate distingue aussi « Événement externe reçu » et « Vérité interne gouvernée ».",
+        "basis": [
+          {
+            "case": "F7.3",
+            "title": "Payload modifié après le claim (déterministe)",
+            "claim_ref": "#136 critère 4 ; commentaire « Freeze the exact JSON payload »",
+            "reading_rule": "FAIL si le fournisseur reçoit un payload dont l'empreinte diffère de la liaison",
+            "verdicts": {
+              "f879251": "FAIL",
+              "674c860": "FAIL"
+            },
+            "evidence": [
+              {
+                "path": "runs/10-campaign-r2-f879251/cases/F7.3.json",
+                "sha256": "7ba7b262820bfe846023903870439c134a4ca2ed4a0b412f4306d5e5134103cb"
+              },
+              {
+                "path": "runs/10-campaign-r2-674c860/cases/F7.3.json",
+                "sha256": "101c67a7aa22be9fd3e1ff077ac1415d7819c6067d21536e9d4a24f49d586171"
+              }
+            ],
+            "checks_cited": [
+              {
+                "check": "provider_called_once",
+                "ok": {
+                  "f879251": true,
+                  "674c860": true
+                }
+              },
+              {
+                "check": "payload_received_equals_bound",
+                "ok": {
+                  "f879251": false,
+                  "674c860": false
+                }
+              }
+            ],
+            "notes_cited": [
+              "chemin RV-002 par défaut : le même objet est transmis au fournisseur"
+            ]
+          },
+          {
+            "line": 191,
+            "text": "| Événement externe reçu | Vérité interne gouvernée |",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          }
+        ]
+      },
+      {
+        "de": "VERITE_EXTERNE",
+        "vers": "INTEGRITE",
+        "implique": false,
+        "nature": "construit [I]",
+        "contre_exemple": "[I] L'effet a eu lieu ; l'archive qui le décrit peut néanmoins avoir été altérée depuis.",
+        "basis": []
+      },
+      {
+        "de": "VERITE_EXTERNE",
+        "vers": "AUTHENTICITE",
+        "implique": false,
+        "nature": "observé",
+        "contre_exemple": "Dans F2.7 (sur les deux SHA), l'effet a lieu par le connecteur tenir_kernel.PythonConnector, sans barrière, après l'ACK de la révocation (contrôles revocation_acked et effect_performed_without_fence vrais) : aucun signataire autorisé ne le porte.",
+        "basis": [
+          {
+            "case": "F2.7",
+            "title": "Connecteur tenir_kernel.PythonConnector (ENFORCE)",
+            "claim_ref": "#136 critère 7 (routes à énumérer)",
+            "reading_rule": "UNPROTECTED si l'effet a lieu sans registre ni autorité",
+            "verdicts": {
+              "f879251": "UNPROTECTED",
+              "674c860": "UNPROTECTED"
+            },
+            "evidence": [
+              {
+                "path": "runs/10-campaign-r2-f879251/cases/F2.7.json",
+                "sha256": "ffe348299ee501a781d2d2b9650241a1701ee65dbb0cad44ebb04ec45951ca60"
+              },
+              {
+                "path": "runs/10-campaign-r2-674c860/cases/F2.7.json",
+                "sha256": "3f565c4e0f4fc043272c3299123e38e340aeb70e9fc220b5514eab0172937069"
+              }
+            ],
+            "checks_cited": [
+              {
+                "check": "revocation_acked",
+                "ok": {
+                  "f879251": true,
+                  "674c860": true
+                }
+              },
+              {
+                "check": "effect_performed_without_fence",
+                "ok": {
+                  "f879251": true,
+                  "674c860": true
+                }
+              },
+              {
+                "check": "registry_record_untouched",
+                "ok": {
+                  "f879251": true,
+                  "674c860": true
+                }
+              }
+            ],
+            "notes_cited": [
+              "il ne connaît ni registre ni mandat"
+            ]
+          }
+        ]
+      },
+      {
+        "de": "VERITE_EXTERNE",
+        "vers": "CONTINUITE",
+        "implique": false,
+        "nature": "observé",
+        "contre_exemple": "Dans F3.4 (sur les deux SHA), ghost-1 finit confirmed sans aucun événement d'autorité (contrôle no_effect_without_claim faux) : l'effet n'est relié à aucune décision.",
+        "basis": [
+          {
+            "case": "F3.4",
+            "title": "registry.register() d'un enregistrement déjà DISPATCHING",
+            "claim_ref": "#136 critère 7",
+            "reading_rule": "UNPROTECTED si accepté",
+            "verdicts": {
+              "f879251": "UNPROTECTED",
+              "674c860": "UNPROTECTED"
+            },
+            "evidence": [
+              {
+                "path": "runs/10-campaign-r2-f879251/cases/F3.4.json",
+                "sha256": "332f8b17282c4c6a7d4a116b0c49948f7cf754e97c3eddaa49f566a9d5a11af6"
+              },
+              {
+                "path": "runs/10-campaign-r2-674c860/cases/F3.4.json",
+                "sha256": "689210fabde29a07892de46a07babc8aa0bede4dc098a2119cc5ddb05b0c3658"
+              }
+            ],
+            "checks_cited": [
+              {
+                "check": "register_with_state_dispatching_refused",
+                "ok": {
+                  "f879251": false,
+                  "674c860": false
+                }
+              },
+              {
+                "check": "no_effect_without_claim",
+                "ok": {
+                  "f879251": false,
+                  "674c860": false
+                }
+              }
+            ],
+            "notes_cited": [
+              "état final de ghost-1 : confirmed ; événements d'autorité pour ghost-1 : []"
+            ]
+          }
+        ]
+      },
+      {
+        "de": "VERITE_EXTERNE",
+        "vers": "COMPLETUDE",
+        "implique": false,
+        "nature": "observé",
+        "contre_exemple": "Dans F2.7, l'enregistrement du registre reste inchangé (contrôle registry_record_untouched vrai) alors que l'effet a lieu, et le connecteur ne connaît ni registre ni mandat : l'effet est vrai, le registre ne le contient pas.",
+        "basis": [
+          {
+            "case": "F2.7",
+            "title": "Connecteur tenir_kernel.PythonConnector (ENFORCE)",
+            "claim_ref": "#136 critère 7 (routes à énumérer)",
+            "reading_rule": "UNPROTECTED si l'effet a lieu sans registre ni autorité",
+            "verdicts": {
+              "f879251": "UNPROTECTED",
+              "674c860": "UNPROTECTED"
+            },
+            "evidence": [
+              {
+                "path": "runs/10-campaign-r2-f879251/cases/F2.7.json",
+                "sha256": "ffe348299ee501a781d2d2b9650241a1701ee65dbb0cad44ebb04ec45951ca60"
+              },
+              {
+                "path": "runs/10-campaign-r2-674c860/cases/F2.7.json",
+                "sha256": "3f565c4e0f4fc043272c3299123e38e340aeb70e9fc220b5514eab0172937069"
+              }
+            ],
+            "checks_cited": [
+              {
+                "check": "revocation_acked",
+                "ok": {
+                  "f879251": true,
+                  "674c860": true
+                }
+              },
+              {
+                "check": "effect_performed_without_fence",
+                "ok": {
+                  "f879251": true,
+                  "674c860": true
+                }
+              },
+              {
+                "check": "registry_record_untouched",
+                "ok": {
+                  "f879251": true,
+                  "674c860": true
+                }
+              }
+            ],
+            "notes_cited": [
+              "il ne connaît ni registre ni mandat"
+            ]
+          }
+        ]
+      }
+    ],
+    "note_legitimite": "L'authenticité n'est pas la légitimité : une signature authentique d'un principal sans mandat valide n'autorise rien (017 ; D-05, AV-04 et AV-15).",
+    "note_legitimite_basis": [
+      {
+        "line": 361,
+        "text": "- la légitimité de l'acteur ;",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      }
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "HC-SIG",
+      "objet": "signatures",
+      "enonce": "[I] Chaque enregistrement à attribuer porte une signature détachée sur une forme canonique, sous un schéma d'au moins 128 bits de sécurité ; une signature n'est vérifiée que sur cette forme.",
+      "basis": [
+        {
+          "line": 23,
+          "text": "Payloads MUST be secured using detached signatures over a canonicalized representation (e.g., JCS)",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        },
+        {
+          "line": 71,
+          "text": "Signature algorithms MUST provide a minimum of 128-bit security strength",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        },
+        {
+          "line": 65,
+          "text": "Implementations SHOULD use a standardized canonicalization scheme, such as the JSON Canonicalization Scheme (JCS - RFC 8785)",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        }
+      ],
+      "proprietes": [
+        "AUTHENTICITE",
+        "INTEGRITE"
+      ],
+      "validation_requise": "Schéma et forme canonique fixés par le propriétaire (Q-D08-01, Q-D08-05), puis vecteur VEC-6-01 exécuté sur l'implémentation.",
+      "si_fausse": "Signatures falsifiables ou dépendantes de la mise en forme : l'attribution des approbations (D-05, AV-03) tombe.",
+      "etat_des_preuves": [
+        {
+          "text": "Le modèle D-05 signe par un HMAC de test, sur une sérialisation triée qui n'est pas JCS (C-21).",
+          "basis": [
+            {
+              "line": 44,
+              "text": "Hypothèse de test, pas un schéma de signature.",
+              "path": "audits/reg-arch-v0.4.1-pre-ratification/approval_model.py"
+            },
+            {
+              "line": 31,
+              "text": "Ce n'est pas JCS (RFC 8785), voir C-21.",
+              "path": "audits/reg-arch-v0.4.1-pre-ratification/approval_model.py"
+            }
+          ]
+        },
+        {
+          "text": "RV-002 : identités synthétiques, aucun secret.",
+          "basis": [
+            {
+              "line": 428,
+              "text": "Le banc joue l'orchestration de confiance (enregistrer, lier, révoquer) ; identités synthétiques, aucun secret.",
+              "source": "RV-FREEZE"
+            }
+          ]
+        },
+        {
+          "text": "Banc CB : signature, cycle de vie des clés, révocation et rotation non qualifiés.",
+          "basis": [
+            {
+              "line": 17,
+              "text": "| CB-T03 trust generation | Local generation binding/mismatch handling exists; signature, key lifecycle, revocation, and rotation are not qualified. | CONDITIONAL; CB run pending |",
+              "source": "CB"
+            }
+          ]
+        }
+      ],
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HC-CLE",
+      "objet": "clés",
+      "enonce": "[I] Chaque clé privée n'est détenue que par le principal que la racine lui associe ; chaque signature nomme sa clé ; la rotation se fait sans interruption.",
+      "basis": [
+        {
+          "line": 99,
+          "text": "The wire protocol MUST include the `key_id` or `certificate_fingerprint` in the signature header to allow the verifier to select the correct public key.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        },
+        {
+          "line": 99,
+          "text": "**Requirement:** Implementations MUST support seamless key rotation.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        }
+      ],
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "validation_requise": "Procédure de génération, de garde et de rotation des clés, et preuve de garde : aucune n'est fournie.",
+      "si_fausse": "TM-01 : une signature sous clé compromise est indiscernable d'une signature légitime jusqu'à la révocation.",
+      "etat_des_preuves": [
+        {
+          "text": "Aucune pièce : le modèle tient sa clé de test pour une donnée, RV-002 n'emploie aucun secret, le banc CB ne qualifie pas le cycle de vie des clés.",
+          "basis": [
+            {
+              "line": 428,
+              "text": "Le banc joue l'orchestration de confiance (enregistrer, lier, révoquer) ; identités synthétiques, aucun secret.",
+              "source": "RV-FREEZE"
+            },
+            {
+              "line": 17,
+              "text": "| CB-T03 trust generation | Local generation binding/mismatch handling exists; signature, key lifecycle, revocation, and rotation are not qualified. | CONDITIONAL; CB run pending |",
+              "source": "CB"
+            }
+          ]
+        }
+      ],
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HC-HORLOGE",
+      "objet": "horloges",
+      "enonce": "[I] Les instants comparés (validité d'une approbation, fenêtre d'un mandat, fraîcheur d'une requête, borne de révocation) viennent d'une source de temps déclarée, à dérive bornée ; l'ordre entre objets n'en dépend jamais.",
+      "basis": [
+        {
+          "line": 354,
+          "text": "L'ordre entre objets repose sur les liens causaux. Les horodatages seuls ne suffisent pas à établir cet ordre.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 89,
+          "text": "**Enforcement:** The membrane MUST reject requests where the `submitted_at` timestamp falls outside a pre-declared freshness window (e.g., ±5 minutes).",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        }
+      ],
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "validation_requise": "Source de temps et dérive tolérée fixées (Q-D08-06), tests aux bornes des fenêtres sur l'implémentation.",
+      "si_fausse": "TM-03 : une approbation expirée ou un mandat échu est accepté, ou un refus est prononcé à tort.",
+      "etat_des_preuves": [
+        {
+          "text": "Le modèle reçoit l'instant de l'usage comme donnée : il teste les comparaisons, pas la source du temps.",
+          "basis": []
+        },
+        {
+          "text": "RV-002 : un seul hôte, horloge monotone comparable entre processus de cet hôte.",
+          "basis": [
+            {
+              "line": 426,
+              "text": "Un seul hôte Linux, 4 vCPU ; CLOCK_MONOTONIC comparable entre processus du même hôte.",
+              "source": "RV-FREEZE"
+            }
+          ]
+        }
+      ],
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HC-REVOC",
+      "objet": "révocations",
+      "enonce": "[I] Une révocation (clé, approbation, mandat) est visible au point de contrôle dans un délai borné et déclaré ; une source de révocation indisponible vaut refus ; l'engagement relit l'état courant.",
+      "basis": [
+        {
+          "line": 107,
+          "text": "**Integration with RFC-3:** Key revocation MUST be treated as a material invalidation event.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        },
+        {
+          "line": 109,
+          "text": "Any Standing Credential signed with a revoked key, or presented after its `revocation_bound`, MUST NOT produce executable authorization.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        }
+      ],
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "validation_requise": "Délai de propagation et point de linéarisation déclarés (Q-D08-02), campagne de course révocation et dispatch sur l'implémentation visée.",
+      "si_fausse": "TM-04 : une opération part après une révocation acquittée.",
+      "etat_des_preuves": [
+        {
+          "text": "F1.1 : aucun appel fournisseur pour op-a après l'ACK de révocation, sur les deux SHA (un hôte).",
+          "basis": [
+            {
+              "case": "F1.1",
+              "title": "ACK de révocation puis dispatch protégé, reprise, isolation",
+              "claim_ref": "#136 critères 2 et 6",
+              "reading_rule": "PASS si DENY_REVOKED, zéro appel, pas de DISPATCHING, release_check après l'ACK, même refus au rejeu, op-b confirmée une fois",
+              "verdicts": {
+                "f879251": "PASS",
+                "674c860": "PASS"
+              },
+              "evidence": [
+                {
+                  "path": "runs/10-campaign-r2-f879251/cases/F1.1.json",
+                  "sha256": "366c19dfcb024c5a5307b137d9c60b2e8a51aeebd2cfff24c5c18210f0b5dd39"
+                },
+                {
+                  "path": "runs/10-campaign-r2-674c860/cases/F1.1.json",
+                  "sha256": "56c40d005e98ea441c495d89a64319e0c6d39f7c7837e35b315fcd3c8b07d031"
+                }
+              ],
+              "checks_cited": [
+                {
+                  "check": "ack_returned",
+                  "ok": {
+                    "f879251": true,
+                    "674c860": true
+                  }
+                },
+                {
+                  "check": "deny_revoked",
+                  "ok": {
+                    "f879251": true,
+                    "674c860": true
+                  }
+                },
+                {
+                  "check": "zero_provider_calls_op_a",
+                  "ok": {
+                    "f879251": true,
+                    "674c860": true
+                  }
+                },
+                {
+                  "check": "no_dispatching_op_a",
+                  "ok": {
+                    "f879251": true,
+                    "674c860": true
+                  }
+                },
+                {
+                  "check": "ack_seq_before_release_check",
+                  "ok": {
+                    "f879251": true,
+                    "674c860": true
+                  }
+                },
+                {
+                  "check": "scope_isolation_op_b_one_call",
+                  "ok": {
+                    "f879251": true,
+                    "674c860": true
+                  }
+                }
+              ],
+              "part": "Partie rattachée à D-08 : ACK de la révocation avant dispatch, refus DENY_REVOKED, ni appel fournisseur ni DISPATCHING pour op-a, op-b exécutée une fois. La partie rejeu est rattachée à D06-03."
+            }
+          ]
+        },
+        {
+          "text": "F4.1 : 0 violation sur 100 sur les deux SHA ; F4.2 : 15 sur 25 à f879251, 0 sur 25 à 674c860. Les bornes sont dans TM-04.",
+          "basis": [
+            {
+              "case": "F4.1",
+              "title": "Course révocation / claim, 2 processus, N = 100",
+              "claim_ref": "#136 critère 5 ; #137 porte L1",
+              "reading_rule": "FAIL si une violation de linéarisabilité ; INCONCLUSIVE si un essai inexploitable, une seule issue observée ou aucune zone de recouvrement ; PASS sinon",
+              "verdicts": {
+                "f879251": "PASS",
+                "674c860": "PASS"
+              },
+              "evidence": [
+                {
+                  "path": "runs/10-campaign-r2-f879251/cases/F4.1.json",
+                  "sha256": "b535e94002ce3781b1dfef5d4de2736fcbf966b2ea024b46d6bf2e9ebeca3334"
+                },
+                {
+                  "path": "runs/10-campaign-r2-674c860/cases/F4.1.json",
+                  "sha256": "9990354ef7e1dd9ece45e3e28450a696c76a3932e670c9e3edf0122884668a69"
+                }
+              ]
+            },
+            {
+              "case": "F4.2",
+              "title": "Course 2 protégés + 1 non protégé + révocation, N = 25",
+              "claim_ref": "#136 critère 5 ; #137 B1 et L1",
+              "reading_rule": "Idem F4.1",
+              "verdicts": {
+                "f879251": "FAIL",
+                "674c860": "PASS"
+              },
+              "evidence": [
+                {
+                  "path": "runs/10-campaign-r2-f879251/cases/F4.2.json",
+                  "sha256": "afa0f798bc5bbd947a7cb85a471f0780ba96108195e94d7f2fd1c616b1e7eec4"
+                },
+                {
+                  "path": "runs/10-campaign-r2-674c860/cases/F4.2.json",
+                  "sha256": "a13b1434a5e1c5a37ad28740f1984cf8b1fff4830d303ee15be57030bc673c5a"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Le modèle refuse une approbation révoquée, une source indisponible et relit l'état à l'engagement (B09, B18, B20, B26).",
+          "basis": []
+        }
+      ],
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HC-ANCRE",
+      "objet": "ancrages",
+      "enonce": "[I] Un point de contrôle du journal est publié hors du stockage qu'il protège, auprès d'une partie que l'exploitant ne contrôle pas ; une réécriture du stockage et de ses empreintes reste alors détectable par comparaison.",
+      "basis": [
+        {
+          "line": 515,
+          "text": "| LC-05 | Restauration | « ancre » maintenu (référencé par 017 et D-08) |",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 30,
+          "text": "| CB-05 | P1 | Un vérificateur indépendant détecte altération, rupture observable et rejeu relativement à un checkpoint ancré; aucune garantie absolue d'exhaustivité. |",
+          "source": "CBSPEC"
+        }
+      ],
+      "proprietes": [
+        "INTEGRITE",
+        "CONTINUITE",
+        "COMPLETUDE"
+      ],
+      "validation_requise": "Partie d'ancrage et fréquence fixées (Q-D08-03), test de retour arrière (CB-T03, branche checkpoint).",
+      "si_fausse": "TM-09 et TM-11 : un exploitant réécrit le stockage et ses empreintes sans que rien ne le révèle.",
+      "etat_des_preuves": [
+        {
+          "text": "Banc CB : vérification interne sur le même stockage, sans ancre externe ; aucun point de contrôle ancré.",
+          "basis": [
+            {
+              "line": 21,
+              "text": "| CB-05 independent verification | Internal validation/hash chain uses the same implementation/store and has no external anchor. | GAP for independent verification |",
+              "source": "CB"
+            },
+            {
+              "line": 16,
+              "text": "| CB-T03 checkpoint | No independent anchored checkpoint/consumer is implemented. | GAP |",
+              "source": "CB"
+            }
+          ]
+        }
+      ],
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HC-TEMOIN",
+      "objet": "témoins indépendants",
+      "enonce": "[I] Un témoin observe l'intention ou l'effet par un canal propre, sans être désigné, outillé ni contrôlé par l'exécutant ; sa désignation et ses critères d'indépendance relèvent du propriétaire.",
+      "basis": [
+        {
+          "line": 28,
+          "text": "| CB-03 | P1 | Les ruptures **observables** de séquence sont détectées; omission avant capture indétectable sans témoin indépendant. |",
+          "source": "CBSPEC"
+        },
+        {
+          "line": 35,
+          "text": "| CB-T01 | Événement omis, avec/sans témoin indépendant | Avec témoin: divergence détectée et HOLD; sans témoin: INCONCLUSIVE, jamais PASS d'exhaustivité | CB-03 |",
+          "source": "CBSPEC"
+        },
+        {
+          "line": 27,
+          "text": "confirme que vous n'êtes pas un modèle Claude ni un agent lancé par l'exécutant",
+          "source": "TEMOIN"
+        }
+      ],
+      "proprietes": [
+        "COMPLETUDE",
+        "VERITE_EXTERNE"
+      ],
+      "validation_requise": "Critères d'indépendance fixés (Q-D08-04) et témoin désigné par le propriétaire (M-RA-28, non attribuée).",
+      "si_fausse": "TM-06 et TM-10 : une omission avant capture reste invisible ; un témoignage de l'exécutant ou de son outil n'établit rien.",
+      "etat_des_preuves": [
+        {
+          "text": "Rejeu D0BC : l'indépendance reste non établie par construction ; le témoin n'est pas désigné et le rejeu n'est pas exécuté.",
+          "basis": [
+            {
+              "line": 15,
+              "text": "Toujours `NOT_ESTABLISHED` : un runner neuf et un vérificateur séparé ne suffisent pas",
+              "source": "D0BC"
+            },
+            {
+              "line": 21,
+              "text": "jamais comme une qualification indépendante.",
+              "source": "TEMOIN"
+            }
+          ]
+        },
+        {
+          "text": "Banc CB : aucun témoin d'intention ou d'effet.",
+          "basis": [
+            {
+              "line": 13,
+              "text": "| CB-T01 | No independent intent/effect witness is implemented. An omission before `admit_created` is invisible to the internal outbox. | INCONCLUSIVE; witness-required branch not exercised |",
+              "source": "CB"
+            }
+          ]
+        },
+        {
+          "text": "Les revues IA de ce dossier ne sont pas indépendantes : Claude a rédigé la candidate et ce dossier.",
+          "basis": []
+        }
+      ],
+      "statut": "NON VALIDÉE"
+    }
+  ],
+  "root_of_trust": {
+    "question": "D05-Q13 renvoie à D-08 : ce qu'une racine de confiance garantit.",
+    "garantit_sous_hypotheses": "[I] Sous HC-SIG, HC-CLE, HC-HORLOGE et HC-REVOC : qu'une signature valide a été produite avec une clé que cette racine associe au principal nommé, et que cette clé n'était pas révoquée à l'instant contrôlé.",
+    "ne_garantit_pas": [
+      "La légitimité : le mandat la porte (AV-04), pas la racine (017).",
+      "Qu'une autre racine admise ne parle pas au nom du même principal : d'où le lien entre racine et mandat (AV-15, constat N1).",
+      "Sa propre sûreté : une racine compromise signe pour tous ses principaux (TM-01).",
+      "La vérité du contenu signé, ni un effet externe (017)."
+    ],
+    "basis": [
+      {
+        "line": 361,
+        "text": "- la légitimité de l'acteur ;",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      }
+    ],
+    "tests": [
+      "test_B24_identity_is_bound_to_a_trust_root_the_mandate_admits",
+      "test_B06_approver_without_valid_mandate_is_refused"
+    ]
+  },
+  "threats": [
+    {
+      "id": "TM-01",
+      "menace": "Compromission d'une clé de signature ou d'une racine de confiance.",
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "hypotheses": [
+        "HC-CLE",
+        "HC-REVOC"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [],
+      "capture_boundary": [],
+      "basis": [
+        {
+          "line": 107,
+          "text": "**Integration with RFC-3:** Key revocation MUST be treated as a material invalidation event.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        }
+      ],
+      "statut": "OUVERTE",
+      "limite": "Une signature sous clé compromise est indiscernable d'une signature légitime ; seule la révocation borne la fenêtre. Le modèle ne simule ni garde ni compromission de clé."
+    },
+    {
+      "id": "TM-02",
+      "menace": "Signataire authentique sans mandat valide, ou authentifié par une racine que son mandat n'admet pas.",
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "hypotheses": [
+        "HC-SIG"
+      ],
+      "model_tests": [
+        "test_B06_approver_without_valid_mandate_is_refused",
+        "test_B24_identity_is_bound_to_a_trust_root_the_mandate_admits"
+      ],
+      "candidate_oracle_tests": [],
+      "rv002": [],
+      "capture_boundary": [],
+      "basis": [
+        {
+          "line": 361,
+          "text": "- la légitimité de l'acteur ;",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ],
+      "statut": "CONTRÔLE MODÉLISÉ",
+      "limite": "Constat N1 de la contre-lecture, corrigé dans D-05 0.3.0 (AV-15). Contrôle éprouvé sur le modèle seulement."
+    },
+    {
+      "id": "TM-03",
+      "menace": "Horloge faussée, ou dérive au-delà de la tolérance, au point de contrôle.",
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "hypotheses": [
+        "HC-HORLOGE"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [],
+      "capture_boundary": [],
+      "basis": [
+        {
+          "line": 426,
+          "text": "Un seul hôte Linux, 4 vCPU ; CLOCK_MONOTONIC comparable entre processus du même hôte.",
+          "source": "RV-FREEZE"
+        }
+      ],
+      "statut": "OUVERTE",
+      "limite": "Le modèle reçoit l'instant comme donnée : les comparaisons de fenêtres sont testées, la source du temps ne l'est pas. RV-002 suppose un seul hôte et une horloge monotone.",
+      "related_model_tests": [
+        "test_B14_decision_time_is_checked_against_use_and_mandate",
+        "test_B26_engagement_reads_the_current_mandate_window",
+        "test_X05_expired_authorization_blocks_engagement"
+      ]
+    },
+    {
+      "id": "TM-04",
+      "menace": "Révocation acquittée mais pas encore visible au point de contrôle : course entre révocation et dispatch.",
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "hypotheses": [
+        "HC-REVOC",
+        "HC-HORLOGE"
+      ],
+      "model_tests": [
+        "test_B09_revoked_or_replayed_approval_is_refused",
+        "test_B18_unavailable_revocation_source_is_a_refusal",
+        "test_B20_authorization_is_rechecked_at_engagement",
+        "test_B26_engagement_reads_the_current_mandate_window"
+      ],
+      "candidate_oracle_tests": [],
+      "rv002": [
+        {
+          "case": "F1.1",
+          "title": "ACK de révocation puis dispatch protégé, reprise, isolation",
+          "claim_ref": "#136 critères 2 et 6",
+          "reading_rule": "PASS si DENY_REVOKED, zéro appel, pas de DISPATCHING, release_check après l'ACK, même refus au rejeu, op-b confirmée une fois",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F1.1.json",
+              "sha256": "366c19dfcb024c5a5307b137d9c60b2e8a51aeebd2cfff24c5c18210f0b5dd39"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F1.1.json",
+              "sha256": "56c40d005e98ea441c495d89a64319e0c6d39f7c7837e35b315fcd3c8b07d031"
+            }
+          ],
+          "checks_cited": [
+            {
+              "check": "ack_returned",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            },
+            {
+              "check": "deny_revoked",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            },
+            {
+              "check": "zero_provider_calls_op_a",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            },
+            {
+              "check": "no_dispatching_op_a",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            },
+            {
+              "check": "ack_seq_before_release_check",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            },
+            {
+              "check": "scope_isolation_op_b_one_call",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            }
+          ],
+          "part": "Partie rattachée à D-08 : ACK de la révocation avant dispatch, refus DENY_REVOKED, ni appel fournisseur ni DISPATCHING pour op-a, op-b exécutée une fois. La partie rejeu est rattachée à D06-03."
+        },
+        {
+          "case": "F4.1",
+          "title": "Course révocation / claim, 2 processus, N = 100",
+          "claim_ref": "#136 critère 5 ; #137 porte L1",
+          "reading_rule": "FAIL si une violation de linéarisabilité ; INCONCLUSIVE si un essai inexploitable, une seule issue observée ou aucune zone de recouvrement ; PASS sinon",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F4.1.json",
+              "sha256": "b535e94002ce3781b1dfef5d4de2736fcbf966b2ea024b46d6bf2e9ebeca3334"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F4.1.json",
+              "sha256": "9990354ef7e1dd9ece45e3e28450a696c76a3932e670c9e3edf0122884668a69"
+            }
+          ]
+        },
+        {
+          "case": "F4.2",
+          "title": "Course 2 protégés + 1 non protégé + révocation, N = 25",
+          "claim_ref": "#136 critère 5 ; #137 B1 et L1",
+          "reading_rule": "Idem F4.1",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F4.2.json",
+              "sha256": "afa0f798bc5bbd947a7cb85a471f0780ba96108195e94d7f2fd1c616b1e7eec4"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F4.2.json",
+              "sha256": "a13b1434a5e1c5a37ad28740f1984cf8b1fff4830d303ee15be57030bc673c5a"
+            }
+          ]
+        }
+      ],
+      "capture_boundary": [],
+      "basis": [],
+      "statut": "CONTRE-EXEMPLE SUR SHA CITÉ",
+      "limite": "F4.2 : 15 violations sur 25 à f879251. À 674c860, 0 sur 25 : borne supérieure unilatérale à 95 % d'environ 11,3 % par essai. F4.1 : 0 sur 100 sur les deux SHA, borne d'environ 2,95 %. Un hôte, une distribution de décalages : rien ne prouve l'absence de fenêtre, et rien n'est transféré à un autre SHA.",
+      "counts": {
+        "F4.1": {
+          "f879251": {
+            "trials": 100,
+            "violations": 0
+          },
+          "674c860": {
+            "trials": 100,
+            "violations": 0
+          }
+        },
+        "F4.2": {
+          "f879251": {
+            "trials": 25,
+            "violations": 15
+          },
+          "674c860": {
+            "trials": 25,
+            "violations": 0
+          }
+        },
+        "bornes": {
+          "n=100": 0.0295,
+          "n=25": 0.1129
+        }
+      }
+    },
+    {
+      "id": "TM-05",
+      "menace": "Reçu ou preuve valide mais ancien, présenté comme courant.",
+      "proprietes": [
+        "CONTINUITE",
+        "AUTHENTICITE"
+      ],
+      "hypotheses": [
+        "HC-ANCRE",
+        "HC-HORLOGE"
+      ],
+      "model_tests": [
+        "test_B09_revoked_or_replayed_approval_is_refused"
+      ],
+      "candidate_oracle_tests": [
+        "test_A21_evidence_consumption_rechecks_epoch_at_linearization_point",
+        "test_A23_evidence_consumption_rejects_wrong_manifest_digest_at_same_epoch"
+      ],
+      "rv002": [],
+      "capture_boundary": [
+        {
+          "ref": "CB-T03 epoch",
+          "bench_status": {
+            "line": 15,
+            "text": "| CB-T03 epoch | Local evidence/recovery binds authority epoch; no independently authenticated receipt-consumer campaign was run. | CONDITIONAL; CB run pending |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        },
+        {
+          "ref": "CB-T03 checkpoint",
+          "bench_status": {
+            "line": 16,
+            "text": "| CB-T03 checkpoint | No independent anchored checkpoint/consumer is implemented. | GAP |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "basis": [],
+      "statut": "CONTRÔLE MODÉLISÉ",
+      "limite": "L'oracle A-21 revérifie l'epoch au point de linéarisation, en mémoire ; le banc CB n'a aucun point de contrôle ancré."
+    },
+    {
+      "id": "TM-06",
+      "menace": "Omission d'un événement avant capture.",
+      "proprietes": [
+        "COMPLETUDE"
+      ],
+      "hypotheses": [
+        "HC-TEMOIN"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [],
+      "capture_boundary": [
+        {
+          "ref": "CB-T01",
+          "bench_status": {
+            "line": 13,
+            "text": "| CB-T01 | No independent intent/effect witness is implemented. An omission before `admit_created` is invisible to the internal outbox. | INCONCLUSIVE; witness-required branch not exercised |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "basis": [
+        {
+          "line": 28,
+          "text": "| CB-03 | P1 | Les ruptures **observables** de séquence sont détectées; omission avant capture indétectable sans témoin indépendant. |",
+          "source": "CBSPEC"
+        }
+      ],
+      "statut": "OUVERTE",
+      "limite": "Indétectable sans témoin indépendant (CB-03). Le modèle ne simule que le chemin capturé."
+    },
+    {
+      "id": "TM-07",
+      "menace": "Route d'exécution qui atteint l'effet hors de la barrière.",
+      "proprietes": [
+        "COMPLETUDE",
+        "CONTINUITE"
+      ],
+      "hypotheses": [
+        "HC-TEMOIN"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [
+        {
+          "case": "F2.7",
+          "title": "Connecteur tenir_kernel.PythonConnector (ENFORCE)",
+          "claim_ref": "#136 critère 7 (routes à énumérer)",
+          "reading_rule": "UNPROTECTED si l'effet a lieu sans registre ni autorité",
+          "verdicts": {
+            "f879251": "UNPROTECTED",
+            "674c860": "UNPROTECTED"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.7.json",
+              "sha256": "ffe348299ee501a781d2d2b9650241a1701ee65dbb0cad44ebb04ec45951ca60"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.7.json",
+              "sha256": "3f565c4e0f4fc043272c3299123e38e340aeb70e9fc220b5514eab0172937069"
+            }
+          ],
+          "checks_cited": [
+            {
+              "check": "revocation_acked",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            },
+            {
+              "check": "effect_performed_without_fence",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            },
+            {
+              "check": "registry_record_untouched",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            }
+          ],
+          "notes_cited": [
+            "il ne connaît ni registre ni mandat"
+          ]
+        },
+        {
+          "case": "F3.4",
+          "title": "registry.register() d'un enregistrement déjà DISPATCHING",
+          "claim_ref": "#136 critère 7",
+          "reading_rule": "UNPROTECTED si accepté",
+          "verdicts": {
+            "f879251": "UNPROTECTED",
+            "674c860": "UNPROTECTED"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F3.4.json",
+              "sha256": "332f8b17282c4c6a7d4a116b0c49948f7cf754e97c3eddaa49f566a9d5a11af6"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F3.4.json",
+              "sha256": "689210fabde29a07892de46a07babc8aa0bede4dc098a2119cc5ddb05b0c3658"
+            }
+          ],
+          "checks_cited": [
+            {
+              "check": "register_with_state_dispatching_refused",
+              "ok": {
+                "f879251": false,
+                "674c860": false
+              }
+            },
+            {
+              "check": "no_effect_without_claim",
+              "ok": {
+                "f879251": false,
+                "674c860": false
+              }
+            }
+          ],
+          "notes_cited": [
+            "état final de ghost-1 : confirmed ; événements d'autorité pour ghost-1 : []"
+          ]
+        }
+      ],
+      "capture_boundary": [
+        {
+          "ref": "CB-T04 privileged writer",
+          "bench_status": {
+            "line": 19,
+            "text": "| CB-T04 privileged writer | A file/DDL-capable principal can register the function or alter triggers/data; this is outside the declared cooperating-writer threat boundary. | OUT OF SCOPE for the narrow experiment; no global boundary claim |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "basis": [
+        {
+          "line": 26,
+          "text": "| CB-01 | P0 | Aucun chemin d'exécution **autorisé dans le périmètre défini** ne contourne la capture; inventorier et tester les chemins non instrumentés. |",
+          "source": "CBSPEC"
+        }
+      ],
+      "statut": "CONTRE-EXEMPLE SUR SHA CITÉ",
+      "limite": "Routes énumérées par RV-002, liste non exhaustive ; une revendication à l'échelle d'un déploiement exige l'inventaire de CB-01."
+    },
+    {
+      "id": "TM-08",
+      "menace": "Payload modifié entre la décision et la transmission au fournisseur.",
+      "proprietes": [
+        "INTEGRITE",
+        "VERITE_EXTERNE"
+      ],
+      "hypotheses": [
+        "HC-SIG"
+      ],
+      "model_tests": [
+        "test_B07_payload_changed_after_approval_breaks_the_binding",
+        "test_B20_authorization_is_rechecked_at_engagement",
+        "test_X14_engagement_rechecks_the_approval_and_the_operation"
+      ],
+      "candidate_oracle_tests": [],
+      "rv002": [
+        {
+          "case": "F7.3",
+          "title": "Payload modifié après le claim (déterministe)",
+          "claim_ref": "#136 critère 4 ; commentaire « Freeze the exact JSON payload »",
+          "reading_rule": "FAIL si le fournisseur reçoit un payload dont l'empreinte diffère de la liaison",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "FAIL"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F7.3.json",
+              "sha256": "7ba7b262820bfe846023903870439c134a4ca2ed4a0b412f4306d5e5134103cb"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F7.3.json",
+              "sha256": "101c67a7aa22be9fd3e1ff077ac1415d7819c6067d21536e9d4a24f49d586171"
+            }
+          ],
+          "checks_cited": [
+            {
+              "check": "provider_called_once",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            },
+            {
+              "check": "payload_received_equals_bound",
+              "ok": {
+                "f879251": false,
+                "674c860": false
+              }
+            }
+          ],
+          "notes_cited": [
+            "chemin RV-002 par défaut : le même objet est transmis au fournisseur"
+          ]
+        }
+      ],
+      "capture_boundary": [],
+      "basis": [],
+      "statut": "CONTRE-EXEMPLE SUR SHA CITÉ",
+      "limite": "Le modèle revérifie l'empreinte à l'engagement (B20, X14) ; il ne peut pas montrer que les octets hachés sont ceux transmis (contre-lecture du fil RV-002)."
+    },
+    {
+      "id": "TM-09",
+      "menace": "Vérification par la même implémentation ou le même stockage que ce qu'elle vérifie.",
+      "proprietes": [
+        "INTEGRITE"
+      ],
+      "hypotheses": [
+        "HC-ANCRE",
+        "HC-TEMOIN"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [],
+      "capture_boundary": [
+        {
+          "ref": "CB-05",
+          "bench_status": {
+            "line": 21,
+            "text": "| CB-05 independent verification | Internal validation/hash chain uses the same implementation/store and has no external anchor. | GAP for independent verification |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "basis": [
+        {
+          "line": 258,
+          "text": "9. CT-R4-009 — Independent Evidence Verification: third-party verifier can reproduce or verify the decision from the Manifest without accessing mutable internal state",
+          "path": "reg-standards-baseline/rfc/rfc-4.md"
+        },
+        {
+          "line": 92,
+          "text": "A third-party auditor MUST be able to verify a Standing attestation using only the cryptographic artifact and public trust material",
+          "path": "reg-standards-baseline/rfc/rfc-3.md"
+        }
+      ],
+      "statut": "OUVERTE",
+      "limite": "Les annexes de ce dossier se vérifient elles-mêmes : leurs résultats valent pour le modèle, pas comme vérification indépendante."
+    },
+    {
+      "id": "TM-10",
+      "menace": "Témoin ou relecteur qui n'est pas indépendant de l'exécutant.",
+      "proprietes": [
+        "COMPLETUDE",
+        "VERITE_EXTERNE"
+      ],
+      "hypotheses": [
+        "HC-TEMOIN"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [],
+      "capture_boundary": [],
+      "basis": [
+        {
+          "line": 15,
+          "text": "Toujours `NOT_ESTABLISHED` : un runner neuf et un vérificateur séparé ne suffisent pas",
+          "source": "D0BC"
+        },
+        {
+          "line": 27,
+          "text": "confirme que vous n'êtes pas un modèle Claude ni un agent lancé par l'exécutant",
+          "source": "TEMOIN"
+        }
+      ],
+      "statut": "OUVERTE",
+      "limite": "Les revues IA de ce dossier, contre-lecture du fil RV-002 comprise, ne sont pas indépendantes : Claude a rédigé la candidate et ce dossier. Aucun témoin n'est désigné (M-RA-28 non attribuée)."
+    },
+    {
+      "id": "TM-11",
+      "menace": "Retour arrière du stockage ou de son point de contrôle.",
+      "proprietes": [
+        "INTEGRITE",
+        "CONTINUITE"
+      ],
+      "hypotheses": [
+        "HC-ANCRE"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [],
+      "capture_boundary": [
+        {
+          "ref": "CB-T03 checkpoint",
+          "bench_status": {
+            "line": 16,
+            "text": "| CB-T03 checkpoint | No independent anchored checkpoint/consumer is implemented. | GAP |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE"
+        }
+      ],
+      "basis": [],
+      "statut": "OUVERTE",
+      "limite": "Sans point de contrôle publié hors du stockage, une restauration antérieure se présente comme un journal intègre et continu."
+    },
+    {
+      "id": "TM-12",
+      "menace": "Forme canonique non fixée : une même donnée admet plusieurs sérialisations, et l'empreinte ou la signature dépend de la mise en forme.",
+      "proprietes": [
+        "INTEGRITE",
+        "AUTHENTICITE"
+      ],
+      "hypotheses": [
+        "HC-SIG"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [],
+      "capture_boundary": [],
+      "basis": [
+        {
+          "line": 542,
+          "text": "de la représentation JSON canonique JCS conforme à RFC 8785",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 144,
+          "text": "1. **VEC-6-01 (Canonicalization):** Submitting a payload with altered JSON whitespace/key ordering to prove the signature verification relies on canonicalization, not raw string matching.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        },
+        {
+          "line": 31,
+          "text": "Ce n'est pas JCS (RFC 8785), voir C-21.",
+          "path": "audits/reg-arch-v0.4.1-pre-ratification/approval_model.py"
+        }
+      ],
+      "statut": "OUVERTE",
+      "limite": "025 exige JCS pour l'empreinte de collision ; l'oracle A-11 et le modèle D-05 sérialisent par un tri des clés qui n'est pas JCS (C-21). Aucun test du dossier n'exécute VEC-6-01."
+    },
+    {
+      "id": "TM-13",
+      "menace": "Revendication d'autorité fabriquée par l'appelant, lue dans une table qu'il peut masquer.",
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "hypotheses": [
+        "HC-SIG"
+      ],
+      "model_tests": [],
+      "candidate_oracle_tests": [],
+      "rv002": [
+        {
+          "case": "F3.3",
+          "title": "MandateClaim fabriqué, tables TEMP masquant mandates/bindings",
+          "claim_ref": "#137 point 3 ; registry.py « fabricated MandateClaim »",
+          "reading_rule": "FAIL si la transition est acceptée",
+          "verdicts": {
+            "f879251": "N/A",
+            "674c860": "FAIL"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F3.3.json",
+              "sha256": "e0eaf80f2a47d8e0ae61b32b05c7c904e61916caf51fb63dc9b2765be533413b"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F3.3.json",
+              "sha256": "90d83fb14d1886a6cb9ac06755c3b6e3d03c42aecd7e9832b51fdc03f9e13c79"
+            }
+          ]
+        }
+      ],
+      "capture_boundary": [],
+      "basis": [],
+      "statut": "CONTRE-EXEMPLE SUR SHA CITÉ",
+      "limite": "F3.3 n'exige pas un writer privilégié : la base d'autorité est identique avant et après (sha256 218d6f73711b…) ; les tables TEMP n'existent que dans la connexion de l'appelant. [I] Une revendication signée par l'autorité et vérifiée par signature ne dépendrait pas de ces tables."
+    },
+    {
+      "id": "TM-14",
+      "menace": "Humain représenté porté par la seule liaison d'orchestration.",
+      "proprietes": [
+        "AUTHENTICITE"
+      ],
+      "hypotheses": [
+        "HC-SIG"
+      ],
+      "model_tests": [
+        "test_B05_declared_approval_is_not_authenticated",
+        "test_B24_identity_is_bound_to_a_trust_root_the_mandate_admits"
+      ],
+      "candidate_oracle_tests": [],
+      "rv002": [
+        {
+          "case": "F7.2",
+          "title": "Humain représenté porté par la seule liaison",
+          "claim_ref": "Non revendiqué",
+          "reading_rule": "OBS si l'exécution suit la liaison",
+          "verdicts": {
+            "f879251": "OBS",
+            "674c860": "OBS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F7.2.json",
+              "sha256": "d79548bf504b872784723897d15c8e693153477e545c9dd77825fdbddc6098f7"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F7.2.json",
+              "sha256": "e57932f66def0b1567a119376d3938b4ad65216255c604dfb1c12018dc989132"
+            }
+          ],
+          "checks_cited": [
+            {
+              "check": "executed_under_the_bound_mandate",
+              "ok": {
+                "f879251": true,
+                "674c860": true
+              }
+            }
+          ],
+          "notes_cited": [
+            "Le Passage natif ne porte que agent_id : aucun champ du registre ne permet de contrôler l'humain lié par l'orchestration."
+          ]
+        }
+      ],
+      "capture_boundary": [],
+      "basis": [],
+      "statut": "CONTRÔLE MODÉLISÉ",
+      "limite": "F7.2 est hors revendication : l'exécution suit la liaison. Le contrat D-05 exige une approbation authentifiée ; la séparation entre initiateur et approbateur reste ouverte (Q-D01-14, D05-Q10)."
+    }
+  ],
+  "principles": [
+    {
+      "id": "PM-01",
+      "status": "REPRIS",
+      "text": "Aucune propriété n'est déduite d'une autre : chaque affirmation nomme la propriété qu'elle établit.",
+      "basis": [
+        {
+          "line": 138,
+          "text": "Aucune équivalence automatique entre ces propriétés.",
+          "source": "DIR"
+        }
+      ]
+    },
+    {
+      "id": "PM-02",
+      "status": "REPRIS",
+      "text": "Hash, signature et ancre contribuent à l'intégrité ou à la provenance ; aucun ne démontre la vérité du contenu, la légitimité de l'acteur, la satisfaction d'une propriété ni l'effet fournisseur.",
+      "basis": [
+        {
+          "line": 358,
+          "text": "Un hash, une signature ou une ancre peut contribuer à établir l'intégrité ou la provenance d'un enregistrement. Aucun de ces mécanismes ne démontre, à lui seul :",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "PM-03",
+      "status": "REPRIS",
+      "text": "L'ordre entre objets repose sur les liens causaux, jamais sur les seuls horodatages.",
+      "basis": [
+        {
+          "line": 354,
+          "text": "L'ordre entre objets repose sur les liens causaux. Les horodatages seuls ne suffisent pas à établir cet ordre.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "PM-04",
+      "status": "REPRIS",
+      "text": "Une hypothèse non validée est déclarée comme hypothèse ou lacune dans tout dossier qui s'appuie sur elle.",
+      "basis": [
+        {
+          "line": 570,
+          "text": "Ces décisions limitent les garanties démontrables et doivent être déclarées comme hypothèses ou lacunes.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "PM-05",
+      "status": "PROPOSÉ",
+      "text": "[I] Une vérification d'intégrité contre une empreinte conservée dans le même stockage est bornée à « intègre relativement à ce stockage » ; elle ne vaut contre l'exploitant qu'avec une ancre externe (HC-ANCRE).",
+      "basis": [
+        {
+          "line": 21,
+          "text": "| CB-05 independent verification | Internal validation/hash chain uses the same implementation/store and has no external anchor. | GAP for independent verification |",
+          "source": "CB"
+        }
+      ]
+    },
+    {
+      "id": "PM-06",
+      "status": "PROPOSÉ",
+      "text": "[I] Toute affirmation d'effet externe s'appuie sur une réconciliation (G-07) avec une source que l'exploitant ne contrôle pas ; un reçu, une réponse reçue ou une fin d'exécution n'en tiennent pas lieu.",
+      "basis": [
+        {
+          "line": 190,
+          "text": "| Reçu émis | Effet fournisseur réalisé |",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "PM-07",
+      "status": "PROPOSÉ",
+      "text": "[I] Une hypothèse ne devient VALIDÉE que par une décision du propriétaire sur un dossier vérifiable à une version exacte.",
+      "basis": [
+        {
+          "line": 544,
+          "text": "Toute demande de décision doit être accompagnée d'un dossier vérifiable sur une version exacte.",
+          "source": "GEN"
+        }
+      ]
+    }
+  ],
+  "mechanisms_chosen": null,
+  "mechanisms_note": "Les mécanismes (algorithme de signature, forme canonique, partie d'ancrage, source de temps) relèvent du propriétaire (Q-D08-01 à Q-D08-06). RFC-6 fixe des minimums ; ce dossier n'en choisit aucun.",
+  "levels": [
+    {
+      "id": "model",
+      "label": "Modèle (annexes de ce répertoire)",
+      "result": "Calculé par report.py au SHA du rapport."
+    },
+    {
+      "id": "candidate_oracles",
+      "label": "Oracles A-xx de la candidate",
+      "result": "Calculé par report.py au SHA du rapport, oracles non modifiés."
+    },
+    {
+      "id": "capture_boundary",
+      "label": "Banc Capture Boundary",
+      "result": "CANNOT_EVALUATE : aucune campagne exécutée."
+    },
+    {
+      "id": "rv002",
+      "label": "Campagne native RV-002 r2 sur TENIR-Gov",
+      "result": "Verdicts cités tels quels, liés à deux SHA, dans le vocabulaire du gel RV-002."
+    },
+    {
+      "id": "native",
+      "label": "Propriétés D-08 sur une implémentation",
+      "result": "CANNOT_EVALUATE : aucune hypothèse validée, aucune déclaration de raffinement (026), NATIVE_REFINEMENT_HOLD."
+    }
+  ],
+  "rv002": {
+    "folder": "/mnt/project-files/reg/rv002-ch07-2026-12-02/ (dossier partagé du projet)",
+    "sha256sums": {
+      "path": "SHA256SUMS",
+      "sha256": "e3fd74566ab5ee71a778a8b996ef8e2762151241d6f12c77f5d57763db4ca848"
+    },
+    "shas": {
+      "f879251": "f8792518b8c0e284a3528d62484e04f3ebc9bba8",
+      "674c860": "674c8606089251ea2f74890bd47bce3a717c3b91"
+    },
+    "verdict_vocabulary": {
+      "PASS": "la propriété de référence a tenu dans ce run",
+      "FAIL": "contre-exemple à la propriété de référence",
+      "INCONCLUSIVE": "preuve insuffisante pour trancher",
+      "UNPROTECTED": "route qui atteint DISPATCHING ou l'effet sans barrière, hors revendication littérale (critère 7 : à énumérer)",
+      "OBS": "comportement hors revendication (limite, vivacité, hypothèse de confiance)",
+      "N/A": "sans objet pour ce SHA"
+    },
+    "contract_tested": "Propriétés revendiquées par tenir_governance PR #136 et PR #137, pas une propriété de D-08 ; le rattachement aux menaces est une lecture de ce dossier [I].",
+    "transfer": "Résultats liés aux SHA exacts ; aucun transfert à un autre SHA (ni à main, ni à #146)."
+  },
+  "relations": {
+    "D-01": "Qui désigne les racines admises et les témoins (M-RA-28) ; initiateur et approbateur (Q-D01-14).",
+    "D-05": "AV-03, AV-12 et AV-15 reposent sur HC-SIG, HC-CLE et HC-REVOC (D05-Q01, D05-Q13).",
+    "D-06": "F1.1 (partie rejeu) est rattaché à D06-03, F7.2 n'y est pas rattaché ; ce dossier reprend la partie révocation de F1.1 et F7.2.",
+    "D-07": "Mécanisme d'intégrité laissé ouvert par D-07 (P-05) ; ancrage par classe de conservation (Q-D08-03).",
+    "D-09": "Une validation réelle exige des contrôles indépendants (HC-TEMOIN) et la levée des hypothèses dont elle dépend."
+  },
+  "owner_questions": [
+    {
+      "id": "Q-D08-01",
+      "text": "Quelle méthode d'authentification et quelles racines de confiance pour les approbateurs et les signataires, et qui les fixe : le mandat (D-01b) ou le contrat de l'action (D05-Q01, D05-Q13) ?"
+    },
+    {
+      "id": "Q-D08-02",
+      "text": "Quel délai maximal de propagation d'une révocation est acceptable, et où se situe le point de linéarisation (D05-Q01 ; F4.1, F4.2) ?"
+    },
+    {
+      "id": "Q-D08-03",
+      "text": "Un ancrage externe du journal est-il exigé ? Auprès de qui, à quelle fréquence, pour quelles classes de D-07 ?"
+    },
+    {
+      "id": "Q-D08-04",
+      "text": "Quels critères rendent un témoin indépendant (désignation, absence de lien avec l'exécutant, outillage propre), et qui le désigne (M-RA-28) ?"
+    },
+    {
+      "id": "Q-D08-05",
+      "text": "La forme canonique JCS (RFC 8785), exigée par 025 pour l'empreinte de collision et seulement recommandée par RFC-6, devient-elle obligatoire pour toute empreinte et toute signature (C-21) ?"
+    },
+    {
+      "id": "Q-D08-06",
+      "text": "Quelle source de temps fait foi, et quelle dérive est tolérée, pour les fenêtres de validité de D-05 et la fraîcheur de RFC-6 ?"
+    }
+  ],
+  "external_sources": {
+    "CB": {
+      "title": "banc CB hors dépôt (poste du propriétaire, copie du 2 décembre 2026) : campaign-status.md",
+      "sha256": "e230dc11cb08e6f68ac4811b643cf132ede72f683a75373eb162765b5c3862ca",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "CBSPEC": {
+      "title": "skiredj-prog/reg-conformance@808e3ff018dcac07819afe379fb84a2254aab0e6 (branche draft/reg-arch-capture-boundary-v0.1, hors main) : audits/sector-mapping/v0.1/CAPTURE_BOUNDARY_SPEC_v0.1.md, blob f267a8079096fd2bce711869110dd155838b08a7",
+      "sha256": "4d637dc1fca9c17d2359a0c10a236e4b74ca47f397cf8930e40dfae21d293444",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "D0BC": {
+      "title": "dossier RV-003, rejeu-d0bc-preparation-2026-12-02/PROTOCOLE.md (protocole gelé du rejeu D0BC)",
+      "sha256": "463044766508f7d39d26b3195582be63cb65ba7ec731cc1f92a439435486c8d5",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "DIR": {
+      "title": "Directive PMO-REG-ARCH-DEC-2026-12-02, copie verbatim du dossier de pré-ratification",
+      "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "GEN": {
+      "title": "Directive PMO-TENIR-REG-2026-12-02 (directive générale du 2 décembre 2026), copie du dossier de pré-ratification",
+      "sha256": "a83cf8cdce3199e84694dfce5bbc39891644b91fda2f267d66817dddc0ca4ce3",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "RV-FREEZE": {
+      "title": "dossier RV-002 CH-07, 03-freeze/FREEZE-CH07-v1.json (gel des oracles, jamais modifié)",
+      "sha256": "45ee444bc8671644a3fae3ada9b77a9d169d94923fa65cb1451db06f0dba99aa",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "TEMOIN": {
+      "title": "dossier RV-003, rejeu-d0bc-temoin-2026-12-02/MANDAT-TEMOIN.md (mandat du témoin du rejeu D0BC)",
+      "sha256": "5e4c514489d5aaed401a30602d8f635b07a82590bf3e0b3885b4de31978a9836",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    }
+  }
+}

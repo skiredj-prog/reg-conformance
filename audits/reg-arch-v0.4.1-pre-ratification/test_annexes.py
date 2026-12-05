@@ -9,7 +9,7 @@ Une désignation d'autorité dans un test est une hypothèse de test, jamais une
 Familles : S = structure et fidélité aux sources ; N = règle de non-passage (DEC-03) ;
 L, H, P, X, G, C, R, D, A = comportements par cycle ; E = événements ; K = constats épinglés ;
 M = mesure D-04 ; Z = registre des contradictions ; V = mandats D-01 ; Q = règles du guichet D-03 ;
-B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06 ; O = conservation D-07.
+B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06 ; O = conservation D-07 ; U = menace D-08.
 """
 from __future__ import annotations
 
@@ -1378,10 +1378,166 @@ class O_ConservationD07(unittest.TestCase):
             self.assertIn(ref, open_points)
 
 
+D08 = json.loads((HERE / "d08-menace.candidate.json").read_text(encoding="utf-8"))
+THREAT_STATUSES = {"OUVERTE", "CONTRÔLE MODÉLISÉ", "CONTRE-EXEMPLE SUR SHA CITÉ"}
+PAIR_NATURES = {"observé", "posé par une source citée", "construit [I]"}
+
+
+def rv002_entries(obj):
+    """Les entrées RV-002 citées (cas, verdicts, preuves) d'une structure."""
+    if isinstance(obj, dict):
+        if "case" in obj and "verdicts" in obj:
+            yield obj
+            return
+        for value in obj.values():
+            yield from rv002_entries(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from rv002_entries(value)
+
+
+def without_cited_data(obj):
+    """Copie sans citations ni entrées RV-002 : il ne reste que le texte propre à la pièce."""
+    if isinstance(obj, dict):
+        if ("line" in obj and "text" in obj) or ("case" in obj and "verdicts" in obj):
+            return None
+        return {key: without_cited_data(value) for key, value in obj.items()}
+    if isinstance(obj, list):
+        return [without_cited_data(value) for value in obj]
+    return obj
+
+
+class U_MenaceD08(unittest.TestCase):
+    """Modèle de menace D-08 : cinq propriétés distinctes, aucune équivalence, hypothèses non validées."""
+
+    def test_U01_five_properties_in_dec08_order(self):
+        props = D08["properties"]
+        self.assertEqual([p["id"] for p in props], ["INTEGRITE", "AUTHENTICITE", "CONTINUITE", "COMPLETUDE", "VERITE_EXTERNE"])
+        self.assertEqual([(p["nom"]["source"], p["nom"]["line"]) for p in props], [("DIR", n) for n in range(132, 137)])
+        self.assertIn("| D-08 |", D08["question"]["text"])
+        for p in props:
+            self.assertTrue(p["definition"].startswith("[I]"), p["id"])
+            self.assertTrue(p["n_etablit_pas"] and p["contribuent"], p["id"])
+
+    def test_U02_no_property_implies_another(self):
+        ids = [p["id"] for p in D08["properties"]]
+        pairs = D08["non_equivalence"]["pairs"]
+        self.assertEqual([(x["de"], x["vers"]) for x in pairs], [(a, b) for a in ids for b in ids if a != b])
+        self.assertEqual(D08["non_equivalence"]["rule"]["text"], "Aucune équivalence automatique entre ces propriétés.")
+        for x in pairs:
+            with self.subTest(pair=(x["de"], x["vers"])):
+                self.assertIs(x["implique"], False)
+                self.assertIn(x["nature"], PAIR_NATURES)
+                if x["nature"] == "construit [I]":
+                    self.assertTrue(x["contre_exemple"].startswith("[I]"))
+                elif x["nature"] == "observé":
+                    self.assertTrue(any(e.get("source") in {"TEMOIN", "D0BC"} or "case" in e for e in x["basis"]))
+                else:
+                    self.assertTrue(list(quotes_in(x["basis"])))
+
+    def test_U03_six_hypotheses_cover_dec08_objects_and_none_is_validated(self):
+        mandate = D08["mandate"][0]["text"]
+        objects = re.split(r", | et ", mandate.split("relatives aux ", 1)[1].rstrip("."))
+        hyps = {h["id"]: h for h in D08["hypotheses"]}
+        props = {p["id"]: p for p in D08["properties"]}
+        self.assertEqual([h["objet"] for h in D08["hypotheses"]], objects)
+        for h in D08["hypotheses"]:
+            with self.subTest(hypothesis=h["id"]):
+                self.assertEqual(h["statut"], "NON VALIDÉE")
+                self.assertTrue(h["enonce"].startswith("[I]"))
+                self.assertTrue(h["validation_requise"] and h["si_fausse"] and h["etat_des_preuves"])
+                self.assertTrue(h["proprietes"])
+                for pid in h["proprietes"]:
+                    self.assertIn(h["id"], props[pid]["hypotheses"])
+        for p in D08["properties"]:
+            for hid in p["hypotheses"]:
+                self.assertIn(p["id"], hyps[hid]["proprietes"], (p["id"], hid))
+
+    def test_U04_quotes_verbatim_and_rv002_verdicts_equal_to_d06(self):
+        assert_quotes_verbatim(self, D08)
+        d06 = {c["case"]: c for r in D06["rows"] for c in r["rv002"]}
+        self.assertEqual(D08["rv002"]["verdict_vocabulary"], D06["rv002"]["verdict_vocabulary"])
+        self.assertEqual(D08["rv002"]["sha256sums"], D06["rv002"]["sha256sums"])
+        cited = list(rv002_entries(D08))
+        self.assertTrue(cited)
+        for entry in cited:
+            with self.subTest(case=entry["case"]):
+                self.assertEqual(set(entry["verdicts"]), set(D08["rv002"]["shas"]))
+                self.assertLessEqual(set(entry["verdicts"].values()), set(D08["rv002"]["verdict_vocabulary"]))
+                if entry["case"] in d06:
+                    self.assertEqual(entry["verdicts"], d06[entry["case"]]["verdicts"])
+                    self.assertEqual(entry["evidence"], d06[entry["case"]]["evidence"])
+        outside = {e["case"] for e in cited} - set(d06)
+        self.assertEqual(outside, {c["case"] for c in D06["rv002"]["cases_not_mapped"]})
+        self.assertTrue(all("D-08" in c["why"] for c in D06["rv002"]["cases_not_mapped"]))
+        f11 = {e["part"] for e in cited if e["case"] == "F1.1"}
+        self.assertEqual(len(f11), 1)
+        self.assertTrue(f11.pop().startswith("Partie rattachée à D-08"))
+        self.assertIn("D-08", d06["F1.1"]["part"])
+
+    def test_U05_threats_name_properties_hypotheses_and_existing_tests(self):
+        names = {name for cls in TEST_CLASSES for name in dir(cls) if name.startswith("test_")}
+        oracles = set(re.findall(r"def (test_A\d\d_\w+)\(", ORACLE_SOURCE))
+        props = {p["id"] for p in D08["properties"]}
+        hyps = {h["id"] for h in D08["hypotheses"]}
+        self.assertEqual([t["id"] for t in D08["threats"]], [f"TM-{n:02d}" for n in range(1, 15)])
+        for t in D08["threats"]:
+            with self.subTest(threat=t["id"]):
+                self.assertTrue(t["proprietes"] and set(t["proprietes"]) <= props)
+                self.assertTrue(t["hypotheses"] and set(t["hypotheses"]) <= hyps)
+                self.assertIn(t["statut"], THREAT_STATUSES)
+                countered = any(v in {"FAIL", "UNPROTECTED"} for e in t["rv002"] for v in e["verdicts"].values())
+                self.assertEqual(t["statut"] == "CONTRE-EXEMPLE SUR SHA CITÉ", countered)
+                if t["statut"] == "CONTRÔLE MODÉLISÉ":
+                    self.assertTrue(t["model_tests"] or t["candidate_oracle_tests"])
+                if t["statut"] == "OUVERTE":
+                    self.assertEqual(t["model_tests"] + t["candidate_oracle_tests"], [])
+                self.assertEqual({c["status"] for c in t["capture_boundary"]} - {"CANNOT_EVALUATE"}, set())
+        self.assertEqual({p for t in D08["threats"] for p in t["proprietes"]}, props)
+        self.assertEqual({h for t in D08["threats"] for h in t["hypotheses"]}, hyps)
+        model_names = [n for part in (D08["properties"], D08["threats"]) for item in part
+                       for n in item["model_tests"] + item.get("related_model_tests", [])]
+        model_names += [n for x in D08["non_equivalence"]["pairs"] for n in x.get("tests", [])] + D08["root_of_trust"]["tests"]
+        for name in model_names:
+            self.assertIn(name, names)
+        for item in D08["properties"] + D08["threats"]:
+            for name in item["candidate_oracle_tests"]:
+                self.assertIn(name, oracles)
+        bounds = next(t for t in D08["threats"] if t["id"] == "TM-04")["counts"]["bornes"]
+        for n in (100, 25):
+            self.assertAlmostEqual(bounds[f"n={n}"], 1 - 0.05 ** (1 / n), places=4)
+
+    def test_U06_nothing_native_is_claimed_and_references_resolve(self):
+        for p in D08["properties"]:
+            self.assertTrue(p["native"].startswith("CANNOT_EVALUATE"), p["id"])
+            self.assertEqual({c["status"] for c in p["capture_boundary"]}, {"CANNOT_EVALUATE"}, p["id"])
+        levels = {level["id"]: level["result"] for level in D08["levels"]}
+        self.assertTrue(levels["native"].startswith("CANNOT_EVALUATE") and levels["capture_boundary"].startswith("CANNOT_EVALUATE"))
+        self.assertIn("Aucun résultat de modèle n'est promu en preuve native", D08["status"])
+        self.assertIsNone(D08["mechanisms_chosen"])
+        algorithms = re.compile(r"Ed25519|ECDSA|RSA-?\d|P-256|HMAC|Merkle|blockchain|SQLite|PostgreSQL", re.I)
+        chosen = [D08["principles"], [h["enonce"] for h in D08["hypotheses"]], [p["definition"] for p in D08["properties"]]]
+        for text in own_strings(chosen):
+            self.assertIsNone(algorithms.search(text), text)
+        for text in own_strings(without_cited_data(D08)):
+            self.assertNotRegex(text, r"\bPASS\b")
+        self.assertEqual([q["id"] for q in D08["owner_questions"]], [f"Q-D08-{n:02d}" for n in range(1, 7)])
+        text = json.dumps(D08, ensure_ascii=False)
+        refs = {"D05-Q": {p["id"] for p in APPROVAL["open_points"]},
+                "Q-D01-": {q["id"] for q in MANDATES["questions_for_owner"]},
+                "M-RA-": {r["id"] for r in MANDATES["rows"]},
+                "C-": {e["id"] for e in REGISTER["entries"]},
+                "D06-": {r["id"] for r in D06["rows"]}}
+        patterns = {"D05-Q": r"D05-Q\d\d", "Q-D01-": r"Q-D01-\d\d", "M-RA-": r"M-RA-\d\d", "C-": r"(?<![\w-])C-\d\d", "D06-": r"D06-\d\d"}
+        for key, pattern in patterns.items():
+            for ref in set(re.findall(pattern, text)):
+                self.assertIn(ref, refs[key], ref)
+
+
 TEST_CLASSES = [S_StructureEtSources, N_NonPassage, L_Autorite, E_Evenements, H_Hypothese, P_Preuve, X_Execution,
                 G_Guichet, C_Representation, R_Enregistrement, D_Ecart, A_Artefact, M_MesureD04, K_Constats,
                 Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511, F_MatriceD06,
-                O_ConservationD07]
+                O_ConservationD07, U_MenaceD08]
 
 if __name__ == "__main__":
     unittest.main()
