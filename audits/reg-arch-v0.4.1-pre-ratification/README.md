@@ -1,13 +1,16 @@
-# Annexes candidates de pré-ratification de REG-ARCH v0.4.1 (lot B)
+# Annexes candidates de pré-ratification de REG-ARCH v0.4.1 (lots A, B et C)
 
 **Statut : CANDIDATE, non normatif.** Ce répertoire propose des machines de cycle de vie
 LC-01 à LC-09, des contrats pour les portes G-01 à G-14 et G-Écart, une matrice de
-traçabilité des clauses 001 à 027 et un gabarit de propriété mesurée, avec les tests qui
-les exercent. Il n'amende pas la candidate figée (`specs/reg-arch/v0.4.1-candidate/`),
+traçabilité des clauses 001 à 027, un gabarit de propriété mesurée (lot B), un registre des
+contradictions, une matrice des mandats D-01, des règles de guichet D-03, un contrat
+d'approbation D-05 et une formulation de la note 5.1.1 (lot A), avec les tests qui les
+exercent. Il n'amende pas la candidate figée (`specs/reg-arch/v0.4.1-candidate/`),
 ne ratifie rien et ne qualifie aucune implémentation.
 
-Mandat : directive PMO-REG-ARCH-DEC-2026-12-02 du 2 décembre 2026, lot B (DEC-02 machines
-complètes, contrats de portes, DEC-04 propriété mesurée). Statuts en vigueur :
+Mandat : directive PMO-REG-ARCH-DEC-2026-12-02 du 2 décembre 2026, lots A (DEC-01, DEC-03
+au sens de l'arbitrage ci-dessous, DEC-05, DEC-10) et B (DEC-02 machines complètes, contrats
+de portes, DEC-04 propriété mesurée). Statuts en vigueur :
 `RATIFICATION_HOLD`, `NATIVE_REFINEMENT_HOLD`, `MERGE_HOLD`. Base : `main` à `ccfd817`,
 transcription `REG-ARCH.md` de sha256 `2e65722c…f846`.
 
@@ -22,13 +25,19 @@ reste inactive, jusqu'à la décision D-03.
 
 | Fichier | Rôle |
 |---|---|
-| `lc-machines.candidate.json` | Neuf machines LC : 54 états, 55 transitions, 28 transitions interdites, invariants, reprise, points ouverts. Chaque état et chaque transition cite ses sources. |
+| `lc-machines.candidate.json` | Neuf machines LC (version 0.1.1) : 54 états, 59 transitions, 28 transitions interdites, invariants, reprise, points ouverts. Chaque état et chaque transition cite ses sources. |
 | `gate-contracts.candidate.json` | Contrats des portes G-01 à G-14 et de G-Écart : les neuf champs de REG-ARCH-007 et les six points de DEC-03, vérifications, catégories de refus, rattachement à l'hypothèse DEC-01. |
 | `traceability.candidate.json` | 28 lignes (001 à 027 et 010bis) : clause → éléments des machines et des portes → tests de modèle, tests T-xx du §12, oracles A-xx, tests Capture Boundary. |
 | `d04-mesure.candidate.json` | Gabarit de spécification d'une propriété mesurée (D-04) et une instance : la tranche de latence du §11, verdict INCOMPLETE. |
+| `contradictions.candidate.json` | Registre des contradictions (C-01 à C-41) et des exceptions des annexes (X-01 à X-10), citations vérifiées dans leurs sources. |
+| `d01-mandats.candidate.json` | Matrice des mandats D-01, côté REG-ARCH : 30 lignes M-RA-nn dans l'en-tête commun convenu avec PTCode-01, questions au propriétaire. |
+| `d03-guichet.candidate.json` | Règles de guichet candidates GR-01 à GR-08 (D-03) ; complétude, admissibilité et délais ABSENT faute de source. |
+| `d05-approbation.candidate.json` | Contrat d'approbation ambre candidat (D-05) : champs, statuts DECLARED, AUTHENTICATED, VERIFIED_FOR_USE, étapes AV-01 à AV-08. |
+| `note-5.1.1.candidate.md` | Formulation finale proposée de la note 5.1.1 (DEC-10) et ses écarts motivés. |
+| `approval_model.py` | Évaluateur du contrat d'approbation candidat. |
 | `lc_model.py` | Interpréteur des deux premiers fichiers. La création d'Écart appelle l'oracle `g_ecart` de la candidate (`audits/reg-arch-v0.4.1/test_contract_oracles.py`), sans le modifier. |
-| `test_annexes.py` | 56 tests de modèle, positifs et négatifs. |
-| `mutants.py` | Qualification des tests négatifs par 10 mutants connus (règle R-E du registre). |
+| `test_annexes.py` | 81 tests de modèle, positifs et négatifs. |
+| `mutants.py` | Qualification des tests négatifs par 14 mutants connus (règle R-E du registre). |
 | `report.py` | Rapport lié au SHA : statut PASS, FAIL, CANNOT_EVALUATE ou NOT_APPLICABLE par clause et par niveau. |
 
 ## Lire les fichiers
@@ -58,8 +67,8 @@ reste inactive, jusqu'à la décision D-03.
 Testé avec Python 3.13 et PyYAML 6.0.3 (PyYAML figure déjà dans `requirements.txt`). Depuis ce répertoire :
 
 ```
-python -m unittest test_annexes      # 56 tests
-python mutants.py                    # 10 mutants, code 1 si l'un survit
+python -m unittest test_annexes      # 81 tests
+python mutants.py                    # 14 mutants, code 1 si l'un survit
 python report.py --out /tmp/reg-arch-annexes-report --require-clean
 ```
 
@@ -76,7 +85,7 @@ sources citées et se comportent comme leurs tests l'attendent : refus sans crit
 autorité, tentative G-Écart pour un refus structurel et pour lui seul (l'oracle de la
 candidate décide de la création), état cible inchangé après un refus, issue d'une
 exécution engagée établie seulement par G-07.
-Les tests négatifs détectent les 10 mutants connus.
+Les tests négatifs détectent les 14 mutants connus.
 
 Ils n'établissent pas :
 

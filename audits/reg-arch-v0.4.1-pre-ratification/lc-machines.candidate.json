@@ -1,6 +1,7 @@
 {
   "id": "REG-ARCH-LC-MACHINES",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [{"version": "0.1.1-candidate", "date": "2026-12-05", "text": "Ajout des transitions de création manquantes LC-02.T07, LC-05.T05, LC-06.T07 et LC-09.T06 : quatre cycles n'avaient pas de création de leur état initial, ce qui empêchait d'ouvrir un nouveau dossier pour un autre SHA (constat R-01 de la revue contradictoire). 59 transitions."}],
   "status": "CANDIDATE : proposition pour la décision D-02. Non normative, non ratifiée. N'amende pas REG-ARCH v0.4.1 candidate.",
   "base": {
     "reg_arch": "v0.4.1 candidate (non ratifiée)",
@@ -100,7 +101,8 @@
         {"id": "LC-02.T03", "from": "LINKED", "to": "QUALIFIED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-10"}, "sources": ["RA:§5.2 G-10", "RA:REG-ARCH-009", "RA:REG-ARCH-014"]},
         {"id": "LC-02.T04", "from": ["LINKED", "QUALIFIED"], "to": "STALE", "kind": "transition", "direction": "restriction", "decided_by": {"type": "mechanism", "ref": "PREVENT (REG-ARCH-027)"}, "effects": "Marquage atomique après incrément d'époque ; calcul incomplet = périmètre fail closed.", "sources": ["RA:REG-ARCH-027", "OR:test_A13", "OR:test_A22"]},
         {"id": "LC-02.T05", "from": "QUALIFIED", "to": "REFUTED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable de qualification", "required": true}}, "sources": ["RA:§4.3"]},
-        {"id": "LC-02.T06", "from": "QUALIFIED", "to": "SUPERSEDED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable de qualification", "required": true}}, "sources": ["RA:§4.3"]}
+        {"id": "LC-02.T06", "from": "QUALIFIED", "to": "SUPERSEDED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable de qualification", "required": true}}, "sources": ["RA:§4.3"]},
+        {"id": "LC-02.T07", "from": null, "to": "RECEIVED", "kind": "creation", "direction": "neutral", "decided_by": {"type": "observation"}, "note": "Réception d'une pièce : fait constaté, sans jugement. La capture (G-08) est une décision distincte (009). Ajoutée en 0.1.1.", "sources": ["RA:REG-ARCH-009", "RA:§5.2 G-08"]}
       ],
       "links": [
         {"gate": "G-10", "from_state": "LINKED", "creates": "Conclusion probatoire bornée ; exige une pièce liée à une version de propriété ayant passé G-02.", "sources": ["RA:§5.2 G-10", "RA:REG-ARCH-012"]}
@@ -273,7 +275,8 @@
         {"id": "LC-05.T01", "from": "SUBMITTED", "to": "WRITTEN", "kind": "transition", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "D-06"}, "sources": ["RA:REG-ARCH-016", "RA:§14 D-06"]},
         {"id": "LC-05.T02", "from": "SUBMITTED", "to": "NOT_PERSISTED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "observation", "ref": "Échec de persistance (REG-ARCH-018)"}, "sources": ["RA:REG-ARCH-018"]},
         {"id": "LC-05.T03", "from": "WRITTEN", "to": "CHECKPOINTED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "D-06, D-08"}, "sources": ["RA:§14 D-06", "RA:§14 D-08"]},
-        {"id": "LC-05.T04", "from": "CHECKPOINTED", "to": "ANCHORED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "D-08"}, "sources": ["RA:§14 D-08", "RA:REG-ARCH-017"]}
+        {"id": "LC-05.T04", "from": "CHECKPOINTED", "to": "ANCHORED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "D-08"}, "sources": ["RA:§14 D-08", "RA:REG-ARCH-017"]},
+        {"id": "LC-05.T05", "from": null, "to": "SUBMITTED", "kind": "creation", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "journal"}, "note": "Soumission d'une entrée au journal ; rien n'est durable avant WRITTEN (018). Ajoutée en 0.1.1.", "sources": ["RA:REG-ARCH-018"]}
       ],
       "links": [
         {"gate": "G-11", "from_state": ["WRITTEN", "CHECKPOINTED", "ANCHORED"], "creates": "Reçu borné ; aucun cycle LC ne gouverne le reçu dans la candidate.", "sources": ["RA:§5.2 G-11", "RA:§3.2"]}
@@ -316,7 +319,8 @@
         {"id": "LC-06.T03", "from": ["SUBMITTED", "INCOMPLETE"], "to": "IN_REVIEW", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable du guichet", "required": true}}, "note": "Règle de recevabilité : D-03.", "sources": ["RA:§14 D-03"]},
         {"id": "LC-06.T04", "from": "IN_REVIEW", "to": "ADMISSIBLE", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable du guichet", "required": true}}, "note": "Règles du guichet : D-03, introuvables à ce jour.", "sources": ["RA:§14 D-03"]},
         {"id": "LC-06.T05", "from": "IN_REVIEW", "to": "NOT_ADMISSIBLE", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable du guichet", "required": true}}, "sources": ["RA:§14 D-03"]},
-        {"id": "LC-06.T06", "from": ["SUBMITTED", "INCOMPLETE", "IN_REVIEW", "ADMISSIBLE", "NOT_ADMISSIBLE"], "to": "CLOSED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "gate", "ref": "G-14"}, "sources": ["RA:§5.2 G-14", "RA:REG-ARCH-010"]}
+        {"id": "LC-06.T06", "from": ["SUBMITTED", "INCOMPLETE", "IN_REVIEW", "ADMISSIBLE", "NOT_ADMISSIBLE"], "to": "CLOSED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "gate", "ref": "G-14"}, "sources": ["RA:§5.2 G-14", "RA:REG-ARCH-010"]},
+        {"id": "LC-06.T07", "from": null, "to": "DRAFT", "kind": "creation", "direction": "neutral", "decided_by": {"type": "recorded_act"}, "note": "Ouverture d'un dossier pour un SHA donné ; une demande sur un autre SHA ouvre un nouveau dossier et ne rouvre pas un dossier clos (010). Ajoutée en 0.1.1.", "sources": ["RA:REG-ARCH-010", "M4"]}
       ],
       "forbidden": [
         {"id": "LC-06.X01", "from": "CLOSED", "to": "IN_REVIEW", "rule": "Un dossier clos n'est pas rouvert en silence ; une demande sur un autre SHA ouvre un nouveau dossier.", "sources": ["RA:REG-ARCH-010"]},
@@ -425,7 +429,8 @@
         {"id": "LC-09.T02", "from": "BUILT", "to": "REVIEWED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable publication technique", "required": true}}, "sources": ["M4"]},
         {"id": "LC-09.T03", "from": "REVIEWED", "to": "RELEASED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable publication technique", "required": true}}, "sources": ["M4"]},
         {"id": "LC-09.T04", "from": "RELEASED", "to": "SUPERSEDED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "gate", "ref": "G-13"}, "sources": ["RA:§5.2 G-13"]},
-        {"id": "LC-09.T05", "from": "RELEASED", "to": "WITHDRAWN", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable publication technique", "required": true}}, "sources": ["RA:§4.3"]}
+        {"id": "LC-09.T05", "from": "RELEASED", "to": "WITHDRAWN", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable publication technique", "required": true}}, "sources": ["RA:§4.3"]},
+        {"id": "LC-09.T06", "from": null, "to": "DRAFT", "kind": "creation", "direction": "neutral", "decided_by": {"type": "recorded_act"}, "note": "Préparation d'une version d'artefact, sans revendication. Ajoutée en 0.1.1.", "sources": ["M4", "RA:REG-ARCH-024"]}
       ],
       "forbidden": [
         {"id": "LC-09.X01", "from": "DRAFT", "to": "RELEASED", "rule": "Pas de publication sans production ni revue.", "sources": ["M4"]},

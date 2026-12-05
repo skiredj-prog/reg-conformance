@@ -1,6 +1,7 @@
 """Qualification des tests négatifs par mutants connus (règle R-E du registre REG-ARCH).
 
-Chaque mutant introduit dans l'interpréteur une faute que les tests doivent détecter.
+Chaque mutant introduit dans l'interpréteur (lc_model.py) ou dans l'évaluateur du contrat
+d'approbation (approval_model.py) une faute que les tests doivent détecter.
 Un mutant non détecté (« survivant ») signale un test négatif insuffisant : le script
 sort alors avec le code 1. Usage : python mutants.py
 """
@@ -11,6 +12,7 @@ import sys
 import unittest
 from contextlib import contextmanager
 
+import approval_model
 import lc_model
 import test_annexes
 
@@ -79,6 +81,32 @@ def completion_confirms(self, t, obj, obj_id, lc, outcome, new_id, source, decid
         obj.outcome = "CONFIRMED_EXECUTION"
 
 
+ORIGINAL_CHECKS = dict(approval_model.CHECKS)
+
+
+def declared_counts_as_authenticated(record, use, ctx):
+    return True
+
+
+def binding_ignored(record, use, ctx):
+    return True
+
+
+def validity_at_decision(record, use, ctx):
+    return record["not_before"] <= record["decided_at"] < record["expires_at"]
+
+
+ORIGINAL_EVALUATE_APPROVAL = approval_model.evaluate
+
+
+def nonce_not_consumed(record, use, ctx, steps=None):
+    consumed = set(ctx.consumed_nonces)
+    result = ORIGINAL_EVALUATE_APPROVAL(record, use, ctx, steps)
+    ctx.consumed_nonces.clear()
+    ctx.consumed_nonces.update(consumed)
+    return result
+
+
 def journal_ignored(self, lc, obj_id, to=None, **kw):
     saved = self.ctx
     self.ctx = lc_model.Context(saved.designations, True, saved.active_manifest)
@@ -88,28 +116,43 @@ def journal_ignored(self, lc, obj_id, to=None, **kw):
         self.ctx = saved
 
 
+MODEL = lc_model.Model
+CHECKS = approval_model.CHECKS
 MUTANTS = {
-    "M01 critère absent accepté": ("_evaluate", absent_criteria_pass),
-    "M02 autorité non vérifiée": ("_evaluate", authority_ignored),
-    "M03 condition non renseignée tenue pour vraie": ("_evaluate", indeterminate_passes),
-    "M04 un refus modifie l'état cible": ("request", refusal_mutates_state),
-    "M05 refus structurel sans tentative G-Écart": ("_attempt_gap", no_gap_for_structural),
-    "M06 refus ordinaire avec création d'Écart": ("request", gap_for_ordinary),
-    "M07 transitions interdites non reconnues": ("_forbidden", forbidden_ignored),
-    "M08 décision appliquée sans contrôle de version ni d'application": ("request", always_apply),
-    "M09 fin d'exécution vaut exécution confirmée": ("_apply", completion_confirms),
-    "M10 journal indisponible ignoré": ("request", journal_ignored),
+    "M01 critère absent accepté": (MODEL, "_evaluate", absent_criteria_pass),
+    "M02 autorité non vérifiée": (MODEL, "_evaluate", authority_ignored),
+    "M03 condition non renseignée tenue pour vraie": (MODEL, "_evaluate", indeterminate_passes),
+    "M04 un refus modifie l'état cible": (MODEL, "request", refusal_mutates_state),
+    "M05 refus structurel sans tentative G-Écart": (MODEL, "_attempt_gap", no_gap_for_structural),
+    "M06 refus ordinaire avec création d'Écart": (MODEL, "request", gap_for_ordinary),
+    "M07 transitions interdites non reconnues": (MODEL, "_forbidden", forbidden_ignored),
+    "M08 décision appliquée sans contrôle de version ni d'application": (MODEL, "request", always_apply),
+    "M09 fin d'exécution vaut exécution confirmée": (MODEL, "_apply", completion_confirms),
+    "M10 journal indisponible ignoré": (MODEL, "request", journal_ignored),
+    "M11 approbation déclarée tenue pour authentifiée": (CHECKS, "approver_authenticated", declared_counts_as_authenticated),
+    "M12 approbation non liée à l'opération exacte": (CHECKS, "approval_bound_to_operation", binding_ignored),
+    "M13 validité de l'approbation appréciée à la décision, pas à l'effet": (CHECKS, "approval_within_validity", validity_at_decision),
+    "M14 approbation rejouable": (approval_model, "evaluate", nonce_not_consumed),
 }
 
 
 @contextmanager
-def patched(name, replacement):
-    original = getattr(lc_model.Model, name)
-    setattr(lc_model.Model, name, replacement)
+def patched(target, name, replacement):
+    """Remplace un attribut d'une classe ou d'un module, ou une entrée d'un dictionnaire."""
+    if isinstance(target, dict):
+        original = target[name]
+        target[name] = replacement
+        try:
+            yield
+        finally:
+            target[name] = original
+        return
+    original = getattr(target, name)
+    setattr(target, name, replacement)
     try:
         yield
     finally:
-        setattr(lc_model.Model, name, original)
+        setattr(target, name, original)
 
 
 def run_suite():
@@ -130,8 +173,8 @@ def qualify():
     if failed:
         return total, failed, []
     results = []
-    for label, (method, replacement) in MUTANTS.items():
-        with patched(method, replacement):
+    for label, (target, name, replacement) in MUTANTS.items():
+        with patched(target, name, replacement):
             _, killed_by = run_suite()
         results.append((label, killed_by))
     return total, failed, results

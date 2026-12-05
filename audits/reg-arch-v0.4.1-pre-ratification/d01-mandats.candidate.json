@@ -1,0 +1,916 @@
+{
+  "id": "REG-ARCH-D01-MANDATS",
+  "version": "0.1.0-candidate",
+  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004) ni décision du propriétaire.",
+  "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-01 : matrice des mandats, droits de refus, preuves requises et responsabilités ; HOLD sur l'adoption définitive du modèle. Directive PMO-TENIR-REG-2026-12-02, §5 : approbation finale du modèle d'autorité D-01 réservée au propriétaire.",
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
+    "gate_contracts_version": "0.1.0-candidate",
+    "lc_machines_version": "0.1.0-candidate"
+  },
+  "columns": [
+    "id",
+    "acte ou décision",
+    "porte / cycle REG-ARCH",
+    "autorité DEC-01",
+    "acteur (rôle)",
+    "mandat (source, périmètre, validité)",
+    "droit de refus",
+    "preuves requises",
+    "responsabilité",
+    "ancrage [V]/[I]"
+  ],
+  "column_keys": [
+    "id",
+    "acte",
+    "porte_cycle",
+    "autorite_dec01",
+    "acteur_role",
+    "mandat",
+    "droit_de_refus",
+    "preuves_requises",
+    "responsabilite",
+    "ancrage"
+  ],
+  "reading_rules": [
+    "En-tête commun convenu avec PTCode-01 le 2 décembre 2026, 23:43 UTC. Identifiants M-RA-nn ici, M-TR-nn côté traduction.",
+    "autorité DEC-01 : métier, architecture-risque, catalogue, qualification, ou « hors modèle (…) ». Une case vide veut dire « non attribuée », jamais « sans objet ».",
+    "porte / cycle vaut « aucune » pour un acte qui ne passe par aucune porte.",
+    "Les rôles sont ceux que propose la candidate (§4), pas des nominations (004). Le champ designation dit ce qui est désigné à ce jour.",
+    "Côté traduction : en attente du fichier MATRICE-MANDATS-cote-traduction.md de PTCode-01 ; renvoi provisoire à T01 §5 (actes X-01 à X-14)."
+  ],
+  "translation_side": {
+    "status": "EN_ATTENTE",
+    "interim_reference": "T01-contrat-traduction-v0.1-avant-revue.md §5, sha256 4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c",
+    "expected_file": "MATRICE-MANDATS-cote-traduction.md (PTCode-01)"
+  },
+  "rows": [
+    {
+      "id": "M-RA-01",
+      "acte": "G-01 — Formulation : Hypothèse → nouvelle propriété candidate",
+      "porte_cycle": "G-01 ; LC-03 → LC-01 (création causale)",
+      "autorite_dec01": "hors modèle (Discovery)",
+      "autorite_dec01_note": "Recoupe l'autorité métier si la propriété exprime une obligation [I].",
+      "acteur_role": "Responsable Discovery (LC-03)",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Hypothèse → nouvelle propriété candidate (LC-03 → LC-01 (création causale)).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "STATEMENT_INSUFFICIENT (ordinaire)",
+        "FILIATION_INSUFFICIENT (b)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Hypothèse source (identifiant, version), énoncé de la propriété, filiation.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : N'établit ni la testabilité, ni l'admission, ni la vérité de l'hypothèse.",
+      "designation": "INACTIVE : Autorité non désignée (004).",
+      "ancrage": [
+        "[V] RA l.223 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-01",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-02",
+      "acte": "G-02 — Testabilité : Candidate → propriété testable",
+      "porte_cycle": "G-02 ; LC-01",
+      "autorite_dec01": "qualification",
+      "autorite_dec01_note": "Rattachement inféré [I] : la testabilité fixe méthode, critères et périmètre de preuve.",
+      "acteur_role": "Autorité d'admission (LC-01) ou Responsable de qualification [I]",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Candidate → propriété testable (LC-01).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "METHOD_UNDEFINED (c)",
+        "CRITERIA_UNDEFINED (c)",
+        "SCOPE_UNDEFINED (c)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Version de propriété en CANDIDATE ; méthode, critères et périmètre proposés, versionnés.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : N'établit ni que la propriété est vraie ni qu'elle est admise.",
+      "designation": "INACTIVE : Autorité non désignée (004).",
+      "ancrage": [
+        "[V] RA l.224 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-02",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-03",
+      "acte": "G-03 — Admission : Propriété → version admise",
+      "porte_cycle": "G-03 ; LC-01",
+      "autorite_dec01": "",
+      "autorite_dec01_note": "Non attribuée : question centrale de D-01a (catalogue, métier au sens de 025, ou décision conjointe).",
+      "acteur_role": "Autorité d'admission (LC-01)",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Propriété → version admise (LC-01).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "MANDATE_INVALID (a)",
+        "DECISION_REF_ABSENT (a)",
+        "SOURCE_NOT_TESTABLE (c)",
+        "ADMISSION_CONDITIONS_UNSATISFIED (ordinaire)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Version de propriété en TESTABLE ; décision d'admission (decision_ref) ; mandat de l'acteur avec sa version.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : N'établit ni la satisfaction de la propriété ni l'effet d'une exécution. Ne règle pas qui accepte une déclaration de satisfaction ou de raffinement (hors D-01 tel que rédigé).",
+      "designation": "INACTIVE : D-01 ouverte ; aucune autorité d'admission désignée (004, §13 : aucune porte d'admission activée sans autorité désignée).",
+      "ancrage": [
+        "[V] RA l.225 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-03"
+      ]
+    },
+    {
+      "id": "M-RA-04",
+      "acte": "G-04 — Liaison runtime : Invariant admis → règles applicables à une tentative",
+      "porte_cycle": "G-04 ; LC-01 → LC-04 (liaison)",
+      "autorite_dec01": "hors modèle (exécution)",
+      "autorite_dec01_note": "La correspondance source relève du catalogue [I].",
+      "acteur_role": "Responsable d'exécution (politique de liaison) [I]",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Invariant admis → règles applicables à une tentative (LC-01 → LC-04 (liaison)).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "INVARIANT_NOT_ADMITTED (b)",
+        "VERSION_UNRESOLVED (b)",
+        "VERSION_INCOMPATIBLE (ordinaire)",
+        "VERSION_INVALID (ordinaire)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Version admise de l'invariant ; tentative ; snapshot des règles évaluées.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : L'admission ne constitue ni une autorisation universelle d'exécution ni une preuve d'effet externe (008).",
+      "designation": "INACTIVE : Autorité (politique) non désignée (004).",
+      "ancrage": [
+        "[V] RA l.226 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-04",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-05",
+      "acte": "G-05 — ADMIT : Intention → autorisation située",
+      "porte_cycle": "G-05 ; LC-04",
+      "autorite_dec01": "hors modèle (exécution)",
+      "autorite_dec01_note": "L'approbation humaine ambre relève de D-05 ; l'approbateur n'est pas l'autorité métier de l'obligation [I].",
+      "acteur_role": "Politique habilitée ; approbateur humain ambre pour une libération de HOLD (§9)",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Intention → autorisation située (LC-04).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "AUTHORIZATION_CONDITIONS_UNMET (ordinaire)",
+        "RULES_BINDING_ABSENT (b)",
+        "HOLD_BOUND_REACHED (ordinaire)",
+        "APPROVAL_CONTRACT_ABSENT (c)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Tentative en EVALUATING ou HOLDING ; liaison G-04 si un invariant est utilisé ; approbation (identité, mandat, portée, durée, canal, retrait) le cas échéant.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Une approbation reçue ne remplace pas l'approbateur ; un email présent ne vaut pas validité (§9).",
+      "designation": "INACTIVE : Politique ou approbateur non désignés (004) ; contrat d'approbation humaine D-05 absent.",
+      "ancrage": [
+        "[V] RA l.227 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-05",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-06",
+      "acte": "G-06 — ONCE : Autorisation → réservation/consommation de clé",
+      "porte_cycle": "G-06 ; LC-04",
+      "autorite_dec01": "hors modèle (exécution)",
+      "autorite_dec01_note": "Mécanisme ONCE ; aucune décision humaine attendue.",
+      "acteur_role": "Politique ONCE (mécanisme) [I]",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Autorisation → réservation/consommation de clé (LC-04).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "ONCE_SPEC_ABSENT (c)",
+        "KEY_ALREADY_CONSUMED (ordinaire)",
+        "CONCURRENCY_NOT_GUARANTEED (ordinaire)",
+        "AUTHORIZATION_EXPIRED (ordinaire)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Tentative en AUTHORIZED ; clé ; spécification ONCE.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Une clé locale ne suffit pas à garantir un effet externe exactement une fois (021).",
+      "designation": "INACTIVE : Politique ONCE non désignée (004) ; domaine, clé, durée et comportement concurrent non spécifiés (021).",
+      "ancrage": [
+        "[V] RA l.228 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-06",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-07",
+      "acte": "G-07 — Réconciliation : Issue indéterminée → issue qualifiée",
+      "porte_cycle": "G-07 ; LC-04 (composante issue)",
+      "autorite_dec01": "qualification",
+      "autorite_dec01_note": "Rattachement inféré [I] : la réconciliation évalue des éléments de preuve.",
+      "acteur_role": "Responsable d'exécution, avec qualification des éléments [I]",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Issue indéterminée → issue qualifiée (LC-04 (composante issue)).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "EVIDENCE_INSUFFICIENT (ordinaire)",
+        "EVIDENCE_NOT_BOUND (b)",
+        "TIMEOUT_ONLY (ordinaire)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Tentative engagée d'issue UNKNOWN ; éléments (reçu qualifié lié à l'identifiant et au nonce, attestation de non-exécution vérifiée, rejet qualifié observé).",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Un reçu émis ne vaut pas effet fournisseur réalisé (006).",
+      "designation": "INACTIVE : Autorité de réconciliation non désignée (004).",
+      "ancrage": [
+        "[V] RA l.229 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-07",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-08",
+      "acte": "G-08 — Capture : Pièce reçue → pièce enregistrée",
+      "porte_cycle": "G-08 ; LC-02",
+      "autorite_dec01": "qualification",
+      "autorite_dec01_note": "Rattachement inféré [I].",
+      "acteur_role": "Responsable de qualification (LC-02) [I]",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Pièce reçue → pièce enregistrée (LC-02).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "PROVENANCE_INSUFFICIENT (ordinaire)",
+        "INTEGRITY_INSUFFICIENT (ordinaire)",
+        "DIGEST_MISSING (c)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Pièce reçue, provenance déclarée, empreinte et algorithme.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Un hash, une signature ou une ancre ne démontre ni la vérité ni la légitimité (017).",
+      "designation": "INACTIVE : Autorité non désignée (004).",
+      "ancrage": [
+        "[V] RA l.230 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-08",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-09",
+      "acte": "G-09 — Rattachement : Pièce → objet et version désignés",
+      "porte_cycle": "G-09 ; LC-02",
+      "autorite_dec01": "qualification",
+      "autorite_dec01_note": "Rattachement inféré [I]. Le « rattachement » G-09 n'est pas celui du catalogue (C-39).",
+      "acteur_role": "Responsable de qualification (LC-02) [I]",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Pièce → objet et version désignés (LC-02).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "LINK_INVALID (b)",
+        "LINK_AMBIGUOUS (b)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Pièce CAPTURED ; objet et version cibles.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Un rattachement n'établit aucune conclusion probatoire.",
+      "designation": "INACTIVE : Autorité non désignée (004).",
+      "ancrage": [
+        "[V] RA l.231 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-09",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-10",
+      "acte": "G-10 — Qualification : Pièce liée → conclusion probatoire bornée",
+      "porte_cycle": "G-10 ; LC-02",
+      "autorite_dec01": "qualification",
+      "autorite_dec01_note": "Qualification probatoire bornée, distincte de la qualification de conformité d'une implémentation (C-39).",
+      "acteur_role": "Responsable de qualification (LC-02)",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Pièce liée → conclusion probatoire bornée (LC-02).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "NOT_LINKED_TO_TESTABLE_VERSION (b)",
+        "METHOD_INSUFFICIENT (ordinaire)",
+        "SCOPE_INSUFFICIENT (ordinaire)",
+        "RESULT_INSUFFICIENT (ordinaire)",
+        "MANIFEST_INCOMPLETE (c)",
+        "EVIDENCE_STALE (ordinaire)",
+        "VERIFICATION_SCOPE_INCOMPLETE (c)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Pièce LINKED ; version de propriété TESTABLE ; manifeste fermé des dépendances (027).",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Conservation d'un benchmark possible sans qualification probatoire (§11).",
+      "designation": "INACTIVE : Autorité de qualification non désignée (004).",
+      "ancrage": [
+        "[V] RA l.232 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-10"
+      ]
+    },
+    {
+      "id": "M-RA-11",
+      "acte": "G-11 — Reçu : Enregistrement qualifié → reçu",
+      "porte_cycle": "G-11 ; LC-05 → reçu (objet sans cycle)",
+      "autorite_dec01": "hors modèle (journal)",
+      "autorite_dec01_note": "",
+      "acteur_role": "Responsable du journal (LC-05) [I]",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Enregistrement qualifié → reçu (LC-05 → reçu (objet sans cycle)).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "DURABLE_RECORD_MISSING (ordinaire)",
+        "RECEIPT_SCOPE_MISSING (c)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Enregistrement durable ; portée déclarée du reçu.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Le reçu précise ce qu'il atteste dans REG et ce qu'il n'établit pas (§9).",
+      "designation": "INACTIVE : Autorité non désignée (004).",
+      "ancrage": [
+        "[V] RA l.233 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-11",
+        "[I] rattachement du rôle ou de l'autorité DEC-01"
+      ]
+    },
+    {
+      "id": "M-RA-12",
+      "acte": "G-12 — Circulation : État qualifié → représentation diffusée",
+      "porte_cycle": "G-12 ; LC-07",
+      "autorite_dec01": "hors modèle (publication)",
+      "autorite_dec01_note": "Toute revendication de conformité relève en outre du propriétaire (M-RA-26).",
+      "acteur_role": "Responsable de publication (LC-07) ; propriétaire pour toute revendication de conformité",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "État qualifié → représentation diffusée (LC-07).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "SOURCE_NOT_QUALIFIED (b)",
+        "BOUNDARY_ABSENT (c)",
+        "OVERCLAIM (ordinaire)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Représentation DRAFT ; état qualifié source et sa version.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : La garantie visée est la traçabilité d'une décision gouvernée, ni vérité universelle, ni certification (§15).",
+      "designation": "INACTIVE : Autorité de publication non désignée (004). Toute affirmation nouvelle de conformité ou de garantie effective reste une décision réservée au propriétaire (directive PMO-TENIR-REG-2026-12-02 §5).",
+      "ancrage": [
+        "[V] RA l.234 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-12"
+      ]
+    },
+    {
+      "id": "M-RA-13",
+      "acte": "G-13 — Supersession : Version publiée → nouvelle référence courante",
+      "porte_cycle": "G-13 ; LC-07, LC-09",
+      "autorite_dec01": "hors modèle (publication)",
+      "autorite_dec01_note": "",
+      "acteur_role": "Responsable de publication (LC-07) ou de publication technique (LC-09)",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Version publiée → nouvelle référence courante (LC-07, LC-09).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "FILIATION_MISSING (b)",
+        "NEW_VERSION_NOT_RELEASED (ordinaire)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Version publiée courante ; nouvelle version ; filiation.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : La supersession n'est ni une réfutation ni un retrait (§4.3).",
+      "designation": "INACTIVE : Autorité non désignée (004).",
+      "ancrage": [
+        "[V] RA l.235 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-13"
+      ]
+    },
+    {
+      "id": "M-RA-14",
+      "acte": "G-14 — Clôture : Dossier ouvert → dossier clos",
+      "porte_cycle": "G-14 ; LC-06",
+      "autorite_dec01": "hors modèle (guichet)",
+      "autorite_dec01_note": "Règles du guichet : D-03.",
+      "acteur_role": "Responsable du guichet (LC-06)",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "perimetre": "Dossier ouvert → dossier clos (LC-06).",
+        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+      },
+      "droit_de_refus": [
+        "CLOSURE_MOTIVE_ABSENT (c)",
+        "CLOSURE_DECISION_ABSENT (a)",
+        "CLOSURE_NOT_LINKED (b)",
+        "AUTHORITY_ABSENT (a) tant que la porte est inactive"
+      ],
+      "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Dossier ouvert ; motif ; décision de clôture ; refus ou conclusion qui la cause.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Configuration admissible ne vaut pas capacité démontrée (006).",
+      "designation": "INACTIVE : Responsable du guichet non désigné (004) ; règles du guichet D-03 absentes (lot A).",
+      "ancrage": [
+        "[V] RA l.236 (catalogue)",
+        "[V] RA l.143 (004)",
+        "[V] gate-contracts.candidate.json#G-14"
+      ]
+    },
+    {
+      "id": "M-RA-15",
+      "acte": "G-Écart — Création d'Écart : Refus structurel durable (010bis) → Écart LC-08 créé ou retrouvé",
+      "porte_cycle": "G-Écart ; toute porte → LC-08",
+      "autorite_dec01": "hors modèle (contrôleur G-Écart)",
+      "autorite_dec01_note": "025 : « Cette autorité ne résout pas D-01 ».",
+      "acteur_role": "Contrôleur de transition du registre ; capability_id = record_structural_refusal",
+      "mandat": {
+        "source": "REG-ARCH-025 : assertion de capacité versionnée capability_id=record_structural_refusal, référence de principal et de liaison de confiance inscrites dans la trace.",
+        "perimetre": "Créer ou retrouver l'Écart lié au refus ; ni admission, ni mutation de la cible.",
+        "validite": "Version de REG-ARCH déclarée active par le manifeste normatif du périmètre (025)."
+      },
+      "droit_de_refus": [
+        "NOT_STRUCTURAL_REFUSAL",
+        "ACTIVE_MANIFEST_UNRESOLVED",
+        "CONTROLLER_IDENTITY_UNVERIFIED",
+        "CAPABILITY_SCOPE_INVALID",
+        "IDEMPOTENCY_KEY_CONFLICT",
+        "REQUEST_CONTEXT_INCOMPLETE"
+      ],
+      "preuves_requises": "Principal, assertion de capacité, portée, liaison de confiance, version active et schéma d'événement vérifiables (025) ; événement durable du refus structurel source.",
+      "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : Journal durable indisponible : le contrôleur n'entre pas dans G-Écart ; le refus source reste non traité (025).",
+      "designation": "Défini par 025 ; aucun principal ni émetteur d'assertion de capacité désigné.",
+      "ancrage": [
+        "[V] RA l.536 (025, autorité et identité)",
+        "[V] gate-contracts.candidate.json#G-Écart"
+      ]
+    },
+    {
+      "id": "M-RA-16",
+      "acte": "Remplacer ou retirer une version admise",
+      "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-01.T04, LC-01.T05 (LC-01)",
+      "autorite_dec01": "",
+      "autorite_dec01_note": "Suit D-01a : même autorité que l'admission [I].",
+      "acteur_role": "Autorité d'admission",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b).",
+        "perimetre": "Transitions LC-01.T04, LC-01.T05 de LC-01.",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
+        "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
+      ],
+      "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
+      "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
+      "designation": "Non désignée. Critères : LC-01.T04 ABSENT ; LC-01.T05 ABSENT.",
+      "ancrage": [
+        "[V] lc-machines.candidate.json#LC-01.T04",
+        "[V] lc-machines.candidate.json#LC-01.T05",
+        "[V] RA l.143 (004)"
+      ]
+    },
+    {
+      "id": "M-RA-17",
+      "acte": "Réfuter ou remplacer une qualification",
+      "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-02.T05, LC-02.T06 (LC-02)",
+      "autorite_dec01": "qualification",
+      "autorite_dec01_note": "",
+      "acteur_role": "Responsable de qualification",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b).",
+        "perimetre": "Transitions LC-02.T05, LC-02.T06 de LC-02.",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
+        "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
+      ],
+      "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
+      "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
+      "designation": "Non désignée. Critères : LC-02.T05 ABSENT ; LC-02.T06 ABSENT.",
+      "ancrage": [
+        "[V] lc-machines.candidate.json#LC-02.T05",
+        "[V] lc-machines.candidate.json#LC-02.T06",
+        "[V] RA l.143 (004)"
+      ]
+    },
+    {
+      "id": "M-RA-18",
+      "acte": "Soutenir, réfuter ou clore une hypothèse (la contestation T02 reste ouverte à toute partie)",
+      "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-03.T03, LC-03.T04, LC-03.T05 (LC-03)",
+      "autorite_dec01": "hors modèle (Discovery)",
+      "autorite_dec01_note": "",
+      "acteur_role": "Responsable Discovery",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b).",
+        "perimetre": "Transitions LC-03.T03, LC-03.T04, LC-03.T05 de LC-03.",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
+        "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
+      ],
+      "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
+      "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
+      "designation": "Non désignée. Critères : LC-03.T03 ABSENT ; LC-03.T04 ABSENT ; LC-03.T05 ABSENT.",
+      "ancrage": [
+        "[V] lc-machines.candidate.json#LC-03.T03",
+        "[V] lc-machines.candidate.json#LC-03.T04",
+        "[V] lc-machines.candidate.json#LC-03.T05",
+        "[V] RA l.143 (004)"
+      ]
+    },
+    {
+      "id": "M-RA-19",
+      "acte": "Engager une exécution ; clore une tentative après HARD_VETO",
+      "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-04.T09, LC-04.T06 (LC-04)",
+      "autorite_dec01": "hors modèle (exécution)",
+      "autorite_dec01_note": "L'engagement n'a pas de porte du catalogue (C-16).",
+      "acteur_role": "Responsable d'exécution",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b).",
+        "perimetre": "Transitions LC-04.T09, LC-04.T06 de LC-04.",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "AUTHORIZATION_EXPIRED (ordinaire)",
+        "DURABLE_TRACE_UNAVAILABLE (ordinaire)",
+        "KEY_NOT_RESERVED (ordinaire)",
+        "RULES_SNAPSHOT_MISSING (b)",
+        "NO_PRIOR_HARD_VETO (ordinaire)",
+        "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
+        "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
+      ],
+      "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
+      "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
+      "designation": "Non désignée. Critères : LC-04.T09 PROPOSED ; LC-04.T06 PROPOSED.",
+      "ancrage": [
+        "[V] lc-machines.candidate.json#LC-04.T09",
+        "[V] lc-machines.candidate.json#LC-04.T06",
+        "[V] RA l.143 (004)"
+      ]
+    },
+    {
+      "id": "M-RA-20",
+      "acte": "Déclarer un dossier incomplet, l'instruire, le déclarer admissible ou non",
+      "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-06.T02, LC-06.T03, LC-06.T04, LC-06.T05 (LC-06)",
+      "autorite_dec01": "hors modèle (guichet)",
+      "autorite_dec01_note": "Règles du guichet : D-03 (C-09).",
+      "acteur_role": "Responsable du guichet",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b).",
+        "perimetre": "Transitions LC-06.T02, LC-06.T03, LC-06.T04, LC-06.T05 de LC-06.",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
+        "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
+      ],
+      "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
+      "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
+      "designation": "Non désignée. Critères : LC-06.T02 ABSENT ; LC-06.T03 ABSENT ; LC-06.T04 ABSENT ; LC-06.T05 ABSENT.",
+      "ancrage": [
+        "[V] lc-machines.candidate.json#LC-06.T02",
+        "[V] lc-machines.candidate.json#LC-06.T03",
+        "[V] lc-machines.candidate.json#LC-06.T04",
+        "[V] lc-machines.candidate.json#LC-06.T05",
+        "[V] RA l.143 (004)"
+      ]
+    },
+    {
+      "id": "M-RA-21",
+      "acte": "Retirer une représentation publiée",
+      "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-07.T04 (LC-07)",
+      "autorite_dec01": "hors modèle (publication)",
+      "autorite_dec01_note": "Le rôle habilité pour G-12 doit l'être pour le retrait [I].",
+      "acteur_role": "Responsable de publication",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b).",
+        "perimetre": "Transitions LC-07.T04 de LC-07.",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "WITHDRAWAL_MOTIVE_ABSENT (c)",
+        "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
+        "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
+      ],
+      "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
+      "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
+      "designation": "Non désignée. Critères : LC-07.T04 PROPOSED.",
+      "ancrage": [
+        "[V] lc-machines.candidate.json#LC-07.T04",
+        "[V] RA l.143 (004)"
+      ]
+    },
+    {
+      "id": "M-RA-22",
+      "acte": "Classer, assigner, remédier, vérifier et clore un Écart",
+      "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-08.T02, LC-08.T03, LC-08.T04, LC-08.T05, LC-08.T06 (LC-08)",
+      "autorite_dec01": "hors modèle (audit)",
+      "autorite_dec01_note": "Clôture par contrat local, pas par G-14 (C-27, X-08).",
+      "acteur_role": "Responsable d'audit",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b).",
+        "perimetre": "Transitions LC-08.T02, LC-08.T03, LC-08.T04, LC-08.T05, LC-08.T06 de LC-08.",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "VERIFICATION_SCOPE_INCOMPLETE (c)",
+        "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
+        "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
+      ],
+      "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
+      "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
+      "designation": "Non désignée. Critères : LC-08.T02 ABSENT ; LC-08.T03 ABSENT ; LC-08.T04 ABSENT ; LC-08.T05 PROPOSED ; LC-08.T06 ABSENT.",
+      "ancrage": [
+        "[V] lc-machines.candidate.json#LC-08.T02",
+        "[V] lc-machines.candidate.json#LC-08.T03",
+        "[V] lc-machines.candidate.json#LC-08.T04",
+        "[V] lc-machines.candidate.json#LC-08.T05",
+        "[V] lc-machines.candidate.json#LC-08.T06",
+        "[V] RA l.143 (004)"
+      ]
+    },
+    {
+      "id": "M-RA-23",
+      "acte": "Revoir, publier et retirer une version d'artefact ; la construire (T01, sans autorité requise)",
+      "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-09.T02, LC-09.T03, LC-09.T05, LC-09.T01 (LC-09)",
+      "autorite_dec01": "hors modèle (publication)",
+      "autorite_dec01_note": "",
+      "acteur_role": "Responsable publication technique",
+      "mandat": {
+        "source": "À octroyer et contrôler (D-01b).",
+        "perimetre": "Transitions LC-09.T02, LC-09.T03, LC-09.T05, LC-09.T01 de LC-09.",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "REGENERATION_INPUTS_MISSING (c)",
+        "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
+        "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
+      ],
+      "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
+      "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
+      "designation": "Non désignée. Critères : LC-09.T02 ABSENT ; LC-09.T03 ABSENT ; LC-09.T05 ABSENT ; LC-09.T01 PROPOSED.",
+      "ancrage": [
+        "[V] lc-machines.candidate.json#LC-09.T02",
+        "[V] lc-machines.candidate.json#LC-09.T03",
+        "[V] lc-machines.candidate.json#LC-09.T05",
+        "[V] lc-machines.candidate.json#LC-09.T01",
+        "[V] RA l.143 (004)"
+      ]
+    },
+    {
+      "id": "M-RA-24",
+      "acte": "Octroyer, contrôler et retirer les mandats des rôles des lignes M-RA-01 à M-RA-23 (D-01b)",
+      "porte_cycle": "aucune",
+      "autorite_dec01": "",
+      "autorite_dec01_note": "Non attribuée : c'est l'objet littéral de D-01 au §14.",
+      "acteur_role": "Non désigné",
+      "mandat": {
+        "source": "Politique d'autorité approuvée (artefact attendu de D-01, §14).",
+        "perimetre": "Tous les mandats de cette matrice.",
+        "validite": "À définir."
+      },
+      "droit_de_refus": [
+        "Refuser, suspendre ou retirer un mandat"
+      ],
+      "preuves_requises": "Politique d'autorité versionnée ; registre des mandats octroyés et retirés.",
+      "responsabilite": "Répond de l'existence, du périmètre et de la validité de chaque mandat au moment de chaque décision (004).",
+      "designation": "Non désignée.",
+      "ancrage": [
+        "[V] RA l.483 (D-01)",
+        "[V] RA l.143 (004)",
+        "[I] scission D-01a / D-01b proposée (C-01)"
+      ]
+    },
+    {
+      "id": "M-RA-25",
+      "acte": "Ratifier REG-ARCH ou une modification normative de REG ou REG+",
+      "porte_cycle": "aucune",
+      "autorite_dec01": "hors modèle (propriétaire)",
+      "autorite_dec01_note": "Décision réservée au propriétaire (directive PMO-TENIR-REG-2026-12-02, §5).",
+      "acteur_role": "Autorité d'approbation de REG-ARCH : Abdelaziz Skiredj (GOV-01)",
+      "mandat": {
+        "source": "Décision GOV-01 du 17 novembre 2026, registre REG-ARCH.",
+        "perimetre": "REG-ARCH.",
+        "validite": "Sans terme déclaré."
+      },
+      "droit_de_refus": [
+        "Ne pas ratifier ; ratifier sous restriction ; exclure du périmètre"
+      ],
+      "preuves_requises": "Dossier de pré-ratification lié à un SHA exact (conditions de sortie de la directive PMO-REG-ARCH-DEC-2026-12-02).",
+      "responsabilite": "Répond du texte ratifié et de son périmètre.",
+      "designation": "Désignée (GOV-01).",
+      "ancrage": [
+        "[V] specs/reg-arch/README.md l.74 (GOV-01)",
+        "[V] directive PMO-TENIR-REG-2026-12-02 §5 (message du 2 décembre 2026, 19:29 UTC)"
+      ]
+    },
+    {
+      "id": "M-RA-26",
+      "acte": "Qualifier la conformité d'une implémentation (distinct de la qualification probatoire G-10)",
+      "porte_cycle": "aucune",
+      "autorite_dec01": "hors modèle (propriétaire)",
+      "autorite_dec01_note": "Décision réservée au propriétaire (directive PMO-TENIR-REG-2026-12-02, §5) ; l'autorité de qualification de DEC-01 évalue les preuves sans qualifier la conformité.",
+      "acteur_role": "Propriétaire",
+      "mandat": {
+        "source": "Directive PMO-TENIR-REG-2026-12-02, §5.",
+        "perimetre": "Toute implémentation revendiquant une garantie REG-ARCH.",
+        "validite": "Liée au SHA qualifié."
+      },
+      "droit_de_refus": [
+        "Refuser ; HOLD ; HARD_VETO"
+      ],
+      "preuves_requises": "Déclaration de raffinement acceptée (026) et preuves liées au SHA exact.",
+      "responsabilite": "Répond de la qualification et de sa portée.",
+      "designation": "Réservée au propriétaire ; NATIVE_REFINEMENT_HOLD.",
+      "ancrage": [
+        "[V] directive PMO-TENIR-REG-2026-12-02 §5",
+        "[V] RA l.548 (026)"
+      ]
+    },
+    {
+      "id": "M-RA-27",
+      "acte": "Accepter une déclaration de raffinement (026)",
+      "porte_cycle": "aucune",
+      "autorite_dec01": "",
+      "autorite_dec01_note": "Non attribuée (C-07) : ni D-01a ni D-01b ne couvrent cet acte.",
+      "acteur_role": "Non désigné",
+      "mandat": {
+        "source": "Aucune.",
+        "perimetre": "Garanties revendiquées par une partie.",
+        "validite": "Liée aux versions déclarées (026 c)."
+      },
+      "droit_de_refus": [
+        "Déclarer UNVERIFIABLE (026)"
+      ],
+      "preuves_requises": "Éléments (a) à (f) de 026 ; relation d'abstraction ; couverture des transitions ; vérification des hypothèses.",
+      "responsabilite": "Répond de l'examen de la déclaration, pas de la conformité qualifiée.",
+      "designation": "Non désignée.",
+      "ancrage": [
+        "[V] RA l.548 (026)",
+        "[V] T01 §12.5 (écart S3-E02)"
+      ]
+    },
+    {
+      "id": "M-RA-28",
+      "acte": "Désigner un témoin ou un vérificateur indépendant (D-08, D-09)",
+      "porte_cycle": "aucune",
+      "autorite_dec01": "",
+      "autorite_dec01_note": "Non attribuée.",
+      "acteur_role": "Non désigné",
+      "mandat": {
+        "source": "Aucune.",
+        "perimetre": "Une campagne ou un dossier de validation donné.",
+        "validite": "Liée à la campagne."
+      },
+      "droit_de_refus": [
+        "Refuser une désignation ; récuser pour conflit d'intérêts"
+      ],
+      "preuves_requises": "Identité, absence d'affiliation au porteur et à l'exécutant, moyens propres, rapport signé.",
+      "responsabilite": "Répond de l'indépendance déclarée du témoin désigné.",
+      "designation": "Non désignée. Le modèle de témoin du rejeu D0BC désigne un témoin IA choisi par le porteur, qui n'est pas indépendant.",
+      "ancrage": [
+        "[V] directive PMO-REG-ARCH-DEC-2026-12-02, DEC-08 (« témoins indépendants ») et DEC-09 (« contrôles indépendants »)",
+        "[V] MANDAT-TEMOIN.md l.21 du rejeu D0BC (sha256 5e4c514489d5aaed…) : « témoin IA désigné par le porteur, jamais comme une qualification indépendante »"
+      ]
+    },
+    {
+      "id": "M-RA-29",
+      "acte": "Signer une politique d'épuisement, une borne de révocation ou une politique dégradée (Risk Owner des RFC)",
+      "porte_cycle": "aucune (RFC-0, RFC-3, RFC-5)",
+      "autorite_dec01": "",
+      "autorite_dec01_note": "Non attribuée (C-06) ; côté traduction : T01 X-07.",
+      "acteur_role": "Risk Owner, non défini",
+      "mandat": {
+        "source": "RFC-0 l.109 ; RFC-3 l.125 ; RFC-5 l.23 et l.77.",
+        "perimetre": "Politiques déclarées à la conception.",
+        "validite": "Versionnée (RFC-3 l.125)."
+      },
+      "droit_de_refus": [
+        "Ne pas signer : la politique par défaut reste fail-closed (RFC-0 l.109)"
+      ],
+      "preuves_requises": "Politique déclarée, versionnée et signée ; argument relisible pour une politique dégradée (RFC-5 l.23).",
+      "responsabilite": "Répond de la politique signée.",
+      "designation": "Non désignée.",
+      "ancrage": [
+        "[V] reg-standards-baseline/rfc/rfc-0.md l.109",
+        "[V] reg-standards-baseline/rfc/rfc-3.md l.125",
+        "[V] reg-standards-baseline/rfc/rfc-5.md l.23 et l.77"
+      ]
+    },
+    {
+      "id": "M-RA-30",
+      "acte": "Autoriser une fusion, une publication, un tag, ou lever un HOLD",
+      "porte_cycle": "aucune",
+      "autorite_dec01": "hors modèle (propriétaire)",
+      "autorite_dec01_note": "Décision réservée au propriétaire (directive PMO-TENIR-REG-2026-12-02, §5) ; une CI verte n'en tient pas lieu.",
+      "acteur_role": "Propriétaire",
+      "mandat": {
+        "source": "Directive PMO-TENIR-REG-2026-12-02, §5.",
+        "perimetre": "PR, versions et statuts sous HOLD.",
+        "validite": "Par décision, sur un SHA précis."
+      },
+      "droit_de_refus": [
+        "HOLD ; HARD_VETO"
+      ],
+      "preuves_requises": "Dossier vérifiable sur une version exacte.",
+      "responsabilite": "Répond de l'opération autorisée.",
+      "designation": "Réservée au propriétaire.",
+      "ancrage": [
+        "[V] directive PMO-TENIR-REG-2026-12-02 §5",
+        "[V] directive PMO-REG-ARCH-DEC-2026-12-02 §6 (copie sha256 fde33b87…)"
+      ]
+    }
+  ],
+  "dec01_intersections": {
+    "métier": {
+      "lignes": [],
+      "note": "Aucune porte REG-ARCH ne décide de l'obligation. L'« autorité métier d'admission » de 025 est l'autorité de G-03, pas l'autorité métier de DEC-01 (C-03). Côté traduction : T01 X-01, X-05, X-06."
+    },
+    "architecture-risque": {
+      "lignes": [],
+      "note": "Aucune porte du catalogue (C-20). Côté traduction : T01 X-04 à X-07. La signature Risk Owner (M-RA-29) ne lui revient pas d'office (C-06)."
+    },
+    "catalogue": {
+      "lignes": [
+        "M-RA-03"
+      ],
+      "note": "Sous O-1 ou O-2 (T01 §12.4), l'autorité de catalogue tiendrait ou recevrait par délégation la décision G-03. Côté traduction : T01 X-08."
+    },
+    "qualification": {
+      "lignes": [
+        "M-RA-02",
+        "M-RA-07",
+        "M-RA-08",
+        "M-RA-09",
+        "M-RA-10",
+        "M-RA-17"
+      ],
+      "note": "Rattachements inférés aux portes de preuve. Distincte de la qualification de conformité réservée au propriétaire (M-RA-26). Côté traduction : T01 X-09 à X-12."
+    }
+  },
+  "questions_for_owner": [
+    {
+      "id": "Q-D01-01",
+      "text": "D-01 se scinde-t-elle en D-01a (qui admet une version de propriété, G-03) et D-01b (qui octroie, contrôle et retire les mandats) ? (C-01)"
+    },
+    {
+      "id": "Q-D01-02",
+      "text": "Qui tient D-01a : l'autorité de catalogue (O-1), un délégataire de D-01a (O-2), une autorité distincte (O-3), ou une décision conjointe avec l'autorité métier ? (T01 §12.4, question 1)"
+    },
+    {
+      "id": "Q-D01-03",
+      "text": "D-01b fixe-t-il aussi les mandats des rôles d'exécution, de preuve, de journal, de guichet, de publication et d'audit (M-RA-04 à M-RA-23), ou seulement celui de l'admission ? (T01 §12.8, question 2)"
+    },
+    {
+      "id": "Q-D01-04",
+      "text": "Qui accepte une déclaration de raffinement (026) ? (C-07 ; T01 §12.8, question 3)"
+    },
+    {
+      "id": "Q-D01-05",
+      "text": "Le titulaire des signatures Risk Owner est-il désigné par D-01b ? (C-06 ; T01 §12.8, question 4)"
+    },
+    {
+      "id": "Q-D01-06",
+      "text": "Quelle règle de conflit d'intérêts s'applique en phase 0, avant la règle d'abstention de phase 1 ? (T01 §12.8, question 5)"
+    },
+    {
+      "id": "Q-D01-07",
+      "text": "L'extension de l'objet de D-01 par le titre de DEC-01 est-elle voulue ? (C-04 ; T01 §12.8, question 6)"
+    },
+    {
+      "id": "Q-D01-08",
+      "text": "EXT-E3 « résolu en phase 0 » vaut-il réponse partielle à D-01a ? (C-02 ; T01 §12.8, question 7)"
+    },
+    {
+      "id": "Q-D01-09",
+      "text": "Qui émet l'assertion de capacité et la liaison de confiance du contrôleur G-Écart (025) ? 025 dit que cette autorité ne résout pas D-01, mais l'émission de l'assertion est un acte d'autorité."
+    },
+    {
+      "id": "Q-D01-10",
+      "text": "La validité temporelle d'un mandat est-elle un paramètre de chaque mandat (004), sans réintroduire la note écartée de la v0.2 ? (C-38)"
+    }
+  ]
+}

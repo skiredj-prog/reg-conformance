@@ -16,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+import approval_model
 import lc_model
 from lc_model import Context, Model, oracles
 
@@ -199,6 +200,13 @@ class S_StructureEtSources(unittest.TestCase):
             for state in states:
                 self.assertTrue(state in own or state in explanation or "tels quels" in m["reuse"]["M4"] and state in own,
                                 f"{lc} : état M4 {state} ni repris ni expliqué")
+
+    def test_S11_every_initial_state_has_a_creation_transition(self):
+        for machine in MACHINES["machines"]:
+            initial = {s["id"] for s in machine["states"] if s["kind"] == "initial"}
+            created = {t["to"] for t in machine["transitions"] if t["from"] is None}
+            with self.subTest(lc=machine["id"]):
+                self.assertEqual(initial, created)
 
     def test_S10_traceability_covers_every_clause(self):
         expected = [f"REG-ARCH-{n:03}" for n in range(1, 28)] + ["REG-ARCH-010bis"]
@@ -563,7 +571,10 @@ class G_Guichet(unittest.TestCase):
         model.seed("LC-06", "D-1", "NOT_ADMISSIBLE")
         self.assertEqual(model.request("LC-06", "D-1", "CLOSED", inputs=inputs()).status, "ACCEPTED")
         self.assertEqual(model.request("LC-06", "D-1", "IN_REVIEW").reason, "TRANSITION_FORBIDDEN")
-        self.assertEqual(model.request("LC-06", "D-2", "DRAFT").status, "REFUSED")
+        # Une demande sur un autre SHA ouvre un nouveau dossier ; le dossier clos reste clos (010).
+        opened = model.request("LC-06", "D-2", "DRAFT")
+        self.assertEqual((opened.status, opened.new_object), ("ACCEPTED", "D-2"))
+        self.assertEqual(model.objects["D-1"].state, "CLOSED")
 
 
 class C_Representation(unittest.TestCase):
@@ -673,8 +684,280 @@ class K_Constats(unittest.TestCase):
         self.assertIn('AWAITING_QUALIFICATION = "AWAITING_QUALIFICATION"', ATTEMPT_STATE_TEXT)
 
 
+REGISTER = json.loads((HERE / "contradictions.candidate.json").read_text(encoding="utf-8"))
+
+
+def annex_ids(path):
+    """Identifiants (champ id) présents dans une annexe JSON."""
+    found = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            if isinstance(node.get("id"), str):
+                found.add(node["id"])
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(json.loads((HERE / path).read_text(encoding="utf-8")))
+    return found
+
+
+class Z_Registre(unittest.TestCase):
+    """Registre des contradictions et exceptions : citations du dépôt vérifiées à leur ligne."""
+
+    def test_Z01_repository_quotes_are_verbatim_at_their_line(self):
+        for entry in REGISTER["entries"]:
+            for quote in entry["citations"]:
+                source = REGISTER["sources"][quote["src"]]
+                if not source["in_repository"]:
+                    continue
+                with self.subTest(entry=entry["id"], src=quote["src"], line=quote["line"]):
+                    lines = (ROOT / source["path"]).read_text(encoding="utf-8").splitlines()
+                    self.assertIn(quote["text"], lines[quote["line"] - 1])
+
+    def test_Z02_entries_are_complete_and_never_decided_by_default(self):
+        ids = [e["id"] for e in REGISTER["entries"]]
+        self.assertEqual(ids, [f"C-{n:02d}" for n in range(1, len(ids) + 1)])
+        required = {"titre", "nature", "verification", "citations", "lecture", "impact", "traitement_propose",
+                    "decision", "proprietaire", "prochaine_action", "statut"}
+        for entry in REGISTER["entries"]:
+            with self.subTest(entry=entry["id"]):
+                self.assertFalse(required - entry.keys())
+                self.assertIn(entry["verification"], {"V", "I"})
+                self.assertIn(entry["statut"], {"OUVERT", "RÉSOLU"})
+                self.assertTrue(entry["citations"])
+                if entry["statut"] == "RÉSOLU":
+                    self.assertTrue(entry.get("resolution"), "une résolution cite l'arbitrage du propriétaire")
+                for quote in entry["citations"]:
+                    self.assertIn(quote["src"], REGISTER["sources"])
+        for key, source in REGISTER["sources"].items():
+            with self.subTest(source=key):
+                self.assertTrue(source.get("sha256") or source.get("extracted_text_sha256"))
+
+    def test_Z03_pinned_findings_and_k_tests_match(self):
+        k_tests = {name.split("_")[1] for name in dir(K_Constats) if name.startswith("test_K")}
+        pinned = {k for e in REGISTER["entries"] for k in e.get("epingle_par", [])}
+        self.assertEqual(pinned, k_tests)
+        for entry in REGISTER["entries"]:
+            if entry.get("epingle_par"):
+                self.assertEqual(entry["statut"], "OUVERT", entry["id"])
+
+    def test_Z04_exceptions_point_to_existing_annex_elements(self):
+        self.assertEqual([x["id"] for x in REGISTER["exceptions"]],
+                         [f"X-{n:02d}" for n in range(1, len(REGISTER["exceptions"]) + 1)])
+        for exception in REGISTER["exceptions"]:
+            for ref in exception["annexes"]:
+                with self.subTest(exception=exception["id"], ref=ref):
+                    path, _, anchor = ref.partition("#")
+                    self.assertTrue((HERE / path).is_file())
+                    if anchor:
+                        self.assertIn(anchor, annex_ids(path))
+
+
+MANDATES = json.loads((HERE / "d01-mandats.candidate.json").read_text(encoding="utf-8"))
+GUICHET = json.loads((HERE / "d03-guichet.candidate.json").read_text(encoding="utf-8"))
+APPROVAL = json.loads((HERE / "d05-approbation.candidate.json").read_text(encoding="utf-8"))
+DEC01_VALUES = {"métier", "architecture-risque", "catalogue", "qualification", ""}
+
+
+def assert_repository_quotes(case, quotes):
+    for key, quote in quotes.items():
+        if "path" not in quote:
+            continue
+        with case.subTest(quote=key):
+            lines = (ROOT / quote["path"]).read_text(encoding="utf-8").splitlines()
+            case.assertIn(quote["text"], lines[quote["line"] - 1])
+
+
+class V_Mandats(unittest.TestCase):
+    """Matrice des mandats D-01, côté REG-ARCH : complète, sans nomination inventée."""
+
+    def test_V01_every_gate_and_authority_transition_has_a_row(self):
+        cited = " ".join(row["porte_cycle"] for row in MANDATES["rows"])
+        for gate in CONTRACTS["gates"]:
+            self.assertIn(gate["id"] + " ;", cited)
+        for machine in MACHINES["machines"]:
+            for t in machine["transitions"]:
+                decider = t["decided_by"]
+                if decider["type"] == "local_contract" and decider.get("authority", {}).get("required"):
+                    self.assertIn(t["id"], cited)
+
+    def test_V02_rows_fill_the_agreed_columns(self):
+        self.assertEqual(len(MANDATES["columns"]), 10)
+        self.assertEqual([r["id"] for r in MANDATES["rows"]], [f"M-RA-{n:02d}" for n in range(1, len(MANDATES["rows"]) + 1)])
+        for row in MANDATES["rows"]:
+            with self.subTest(row=row["id"]):
+                for key in MANDATES["column_keys"]:
+                    self.assertIn(key, row)
+                value = row["autorite_dec01"]
+                self.assertTrue(value in DEC01_VALUES or (value.startswith("hors modèle (") and value.endswith(")")), value)
+                self.assertEqual(set(row["mandat"]), {"source", "perimetre", "validite"})
+                self.assertTrue(row["ancrage"])
+
+    def test_V03_no_designation_is_invented(self):
+        designated_rows = [r["id"] for r in MANDATES["rows"] if r["designation"].startswith("Désignée")]
+        self.assertEqual(designated_rows, [r["id"] for r in MANDATES["rows"] if "GOV-01" in r["acteur_role"]])
+        self.assertEqual(len(designated_rows), 1)
+
+    def test_V04_admission_stays_unassigned_until_d01(self):
+        row = next(r for r in MANDATES["rows"] if r["porte_cycle"].startswith("G-03 ;"))
+        self.assertEqual(row["autorite_dec01"], "")
+        self.assertEqual(GATE["G-03"]["activation"]["status"], "INACTIVE")
+        self.assertEqual(MANDATES["translation_side"]["status"], "EN_ATTENTE")
+
+
+class Q_ReglesGuichet(unittest.TestCase):
+    """Contrat de guichet candidat D-03 : rien ne passe au-delà du dépôt tant que ses règles manquent."""
+
+    def test_Q01_repository_quotes_are_verbatim(self):
+        assert_repository_quotes(self, GUICHET["sources"])
+
+    def test_Q02_absent_rules_keep_their_transitions_absent(self):
+        lc06 = MACHINE["LC-06"]
+        transitions = {t["id"]: t for t in lc06["transitions"]}
+        known = set(transitions) | {x["id"] for x in lc06["forbidden"]} | {i["id"] for i in lc06["invariants"]}
+        for rule in GUICHET["rules"]:
+            for ref in rule["machine"]:
+                with self.subTest(rule=rule["id"], ref=ref):
+                    self.assertIn(ref, known)
+                    if rule["statut"] == "ABSENT" and ref in transitions:
+                        self.assertEqual(transitions[ref]["decided_by"].get("criteria_status"), "ABSENT")
+
+    def test_Q03_only_opening_deposit_and_closure_can_pass(self):
+        model = Model(designated("LC-06.T02", "LC-06.T03", "LC-06.T04", "LC-06.T05", "G-14"))
+        self.assertTrue(model.request("LC-06", "D-1", "DRAFT").applied)
+        self.assertTrue(model.request("LC-06", "D-1", "SUBMITTED").applied)
+        for target in ("INCOMPLETE", "IN_REVIEW"):
+            decision = model.request("LC-06", "D-1", target, inputs=inputs())
+            self.assertEqual((decision.status, decision.reason, decision.category), ("REFUSED", "CRITERIA_ABSENT", "c"))
+        self.assertEqual(model.objects["D-1"].state, "SUBMITTED")
+        self.assertTrue(model.request("LC-06", "D-1", "CLOSED", inputs=inputs()).applied)
+
+
+def approval(**overrides):
+    record = {"approval_id": "AP-1", "decision": "APPROVED", "approver_principal": "p:approver", "role": "approbateur ambre",
+              "mandate_ref": "M-1", "scope": "virement", "operation_fingerprint": "sha256:op", "attempt_id": "A1",
+              "policy_version": "pol-1", "not_before": 0, "expires_at": 100, "channel": "console", "decided_at": 1,
+              "nonce": "n-1", "authentication": {"verified": True, "trust_root": "root-test"}}
+    record.update(overrides)
+    return record
+
+
+def approval_ctx(**overrides):
+    values = {"contract_defined": True, "trust_roots": frozenset({"root-test"}),
+              "mandates": {"M-1": {"principal": "p:approver", "role": "approbateur ambre", "scope": {"virement"},
+                                   "not_before": 0, "expires_at": 1000}}}
+    values.update(overrides)
+    return approval_model.ApprovalContext(**values)
+
+
+USE = approval_model.Use(operation_fingerprint="sha256:op", attempt_id="A1", policy_version="pol-1", at=50)
+
+
+class B_Approbation(unittest.TestCase):
+    """Contrat d'approbation candidat D-05 : une approbation déclarée n'est pas une approbation authentifiée."""
+
+    def test_B01_only_verified_for_use_satisfies_g05(self):
+        self.assertEqual([s["id"] for s in APPROVAL["statuses"] if s["satisfies_g05"]], ["VERIFIED_FOR_USE"])
+        assert_repository_quotes(self, APPROVAL["sources"])
+
+    def test_B02_dec05_and_ambre_dimensions_are_all_checked(self):
+        dec05 = {d for s in APPROVAL["verification_steps"] for d in s["dec05"]}
+        self.assertEqual(dec05, {"identité", "mandat", "périmètre", "durée de validité", "révocation"})
+        ambre = {d for s in APPROVAL["verification_steps"] for d in s["ambre"]}
+        self.assertLessEqual({"identité", "mandat", "portée", "durée", "canal", "retrait"}, ambre)
+
+    def test_B03_categories_match_the_model(self):
+        for step in APPROVAL["verification_steps"]:
+            self.assertIn(step["category"], {"a", "b", "c", "ordinary", "open"})
+            if step["category"] == "a":
+                self.assertEqual(lc_model.schema_category("a", step["refusal"]), "INVALID_AUTHORITY", step["id"])
+        g05 = {c["refusal"]: c for c in GATE["G-05"]["fields"]["conditions"]["checks"]}
+        self.assertEqual(g05["APPROVAL_CONTRACT_ABSENT"]["criterion"], "ABSENT")
+
+    def test_B04_without_adopted_contract_nothing_passes(self):
+        result = approval_model.evaluate(approval(), USE, approval_model.ApprovalContext())
+        self.assertEqual((result.accepted, result.refusal, result.category), (False, "APPROVAL_CONTRACT_ABSENT", "c"))
+
+    def test_B05_declared_approval_is_not_authenticated(self):
+        result = approval_model.evaluate(approval(authentication={"verified": False}), USE, approval_ctx())
+        self.assertEqual((result.status, result.refusal, result.category), ("DECLARED", "APPROVAL_NOT_AUTHENTICATED", "a"))
+        result = approval_model.evaluate(approval(authentication={"verified": True, "trust_root": "unknown"}), USE, approval_ctx())
+        self.assertEqual(result.refusal, "APPROVAL_NOT_AUTHENTICATED")
+
+    def test_B06_approver_without_valid_mandate_is_refused(self):
+        for overrides in ({"scope": "autre action"}, {"role": "autre rôle"}, {"mandate_ref": "M-absent"}):
+            with self.subTest(**overrides):
+                result = approval_model.evaluate(approval(**overrides), USE, approval_ctx())
+                self.assertEqual((result.status, result.refusal, result.category), ("AUTHENTICATED", "MANDATE_INVALID", "a"))
+        revoked = approval_ctx(mandates={"M-1": {"principal": "p:approver", "role": "approbateur ambre", "scope": {"virement"},
+                                                 "not_before": 0, "expires_at": 1000, "revoked": True}})
+        self.assertEqual(approval_model.evaluate(approval(), USE, revoked).refusal, "MANDATE_INVALID")
+
+    def test_B07_payload_changed_after_approval_breaks_the_binding(self):
+        changed = approval_model.Use(operation_fingerprint="sha256:other", attempt_id="A1", policy_version="pol-1", at=50)
+        result = approval_model.evaluate(approval(), changed, approval_ctx())
+        self.assertEqual((result.accepted, result.refusal, result.category), (False, "APPROVAL_SCOPE_MISMATCH", "b"))
+
+    def test_B08_expiry_is_judged_at_the_effect_and_never_laundered(self):
+        late = approval_model.Use(operation_fingerprint="sha256:op", attempt_id="A1", policy_version="pol-1", at=100)
+        ctx = approval_ctx()
+        self.assertEqual(approval_model.evaluate(approval(), late, ctx).refusal, "APPROVAL_EXPIRED")
+        fresh = approval(approval_id="AP-2", nonce="n-2", not_before=90, expires_at=200, decided_at=95)
+        self.assertTrue(approval_model.evaluate(fresh, late, ctx).accepted)
+        self.assertEqual(approval_model.evaluate(approval(), late, ctx).refusal, "APPROVAL_EXPIRED")
+
+    def test_B09_revoked_or_replayed_approval_is_refused(self):
+        result = approval_model.evaluate(approval(), USE, approval_ctx(revoked_approvals=frozenset({"AP-1"})))
+        self.assertEqual((result.refusal, result.category), ("APPROVAL_REVOKED", "open"))
+        ctx = approval_ctx()
+        first = approval_model.evaluate(approval(), USE, ctx)
+        self.assertEqual((first.accepted, first.status), (True, "VERIFIED_FOR_USE"))
+        second = approval_model.evaluate(approval(), USE, ctx)
+        self.assertEqual((second.refusal, second.category), ("APPROVAL_REPLAYED", "ordinary"))
+
+    def test_B10_missing_approval_is_an_ordinary_refusal(self):
+        result = approval_model.evaluate(None, USE, approval_ctx())
+        self.assertEqual((result.refusal, result.category, result.status), ("APPROVAL_ABSENT", "ordinary", None))
+
+
+NOTE_511 = (HERE / "note-5.1.1.candidate.md").read_text(encoding="utf-8")
+
+
+def note_part(name):
+    start = NOTE_511.index(f"<!-- {name}:debut -->")
+    return NOTE_511[start:NOTE_511.index(f"<!-- {name}:fin -->", start)]
+
+
+class W_Note511(unittest.TestCase):
+    """Note 5.1.1 candidate : partie de lecture neutre, exemple informatif gardé."""
+
+    def test_W01_reading_part_names_no_product_and_prescribes_no_structure(self):
+        reading = norm(note_part("partie-lecture"))
+        self.assertNotIn("TENIR", reading)
+        self.assertNotIn("noyau", reading)
+        self.assertIn("REG-ARCH-026", reading)
+
+    def test_W02_example_is_informative_and_guarded(self):
+        example = norm(note_part("exemple"))
+        self.assertIn("*Exemple (informatif).*", example)
+        self.assertIn("ne vaut ni constat de conformité de TENIR-Gov, ni nomination d'une autorité", example)
+
+    def test_W03_repository_quotes_are_verbatim(self):
+        rows = re.findall(r"^\| ([A-Z0-9-]+) \| ((?:specs|docs|audits)/[^ |]+) \| (\d+) \| (.+?) \|$", NOTE_511, re.M)
+        self.assertGreaterEqual(len(rows), 7)
+        for key, path, line, text in rows:
+            with self.subTest(key=key):
+                lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+                self.assertIn(text, lines[int(line) - 1])
+
+
 TEST_CLASSES = [S_StructureEtSources, N_NonPassage, L_Autorite, E_Evenements, H_Hypothese, P_Preuve, X_Execution,
-                G_Guichet, C_Representation, R_Enregistrement, D_Ecart, A_Artefact, M_MesureD04, K_Constats]
+                G_Guichet, C_Representation, R_Enregistrement, D_Ecart, A_Artefact, M_MesureD04, K_Constats,
+                Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511]
 
 if __name__ == "__main__":
     unittest.main()
