@@ -60,19 +60,21 @@ class ApprovalContext:
     revoked_approvals: frozenset | None = frozenset()       # None : source de révocation indisponible
     consumed_nonces: set = field(default_factory=set)
     deployment_model: str | None = None                     # BOUNDED_GRANT, FRESH_ADJUDICATION ou non déclaré
-    attempt_approvals: dict = field(default_factory=dict)   # tentative -> première approbation liée
+    attempt_approvals: dict = field(default_factory=dict)   # tentative -> première approbation acceptée
+    holds: dict = field(default_factory=dict)               # tentative -> {"ref", "entered_at"}, lu dans LC-04
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 @dataclass
 class Use:
-    """Usage présenté à G-05 : l'opération entière, la tentative, la politique et l'instant de l'effet."""
+    """Usage présenté à G-05 : l'opération entière, la tentative, la politique et l'instant de l'effet.
+
+    Le contexte d'un HOLD n'en fait pas partie : G-05 le lit dans l'état de la tentative (ctx.holds).
+    """
     operation: dict
     attempt_id: str
     policy_version: str
     at: int
-    hold_entered_at: int | None = None
-    hold_ref: str | None = None
 
     @property
     def action(self):
@@ -144,9 +146,10 @@ def _fresh_permitted(record, use, ctx):
 
 
 def _release_postdates_hold(record, use, ctx):
-    if use.hold_entered_at is None:
+    hold = ctx.holds.get(use.attempt_id)
+    if hold is None:
         return True
-    return record.get("responds_to_hold") == use.hold_ref and record["decided_at"] > use.hold_entered_at
+    return record.get("responds_to_hold") == hold["ref"] and record["decided_at"] > hold["entered_at"]
 
 
 def _verify(record, use, ctx):
@@ -161,12 +164,14 @@ CHECKS = {
     "approver_authenticated": _verify,
     "approval_decision_approved": lambda record, use, ctx: record["decision"] == "APPROVED",
     "approver_mandate_valid": _mandate_valid,
+    "trust_root_admitted_by_mandate": lambda record, use, ctx: record["authentication"]["trust_root"]
+    in _mandate(record, ctx).get("trust_roots", ()),
     "channel_admitted": lambda record, use, ctx: record["channel"] in _mandate(record, ctx).get("channels", ()),
     "approval_bound_to_operation": _bound,
     "fresh_adjudication_permitted": _fresh_permitted,
     "release_postdates_hold": _release_postdates_hold,
-    "approval_within_validity": lambda record, use, ctx: record["decided_at"] <= use.at
-    and record["not_before"] <= use.at < record["expires_at"],
+    "approval_decided_before_use": lambda record, use, ctx: record["decided_at"] <= use.at,
+    "approval_within_validity": lambda record, use, ctx: record["not_before"] <= use.at < record["expires_at"],
     "revocation_status_available": lambda record, use, ctx: ctx.revoked_approvals is not None,
     "approval_not_revoked": lambda record, use, ctx: record["approval_id"] not in ctx.revoked_approvals,
     "approval_not_consumed": lambda record, use, ctx: record["nonce"] not in ctx.consumed_nonces,
@@ -189,8 +194,6 @@ def evaluate(record, use: Use, ctx: ApprovalContext, steps=None) -> Result:
                 ok = None                                   # non évaluable après un échec antérieur
             if ok and first is None:
                 status = step.get("reaches") or status
-                if step["check"] == "approval_bound_to_operation":
-                    ctx.attempt_approvals.setdefault(use.attempt_id, record["approval_id"])
                 continue
             if ok:
                 continue
@@ -199,6 +202,7 @@ def evaluate(record, use: Use, ctx: ApprovalContext, steps=None) -> Result:
         if first is not None:
             return Result(False, status, first["id"], first["refusal"], first["category"], failed)
         ctx.consumed_nonces.add(record["nonce"])
+        ctx.attempt_approvals.setdefault(use.attempt_id, record["approval_id"])   # seule une acceptation lie la tentative
         mandate = _mandate(record, ctx)
         authorization = Authorization(record["approval_id"], record["nonce"], use.attempt_id, record["operation_fingerprint"],
                                       record["mandate_ref"], min(record["expires_at"], mandate["expires_at"]))
@@ -213,7 +217,8 @@ def recheck_at_engagement(authorization: Authorization, operation, ctx: Approval
     with _guard(ctx):
         mandate = ctx.mandates.get(authorization.mandate_ref)
         still_valid = (ctx.revoked_approvals is not None and authorization.approval_id not in ctx.revoked_approvals
-                       and bool(mandate) and not mandate.get("revoked") and at < authorization.valid_until)
+                       and bool(mandate) and not mandate.get("revoked") and at < authorization.valid_until
+                       and mandate["not_before"] <= at < mandate["expires_at"])   # fenêtre courante, relue
         if not still_valid:
             check = RECHECK["approval_still_valid"]
             return check["refusal"], check["category"]

@@ -9,7 +9,7 @@ Une désignation d'autorité dans un test est une hypothèse de test, jamais une
 Familles : S = structure et fidélité aux sources ; N = règle de non-passage (DEC-03) ;
 L, H, P, X, G, C, R, D, A = comportements par cycle ; E = événements ; K = constats épinglés ;
 M = mesure D-04 ; Z = registre des contradictions ; V = mandats D-01 ; Q = règles du guichet D-03 ;
-B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06.
+B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06 ; O = conservation D-07.
 """
 from __future__ import annotations
 
@@ -229,6 +229,15 @@ class S_StructureEtSources(unittest.TestCase):
             self.assertLessEqual(set(r["candidate_tests"]), spec_tests, r["clause"])
             self.assertLessEqual(set(r["candidate_oracles"]), oracle_ids, r["clause"])
             self.assertLessEqual(set(r["capture_boundary"]), {"CB-T01", "CB-T02", "CB-T03", "CB-T04"}, r["clause"])
+
+    def test_S12_declared_bases_are_the_tested_versions(self):
+        current = {"lc_machines_version": MACHINES["version"], "gate_contracts_version": CONTRACTS["version"]}
+        for path in sorted(HERE.glob("*.candidate.json")):
+            base = json.loads(path.read_text(encoding="utf-8")).get("base", {})
+            for key, version in current.items():
+                if key in base:
+                    with self.subTest(file=path.name, key=key):
+                        self.assertEqual(base[key], version)
 
 
 class N_NonPassage(unittest.TestCase):
@@ -894,7 +903,7 @@ def approval(sign=True, **overrides):
 
 def mandate(**overrides):
     values = {"principal": "p:approver", "role": "approbateur ambre", "scope": ["virement"], "channels": ["console"],
-              "not_before": 0, "expires_at": 1000}
+              "trust_roots": ["root-test"], "not_before": 0, "expires_at": 1000}
     values.update(overrides)
     return values
 
@@ -969,10 +978,12 @@ class B_Approbation(unittest.TestCase):
         late = use(at=100)
         fresh = approval(approval_id="AP-2", nonce="n-2", not_before=90, expires_at=200, decided_at=95)
         ctx = approval_ctx()
+        self.assertTrue(approval_model.evaluate(approval(), USE, ctx).accepted)          # AP-1 lie la tentative A1
         self.assertEqual(approval_model.evaluate(approval(), late, ctx).refusal, "APPROVAL_EXPIRED")
         refused = approval_model.evaluate(fresh, late, ctx)
         self.assertEqual((refused.refusal, refused.category), ("FRESH_ADJUDICATION_NOT_DECLARED", "ordinary"))
         ctx = approval_ctx(deployment_model="FRESH_ADJUDICATION")
+        self.assertTrue(approval_model.evaluate(approval(), USE, ctx).accepted)
         self.assertEqual(approval_model.evaluate(approval(), late, ctx).refusal, "APPROVAL_EXPIRED")
         accepted = approval_model.evaluate(fresh, late, ctx)
         self.assertTrue(accepted.accepted)
@@ -1020,7 +1031,8 @@ class B_Approbation(unittest.TestCase):
                 self.assertEqual((result.step, result.refusal), ("AV-03", "APPROVAL_NOT_AUTHENTICATED"))
 
     def test_B14_decision_time_is_checked_against_use_and_mandate(self):
-        self.assertEqual(approval_model.evaluate(approval(decided_at=60), USE, approval_ctx()).refusal, "APPROVAL_EXPIRED")
+        after_use = approval_model.evaluate(approval(decided_at=60), USE, approval_ctx())
+        self.assertEqual((after_use.refusal, after_use.step), ("APPROVAL_DECIDED_AFTER_USE", "AV-16"))
         late_mandate = approval_ctx(mandates={"M-1": mandate(not_before=40)})
         self.assertEqual(approval_model.evaluate(approval(decided_at=1), USE, late_mandate).refusal, "MANDATE_INVALID")
         long_lived = approval_model.evaluate(approval(expires_at=10**12), USE, approval_ctx())
@@ -1070,13 +1082,14 @@ class B_Approbation(unittest.TestCase):
         self.assertEqual((result.refusal, result.category), ("REVOCATION_STATUS_UNAVAILABLE", "ordinary"))
 
     def test_B19_hold_release_needs_an_approval_given_after_the_hold(self):
-        held = use(hold_entered_at=20, hold_ref="H-1")
+        def held():
+            return approval_ctx(holds={"A1": {"ref": "H-1", "entered_at": 20}})
         before = approval(decided_at=10, responds_to_hold="H-1")
-        self.assertEqual(approval_model.evaluate(before, held, approval_ctx()).refusal, "APPROVAL_PREDATES_HOLD")
+        self.assertEqual(approval_model.evaluate(before, USE, held()).refusal, "APPROVAL_PREDATES_HOLD")
         unnamed = approval(decided_at=30)
-        self.assertEqual(approval_model.evaluate(unnamed, held, approval_ctx()).refusal, "APPROVAL_PREDATES_HOLD")
+        self.assertEqual(approval_model.evaluate(unnamed, USE, held()).refusal, "APPROVAL_PREDATES_HOLD")
         after = approval(decided_at=30, responds_to_hold="H-1")
-        self.assertTrue(approval_model.evaluate(after, held, approval_ctx()).accepted)
+        self.assertTrue(approval_model.evaluate(after, USE, held()).accepted)
 
     def test_B20_authorization_is_rechecked_at_engagement(self):
         ctx = approval_ctx()
@@ -1105,6 +1118,45 @@ class B_Approbation(unittest.TestCase):
         self.assertEqual(result.refusal, "APPROVAL_SCOPE_MISMATCH")
         self.assertEqual(APPROVAL["fingerprint"]["admitted_algorithms"], ["sha256"])
 
+    def test_B24_identity_is_bound_to_a_trust_root_the_mandate_admits(self):
+        sign_2, verify_2 = approval_model.make_test_signer(b"seconde-cle")
+        record = approval(sign=False, authentication={"trust_root": "root-2", "signature": ""})
+        record["authentication"]["signature"] = sign_2(record)
+        two_roots = {"root-test": VERIFY, "root-2": verify_2}
+        result = approval_model.evaluate(record, USE, approval_ctx(verifiers=two_roots))
+        self.assertEqual((result.status, result.refusal, result.category), ("AUTHENTICATED", "APPROVAL_TRUST_ROOT_NOT_ADMITTED", "a"))
+        admitted = approval_ctx(verifiers=two_roots, mandates={"M-1": mandate(trust_roots=["root-test", "root-2"])})
+        self.assertTrue(approval_model.evaluate(record, USE, admitted).accepted)
+
+    def test_B25_a_refused_presentation_does_not_bind_the_attempt(self):
+        def ctx_with(**overrides):
+            return approval_ctx(holds={"A1": {"ref": "H-1", "entered_at": 20}}, **overrides)
+        ctx = ctx_with()
+        self.assertEqual(approval_model.evaluate(approval(decided_at=10, responds_to_hold="H-1"), USE, ctx).refusal,
+                         "APPROVAL_PREDATES_HOLD")
+        later = approval(approval_id="AP-2", nonce="n-2", decided_at=30, responds_to_hold="H-1")
+        self.assertTrue(approval_model.evaluate(later, USE, ctx).accepted)
+        ctx = approval_ctx(revoked_approvals=frozenset({"AP-1"}))
+        self.assertEqual(approval_model.evaluate(approval(), USE, ctx).refusal, "APPROVAL_REVOKED")
+        self.assertTrue(approval_model.evaluate(approval(approval_id="AP-2", nonce="n-2"), USE, ctx).accepted)
+        self.assertEqual(ctx.attempt_approvals, {"A1": "AP-2"})
+
+    def test_B26_engagement_reads_the_current_mandate_window(self):
+        ctx = approval_ctx()
+        auth = approval_model.evaluate(approval(), USE, ctx).authorization
+        self.assertEqual(auth.valid_until, 100)
+        ctx.mandates["M-1"] = mandate(expires_at=60)
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=70),
+                         ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary"))
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=55))
+
+    def test_B27_hold_context_comes_from_the_attempt_never_from_the_request(self):
+        self.assertNotIn("hold_entered_at", approval_model.Use.__dataclass_fields__)
+        ctx = approval_ctx(holds={"A1": {"ref": "H-1", "entered_at": 20}})
+        self.assertEqual(approval_model.evaluate(approval(decided_at=10), use(), ctx).refusal, "APPROVAL_PREDATES_HOLD")
+        step = next(s for s in APPROVAL["verification_steps"] if s["id"] == "AV-14")
+        self.assertIn("jamais dans la demande", step["text"])
+
     def test_B23_cross_references_resolve(self):
         questions = {q["id"]: q["text"] for q in MANDATES["questions_for_owner"]}
         for ref in set(re.findall(r"Q-D01-\d\d", json.dumps(APPROVAL, ensure_ascii=False))):
@@ -1112,9 +1164,12 @@ class B_Approbation(unittest.TestCase):
         treatment = {t["id"]: t["action"] for t in APPROVAL["review"]["treatment"]}
         self.assertEqual(re.findall(r"Q-D01-\d\d", treatment["R-13"]), [k for k, text in questions.items() if "R-13" in text])
         prefixes = {name.split("_")[1] for cls in TEST_CLASSES for name in dir(cls) if name.startswith("test_")}
-        for rid, action in treatment.items():
+        actions = list(treatment.items()) + [(t["id"], t["action"]) for t in APPROVAL["counter_review"]["treatment"]]
+        for rid, action in actions:
             for ref in re.findall(r"\b([BX]\d\d)\b", action):
                 self.assertIn(ref, prefixes, rid)
+            for ref in re.findall(r"\bD05-Q\d\d\b", action):
+                self.assertIn(ref, {point["id"] for point in APPROVAL["open_points"]}, rid)
 
 
 NOTE_511 = (HERE / "note-5.1.1.candidate.md").read_text(encoding="utf-8")
@@ -1226,6 +1281,10 @@ class F_MatriceD06(unittest.TestCase):
         self.assertIn("n'est pas décidée", rv["recommendation"])
         self.assertIn("[I]", rv["contract_tested"])
         self.assertTrue({c["case"] for c in cases}.isdisjoint({c["case"] for c in rv["cases_not_mapped"]}))
+        for partial in rv["cases_partially_mapped"]:
+            row = next(r for r in D06["rows"] if r["id"] == partial["row"])
+            entry = next(c for c in row["rv002"] if c["case"] == partial["case"])
+            self.assertTrue(entry["part"].startswith("Seule la partie"), partial["case"])
 
     def test_F06_zero_violation_bounds_are_recomputed(self):
         bounds = D06["rows"][4]["rv002_counts"]["bornes"]
@@ -1239,9 +1298,90 @@ class F_MatriceD06(unittest.TestCase):
         self.assertEqual([q["id"] for q in D06["owner_questions"]], ["Q-D06-01", "Q-D06-02", "Q-D06-03"])
 
 
+D07 = json.loads((HERE / "d07-conservation.candidate.json").read_text(encoding="utf-8"))
+DURATION = re.compile(r"\b\d+\s*(?:ans?|mois|jours?|semaines?|heures?|minutes?|years?|months?|days?|hours?)\b", re.I)
+MECHANISMS = re.compile(r"SQLite|PostgreSQL|\bWAL\b|fsync|Raft|Paxos|Kafka|Redis|etcd|Merkle|blockchain", re.I)
+
+
+def own_strings(obj):
+    """Les textes propres à une pièce, citations exclues."""
+    if isinstance(obj, dict):
+        if "line" in obj and "text" in obj:
+            return
+        for value in obj.values():
+            yield from own_strings(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from own_strings(value)
+    elif isinstance(obj, str):
+        yield obj
+
+
+def spec_bullets_after(heading):
+    """Les puces qui suivent une ligne donnée de la candidate."""
+    lines = SPEC.splitlines()
+    bullets = []
+    for line in lines[lines.index(heading) + 1:]:
+        if line.startswith("- "):
+            bullets.append(line[2:])
+        elif bullets:
+            break
+    return bullets
+
+
+class O_ConservationD07(unittest.TestCase):
+    """Politique candidate D-07 : aucune durée ni habilitation fixée, reconstruction couverte, historique jamais effacé."""
+
+    def test_O01_no_duration_or_habilitation_is_set(self):
+        for c in D07["classes"]:
+            self.assertEqual((c["duree"], c["habilitations"]), (None, None), c["id"])
+        for key, value in D07["reserved_parameters"].items():
+            if key not in {"approbateur", "basis"}:
+                self.assertIsNone(value, key)
+        for text in own_strings(D07):
+            self.assertIsNone(DURATION.search(text), text)
+
+    def test_O02_every_quote_is_verbatim_or_pinned(self):
+        assert_quotes_verbatim(self, D07)
+
+    def test_O03_classes_cover_every_reconstruction_item_of_7_2(self):
+        bullets = spec_bullets_after("Pour un objet donné, le lecteur autorisé DOIT pouvoir reconstruire :")
+        self.assertEqual(len(bullets), len(D07["items_7_2"]))
+        for item, bullet in zip(D07["items_7_2"], bullets):
+            self.assertTrue(bullet.startswith(item), (item, bullet))
+        covered = {item for c in D07["classes"] for item in c["couvre_7_2"]}
+        self.assertEqual(covered, set(D07["items_7_2"]))
+
+    def test_O04_history_is_never_erased(self):
+        classes = {c["id"]: c for c in D07["classes"]}
+        for cid in ("CL-01", "CL-02", "CL-07"):
+            self.assertTrue(classes[cid]["effacement"].startswith("Interdit"), cid)
+        for role in D07["access"]["roles_proposes"]:
+            self.assertIsNone(re.search(r"(?<!ni )(?<!sans )droit de suppression", role["droits"]), role["id"])
+        self.assertEqual({t["statut"] for t in D07["tensions"]}, {"OUVERT"})
+
+    def test_O05_no_mechanism_or_confidentiality_rule_is_invented(self):
+        self.assertIsNone(D07["integrity"]["mechanism"])
+        self.assertIsNone(D07["protection"]["confidentiality"])
+        for part in (D07["principles"], D07["classes"], D07["integrity"]["requirements"]):
+            for text in own_strings(part):
+                self.assertIsNone(MECHANISMS.search(text), text)
+
+    def test_O06_proposals_are_marked_and_references_resolve(self):
+        self.assertEqual([p["id"] for p in D07["principles"]], [f"P-{n:02d}" for n in range(1, 12)])
+        self.assertEqual([c["id"] for c in D07["classes"]], [f"CL-{n:02d}" for n in range(1, 11)])
+        for principle in D07["principles"]:
+            self.assertTrue(principle["basis"], principle["id"])
+            self.assertEqual(principle["status"] == "PROPOSÉ", principle["text"].startswith("[I]"), principle["id"])
+        open_points = {point["id"] for point in APPROVAL["open_points"]}
+        for ref in set(re.findall(r"D05-Q\d\d", json.dumps(D07, ensure_ascii=False))):
+            self.assertIn(ref, open_points)
+
+
 TEST_CLASSES = [S_StructureEtSources, N_NonPassage, L_Autorite, E_Evenements, H_Hypothese, P_Preuve, X_Execution,
                 G_Guichet, C_Representation, R_Enregistrement, D_Ecart, A_Artefact, M_MesureD04, K_Constats,
-                Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511, F_MatriceD06]
+                Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511, F_MatriceD06,
+                O_ConservationD07]
 
 if __name__ == "__main__":
     unittest.main()

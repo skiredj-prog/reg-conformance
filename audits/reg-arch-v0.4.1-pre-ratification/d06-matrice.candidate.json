@@ -1,6 +1,9 @@
 {
   "id": "REG-ARCH-D06-MATRICE",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : contre-lecture IA du fil RV-002 sur 8b7eb15 (voir review) : la partie rejeu de F1.1 est rattachée à D06-03 ; la limite de D06-07 précise que F3.3 n'est pas un writer privilégié ; D06-05 donne la borne de F4.2 (n = 25). Aucun verdict ne change."
+  ],
   "status": "CANDIDATE : matrice de la décision D-06 (lot C). Non normative. Ne choisit aucun mécanisme (§18). Aucun résultat de modèle n'est promu en preuve native ; aucun verdict RV-002 n'est requalifié ni transféré.",
   "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-06 (GO expérimental), lot C.",
   "question": {
@@ -122,14 +125,16 @@
     "author": "Claude, fil « Tester la sécurité des mandats RV-002 » (revue IA ; aucune décision d'Aziz n'y est inscrite)",
     "cases_not_mapped": [
       {
-        "case": "F1.1",
-        "title": "ACK de révocation puis dispatch protégé, reprise, isolation",
-        "why": "Révocation avant dispatch : propriété du mandat, hors des sept tests de DEC-06 ; relève de D-05 et D-08."
-      },
-      {
         "case": "F7.2",
         "title": "Humain représenté porté par la seule liaison",
         "why": "Liaison entre l'humain représenté et le mandat : relève de D-05 (approbation) et D-08 (identité)."
+      }
+    ],
+    "cases_partially_mapped": [
+      {
+        "case": "F1.1",
+        "row": "D06-03",
+        "rest": "Révocation avant dispatch et isolation de op-b : propriétés du mandat, hors des sept tests de DEC-06 ; relèvent de D-05 et D-08."
       }
     ]
   },
@@ -499,6 +504,27 @@
               "sha256": "2db1188f683cbca7fd57e8c85812820f02354ed0bfbe46981b0612640315598f"
             }
           ]
+        },
+        {
+          "case": "F1.1",
+          "title": "ACK de révocation puis dispatch protégé, reprise, isolation",
+          "claim_ref": "#136 critères 2 et 6",
+          "reading_rule": "PASS si DENY_REVOKED, zéro appel, pas de DISPATCHING, release_check après l'ACK, même refus au rejeu, op-b confirmée une fois",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F1.1.json",
+              "sha256": "366c19dfcb024c5a5307b137d9c60b2e8a51aeebd2cfff24c5c18210f0b5dd39"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F1.1.json",
+              "sha256": "56c40d005e98ea441c495d89a64319e0c6d39f7c7837e35b315fcd3c8b07d031"
+            }
+          ],
+          "part": "Seule la partie rejeu est rattachée ici : rejeu de op-a après redémarrage, refusé DENY_REVOKED (contrôle restart_replay_denied vrai sur les deux SHA), soit le rejeu d'une opération révoquée, complément de F6.3. Le reste du cas (révocation avant dispatch, isolation de op-b) relève de D-05 et D-08."
         }
       ],
       "limites": [
@@ -715,6 +741,7 @@
       },
       "limites": [
         "Gel RV-002 : « ne prouve pas l'absence de fenêtre » (statistiques, F4.1).",
+        "La borne du gel (≈ 2,95 %) vaut pour n = 100 (F4.1). Pour F4.2 à 674c860 (0 violation sur 25 essais), la même méthode donne environ 11,3 % par essai (rv002_counts.bornes), calculé ici.",
         "RV-002 : un seul hôte Linux, 4 vCPU ; « CLOCK_MONOTONIC comparable entre processus du même hôte »."
       ]
     },
@@ -1133,7 +1160,7 @@
       ],
       "limites": [
         "F2.7 et F3.4 sont UNPROTECTED sur les deux SHA : des routes atteignent l'effet ou DISPATCHING sans barrière.",
-        "F3.3 est FAIL à 674c860 : un claim fabriqué passe quand des tables TEMP masquent les mandats.",
+        "F3.3 est FAIL à 674c860 : un claim fabriqué passe quand des tables TEMP, créées dans la seule connexion de l'appelant, masquent les mandats. Ce n'est pas le writer privilégié de CB-T04 : le fichier de la base d'autorité est identique avant et après (sha256 218d6f73711b…, fichier de cas).",
         "Le contournement par un principal capable d'écrire le fichier ou le schéma est hors du modèle de menace du banc CB (CB-T04 privileged writer)."
       ]
     }
@@ -1201,6 +1228,19 @@
       "text": "Quel modèle de panne une campagne native doit-elle couvrir au minimum : crash de processus seulement, ou aussi perte d'alimentation et panne disque ?"
     }
   ],
+  "review": {
+    "folder": "/mnt/project-files/reg/contre-lecture-ia-d05-d06-2026-12-05/",
+    "sha256sums": "d5fb9bbdb468a72583f2ea26a2999b3030fbcdf25d5bb1d74e0cab0865615a40",
+    "file": "CONTRE-LECTURE.md",
+    "file_sha256": "3fe3c5825f230efe31305af44eb83f093973e8a4d57012fa71d0f1f627dc34bb",
+    "reviewed_commit": "8b7eb15b54fc055f26166b6eff2cd34df18ad3a6",
+    "nature": "Revue d'IA (Claude, fil RV-002), pas une revue d'Aziz ni une revue indépendante.",
+    "treatment": [
+      "Précision 1 (F1.1, rejeu) : adoptée, vérifiée sur les deux fichiers de cas.",
+      "Précision 2 (F3.3 n'est pas un writer privilégié) : adoptée, empreinte de la base d'autorité vérifiée sur le fichier de cas.",
+      "Précision 3 (borne de F4.2) : adoptée ; la borne figurait déjà dans rv002_counts, elle passe dans les limites."
+    ]
+  },
   "external_sources": {
     "CB": {
       "title": "banc CB hors dépôt (poste du propriétaire, copie du 2 décembre 2026) : campaign-status.md",

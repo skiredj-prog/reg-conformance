@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.2-candidate",
+  "version": "0.1.3-candidate",
   "changes": [
+    "0.1.3 : Q-D01-14 cite la règle voisine SR-1 et le contrôle CT-05 de T01 révisée (signalés par PTCode-01) ; la base déclare les machines et contrats de portes 0.1.3, contre lesquels la matrice est testée (la 0.1.2 déclarait encore 0.1.1) ; en conséquence, M-RA-19 (engagement) liste les deux refus que les machines 0.1.2 ont ajoutés à LC-04.T09.",
     "0.1.2 : côté traduction livré par PTCode-01 (MATRICE-MANDATS-cote-traduction.md, sha256 380ee537…), tiré de T01 v0.1 révisée (sha256 bd551728…). Q-D01-12 et Q-D01-13 reprennent les questions 8 et 9 de T01 §12.8 ; Q-D01-14 vient de la revue IA de D-05 (R-13). M-RA-29 ajoute le τ_K de composition (RFC-3 l.195) ; M-RA-26 dépend de M-RA-27.",
     "0.1.1 : Q-D01-02, 03, 04 et 08 reprennent le texte des questions 1 à 3 et 7 de T01 §12.8. La 0.1.0 avait réécrit les questions 1 et 2 et placé la question 1 en §12.4. La question propre à REG-ARCH sur les rôles M-RA-04 à M-RA-23 devient Q-D01-11. La note de l'intersection catalogue suit T01 §12.4 : sous O-2, la délégation porte sur la validation des rattachements, pas sur la décision G-03."
   ],
@@ -10,8 +11,8 @@
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
     "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
-    "gate_contracts_version": "0.1.1-candidate",
-    "lc_machines_version": "0.1.1-candidate"
+    "gate_contracts_version": "0.1.3-candidate",
+    "lc_machines_version": "0.1.3-candidate"
   },
   "columns": [
     "id",
@@ -567,6 +568,8 @@
         "DURABLE_TRACE_UNAVAILABLE (ordinaire)",
         "KEY_NOT_RESERVED (ordinaire)",
         "RULES_SNAPSHOT_MISSING (b)",
+        "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT (ordinaire)",
+        "OPERATION_CHANGED_AFTER_AUTHORIZATION (ordinaire)",
         "NO_PRIOR_HARD_VETO (ordinaire)",
         "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
         "AUTHORITY_ABSENT (a) tant qu'aucun titulaire n'est désigné"
@@ -937,7 +940,7 @@
     },
     {
       "id": "Q-D01-14",
-      "text": "L'initiateur d'une opération, ou l'agent qui la porte, peut-il en être l'approbateur ? (revue IA de D-05 par le fil RV-002, R-13 ; D05-Q10)"
+      "text": "L'initiateur d'une opération, ou l'agent qui la porte, peut-il en être l'approbateur ? (revue IA de D-05 par le fil RV-002, R-13 ; D05-Q10) Règle voisine, qui ne la tranche pas : T01 révisée, SR-1 (l.331) « Une même personne ne peut pas proposer et décider sur le même acte » et le contrôle CT-05 (l.418) visent le proposant d'une traduction, pas l'initiateur d'une opération."
     }
   ]
 }

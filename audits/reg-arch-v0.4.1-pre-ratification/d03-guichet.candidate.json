@@ -1,11 +1,14 @@
 {
   "id": "REG-ARCH-D03-GUICHET",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : la base déclare les machines 0.1.3, contre lesquelles les règles sont testées ; aucune règle ne change. La 0.1.0 déclarait 0.1.1."
+  ],
   "status": "CANDIDATE : contrat de guichet proposé pour la décision D-03. Non normatif. Les règles du guichet 01-05 citées par EXT-E5 sont introuvables : les règles de complétude, d'admissibilité et de délai restent ABSENT, donc non passantes.",
   "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, lot A ; arbitrage du propriétaire du 2 décembre 2026, 23:47 UTC (REG_ARCH_DEC03_SCOPE_CONFIRMED) : D-03 couvre les règles du guichet (LC-06, G-14).",
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
-    "lc_machines_version": "0.1.1-candidate"
+    "lc_machines_version": "0.1.3-candidate"
   },
   "scope": {
     "cycle": "LC-06",

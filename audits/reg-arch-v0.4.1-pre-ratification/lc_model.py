@@ -36,7 +36,8 @@ UNREFUSABLE_TYPES = {"mechanism", "external_rule", "observation", "recorded_act"
 # Correspondance avec l'énumération refusal_category de trace-schema.json.
 # « Liaison insuffisante » (010bis b) n'y a pas de valeur : constat C-10 du registre, épinglé par K01.
 SCHEMA_CATEGORY = {"a": "MISSING_AUTHORITY", "b": "AMBIGUOUS_LINK", "c": "MISSING_CRITERIA"}
-INVALID_AUTHORITY_CODES = {"MANDATE_INVALID", "APPROVAL_NOT_AUTHENTICATED", "APPROVAL_RECORD_INCOMPLETE", "APPROVAL_CHANNEL_NOT_ADMITTED"}
+INVALID_AUTHORITY_CODES = {"MANDATE_INVALID", "APPROVAL_NOT_AUTHENTICATED", "APPROVAL_RECORD_INCOMPLETE", "APPROVAL_CHANNEL_NOT_ADMITTED",
+                           "APPROVAL_TRUST_ROOT_NOT_ADMITTED"}
 AMBIGUOUS_LINK_CODES = {"LINK_AMBIGUOUS"}
 
 

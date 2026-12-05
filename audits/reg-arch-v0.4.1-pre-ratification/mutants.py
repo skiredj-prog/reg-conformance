@@ -143,6 +143,26 @@ def identity_overwritten(self, lc, obj_id, to=None, **kw):
     return decision
 
 
+ORIGINAL_BOUND = approval_model.CHECKS["approval_bound_to_operation"]
+
+
+def refused_presentation_binds(record, use, ctx):
+    ok = ORIGINAL_BOUND(record, use, ctx)
+    if ok:
+        ctx.attempt_approvals.setdefault(use.attempt_id, record["approval_id"])
+    return ok
+
+
+def mandate_window_frozen_at_g05(authorization, operation, ctx, at):
+    """Revérification d'avant la 0.3.0 : la fenêtre du mandat n'est pas relue."""
+    mandate = ctx.mandates.get(authorization.mandate_ref)
+    if mandate is not None:
+        widened = dict(ctx.mandates)
+        widened[authorization.mandate_ref] = dict(mandate, not_before=-10**18, expires_at=10**18)
+        ctx = approval_model.ApprovalContext(**{**ctx.__dict__, "mandates": widened})
+    return ORIGINAL_RECHECK(authorization, operation, ctx, at)
+
+
 def journal_ignored(self, lc, obj_id, to=None, **kw):
     saved = self.ctx
     self.ctx = lc_model.Context(saved.designations, True, saved.active_manifest)
@@ -179,6 +199,11 @@ MUTANTS = {
     "M21 source de révocation indisponible lue comme « non révoquée »": (approval_model, "evaluate",
                                                                         unavailable_revocation_reads_as_clear),
     "M22 une création réécrit une identité existante": (MODEL, "request", identity_overwritten),
+    "M23 racine de confiance non liée au mandat": (CHECKS, "trust_root_admitted_by_mandate", always_true),
+    "M24 une présentation refusée lie la tentative": (CHECKS, "approval_bound_to_operation", refused_presentation_binds),
+    "M25 fenêtre du mandat figée à G-05": (approval_model, "recheck_at_engagement", mandate_window_frozen_at_g05),
+    "M26 libération sans contrôle du HOLD": (CHECKS, "release_postdates_hold", always_true),
+    "M27 décision postérieure à l'usage tolérée": (CHECKS, "approval_decided_before_use", always_true),
 }
 
 
