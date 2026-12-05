@@ -7,6 +7,7 @@ sort alors avec le code 1. Usage : python mutants.py
 """
 from __future__ import annotations
 
+import contextlib
 import io
 import sys
 import unittest
@@ -85,7 +86,10 @@ ORIGINAL_CHECKS = dict(approval_model.CHECKS)
 
 
 def declared_counts_as_authenticated(record, use, ctx):
-    return True
+    """Tient pour authentifiée une approbation qui se déclare elle-même vérifiée."""
+    if record["authentication"].get("verified") is True:
+        return True
+    return ORIGINAL_CHECKS["approver_authenticated"](record, use, ctx)
 
 
 def binding_ignored(record, use, ctx):
@@ -105,6 +109,38 @@ def nonce_not_consumed(record, use, ctx, steps=None):
     ctx.consumed_nonces.clear()
     ctx.consumed_nonces.update(consumed)
     return result
+
+
+def always_true(record, use, ctx):
+    return True
+
+
+def lock_removed(ctx):
+    return contextlib.nullcontext()
+
+
+ORIGINAL_RECHECK = approval_model.recheck_at_engagement
+
+
+def payload_change_ignored_at_engagement(authorization, operation, ctx, at):
+    result = ORIGINAL_RECHECK(authorization, operation, ctx, at)
+    return None if result and result[0] == "OPERATION_CHANGED_AFTER_AUTHORIZATION" else result
+
+
+def unavailable_revocation_reads_as_clear(record, use, ctx, steps=None):
+    if ctx.revoked_approvals is None:
+        ctx.revoked_approvals = frozenset()
+    return ORIGINAL_EVALUATE_APPROVAL(record, use, ctx, steps)
+
+
+def identity_overwritten(self, lc, obj_id, to=None, **kw):
+    """Retire le garde d'identité : une création peut réécrire un objet existant."""
+    new_id = kw.get("new_id")
+    hidden = self.objects.pop(new_id, None) if new_id and new_id != obj_id else None
+    decision = ORIGINAL_REQUEST(self, lc, obj_id, to, **kw)
+    if hidden is not None and new_id not in self.objects:
+        self.objects[new_id] = hidden
+    return decision
 
 
 def journal_ignored(self, lc, obj_id, to=None, **kw):
@@ -133,6 +169,16 @@ MUTANTS = {
     "M12 approbation non liée à l'opération exacte": (CHECKS, "approval_bound_to_operation", binding_ignored),
     "M13 validité de l'approbation appréciée à la décision, pas à l'effet": (CHECKS, "approval_within_validity", validity_at_decision),
     "M14 approbation rejouable": (approval_model, "evaluate", nonce_not_consumed),
+    "M15 décision de refus tenue pour une approbation": (CHECKS, "approval_decision_approved", always_true),
+    "M16 enregistrement incomplet non détecté": (CHECKS, "record_complete", always_true),
+    "M17 canal non contrôlé": (CHECKS, "channel_admitted", always_true),
+    "M18 contrôle et consommation du nonce non atomiques": (approval_model, "_guard", lock_removed),
+    "M19 opération modifiée après autorisation non revérifiée": (approval_model, "recheck_at_engagement",
+                                                                 payload_change_ignored_at_engagement),
+    "M20 seconde approbation admise sans modèle déclaré": (CHECKS, "fresh_adjudication_permitted", always_true),
+    "M21 source de révocation indisponible lue comme « non révoquée »": (approval_model, "evaluate",
+                                                                        unavailable_revocation_reads_as_clear),
+    "M22 une création réécrit une identité existante": (MODEL, "request", identity_overwritten),
 }
 
 

@@ -1,17 +1,23 @@
-"""Tests de modèle des annexes candidates REG-ARCH v0.4.1 (lot B, directive PMO-REG-ARCH-DEC-2026-12-02).
+"""Tests de modèle des annexes candidates REG-ARCH v0.4.1 (lots A, B et C, directive PMO-REG-ARCH-DEC-2026-12-02).
 
 Ces tests portent sur les machines LC et les contrats de portes candidats, exécutés par
-lc_model.py. Ils ne qualifient aucun runtime et ne ratifient rien. Une désignation
-d'autorité dans un test est une hypothèse de test, jamais une nomination (REG-ARCH-004).
+lc_model.py, sur le contrat d'approbation D-05, évalué par approval_model.py, et sur la
+cohérence des autres pièces candidates. Ils ne qualifient aucun runtime et ne ratifient rien.
+Une désignation d'autorité dans un test est une hypothèse de test, jamais une nomination
+(REG-ARCH-004).
 
 Familles : S = structure et fidélité aux sources ; N = règle de non-passage (DEC-03) ;
-L, H, P, X, G, C, R, D, A = comportements par cycle ; E = événements ; K = constats épinglés.
+L, H, P, X, G, C, R, D, A = comportements par cycle ; E = événements ; K = constats épinglés ;
+M = mesure D-04 ; Z = registre des contradictions ; V = mandats D-01 ; Q = règles du guichet D-03 ;
+B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06.
 """
 from __future__ import annotations
 
 import json
 import re
+import threading
 import unittest
+import zlib
 from pathlib import Path
 
 import yaml
@@ -557,6 +563,20 @@ class X_Execution(unittest.TestCase):
         self.assertEqual((decision.reason, decision.category, decision.gap_status), ("RULES_SNAPSHOT_MISSING", "b", "CREATED"))
         self.assertEqual(model.objects["A1"].state, "RESERVED")
 
+    def test_X13_new_attempt_never_overwrites_an_existing_identity(self):
+        model = Model(designated(*EXEC))
+        model.seed("LC-04", "A1", "COMPLETED", outcome="CONFIRMED_NONEXECUTION")
+        model.seed("LC-04", "A2", "EXECUTING", outcome="NONE")
+        decision = model.request("LC-04", "A1", "EVALUATING", inputs={"retry_eligible": True}, new_id="A2")
+        self.assertEqual((decision.status, decision.reason, decision.category), ("REFUSED", "IDENTITY_ALREADY_EXISTS", "ordinary"))
+        self.assertEqual((model.objects["A2"].state, model.objects["A2"].outcome), ("EXECUTING", "NONE"))
+        self.assertNotIn("previous_attempt", model.objects["A2"].links)
+        self.assertEqual([e["event_type"] for e in model.events_of("A1")][-2:], ["REQUESTED", "DECIDED"])
+        # Une création initiale qui viserait une identité existante est refusée de même.
+        model.seed("LC-06", "D-1", "IN_REVIEW")
+        self.assertEqual(model.request("LC-06", "D-9", "DRAFT", new_id="D-1").reason, "IDENTITY_ALREADY_EXISTS")
+        self.assertEqual(model.objects["D-1"].state, "IN_REVIEW")
+
 
 class G_Guichet(unittest.TestCase):
     def test_G01_guichet_cannot_declare_admissible_without_D03(self):
@@ -806,7 +826,10 @@ class V_Mandats(unittest.TestCase):
         row = next(r for r in MANDATES["rows"] if r["porte_cycle"].startswith("G-03 ;"))
         self.assertEqual(row["autorite_dec01"], "")
         self.assertEqual(GATE["G-03"]["activation"]["status"], "INACTIVE")
-        self.assertEqual(MANDATES["translation_side"]["status"], "EN_ATTENTE")
+        side = MANDATES["translation_side"]
+        self.assertEqual(side["status"], "LIVRÉ")
+        self.assertRegex(side["sha256"], r"^[0-9a-f]{64}$")
+        self.assertIn("sha256 ", side["source"])
 
 
 class Q_ReglesGuichet(unittest.TestCase):
@@ -837,24 +860,43 @@ class Q_ReglesGuichet(unittest.TestCase):
         self.assertTrue(model.request("LC-06", "D-1", "CLOSED", inputs=inputs()).applied)
 
 
-def approval(**overrides):
-    record = {"approval_id": "AP-1", "decision": "APPROVED", "approver_principal": "p:approver", "role": "approbateur ambre",
-              "mandate_ref": "M-1", "scope": "virement", "operation_fingerprint": "sha256:op", "attempt_id": "A1",
-              "policy_version": "pol-1", "not_before": 0, "expires_at": 100, "channel": "console", "decided_at": 1,
-              "nonce": "n-1", "authentication": {"verified": True, "trust_root": "root-test"}}
+OPERATION = {"action": "virement", "parameters": {"amount": 100}, "target": "compte-B", "route": "api-banque", "provider": "banque-1"}
+SIGN, VERIFY = approval_model.make_test_signer(b"cle-de-test")
+
+
+def approval(sign=True, **overrides):
+    """Approbation complète, signée par la clé de test sur les champs signés (hypothèse de test)."""
+    record = {"approval_id": "AP-1", "decision": "APPROVED", "motive": "conforme", "approver_principal": "p:approver",
+              "role": "approbateur ambre", "mandate_ref": "M-1", "scope": ["virement"],
+              "operation_fingerprint": approval_model.fingerprint(OPERATION), "attempt_id": "A1", "policy_version": "pol-1",
+              "not_before": 0, "expires_at": 100, "channel": "console", "decided_at": 1, "nonce": "n-1",
+              "authentication": {"trust_root": "root-test", "signature": ""}}
     record.update(overrides)
+    if sign:
+        record["authentication"] = dict(record["authentication"], signature=SIGN(record))
     return record
 
 
+def mandate(**overrides):
+    values = {"principal": "p:approver", "role": "approbateur ambre", "scope": ["virement"], "channels": ["console"],
+              "not_before": 0, "expires_at": 1000}
+    values.update(overrides)
+    return values
+
+
 def approval_ctx(**overrides):
-    values = {"contract_defined": True, "trust_roots": frozenset({"root-test"}),
-              "mandates": {"M-1": {"principal": "p:approver", "role": "approbateur ambre", "scope": {"virement"},
-                                   "not_before": 0, "expires_at": 1000}}}
+    values = {"contract_defined": True, "verifiers": {"root-test": VERIFY}, "mandates": {"M-1": mandate()}}
     values.update(overrides)
     return approval_model.ApprovalContext(**values)
 
 
-USE = approval_model.Use(operation_fingerprint="sha256:op", attempt_id="A1", policy_version="pol-1", at=50)
+def use(at=50, operation=None, **overrides):
+    values = {"operation": OPERATION if operation is None else operation, "attempt_id": "A1", "policy_version": "pol-1", "at": at}
+    values.update(overrides)
+    return approval_model.Use(**values)
+
+
+USE = use()
 
 
 class B_Approbation(unittest.TestCase):
@@ -863,12 +905,15 @@ class B_Approbation(unittest.TestCase):
     def test_B01_only_verified_for_use_satisfies_g05(self):
         self.assertEqual([s["id"] for s in APPROVAL["statuses"] if s["satisfies_g05"]], ["VERIFIED_FOR_USE"])
         assert_repository_quotes(self, APPROVAL["sources"])
+        result = approval_model.evaluate(approval(), USE, approval_ctx())
+        self.assertEqual((result.accepted, result.status, result.failed_checks), (True, "VERIFIED_FOR_USE", []))
 
     def test_B02_dec05_and_ambre_dimensions_are_all_checked(self):
         dec05 = {d for s in APPROVAL["verification_steps"] for d in s["dec05"]}
         self.assertEqual(dec05, {"identité", "mandat", "périmètre", "durée de validité", "révocation"})
         ambre = {d for s in APPROVAL["verification_steps"] for d in s["ambre"]}
         self.assertLessEqual({"identité", "mandat", "portée", "durée", "canal", "retrait"}, ambre)
+        self.assertEqual({s["check"] for s in APPROVAL["verification_steps"]}, set(approval_model.CHECKS))
 
     def test_B03_categories_match_the_model(self):
         for step in APPROVAL["verification_steps"]:
@@ -877,37 +922,46 @@ class B_Approbation(unittest.TestCase):
                 self.assertEqual(lc_model.schema_category("a", step["refusal"]), "INVALID_AUTHORITY", step["id"])
         g05 = {c["refusal"]: c for c in GATE["G-05"]["fields"]["conditions"]["checks"]}
         self.assertEqual(g05["APPROVAL_CONTRACT_ABSENT"]["criterion"], "ABSENT")
+        self.assertEqual({r["id"] for r in APPROVAL["review"]["treatment"]}, {f"R-{n:02d}" for n in range(1, 17)})
 
     def test_B04_without_adopted_contract_nothing_passes(self):
         result = approval_model.evaluate(approval(), USE, approval_model.ApprovalContext())
         self.assertEqual((result.accepted, result.refusal, result.category), (False, "APPROVAL_CONTRACT_ABSENT", "c"))
 
     def test_B05_declared_approval_is_not_authenticated(self):
-        result = approval_model.evaluate(approval(authentication={"verified": False}), USE, approval_ctx())
+        declared = approval(sign=False, authentication={"trust_root": "root-test", "signature": "affirmée", "verified": True})
+        result = approval_model.evaluate(declared, USE, approval_ctx())
         self.assertEqual((result.status, result.refusal, result.category), ("DECLARED", "APPROVAL_NOT_AUTHENTICATED", "a"))
-        result = approval_model.evaluate(approval(authentication={"verified": True, "trust_root": "unknown"}), USE, approval_ctx())
-        self.assertEqual(result.refusal, "APPROVAL_NOT_AUTHENTICATED")
+        unknown_root = approval(authentication={"trust_root": "inconnue", "signature": ""})
+        self.assertEqual(approval_model.evaluate(unknown_root, USE, approval_ctx()).refusal, "APPROVAL_NOT_AUTHENTICATED")
 
     def test_B06_approver_without_valid_mandate_is_refused(self):
-        for overrides in ({"scope": "autre action"}, {"role": "autre rôle"}, {"mandate_ref": "M-absent"}):
+        for overrides in ({"role": "autre rôle"}, {"mandate_ref": "M-absent"}, {"approver_principal": "p:autre"}):
             with self.subTest(**overrides):
                 result = approval_model.evaluate(approval(**overrides), USE, approval_ctx())
                 self.assertEqual((result.status, result.refusal, result.category), ("AUTHENTICATED", "MANDATE_INVALID", "a"))
-        revoked = approval_ctx(mandates={"M-1": {"principal": "p:approver", "role": "approbateur ambre", "scope": {"virement"},
-                                                 "not_before": 0, "expires_at": 1000, "revoked": True}})
+        revoked = approval_ctx(mandates={"M-1": mandate(revoked=True)})
         self.assertEqual(approval_model.evaluate(approval(), USE, revoked).refusal, "MANDATE_INVALID")
 
     def test_B07_payload_changed_after_approval_breaks_the_binding(self):
-        changed = approval_model.Use(operation_fingerprint="sha256:other", attempt_id="A1", policy_version="pol-1", at=50)
+        changed = use(operation=dict(OPERATION, parameters={"amount": 900}))
         result = approval_model.evaluate(approval(), changed, approval_ctx())
         self.assertEqual((result.accepted, result.refusal, result.category), (False, "APPROVAL_SCOPE_MISMATCH", "b"))
+        rerouted = use(operation=dict(OPERATION, route="connecteur-direct"))
+        self.assertEqual(approval_model.evaluate(approval(), rerouted, approval_ctx()).refusal, "APPROVAL_SCOPE_MISMATCH")
 
-    def test_B08_expiry_is_judged_at_the_effect_and_never_laundered(self):
-        late = approval_model.Use(operation_fingerprint="sha256:op", attempt_id="A1", policy_version="pol-1", at=100)
+    def test_B08_fresh_approval_needs_a_declared_policy_and_expiry_is_never_laundered(self):
+        late = use(at=100)
+        fresh = approval(approval_id="AP-2", nonce="n-2", not_before=90, expires_at=200, decided_at=95)
         ctx = approval_ctx()
         self.assertEqual(approval_model.evaluate(approval(), late, ctx).refusal, "APPROVAL_EXPIRED")
-        fresh = approval(approval_id="AP-2", nonce="n-2", not_before=90, expires_at=200, decided_at=95)
-        self.assertTrue(approval_model.evaluate(fresh, late, ctx).accepted)
+        refused = approval_model.evaluate(fresh, late, ctx)
+        self.assertEqual((refused.refusal, refused.category), ("FRESH_ADJUDICATION_NOT_DECLARED", "ordinary"))
+        ctx = approval_ctx(deployment_model="FRESH_ADJUDICATION")
+        self.assertEqual(approval_model.evaluate(approval(), late, ctx).refusal, "APPROVAL_EXPIRED")
+        accepted = approval_model.evaluate(fresh, late, ctx)
+        self.assertTrue(accepted.accepted)
+        self.assertEqual((accepted.authorization.approval_id, accepted.authorization.nonce), ("AP-2", "n-2"))
         self.assertEqual(approval_model.evaluate(approval(), late, ctx).refusal, "APPROVAL_EXPIRED")
 
     def test_B09_revoked_or_replayed_approval_is_refused(self):
@@ -922,6 +976,119 @@ class B_Approbation(unittest.TestCase):
     def test_B10_missing_approval_is_an_ordinary_refusal(self):
         result = approval_model.evaluate(None, USE, approval_ctx())
         self.assertEqual((result.refusal, result.category, result.status), ("APPROVAL_ABSENT", "ordinary", None))
+
+    def test_B11_refused_decision_never_satisfies_g05(self):
+        result = approval_model.evaluate(approval(decision="REFUSED", motive="risque non accepté"), USE, approval_ctx())
+        self.assertEqual((result.accepted, result.refusal, result.category, result.status),
+                         (False, "APPROVAL_REFUSED", "ordinary", "AUTHENTICATED"))
+
+    def test_B12_incomplete_record_is_refused_without_exception(self):
+        required = [f["id"] for f in APPROVAL["record_fields"] if f["required"]]
+        for name in required:
+            with self.subTest(missing=name):
+                record = approval()
+                del record[name]
+                result = approval_model.evaluate(record, USE, approval_ctx())
+                self.assertEqual((result.refusal, result.category), ("APPROVAL_RECORD_INCOMPLETE", "a"))
+        for scope in ("virement", "", [], ["virement", "virement"], [""]):
+            with self.subTest(scope=scope):
+                self.assertEqual(approval_model.evaluate(approval(scope=scope), USE, approval_ctx()).refusal,
+                                 "APPROVAL_RECORD_INCOMPLETE")
+
+    def test_B13_signature_covers_every_signed_field(self):
+        for name in APPROVAL["signed_fields"]:
+            with self.subTest(field=name):
+                record = approval(responds_to_hold="H-1")
+                altered = {"scope": ["virement", "autre"], "decision": "REFUSED"}
+                record[name] = altered.get(name, 10**9 if isinstance(record[name], int) else "modifié")
+                result = approval_model.evaluate(record, USE, approval_ctx())
+                self.assertEqual((result.step, result.refusal), ("AV-03", "APPROVAL_NOT_AUTHENTICATED"))
+
+    def test_B14_decision_time_is_checked_against_use_and_mandate(self):
+        self.assertEqual(approval_model.evaluate(approval(decided_at=60), USE, approval_ctx()).refusal, "APPROVAL_EXPIRED")
+        late_mandate = approval_ctx(mandates={"M-1": mandate(not_before=40)})
+        self.assertEqual(approval_model.evaluate(approval(decided_at=1), USE, late_mandate).refusal, "MANDATE_INVALID")
+        long_lived = approval_model.evaluate(approval(expires_at=10**12), USE, approval_ctx())
+        self.assertEqual(long_lived.authorization.valid_until, 1000)
+
+    def test_B15_channel_must_be_admitted_by_the_mandate(self):
+        result = approval_model.evaluate(approval(channel="courriel non authentifié"), USE, approval_ctx())
+        self.assertEqual((result.refusal, result.category), ("APPROVAL_CHANNEL_NOT_ADMITTED", "a"))
+
+    def test_B16_operation_action_within_approval_within_mandate(self):
+        other_action = use(operation=dict(OPERATION, action="prélèvement"))
+        signed_other = approval(operation_fingerprint=approval_model.fingerprint(dict(OPERATION, action="prélèvement")))
+        self.assertEqual(approval_model.evaluate(signed_other, other_action, approval_ctx()).refusal, "MANDATE_INVALID")
+        wider = approval(scope=["virement", "prélèvement"])
+        self.assertEqual(approval_model.evaluate(wider, USE, approval_ctx()).refusal, "MANDATE_INVALID")
+
+    def test_B17_nonce_check_and_consumption_are_atomic(self):
+        ctx, record, n = approval_ctx(), approval(), 4
+        barrier = threading.Barrier(n, timeout=0.3)
+        original = approval_model.CHECKS["approval_not_consumed"]
+
+        def slow_check(rec, u, c):
+            # La fenêtre est ouverte entre le contrôle et la consommation : sans garde, chaque
+            # évaluation lit « non consommé » avant qu'aucune ne consomme (AV-08).
+            verdict = original(rec, u, c)
+            try:
+                barrier.wait()
+            except threading.BrokenBarrierError:
+                pass
+            return verdict
+
+        results = []
+        approval_model.CHECKS["approval_not_consumed"] = slow_check
+        try:
+            threads = [threading.Thread(target=lambda: results.append(approval_model.evaluate(record, USE, ctx))) for _ in range(n)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        finally:
+            approval_model.CHECKS["approval_not_consumed"] = original
+        self.assertEqual(sum(r.accepted for r in results), 1)
+        self.assertEqual(sorted(r.refusal for r in results if not r.accepted), ["APPROVAL_REPLAYED"] * (n - 1))
+
+    def test_B18_unavailable_revocation_source_is_a_refusal(self):
+        result = approval_model.evaluate(approval(), USE, approval_ctx(revoked_approvals=None))
+        self.assertEqual((result.refusal, result.category), ("REVOCATION_STATUS_UNAVAILABLE", "ordinary"))
+
+    def test_B19_hold_release_needs_an_approval_given_after_the_hold(self):
+        held = use(hold_entered_at=20, hold_ref="H-1")
+        before = approval(decided_at=10, responds_to_hold="H-1")
+        self.assertEqual(approval_model.evaluate(before, held, approval_ctx()).refusal, "APPROVAL_PREDATES_HOLD")
+        unnamed = approval(decided_at=30)
+        self.assertEqual(approval_model.evaluate(unnamed, held, approval_ctx()).refusal, "APPROVAL_PREDATES_HOLD")
+        after = approval(decided_at=30, responds_to_hold="H-1")
+        self.assertTrue(approval_model.evaluate(after, held, approval_ctx()).accepted)
+
+    def test_B20_authorization_is_rechecked_at_engagement(self):
+        ctx = approval_ctx()
+        auth = approval_model.evaluate(approval(), USE, ctx).authorization
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60))
+        changed = dict(OPERATION, parameters={"amount": 900})
+        self.assertEqual(approval_model.recheck_at_engagement(auth, changed, ctx, at=60),
+                         ("OPERATION_CHANGED_AFTER_AUTHORIZATION", "ordinary"))
+        revoked = approval_ctx(revoked_approvals=frozenset({"AP-1"}))
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, revoked, at=60),
+                         ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary"))
+        mandate_gone = approval_ctx(mandates={"M-1": mandate(revoked=True)})
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, mandate_gone, at=60)[0],
+                         "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT")
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=auth.valid_until)[0],
+                         "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT")
+
+    def test_B21_trace_keeps_every_failed_check(self):
+        result = approval_model.evaluate(approval(), use(at=150), approval_ctx(revoked_approvals=frozenset({"AP-1"})))
+        self.assertEqual(result.refusal, "APPROVAL_EXPIRED")
+        self.assertEqual([f["refusal"] for f in result.failed_checks], ["APPROVAL_EXPIRED", "APPROVAL_REVOKED"])
+
+    def test_B22_only_admitted_fingerprint_algorithms(self):
+        crc = "crc32:" + format(zlib.crc32(approval_model.canonical(OPERATION)), "08x")
+        result = approval_model.evaluate(approval(operation_fingerprint=crc), USE, approval_ctx())
+        self.assertEqual(result.refusal, "APPROVAL_SCOPE_MISMATCH")
+        self.assertEqual(APPROVAL["fingerprint"]["admitted_algorithms"], ["sha256"])
 
 
 NOTE_511 = (HERE / "note-5.1.1.candidate.md").read_text(encoding="utf-8")
@@ -955,9 +1122,100 @@ class W_Note511(unittest.TestCase):
                 self.assertIn(text, lines[int(line) - 1])
 
 
+D06 = json.loads((HERE / "d06-matrice.candidate.json").read_text(encoding="utf-8"))
+
+
+def quotes_in(obj):
+    """Toutes les citations (objets portant line et text) d'une structure."""
+    if isinstance(obj, dict):
+        if "line" in obj and "text" in obj:
+            yield obj
+        for value in obj.values():
+            yield from quotes_in(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from quotes_in(value)
+
+
+def assert_quotes_verbatim(case, doc):
+    """Une citation du dépôt figure à sa ligne ; une citation hors dépôt nomme une source dont l'empreinte est donnée."""
+    for quote in quotes_in(doc):
+        with case.subTest(quote=quote["text"][:60]):
+            if "path" in quote:
+                lines = (ROOT / quote["path"]).read_text(encoding="utf-8").splitlines()
+                case.assertIn(quote["text"], lines[quote["line"] - 1])
+            else:
+                case.assertIn(quote.get("source"), doc["external_sources"])
+                case.assertRegex(doc["external_sources"][quote["source"]]["sha256"], r"^[0-9a-f]{64}$")
+
+
+class F_MatriceD06(unittest.TestCase):
+    """Matrice D-06 : contrat, oracle, résultat, preuve, limite, sans promotion d'un niveau à l'autre."""
+
+    def test_F01_the_seven_dec06_tests_in_order(self):
+        rows = D06["rows"]
+        self.assertEqual([r["id"] for r in rows], [f"D06-{n:02d}" for n in range(1, 8)])
+        self.assertEqual([(r["test"]["source"], r["test"]["line"]) for r in rows], [("DIR", n) for n in range(110, 117)])
+        self.assertIn("| D-06 |", D06["question"]["text"])
+
+    def test_F02_every_quote_is_verbatim_or_pinned(self):
+        assert_quotes_verbatim(self, D06)
+
+    def test_F03_named_tests_exist_and_gaps_are_stated(self):
+        names = {name for cls in TEST_CLASSES for name in dir(cls) if name.startswith("test_")}
+        defined_oracles = set(re.findall(r"def (test_A\d\d_\w+)\(", ORACLE_SOURCE))
+        for r in D06["rows"]:
+            with self.subTest(row=r["id"]):
+                for name in r["model_tests"] + r.get("related_model_tests", []):
+                    self.assertIn(name, names)
+                for name in r["candidate_oracle_tests"]:
+                    self.assertIn(name, defined_oracles)
+                if not r["model_tests"]:
+                    self.assertTrue(r.get("model_gap") or r.get("model_not_testable"))
+                self.assertTrue(r["limites"] or r.get("model_gap"))
+
+    def test_F04_no_level_is_promoted(self):
+        levels = {level["id"]: level["result"] for level in D06["levels"]}
+        self.assertTrue(levels["capture_boundary"].startswith("CANNOT_EVALUATE"))
+        self.assertTrue(levels["native"].startswith("CANNOT_EVALUATE"))
+        self.assertIn("Aucun résultat de modèle n'est promu en preuve native", D06["status"])
+        for r in D06["rows"]:
+            self.assertEqual({entry["status"] for entry in r["capture_boundary"]} - {"CANNOT_EVALUATE"}, set(), r["id"])
+            self.assertNotIn("native", r)
+
+    def test_F05_rv002_verdicts_are_cited_as_frozen_and_not_transferred(self):
+        rv = D06["rv002"]
+        cases = [c for r in D06["rows"] for c in r["rv002"]]
+        self.assertEqual(len(cases), len({c["case"] for c in cases}))
+        for c in cases:
+            with self.subTest(case=c["case"]):
+                self.assertEqual(set(c["verdicts"]), set(rv["shas"]))
+                self.assertLessEqual(set(c["verdicts"].values()), set(rv["verdict_vocabulary"]))
+                self.assertEqual(len(c["evidence"]), 2)
+                for evidence in c["evidence"]:
+                    self.assertRegex(evidence["path"], r"^runs/10-campaign-r2-(f879251|674c860)/cases/")
+                    self.assertRegex(evidence["sha256"], r"^[0-9a-f]{64}$")
+        self.assertTrue(all(entry["sha"].startswith(short) for short, entry in rv["shas"].items()))
+        self.assertIn("aucun transfert", rv["transfer"])
+        self.assertIn("n'est pas décidée", rv["recommendation"])
+        self.assertIn("[I]", rv["contract_tested"])
+        self.assertTrue({c["case"] for c in cases}.isdisjoint({c["case"] for c in rv["cases_not_mapped"]}))
+
+    def test_F06_zero_violation_bounds_are_recomputed(self):
+        bounds = D06["rows"][4]["rv002_counts"]["bornes"]
+        for n in (100, 25):
+            self.assertAlmostEqual(bounds[f"n={n}"], 1 - 0.05 ** (1 / n), places=4)
+
+    def test_F07_proposition_names_no_mechanism(self):
+        mechanisms = re.compile(r"SQLite|PostgreSQL|\bWAL\b|fsync|Raft|Paxos|Kafka|Redis|etcd", re.I)
+        for item in D06["proposition"] + D06["owner_questions"]:
+            self.assertIsNone(mechanisms.search(item["text"]), item["text"])
+        self.assertEqual([q["id"] for q in D06["owner_questions"]], ["Q-D06-01", "Q-D06-02", "Q-D06-03"])
+
+
 TEST_CLASSES = [S_StructureEtSources, N_NonPassage, L_Autorite, E_Evenements, H_Hypothese, P_Preuve, X_Execution,
                 G_Guichet, C_Representation, R_Enregistrement, D_Ecart, A_Artefact, M_MesureD04, K_Constats,
-                Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511]
+                Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511, F_MatriceD06]
 
 if __name__ == "__main__":
     unittest.main()

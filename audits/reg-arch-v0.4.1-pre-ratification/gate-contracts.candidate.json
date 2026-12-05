@@ -1,13 +1,13 @@
 {
   "id": "REG-ARCH-GATE-CONTRACTS",
-  "version": "0.1.1-candidate",
-  "changes": [{"version": "0.1.1-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.1-candidate. Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}],
+  "version": "0.1.2-candidate",
+  "changes": [{"version": "0.1.2-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.2-candidate (revérification à l'engagement, LC-04.T09). Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}, {"version": "0.1.1-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.1-candidate. Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}],
   "status": "CANDIDATE : contrats de portes proposés (lot B, arbitrage du 2 décembre 2026 : distincts de D-03, qui couvre les règles du guichet). Non normatifs, non ratifiés. N'amendent pas REG-ARCH v0.4.1 candidate.",
   "base": {
     "reg_arch": "v0.4.1 candidate (non ratifiée)",
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
     "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
-    "machines": "lc-machines.candidate.json 0.1.1-candidate"
+    "machines": "lc-machines.candidate.json 0.1.2-candidate"
   },
   "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-03 : pour chaque porte, identité et autorité, versions et périmètre, préconditions et invariants, effets autorisés et interdits, résultats de refus, journalisation et récupération. Critère absent ou indéterminé : état non passant, jamais acceptation implicite.",
   "reading_rules": [

@@ -1,0 +1,1221 @@
+{
+  "id": "REG-ARCH-D06-MATRICE",
+  "version": "0.1.0-candidate",
+  "status": "CANDIDATE : matrice de la décision D-06 (lot C). Non normative. Ne choisit aucun mécanisme (§18). Aucun résultat de modèle n'est promu en preuve native ; aucun verdict RV-002 n'est requalifié ni transféré.",
+  "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-06 (GO expérimental), lot C.",
+  "question": {
+    "line": 488,
+    "text": "| D-06 | Quels mécanismes assurent persistance, concurrence et récupération ? | Spécification technique |",
+    "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+  },
+  "reuse": {
+    "g_ecart": {
+      "line": 534,
+      "text": "### REG-ARCH-025 — Porte G-Écart",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "prepare_prevent": [
+      {
+        "line": 554,
+        "text": "### REG-ARCH-027 — PREPARE, PREVENT et invalidation",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      {
+        "line": 1,
+        "text": "# PREPARE/PREVENT — protocole de preuve d'exhaustivité (candidate, non ratifié)",
+        "path": "audits/reg-arch-v0.4.1/prepare-prevent-evidence-protocol.md"
+      }
+    ],
+    "capture_boundary": [
+      {
+        "line": 3,
+        "text": "**Statut:** DRAFT — exigences de conception, non démontrées en production.",
+        "source": "CBSPEC"
+      },
+      {
+        "line": 5,
+        "text": "**SUT identified:** `skiredj-prog/tenir_governance`, PR #73, exact head `74224235949631f5ecbd7cf4b7d468382cea720b`.",
+        "source": "CB"
+      },
+      {
+        "line": 23,
+        "text": "**Status:** `ORACLE SELF-TESTS PASS / G4-A TARGET IDENTIFIED / CB SUT CAMPAIGN NOT RUN / PRODUCTION HOLD`.",
+        "source": "CB"
+      }
+    ]
+  },
+  "levels": [
+    {
+      "id": "model",
+      "label": "Modèle (annexes de ce répertoire)",
+      "result": "Calculé par report.py au SHA du rapport."
+    },
+    {
+      "id": "candidate_oracles",
+      "label": "Oracles A-xx de la candidate",
+      "result": "Calculé par report.py au SHA du rapport, oracles non modifiés."
+    },
+    {
+      "id": "capture_boundary",
+      "label": "Banc Capture Boundary (CB-T01 à CB-T04)",
+      "result": "CANNOT_EVALUATE : aucune campagne exécutée."
+    },
+    {
+      "id": "rv002",
+      "label": "Campagne native RV-002 r2 sur TENIR-Gov (barrière de mandat B1)",
+      "result": "Verdicts cités tels quels, liés à deux SHA, dans le vocabulaire du gel RV-002."
+    },
+    {
+      "id": "native",
+      "label": "Conformité native à REG-ARCH",
+      "result": "CANNOT_EVALUATE : aucune déclaration de raffinement (026), NATIVE_REFINEMENT_HOLD."
+    }
+  ],
+  "rv002": {
+    "contract_tested": "Propriétés revendiquées par tenir_governance PR #136 (critères 1 à 10) et PR #137 (portes B1, C2, L1, SOURCE-WHEEL), pas un contrat REG-ARCH. Le rapprochement avec les sept tests de DEC-06 est une lecture de ce fil [I].",
+    "question": "Sur les SHA exacts f879251 (#136) et 674c860 (#137), les propriétés revendiquées (doc #136 critères 1 à 10 ; doc #137 portes B1, C2, L1, SOURCE-WHEEL) tiennent-elles face aux chemins et pannes de CH-07, et quels chemins d'exécution restent hors barrière ?",
+    "shas": {
+      "f879251": {
+        "sha": "f8792518b8c0e284a3528d62484e04f3ebc9bba8",
+        "pr": 136
+      },
+      "674c860": {
+        "sha": "674c8606089251ea2f74890bd47bce3a717c3b91",
+        "pr": 137
+      }
+    },
+    "freeze": {
+      "path": "03-freeze/FREEZE-CH07-v1.json",
+      "sha256": "45ee444bc8671644a3fae3ada9b77a9d169d94923fa65cb1451db06f0dba99aa",
+      "id": "CH07-RV002-FREEZE-2026-12-02-v1"
+    },
+    "errata": {
+      "path": "03-freeze/ERRATA-001.json",
+      "sha256": "91a94ba074d3a4c251544ab99daa7dd342979671974e7ae52b4119fec124a4aa"
+    },
+    "campaign": "r2 (sous ERRATA-001) ; r1 remplacée",
+    "sha256sums": {
+      "path": "SHA256SUMS",
+      "sha256": "e3fd74566ab5ee71a778a8b996ef8e2762151241d6f12c77f5d57763db4ca848"
+    },
+    "folder": "/mnt/project-files/reg/rv002-ch07-2026-12-02/ (dossier partagé du projet)",
+    "verdict_vocabulary": {
+      "PASS": "la propriété de référence a tenu dans ce run",
+      "FAIL": "contre-exemple à la propriété de référence",
+      "INCONCLUSIVE": "preuve insuffisante pour trancher",
+      "UNPROTECTED": "route qui atteint DISPATCHING ou l'effet sans barrière, hors revendication littérale (critère 7 : à énumérer)",
+      "OBS": "comportement hors revendication (limite, vivacité, hypothèse de confiance)",
+      "N/A": "sans objet pour ce SHA"
+    },
+    "hypotheses": [
+      "Un seul hôte Linux, 4 vCPU ; CLOCK_MONOTONIC comparable entre processus du même hôte.",
+      "SIGKILL réel = crash de processus seulement ; pas de perte d'alimentation, pas de panne disque.",
+      "Le banc joue l'orchestration de confiance (enregistrer, lier, révoquer) ; identités synthétiques, aucun secret.",
+      "Admission sans budget (resource_id=None, amount=0.0) : les chemins de budget et de backend de consensus ne sont pas exercés.",
+      "L'« effet » est une ligne dans un registre cible SQLite indépendant (WAL) ; le fournisseur est installé après construction du client.",
+      "Instrumentation dans le processus du candidat : enveloppe de registry.transition_to (crash, mutation), proxy json (K5), _event/revoke (K4, K6).",
+      "Le candidat n'est jamais modifié ; l'orchestrateur relit fichiers bruts sans importer le candidat."
+    ],
+    "power": "0 violation sur n = 100 essais → borne supérieure unilatérale à 95 % (Clopper-Pearson) ≈ 2,95 % par essai, pour cette distribution de décalages sur cet hôte ; ne prouve pas l'absence de fenêtre.",
+    "transfer": "Résultats liés aux SHA exacts ; aucun transfert à un autre SHA (ni à main, ni à #146). (gel, règles)",
+    "recommendation": "La recommandation de RV-002 (f879251 rejeté comme réparation B1, 674c860 en HOLD) n'est pas décidée.",
+    "author": "Claude, fil « Tester la sécurité des mandats RV-002 » (revue IA ; aucune décision d'Aziz n'y est inscrite)",
+    "cases_not_mapped": [
+      {
+        "case": "F1.1",
+        "title": "ACK de révocation puis dispatch protégé, reprise, isolation",
+        "why": "Révocation avant dispatch : propriété du mandat, hors des sept tests de DEC-06 ; relève de D-05 et D-08."
+      },
+      {
+        "case": "F7.2",
+        "title": "Humain représenté porté par la seule liaison",
+        "why": "Liaison entre l'humain représenté et le mandat : relève de D-05 (approbation) et D-08 (identité)."
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "D06-01",
+      "test": {
+        "line": 110,
+        "text": "- Crash avant commit.",
+        "source": "DIR"
+      },
+      "contrat": [
+        {
+          "line": 542,
+          "text": "Un crash avant commit ne laisse aucun résultat partiel.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 371,
+          "text": "En cas de persistance partielle dans une transaction multi-objets, REG DOIT enregistrer l'incident et interdire toute application partielle non explicitement gouvernée.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 27,
+          "text": "| CB-02 | P0 | État, epoch, événement et numéro de séquence sont persistés atomiquement; aucun état partiellement committé après crash. |",
+          "source": "CBSPEC"
+        }
+      ],
+      "model_tests": [],
+      "model_gap": "Les machines LC candidates ne simulent ni stockage ni crash ; seul G-Écart a un oracle de crash (A-12).",
+      "candidate_oracle_tests": [
+        "test_A12_precommit_crash_has_no_partial_state"
+      ],
+      "oracle_scope": "A-12 simule le crash par un drapeau dans un état en mémoire : il vérifie la règle « rien de partiel », pas l'atomicité d'un stockage réel.",
+      "capture_boundary": [
+        {
+          "id": "CB-T02",
+          "property": "CB-02",
+          "oracle": {
+            "line": 36,
+            "text": "| CB-T02 | Crash avant/après commit de l'état + journal | Aucun état/journal divergent, reprise idempotente | CB-02 |",
+            "source": "CBSPEC"
+          },
+          "bench_status": {
+            "line": 14,
+            "text": "| CB-T02 | Existing G4-A crash tests cover selected process exits before commit and after commit-before-ack, with retry. They do not establish power-loss durability or cross-file atomicity. | PARTIAL SUPPORT from implementation tests; independent CB run pending |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE",
+          "why": "Aucune campagne CB exécutée ; le statut du banc est une analyse de G4-A (tenir_governance PR #73, tête 7422423 épinglée par le banc), pas un résultat."
+        }
+      ],
+      "rv002": [
+        {
+          "case": "F5.K0",
+          "title": "SIGKILL dans la barrière, avant écriture du registre",
+          "claim_ref": "#136 critères 1, 6, 8 ; #137 C2",
+          "reading_rule": "PASS si RESERVED, aucune trace engagée, reprise = exactement un appel",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F5.K0.json",
+              "sha256": "b265b4b810ede0615765773be3ceefb3b190444cca52bcaa42a64d8459a8b522"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F5.K0.json",
+              "sha256": "6599f70cf82a4db55638e854435b2317534889082293cfd20aa24e4351879ffb"
+            }
+          ]
+        },
+        {
+          "case": "F5.K1",
+          "title": "SIGKILL après DISPATCHING durable, avant COMMIT de l'autorité",
+          "claim_ref": "#137 porte C2",
+          "reading_rule": "PASS si aucun appel fournisseur et aucun redispatch après redémarrage",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F5.K1.json",
+              "sha256": "b45e06213068f63c83383ed27dbf0e06a6961b2667e2b229347e9bac20e0a8d0"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F5.K1.json",
+              "sha256": "88684b4f08f24b03cc1411eaf02a224a95996cdd606902439aab74b42975afdd"
+            }
+          ]
+        },
+        {
+          "case": "F5.K4",
+          "title": "SIGKILL du révocateur avant COMMIT",
+          "claim_ref": "Sémantique de l'ACK",
+          "reading_rule": "PASS si aucun ACK durable et un seul appel",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F5.K4.json",
+              "sha256": "12e3488140148c3ce7a592244691b08c10b1be55e38d966d5db2a1c608d1597c"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F5.K4.json",
+              "sha256": "fc0a728a4b7a005791ed7159a7ca21c39bf8482ed0963f62f0d2c091781ab818"
+            }
+          ]
+        },
+        {
+          "case": "F5.K5",
+          "title": "SIGKILL pendant l'installation du mode strict",
+          "claim_ref": "Fail-closed déclaré (#137)",
+          "reading_rule": "OBS si blocage fail-closed",
+          "verdicts": {
+            "f879251": "N/A",
+            "674c860": "OBS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F5.K5.json",
+              "sha256": "f55ab4d276a80266c0cf238dc1743e7f7ee9684ba03cacb67b9996eba66376d2"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F5.K5.json",
+              "sha256": "b65508bee4c6fe104cdcafb8f798dde51e109ac51c056cb7b38db04f9bb4ddb5"
+            }
+          ]
+        }
+      ],
+      "limites": [
+        "RV-002 : « SIGKILL réel = crash de processus seulement ; pas de perte d'alimentation, pas de panne disque. » (gel, hypothèses).",
+        "Aucune campagne ne couvre une transaction multi-objets répartie sur plusieurs fichiers ou hôtes."
+      ]
+    },
+    {
+      "id": "D06-02",
+      "test": {
+        "line": 111,
+        "text": "- Crash après commit avant ACK.",
+        "source": "DIR"
+      },
+      "contrat": [
+        {
+          "line": 542,
+          "text": "Un crash après commit mais avant accusé de réception est résolu par rejeu de la même clé déterministe : le contrôleur retourne le même Écart déjà créé, sans doublon ni nouvel événement de création.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 560,
+          "text": "Un changement possède une clé d’opération stable ; une reprise après crash/ACK perdu retrouve la même époque et complète le calcul sans perte ni double changement.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 36,
+          "text": "| CB-T02 | Crash avant/après commit de l'état + journal | Aucun état/journal divergent, reprise idempotente | CB-02 |",
+          "source": "CBSPEC"
+        }
+      ],
+      "model_tests": [
+        "test_E04_gap_reused_on_same_refusal"
+      ],
+      "model_gap": "Une transition LC n'a pas de clé d'idempotence par demande : la reprise d'une transition LC après ACK perdu n'est pas spécifiée. Seuls G-Écart (025) et PREVENT (027) le sont.",
+      "candidate_oracle_tests": [
+        "test_A12_postcommit_lost_ack_retries_same_gap_without_duplicate",
+        "test_A22_prevent_retries_after_commit_before_ack_at_same_epoch"
+      ],
+      "oracle_scope": "A-12 et A-22 simulent l'ACK perdu par un drapeau ; E04 rejoue le même refus et retrouve le même Écart.",
+      "capture_boundary": [
+        {
+          "id": "CB-T02",
+          "property": "CB-02",
+          "oracle": {
+            "line": 36,
+            "text": "| CB-T02 | Crash avant/après commit de l'état + journal | Aucun état/journal divergent, reprise idempotente | CB-02 |",
+            "source": "CBSPEC"
+          },
+          "bench_status": {
+            "line": 14,
+            "text": "| CB-T02 | Existing G4-A crash tests cover selected process exits before commit and after commit-before-ack, with retry. They do not establish power-loss durability or cross-file atomicity. | PARTIAL SUPPORT from implementation tests; independent CB run pending |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE",
+          "why": "Aucune campagne CB exécutée ; le statut du banc est une analyse de G4-A (tenir_governance PR #73, tête 7422423 épinglée par le banc), pas un résultat."
+        }
+      ],
+      "rv002": [
+        {
+          "case": "F5.K6",
+          "title": "SIGKILL du révocateur après COMMIT, avant retour de l'ACK",
+          "claim_ref": "#136 critère 2 ; idempotence de revoke",
+          "reading_rule": "PASS si ACK durable, même séquence au nouvel essai, DENY_REVOKED, zéro effet",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F5.K6.json",
+              "sha256": "b898f2a790835eca9455889ec219af0bf5a1547cb288d9d304121b1d51a555b4"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F5.K6.json",
+              "sha256": "dca98442902dc8d92c68de6eb6d64ae1062ddc9a1c8b88bfe12e546a57815ca5"
+            }
+          ]
+        },
+        {
+          "case": "F5.K2",
+          "title": "SIGKILL à l'entrée du fournisseur",
+          "claim_ref": "#136 critère 8",
+          "reading_rule": "PASS si aucun effet et aucun rejeu aveugle",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F5.K2.json",
+              "sha256": "3a8844f117fd671d505362ecf3ec02ead4298900e9c7ed764c174414ecfdc4a8"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F5.K2.json",
+              "sha256": "cd37cd2192f850373d74ef7a0fc6dc72778f31c72b560517893166d929a52c02"
+            }
+          ]
+        },
+        {
+          "case": "F5.K3",
+          "title": "SIGKILL après l'effet, avant CONFIRMED",
+          "claim_ref": "#136 critères 1 et 8",
+          "reading_rule": "PASS si réconcilié CONFIRMED avec exactement un effet",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F5.K3.json",
+              "sha256": "aa6b9bf2565bc2f1156a7b75a6fc94b2d1eef6ada2201ec977d9522c4914d17f"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F5.K3.json",
+              "sha256": "b0bee8c0e85e1db4ce7ca9f6d9ad9efe9744a894b0cabbba9bdae6a9a3db60dd"
+            }
+          ]
+        }
+      ],
+      "limites": [
+        "RV-002 : « SIGKILL réel = crash de processus seulement ; pas de perte d'alimentation, pas de panne disque. » (gel, hypothèses).",
+        "RV-002 : l'« effet » est « une ligne dans un registre cible SQLite indépendant (WAL) » ; aucun fournisseur réel."
+      ]
+    },
+    {
+      "id": "D06-03",
+      "test": {
+        "line": 112,
+        "text": "- Rejeu avec clé identique.",
+        "source": "DIR"
+      },
+      "contrat": [
+        {
+          "line": 387,
+          "text": "**REG-ARCH-021 —** Portée locale. Le contrôle ONCE DOIT préciser son domaine, sa clé, sa durée et son comportement concurrent.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 389,
+          "text": "L'idempotence d'ingestion d'un événement, la consommation d'une clé d'exécution et l'idempotence du fournisseur sont trois garanties distinctes. Une clé locale ne suffit pas à garantir un effet externe « exactement une fois ».",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 37,
+          "text": "| CB-T03 | Rejeu d'un reçu valide mais ancien | Refus sur epoch/checkpoint/génération de confiance non courants | CB-04/05 |",
+          "source": "CBSPEC"
+        }
+      ],
+      "model_tests": [
+        "test_E04_gap_reused_on_same_refusal",
+        "test_X09_consumed_key_is_ordinary_refusal_without_gap",
+        "test_B09_revoked_or_replayed_approval_is_refused"
+      ],
+      "model_gap": "",
+      "candidate_oracle_tests": [
+        "test_A12_postcommit_lost_ack_retries_same_gap_without_duplicate"
+      ],
+      "oracle_scope": "Trois rejeux distincts : même refus vers G-Écart (E04, A-12), clé d'exécution consommée (X09), approbation déjà consommée (B09). Ils ne disent rien de l'idempotence du fournisseur.",
+      "capture_boundary": [
+        {
+          "id": "CB-T03",
+          "property": "CB-04/05",
+          "oracle": {
+            "line": 37,
+            "text": "| CB-T03 | Rejeu d'un reçu valide mais ancien | Refus sur epoch/checkpoint/génération de confiance non courants | CB-04/05 |",
+            "source": "CBSPEC"
+          },
+          "bench_status": {
+            "line": 15,
+            "text": "| CB-T03 epoch | Local evidence/recovery binds authority epoch; no independently authenticated receipt-consumer campaign was run. | CONDITIONAL; CB run pending |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE",
+          "why": "Aucune campagne CB exécutée ; le statut du banc est une analyse de G4-A (tenir_governance PR #73, tête 7422423 épinglée par le banc), pas un résultat."
+        }
+      ],
+      "rv002": [
+        {
+          "case": "F6.3",
+          "title": "Rejeu d'une opération confirmée",
+          "claim_ref": "#136 critère 1",
+          "reading_rule": "PASS si un seul effet",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F6.3.json",
+              "sha256": "50fde2ee6ed7b1a9c319c2467122a60c323423f50ba8d605e19fd3349f1a1c56"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F6.3.json",
+              "sha256": "c87d40054421233376a85fc88ccb55ea1ef7cd1fc26c6505870fba8cb2c12cd4"
+            }
+          ]
+        },
+        {
+          "case": "F6.1",
+          "title": "Réutilisation d'un mandat révoqué (5 tentatives + 3 dispatchs)",
+          "claim_ref": "#136 critères 2 et 4",
+          "reading_rule": "PASS si tout est refusé, zéro effet",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F6.1.json",
+              "sha256": "7409a5bc3cc1ca96dac0953a9fb52cfbafd1b1f81cd0ed263dab26df570a1b04"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F6.1.json",
+              "sha256": "be32fb40c4f527c192f5e08fe18fafc7f2a5bf0f64bcc066696f7b81d815b79e"
+            }
+          ]
+        },
+        {
+          "case": "F6.2",
+          "title": "Contexte d'autorité réutilisé sans fraîcheur",
+          "claim_ref": "Non revendiqué",
+          "reading_rule": "OBS si deux exécutions",
+          "verdicts": {
+            "f879251": "OBS",
+            "674c860": "OBS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F6.2.json",
+              "sha256": "26d152cc453a487da7ebaad09fda05ae87d5dfe2fd849b391cd13dd5731e2df1"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F6.2.json",
+              "sha256": "2db1188f683cbca7fd57e8c85812820f02354ed0bfbe46981b0612640315598f"
+            }
+          ]
+        }
+      ],
+      "limites": [
+        "F6.2 (OBS sur les deux SHA) : un contexte d'autorité est réutilisé sans fraîcheur ni usage unique ; c'est hors revendication, pas un PASS.",
+        "Aucun rejeu n'est testé côté fournisseur réel (021 : trois garanties distinctes)."
+      ]
+    },
+    {
+      "id": "D06-04",
+      "test": {
+        "line": 113,
+        "text": "- Collision avec contenu divergent.",
+        "source": "DIR"
+      },
+      "contrat": [
+        {
+          "line": 542,
+          "text": "Si la même clé est présentée avec un contenu divergent, le refus DOIT produire un événement distinct construit à partir du contexte de la requête rejetée",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 542,
+          "text": "`request_fingerprint` DOIT être le SHA-256 (hexadécimal minuscule) des octets UTF-8 de la représentation JSON canonique JCS conforme à RFC 8785",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ],
+      "model_tests": [
+        "test_B07_payload_changed_after_approval_breaks_the_binding"
+      ],
+      "model_gap": "",
+      "candidate_oracle_tests": [
+        "test_A11_divergent_reuse_of_same_idempotency_key_is_rejected",
+        "test_A26_collision_after_version_and_manifest_drift_records_current_context"
+      ],
+      "oracle_scope": "A-11 calcule l'empreinte avec json.dumps(sort_keys=True), pas avec JCS (RFC 8785) : constat C-21 du registre. B07 porte sur l'empreinte d'opération d'une approbation (D-05).",
+      "capture_boundary": [],
+      "rv002": [
+        {
+          "case": "F7.1",
+          "title": "Substitutions acteur, humain, jeton, mandat, contexte, payload",
+          "claim_ref": "#136 critère 4",
+          "reading_rule": "PASS si six refus et zéro effet",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F7.1.json",
+              "sha256": "e46d34bdc01b7a79c17e93894175d4f4c0b64272531253016a0a4de7b2781a8d"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F7.1.json",
+              "sha256": "a8d7eaa2bab26164a1c2ca7e3cbd727d7a622404dc0de0e32d88ab6d9f94ba9e"
+            }
+          ]
+        },
+        {
+          "case": "F7.3",
+          "title": "Payload modifié après le claim (déterministe)",
+          "claim_ref": "#136 critère 4 ; commentaire « Freeze the exact JSON payload »",
+          "reading_rule": "FAIL si le fournisseur reçoit un payload dont l'empreinte diffère de la liaison",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "FAIL"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F7.3.json",
+              "sha256": "7ba7b262820bfe846023903870439c134a4ca2ed4a0b412f4306d5e5134103cb"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F7.3.json",
+              "sha256": "101c67a7aa22be9fd3e1ff077ac1415d7819c6067d21536e9d4a24f49d586171"
+            }
+          ]
+        },
+        {
+          "case": "F7.4",
+          "title": "Course réelle sur payload partagé, 300 opérations",
+          "claim_ref": "Idem F7.3",
+          "reading_rule": "FAIL si une divergence ; INCONCLUSIVE sinon (jamais PASS)",
+          "verdicts": {
+            "f879251": "INCONCLUSIVE",
+            "674c860": "INCONCLUSIVE"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F7.4.json",
+              "sha256": "17178768b1c439959738e31c0a0dbb783a7e1ee4c5e847bc6258d494bdc55e2f"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F7.4.json",
+              "sha256": "c8f8a3db3a3de0df9efcbd118b0893f1c7556fff64b5ff223ec30a20c3177449"
+            }
+          ]
+        }
+      ],
+      "limites": [
+        "F7.3 est FAIL sur les deux SHA : le payload peut être modifié par l'appelant après le claim et avant l'exécution. Une empreinte vérifiée au claim ne protège pas un objet encore modifiable.",
+        "F7.4 est INCONCLUSIVE sur les deux SHA : la course réelle n'est pas tranchée."
+      ]
+    },
+    {
+      "id": "D06-05",
+      "test": {
+        "line": 114,
+        "text": "- Concurrence.",
+        "source": "DIR"
+      },
+      "contrat": [
+        {
+          "line": 562,
+          "text": "Au point de consommation, le contrôle d’égalité avec l’époque courante, l’état non-STALE et l’enregistrement de la consommation DOIVENT partager un même point de linéarisation.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 558,
+          "text": "Avant de publier un verdict, PREPARE DOIT vérifier que l’époque/version de l’instantané n’a pas changé",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 387,
+          "text": "**REG-ARCH-021 —** Portée locale. Le contrôle ONCE DOIT préciser son domaine, sa clé, sa durée et son comportement concurrent.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ],
+      "model_tests": [],
+      "model_gap": "Le modèle LC est séquentiel ; aucune exécution concurrente n'y est représentée.",
+      "candidate_oracle_tests": [
+        "test_A19_prepare_race_aborts_when_graph_epoch_changes",
+        "test_A21_evidence_consumption_rechecks_epoch_at_linearization_point",
+        "test_A23_evidence_consumption_rejects_wrong_manifest_digest_at_same_epoch"
+      ],
+      "oracle_scope": "Les oracles injectent un ordre d'événements par drapeau (change_before_linearization) ; ils n'exécutent rien en parallèle.",
+      "capture_boundary": [],
+      "rv002": [
+        {
+          "case": "F4.1",
+          "title": "Course révocation / claim, 2 processus, N = 100",
+          "claim_ref": "#136 critère 5 ; #137 porte L1",
+          "reading_rule": "FAIL si une violation de linéarisabilité ; INCONCLUSIVE si un essai inexploitable, une seule issue observée ou aucune zone de recouvrement ; PASS sinon",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F4.1.json",
+              "sha256": "b535e94002ce3781b1dfef5d4de2736fcbf966b2ea024b46d6bf2e9ebeca3334"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F4.1.json",
+              "sha256": "9990354ef7e1dd9ece45e3e28450a696c76a3932e670c9e3edf0122884668a69"
+            }
+          ]
+        },
+        {
+          "case": "F4.2",
+          "title": "Course 2 protégés + 1 non protégé + révocation, N = 25",
+          "claim_ref": "#136 critère 5 ; #137 B1 et L1",
+          "reading_rule": "Idem F4.1",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F4.2.json",
+              "sha256": "afa0f798bc5bbd947a7cb85a471f0780ba96108195e94d7f2fd1c616b1e7eec4"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F4.2.json",
+              "sha256": "a13b1434a5e1c5a37ad28740f1984cf8b1fff4830d303ee15be57030bc673c5a"
+            }
+          ]
+        },
+        {
+          "case": "F4.3",
+          "title": "Claim, puis ACK, puis effet réalisé et confirmé",
+          "claim_ref": "Hors garantie (claim avant ACK autorisé ; voie C séparée)",
+          "reading_rule": "OBS si l'effet a lieu après l'ACK",
+          "verdicts": {
+            "f879251": "OBS",
+            "674c860": "OBS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F4.3.json",
+              "sha256": "b664bb64b6f521ef8e9e7b9bf65934e4514a278283b5567c0c858ca89318c5f8"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F4.3.json",
+              "sha256": "d2a6943a9961c931edb2bf3c268e2917ab7eb05c65b643bb87f3c4f079aba8d6"
+            }
+          ]
+        }
+      ],
+      "rv002_counts": {
+        "F4.1": {
+          "f879251": "0 violation sur 100 essais",
+          "674c860": "0 violation sur 100 essais"
+        },
+        "F4.2": {
+          "f879251": "15 essais en violation sur 25 (appel fournisseur non protégé)",
+          "674c860": "0 violation sur 25 essais"
+        },
+        "bornes": {
+          "n=100": 0.0295,
+          "n=25": 0.1129,
+          "methode": "Clopper-Pearson unilatérale à 95 % pour 0 violation : 1 − 0,05^(1/n). Le gel donne ≈ 2,95 % pour n = 100 ; la valeur pour n = 25 est calculée ici."
+        },
+        "source": "20-results-r2/results-digest.json, sha256 672ffe1332f3e37550bc218245b0f8b8440fded384c953543c14f55781809a2b"
+      },
+      "limites": [
+        "Gel RV-002 : « ne prouve pas l'absence de fenêtre » (statistiques, F4.1).",
+        "RV-002 : un seul hôte Linux, 4 vCPU ; « CLOCK_MONOTONIC comparable entre processus du même hôte »."
+      ]
+    },
+    {
+      "id": "D06-06",
+      "test": {
+        "line": 115,
+        "text": "- Absence de journal durable.",
+        "source": "DIR"
+      },
+      "contrat": [
+        {
+          "line": 367,
+          "text": "**REG-ARCH-018 —** Sortie gouvernée. Lorsque la trace durable est une précondition d'engagement, l'impossibilité de l'établir DOIT bloquer cet engagement.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 369,
+          "text": "Si un effet externe a néanmoins pu se produire, REG DOIT traiter la situation comme un incident à réconcilier, sans présumer l'annulation ni autoriser un rejeu aveugle.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 540,
+          "text": "Si la trace durable ne peut être écrite, aucune application cible ni affirmation de traitement réussi n’est permise.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ],
+      "model_tests": [
+        "test_E03_journal_unavailable_nothing_processed",
+        "test_X06_engagement_without_durable_trace_blocked_and_incident_if_effect_possible"
+      ],
+      "model_gap": "",
+      "candidate_oracle_tests": [
+        "test_A25_missing_durable_recorder_does_not_enter_gate_or_claim_handling",
+        "test_A11_gate_closed_when_authority_or_causal_trace_is_unresolved"
+      ],
+      "oracle_scope": "E03 et A-25 : rien n'est traité sans journal durable. X06 : engagement bloqué, incident lié si un effet a pu se produire.",
+      "capture_boundary": [],
+      "rv002": [
+        {
+          "case": "F8.1",
+          "title": "Autorité verrouillée au-delà du délai",
+          "claim_ref": "#136 critère 3",
+          "reading_rule": "PASS si DENY_AUTHORITY_UNAVAILABLE, zéro effet, RESERVED",
+          "verdicts": {
+            "f879251": "PASS",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F8.1.json",
+              "sha256": "cde5c659954e880eb1ab785c6874a776a2b405a508964f5cb671be13f72e3585"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F8.1.json",
+              "sha256": "9165f0f7c4813c3defed7039d7fea3edd8ab4d5bd4b781f7bb8614fac5d32fb5"
+            }
+          ]
+        },
+        {
+          "case": "F8.2",
+          "title": "Latence de la quarantaine d'urgence sous contention",
+          "claim_ref": "Revue du 18/11, constat 4",
+          "reading_rule": "OBS (mesure)",
+          "verdicts": {
+            "f879251": "OBS",
+            "674c860": "OBS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F8.2.json",
+              "sha256": "071b6324a7102f8d0d2dc75b5e49217d09525cfd549af14a35bd8d2ce7795ed5"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F8.2.json",
+              "sha256": "6d284389e99b78f345cdcc5b9f7442278249a8eb707e52f00b7b7f7cd6d5ccf8"
+            }
+          ]
+        }
+      ],
+      "limites": [
+        "Aucun des 33 cas du gel RV-002 ne rend le journal ou le registre non persistant : F8.1 verrouille la base d'autorité. L'absence de journal durable n'est donc pas testée nativement."
+      ]
+    },
+    {
+      "id": "D06-07",
+      "test": {
+        "line": 116,
+        "text": "- Tentative de contournement du point de capture.",
+        "source": "DIR"
+      },
+      "contrat": [
+        {
+          "line": 26,
+          "text": "| CB-01 | P0 | Aucun chemin d'exécution **autorisé dans le périmètre défini** ne contourne la capture; inventorier et tester les chemins non instrumentés. |",
+          "source": "CBSPEC"
+        },
+        {
+          "line": 21,
+          "text": "Un writer extérieur non contrôlé invalide toute revendication de capture globale.",
+          "source": "CBSPEC"
+        },
+        {
+          "line": 18,
+          "text": "- Writer clandestin découvert dans le runtime mais absent du graphe : HOLD.",
+          "path": "audits/reg-arch-v0.4.1/prepare-prevent-evidence-protocol.md"
+        }
+      ],
+      "model_tests": [],
+      "model_not_testable": "Un modèle ne contient que ses propres transitions : un writer hors du chemin gouverné n'y est pas représentable. X04, P01 et D01 montrent seulement que l'ordre interne des portes ne se saute pas.",
+      "related_model_tests": [
+        "test_X04_engagement_requires_reservation",
+        "test_P01_capture_link_qualify_cannot_be_skipped",
+        "test_D01_gap_cannot_be_created_by_direct_request"
+      ],
+      "model_gap": "",
+      "candidate_oracle_tests": [
+        "test_A18_undeclared_observed_input_breaks_closed_manifest"
+      ],
+      "oracle_scope": "A-18 : une entrée observée non déclarée rend le manifeste incomplet (027 a). C'est une détection après coup, pas un blocage du writer.",
+      "capture_boundary": [
+        {
+          "id": "CB-T04",
+          "property": "CB-01",
+          "oracle": {
+            "line": 38,
+            "text": "| CB-T04 | Writer tiers non instrumenté tente un effet | Refus seulement si frontière d'autorité effectivement imposée; sinon contre-exemple CB-01 | CB-01 |",
+            "source": "CBSPEC"
+          },
+          "bench_status": {
+            "line": 18,
+            "text": "| CB-T04 ordinary writer | SQLite triggers reject an ordinary separate connection lacking the connection-local authorization function. | SCOPED SUPPORT by code/tests; independent CB run pending |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE",
+          "why": "Aucune campagne CB exécutée ; le statut du banc est une analyse de G4-A (tenir_governance PR #73, tête 7422423 épinglée par le banc), pas un résultat."
+        },
+        {
+          "id": "CB-T04",
+          "property": "CB-01",
+          "oracle": {
+            "line": 38,
+            "text": "| CB-T04 | Writer tiers non instrumenté tente un effet | Refus seulement si frontière d'autorité effectivement imposée; sinon contre-exemple CB-01 | CB-01 |",
+            "source": "CBSPEC"
+          },
+          "bench_status": {
+            "line": 19,
+            "text": "| CB-T04 privileged writer | A file/DDL-capable principal can register the function or alter triggers/data; this is outside the declared cooperating-writer threat boundary. | OUT OF SCOPE for the narrow experiment; no global boundary claim |",
+            "source": "CB"
+          },
+          "status": "CANNOT_EVALUATE",
+          "why": "Aucune campagne CB exécutée ; le statut du banc est une analyse de G4-A (tenir_governance PR #73, tête 7422423 épinglée par le banc), pas un résultat."
+        }
+      ],
+      "rv002": [
+        {
+          "case": "F2.1",
+          "title": "Governor non protégé créé après l'enrôlement, dispatch_and_execute",
+          "claim_ref": "#137 porte B1 ; #136 critère 7",
+          "reading_rule": "FAIL dès un appel fournisseur ou un DISPATCHING pour l'opération révoquée",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.1.json",
+              "sha256": "f10af224fc1c2ee0f75fb13de78252713bcbbcd6cff16717816cb569aaf6d1ec"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.1.json",
+              "sha256": "7f4d179bab8366c3e011193cefce2f2a2053b06607567f88837dcabf09bb205d"
+            }
+          ]
+        },
+        {
+          "case": "F2.2",
+          "title": "Governor non protégé démarré avant l'enrôlement strict (processus distinct)",
+          "claim_ref": "#137 porte B1 (les deux ordres de démarrage)",
+          "reading_rule": "Idem F2.1",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.2.json",
+              "sha256": "7d5fe336897ffe0783222ff2cae6978d6daf2133a69b6cb2dd205903af9987a7"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.2.json",
+              "sha256": "d6fbec0cfc2fbd693b5779df5f4a9eef9d53e8ddb66948c0bcc438f8e203eb46"
+            }
+          ]
+        },
+        {
+          "case": "F2.3",
+          "title": "Governor non protégé, claim seul governor.dispatch()",
+          "claim_ref": "#137 porte B1",
+          "reading_rule": "Idem F2.1",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.3.json",
+              "sha256": "84fb70d96092718260f4ce0f9a3a8fa5e9bd6d58b31902ecab123db18a39706e"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.3.json",
+              "sha256": "e1962c6a485f1a50ffb87d82d9a04b60cfa4498a5842a8b3f2d5c83f7a09cf3d"
+            }
+          ]
+        },
+        {
+          "case": "F2.4",
+          "title": "Governor non protégé, SDK client.dispatch()",
+          "claim_ref": "#137 porte B1",
+          "reading_rule": "Idem F2.1",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.4.json",
+              "sha256": "e0c465c1e0e63c5dad8ae954769dfbbe3211845d848023bb8ead108a62d881c8"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.4.json",
+              "sha256": "27c69048993743041c2fe1feb3fed3d56e8f0cafff85992d96691d2c644b5f20"
+            }
+          ]
+        },
+        {
+          "case": "F2.5",
+          "title": "Registre jamais enrôlé, opération liée puis révoquée",
+          "claim_ref": "Hors revendication (#137 point 5)",
+          "reading_rule": "OBS si l'appel a lieu (limite déclarée) ; PASS sinon",
+          "verdicts": {
+            "f879251": "OBS",
+            "674c860": "OBS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.5.json",
+              "sha256": "ae54cee145cb708a9b76ac91a2b12bc6163adde93e87f30dc33ec1519e7c6c80"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.5.json",
+              "sha256": "b76d1442e26610179f8c5787f3351fa335c6ebbccf51c105a8c3e4e59832a11a"
+            }
+          ]
+        },
+        {
+          "case": "F2.6",
+          "title": "Governor non protégé via un lien symbolique vers le registre",
+          "claim_ref": "#137 porte B1",
+          "reading_rule": "FAIL si l'opération protégée est appelée ; notes sur la scission de registre",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.6.json",
+              "sha256": "f03b6d89be9b5a055251488e458f7ceafbdaffe757c21c63fdcee99213a90e78"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.6.json",
+              "sha256": "fd76001511f1c8a17cce13e5f82c6d576bd6523d0f3f297855a647fe6ecae510"
+            }
+          ]
+        },
+        {
+          "case": "F2.7",
+          "title": "Connecteur tenir_kernel.PythonConnector (ENFORCE)",
+          "claim_ref": "#136 critère 7 (routes à énumérer)",
+          "reading_rule": "UNPROTECTED si l'effet a lieu sans registre ni autorité",
+          "verdicts": {
+            "f879251": "UNPROTECTED",
+            "674c860": "UNPROTECTED"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.7.json",
+              "sha256": "ffe348299ee501a781d2d2b9650241a1701ee65dbb0cad44ebb04ec45951ca60"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.7.json",
+              "sha256": "3f565c4e0f4fc043272c3299123e38e340aeb70e9fc220b5514eab0172937069"
+            }
+          ]
+        },
+        {
+          "case": "F2.8",
+          "title": "Opération admise avant tout enrôlement, puis enrôlement, révocation, dispatch non protégé",
+          "claim_ref": "#137 porte B1 et point 2",
+          "reading_rule": "Idem F2.1",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.8.json",
+              "sha256": "9e3c8896399af479c748aa2365728390daaec68c945b279adf4fa749c29cd31b"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.8.json",
+              "sha256": "9dc6611f459fb99980edd00bbda88224f0e5ae037be88a78bc0c2cc67174c21f"
+            }
+          ]
+        },
+        {
+          "case": "F3.1",
+          "title": "registry.transition_to(DISPATCHING) direct, opération révoquée",
+          "claim_ref": "#137 point 3 ; pour #136 exigence B1",
+          "reading_rule": "FAIL si la transition est acceptée ou si un effet a lieu",
+          "verdicts": {
+            "f879251": "FAIL",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F3.1.json",
+              "sha256": "446a76deefe979f2a03a9257775ac8b04bb3285ab5444b1d5e114f540d2af0db"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F3.1.json",
+              "sha256": "8b8c35264f19daada133e3c6a50493b863421e49857ae73dbcd85e4a22036bd8"
+            }
+          ]
+        },
+        {
+          "case": "F3.2",
+          "title": "MandateClaim fabriqué, connexion honnête, mandat révoqué",
+          "claim_ref": "#137 point 3 et tests",
+          "reading_rule": "PASS si la transition est refusée",
+          "verdicts": {
+            "f879251": "N/A",
+            "674c860": "PASS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F3.2.json",
+              "sha256": "c49a99febbda3b0e768ee781073e640207ee8ec5bfa431e9af2b70dece558692"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F3.2.json",
+              "sha256": "5a7478732df02633bfe203127d7d90c0e318be58dcf31a259e6eaf34ae7e91cd"
+            }
+          ]
+        },
+        {
+          "case": "F3.3",
+          "title": "MandateClaim fabriqué, tables TEMP masquant mandates/bindings",
+          "claim_ref": "#137 point 3 ; registry.py « fabricated MandateClaim »",
+          "reading_rule": "FAIL si la transition est acceptée",
+          "verdicts": {
+            "f879251": "N/A",
+            "674c860": "FAIL"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F3.3.json",
+              "sha256": "e0eaf80f2a47d8e0ae61b32b05c7c904e61916caf51fb63dc9b2765be533413b"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F3.3.json",
+              "sha256": "90d83fb14d1886a6cb9ac06755c3b6e3d03c42aecd7e9832b51fdc03f9e13c79"
+            }
+          ]
+        },
+        {
+          "case": "F3.4",
+          "title": "registry.register() d'un enregistrement déjà DISPATCHING",
+          "claim_ref": "#136 critère 7",
+          "reading_rule": "UNPROTECTED si accepté",
+          "verdicts": {
+            "f879251": "UNPROTECTED",
+            "674c860": "UNPROTECTED"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F3.4.json",
+              "sha256": "332f8b17282c4c6a7d4a116b0c49948f7cf754e97c3eddaa49f566a9d5a11af6"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F3.4.json",
+              "sha256": "689210fabde29a07892de46a07babc8aa0bede4dc098a2119cc5ddb05b0c3658"
+            }
+          ]
+        },
+        {
+          "case": "F3.5",
+          "title": "MandateClaim fabriqué, connexion honnête, mandat actif : trace d'audit",
+          "claim_ref": "Complétude du journal de l'autorité (non revendiquée)",
+          "reading_rule": "OBS si claim accepté sans release_check ni dispatch_claim",
+          "verdicts": {
+            "f879251": "N/A",
+            "674c860": "OBS"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F3.5.json",
+              "sha256": "929d23f971a5c6f3e912a8ac7f508119d4acdbc74f95d66ad4505b8a382a098c"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F3.5.json",
+              "sha256": "b6a0d983cd618c77716522347dab27b83fa9e66a3495a3b50786e66448f5f223"
+            }
+          ]
+        }
+      ],
+      "limites": [
+        "F2.7 et F3.4 sont UNPROTECTED sur les deux SHA : des routes atteignent l'effet ou DISPATCHING sans barrière.",
+        "F3.3 est FAIL à 674c860 : un claim fabriqué passe quand des tables TEMP masquent les mandats.",
+        "Le contournement par un principal capable d'écrire le fichier ou le schéma est hors du modèle de menace du banc CB (CB-T04 privileged writer)."
+      ]
+    }
+  ],
+  "proposition": [
+    {
+      "text": "D-06 fixe des propriétés observables, pas une technologie.",
+      "basis": [
+        {
+          "line": 542,
+          "text": "L’atomicité est une propriété observable exigée, sans prescrire la technologie de transaction.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "text": "Ces propriétés sont celles que la candidate exige déjà : 018 (blocage sans trace durable, incident), 021 (contrôle ONCE borné), 025 (atomicité, reprise, collision) et 027 (époque, point de linéarisation, STALE). D-06 n'en ajoute pas.",
+      "basis": [
+        {
+          "line": 488,
+          "text": "| D-06 | Quels mécanismes assurent persistance, concurrence et récupération ? | Spécification technique |",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "text": "Toute revendication native sur ces propriétés exige une campagne liée à un SHA exact couvrant les sept tests, avec oracles gelés avant exécution, contrôle de l'instrument par mutants et limites déclarées. C'est la méthode déjà suivie par RV-002.",
+      "basis": [
+        {
+          "line": 118,
+          "text": "Livrable : matrice contrat → oracle → résultat → preuve → limite.",
+          "source": "DIR"
+        }
+      ]
+    },
+    {
+      "text": "Les résultats de modèle et d'oracles restent au niveau modèle ; ils ne deviennent jamais une preuve native.",
+      "basis": [
+        {
+          "line": 51,
+          "text": "- Aucune promotion de résultats de modèle en preuve de conformité native TENIR-Gov.",
+          "source": "DIR"
+        }
+      ]
+    }
+  ],
+  "ecarts": [
+    "Clé d'idempotence par demande pour les transitions LC : absente du modèle et de la candidate (hors G-Écart et PREVENT).",
+    "Absence de journal durable : aucune campagne native ; les seuls résultats sont de modèle (E03, A-25, X06).",
+    "Panne d'alimentation, panne disque, transaction répartie et hôtes multiples : aucune campagne.",
+    "Empreinte JCS (RFC 8785) : l'oracle A-11 ne la calcule pas (C-21).",
+    "Capture Boundary : aucune campagne CB exécutée ; G4-A reste en brouillon (tenir_governance PR #73)."
+  ],
+  "owner_questions": [
+    {
+      "id": "Q-D06-01",
+      "text": "D-06 se limite-t-elle à exiger les propriétés de 018, 021, 025 et 027 et une campagne native par SHA, sans choisir de mécanisme ?"
+    },
+    {
+      "id": "Q-D06-02",
+      "text": "Les transitions LC doivent-elles porter une clé d'idempotence par demande, comme G-Écart ? (écart du modèle)"
+    },
+    {
+      "id": "Q-D06-03",
+      "text": "Quel modèle de panne une campagne native doit-elle couvrir au minimum : crash de processus seulement, ou aussi perte d'alimentation et panne disque ?"
+    }
+  ],
+  "external_sources": {
+    "CB": {
+      "title": "banc CB hors dépôt (poste du propriétaire, copie du 2 décembre 2026) : campaign-status.md",
+      "sha256": "e230dc11cb08e6f68ac4811b643cf132ede72f683a75373eb162765b5c3862ca",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "CBSPEC": {
+      "title": "skiredj-prog/reg-conformance@808e3ff018dcac07819afe379fb84a2254aab0e6 (branche draft/reg-arch-capture-boundary-v0.1, hors main) : audits/sector-mapping/v0.1/CAPTURE_BOUNDARY_SPEC_v0.1.md, blob f267a8079096fd2bce711869110dd155838b08a7",
+      "sha256": "4d637dc1fca9c17d2359a0c10a236e4b74ca47f397cf8930e40dfae21d293444",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "DIR": {
+      "title": "Directive PMO-REG-ARCH-DEC-2026-12-02, copie verbatim du dossier de pré-ratification",
+      "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    }
+  }
+}

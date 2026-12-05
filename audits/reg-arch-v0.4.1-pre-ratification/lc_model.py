@@ -36,7 +36,7 @@ UNREFUSABLE_TYPES = {"mechanism", "external_rule", "observation", "recorded_act"
 # Correspondance avec l'énumération refusal_category de trace-schema.json.
 # « Liaison insuffisante » (010bis b) n'y a pas de valeur : constat C-10 du registre, épinglé par K01.
 SCHEMA_CATEGORY = {"a": "MISSING_AUTHORITY", "b": "AMBIGUOUS_LINK", "c": "MISSING_CRITERIA"}
-INVALID_AUTHORITY_CODES = {"MANDATE_INVALID", "APPROVAL_NOT_AUTHENTICATED"}
+INVALID_AUTHORITY_CODES = {"MANDATE_INVALID", "APPROVAL_NOT_AUTHENTICATED", "APPROVAL_RECORD_INCOMPLETE", "APPROVAL_CHANNEL_NOT_ADMITTED"}
 AMBIGUOUS_LINK_CODES = {"LINK_AMBIGUOUS"}
 
 
@@ -218,7 +218,15 @@ class Model:
         if len(candidates) > 1:
             raise ValueError(f"demande ambiguë, préciser via= parmi {[c['id'] for c in candidates]}")
         t = candidates[0]
+        creating = obj is None or t.get("creates_new_identity")
+        if t.get("creates_new_identity") and (not new_id or new_id == obj_id):
+            raise ValueError("une nouvelle tentative exige une nouvelle identité (new_id distinct)")
         requested = self._event("REQUESTED", obj_id, t, to=to, outcome=outcome)
+        if creating and new_id and new_id != obj_id and new_id in self.objects:
+            # Une identité existante n'est jamais réécrite par une création (RC-02).
+            self._event("DECIDED", obj_id, t, decision="REFUSED", reason="IDENTITY_ALREADY_EXISTS", category="ordinary",
+                        causation_event_ids=[requested["event_id"]])
+            return Decision("REFUSED", t["id"], reason="IDENTITY_ALREADY_EXISTS", category="ordinary")
         reason, category = self._evaluate(t, obj, inputs)
         if reason:
             decided = self._event("DECIDED", obj_id, t, decision="REFUSED", reason=reason, category=category,
@@ -244,8 +252,6 @@ class Model:
     def _apply(self, t, obj, obj_id, lc, outcome, new_id, source, decided):
         effects = t.get("effects") if isinstance(t.get("effects"), dict) else {}
         if obj is None or t.get("creates_new_identity"):
-            if t.get("creates_new_identity") and (not new_id or new_id == obj_id):
-                raise ValueError("une nouvelle tentative exige une nouvelle identité (new_id distinct)")
             target_id = new_id or obj_id
             created = Obj(target_id, lc, t["to"], 1, effects.get("outcome"))
             if source:

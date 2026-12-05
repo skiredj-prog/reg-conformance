@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.1-candidate",
+  "version": "0.1.2-candidate",
   "changes": [
+    "0.1.2 : côté traduction livré par PTCode-01 (MATRICE-MANDATS-cote-traduction.md, sha256 380ee537…), tiré de T01 v0.1 révisée (sha256 bd551728…). Q-D01-12 et Q-D01-13 reprennent les questions 8 et 9 de T01 §12.8 ; Q-D01-14 vient de la revue IA de D-05 (R-13). M-RA-29 ajoute le τ_K de composition (RFC-3 l.195) ; M-RA-26 dépend de M-RA-27.",
     "0.1.1 : Q-D01-02, 03, 04 et 08 reprennent le texte des questions 1 à 3 et 7 de T01 §12.8. La 0.1.0 avait réécrit les questions 1 et 2 et placé la question 1 en §12.4. La question propre à REG-ARCH sur les rôles M-RA-04 à M-RA-23 devient Q-D01-11. La note de l'intersection catalogue suit T01 §12.4 : sous O-2, la délégation porte sur la validation des rattachements, pas sur la décision G-03."
   ],
   "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004) ni décision du propriétaire.",
@@ -41,12 +42,17 @@
     "autorité DEC-01 : métier, architecture-risque, catalogue, qualification, ou « hors modèle (…) ». Une case vide veut dire « non attribuée », jamais « sans objet ».",
     "porte / cycle vaut « aucune » pour un acte qui ne passe par aucune porte.",
     "Les rôles sont ceux que propose la candidate (§4), pas des nominations (004). Le champ designation dit ce qui est désigné à ce jour.",
-    "Côté traduction : en attente du fichier MATRICE-MANDATS-cote-traduction.md de PTCode-01 ; renvoi provisoire à T01 §5 (actes X-01 à X-14)."
+    "Côté traduction : MATRICE-MANDATS-cote-traduction.md de PTCode-01, intégré tel quel dans la matrice commune (lignes M-TR-01 à M-TR-29)."
   ],
   "translation_side": {
-    "status": "EN_ATTENTE",
-    "interim_reference": "T01-contrat-traduction-v0.1-avant-revue.md §5, sha256 4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c",
-    "expected_file": "MATRICE-MANDATS-cote-traduction.md (PTCode-01)"
+    "status": "LIVRÉ",
+    "file": "MATRICE-MANDATS-cote-traduction.md",
+    "sha256": "380ee537dfed54fbf82d9c03ce28b1282eacf079991575f204735cbb871fc1d9",
+    "rows": "M-TR-01 à M-TR-29",
+    "delivered": "PTCode-01, 5 décembre 2026, 18:51 UTC (travail d'IA, non revu par Aziz)",
+    "source": "T01-contrat-traduction-v0.1.md (révisée après revue contradictoire), sha256 bd551728f79b45c039c03ca732af23242cc228dfe57d95c09b15eaa33b9ef829 ; SHA256SUMS du dossier PTCode-01 e75632f8429d4f2ff61cc647c8380fd8096e3331eb46fdcde322312f8f7cdae3",
+    "contribution": "ptcode-01-contribution.md, sha256 f8d5d14b53c9544ccd6da34ec767510b82f6b6291685a779682772975d27690e",
+    "earlier_reference": "T01-contrat-traduction-v0.1-avant-revue.md §5, sha256 4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c"
   },
   "rows": [
     {
@@ -745,12 +751,13 @@
       "droit_de_refus": [
         "Refuser ; HOLD ; HARD_VETO"
       ],
-      "preuves_requises": "Déclaration de raffinement acceptée (026) et preuves liées au SHA exact.",
+      "preuves_requises": "Déclaration de raffinement acceptée (026) et preuves liées au SHA exact. Tant que l'acceptation d'une déclaration (M-RA-27) n'est pas attribuée, cette ligne ne peut pas être exercée [I].",
       "responsabilite": "Répond de la qualification et de sa portée.",
       "designation": "Réservée au propriétaire ; NATIVE_REFINEMENT_HOLD.",
       "ancrage": [
         "[V] directive PMO-TENIR-REG-2026-12-02 §5",
-        "[V] RA l.548 (026)"
+        "[V] RA l.548 (026)",
+        "[I] contribution PTCode-01 au dossier commun, section B (sha256 f8d5d14b…)"
       ]
     },
     {
@@ -801,14 +808,14 @@
     },
     {
       "id": "M-RA-29",
-      "acte": "Signer une politique d'épuisement, une borne de révocation ou une politique dégradée (Risk Owner des RFC)",
+      "acte": "Signer une politique d'épuisement, une borne de révocation, une politique dégradée ou le τ_K de composition et sa méthode de dérivation (Risk Owner des RFC)",
       "porte_cycle": "aucune (RFC-0, RFC-3, RFC-5)",
       "autorite_dec01": "",
       "autorite_dec01_note": "Non attribuée (C-06) ; côté traduction : T01 X-07.",
       "acteur_role": "Risk Owner, non défini",
       "mandat": {
-        "source": "RFC-0 l.109 ; RFC-3 l.125 ; RFC-5 l.23 et l.77.",
-        "perimetre": "Politiques déclarées à la conception.",
+        "source": "RFC-0 l.109 ; RFC-3 l.125 et l.195 ; RFC-5 l.23 et l.77.",
+        "perimetre": "Politiques déclarées à la conception, y compris la fenêtre τ_K de composition.",
         "validite": "Versionnée (RFC-3 l.125)."
       },
       "droit_de_refus": [
@@ -820,6 +827,7 @@
       "ancrage": [
         "[V] reg-standards-baseline/rfc/rfc-0.md l.109",
         "[V] reg-standards-baseline/rfc/rfc-3.md l.125",
+        "[V] reg-standards-baseline/rfc/rfc-3.md l.195 (Composition Risk Owner ; oubli signalé par PTCode-01, T01 X-07, CT-10)",
         "[V] reg-standards-baseline/rfc/rfc-5.md l.23 et l.77"
       ]
     },
@@ -918,6 +926,18 @@
     {
       "id": "Q-D01-11",
       "text": "Si D-01b fixe d'autres mandats que celui de l'admission, couvre-t-il aussi les rôles d'exécution, de preuve, de journal, de guichet, de publication et d'audit de la matrice (M-RA-04 à M-RA-23) ? (question propre à REG-ARCH, qui complète Q-D01-03)"
+    },
+    {
+      "id": "Q-D01-12",
+      "text": "Qui accepte un risque résiduel (T03:F09, non attribuée ; X-06, Q3) ? (T01 §12.8, question 8 ; M-TR-18)"
+    },
+    {
+      "id": "Q-D01-13",
+      "text": "Quelle autorité tranche un désaccord persistant, quand un avis bloquant conféré par mandat s'oppose à l'acceptation métier (§5) ? (T01 §12.8, question 9 ; M-TR-29)"
+    },
+    {
+      "id": "Q-D01-14",
+      "text": "L'initiateur d'une opération, ou l'agent qui la porte, peut-il en être l'approbateur ? (revue IA de D-05 par le fil RV-002, R-13 ; D05-Q10)"
     }
   ]
 }
