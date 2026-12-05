@@ -577,6 +577,21 @@ class X_Execution(unittest.TestCase):
         self.assertEqual(model.request("LC-06", "D-9", "DRAFT", new_id="D-1").reason, "IDENTITY_ALREADY_EXISTS")
         self.assertEqual(model.objects["D-1"].state, "IN_REVIEW")
 
+    def test_X14_engagement_rechecks_the_approval_and_the_operation(self):
+        model = Model(designated(*EXEC))
+        model.seed("LC-04", "A1", "RESERVED", outcome="NONE")
+        changed = model.request("LC-04", "A1", "EXECUTING", via="LC-04.T09",
+                                inputs=inputs(operation_unchanged_since_authorization=False))
+        self.assertEqual((changed.reason, changed.category, changed.gap_status),
+                         ("OPERATION_CHANGED_AFTER_AUTHORIZATION", "ordinary", None))
+        # La revérification de l'approbation ne vaut que pour une autorisation fondée sur une approbation.
+        unrelated = model.request("LC-04", "A1", "EXECUTING", via="LC-04.T09", inputs=inputs(approval_still_valid=False), apply=False)
+        self.assertEqual(unrelated.status, "ACCEPTED")
+        invalidated = model.request("LC-04", "A1", "EXECUTING", via="LC-04.T09",
+                                    inputs=inputs(authorized_by_approval=True, approval_still_valid=False))
+        self.assertEqual((invalidated.reason, invalidated.category), ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary"))
+        self.assertEqual(model.objects["A1"].state, "RESERVED")
+
 
 class G_Guichet(unittest.TestCase):
     def test_G01_guichet_cannot_declare_admissible_without_D03(self):
@@ -1089,6 +1104,17 @@ class B_Approbation(unittest.TestCase):
         result = approval_model.evaluate(approval(operation_fingerprint=crc), USE, approval_ctx())
         self.assertEqual(result.refusal, "APPROVAL_SCOPE_MISMATCH")
         self.assertEqual(APPROVAL["fingerprint"]["admitted_algorithms"], ["sha256"])
+
+    def test_B23_cross_references_resolve(self):
+        questions = {q["id"]: q["text"] for q in MANDATES["questions_for_owner"]}
+        for ref in set(re.findall(r"Q-D01-\d\d", json.dumps(APPROVAL, ensure_ascii=False))):
+            self.assertIn(ref, questions)
+        treatment = {t["id"]: t["action"] for t in APPROVAL["review"]["treatment"]}
+        self.assertEqual(re.findall(r"Q-D01-\d\d", treatment["R-13"]), [k for k, text in questions.items() if "R-13" in text])
+        prefixes = {name.split("_")[1] for cls in TEST_CLASSES for name in dir(cls) if name.startswith("test_")}
+        for rid, action in treatment.items():
+            for ref in re.findall(r"\b([BX]\d\d)\b", action):
+                self.assertIn(ref, prefixes, rid)
 
 
 NOTE_511 = (HERE / "note-5.1.1.candidate.md").read_text(encoding="utf-8")

@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D05-APPROBATION",
-  "version": "0.2.0-candidate",
+  "version": "0.2.1-candidate",
   "changes": [
+    "0.2.1 : renvois corrigés. R-13 et D05-Q10 renvoient à Q-D01-14 (la 0.2.0 citait Q-D01-12, qui porte sur le risque résiduel) ; R-05 cite les tests B07, B20 et X14 (la 0.2.0 citait X11, sans rapport). Aucune règle ne change.",
     "0.2.0 : intégration de la revue IA du fil RV-002 (R-01 à R-16, voir review.treatment). Étapes AV-09 à AV-14 ajoutées, identifiants AV-01 à AV-08 conservés ; l'ordre d'évaluation est celui de verification_steps. Revérification à l'engagement. revocation_check passe dans la trace de G-05."
   ],
   "status": "CANDIDATE : contrat d'interface ambre proposé pour la décision D-05. Non normatif. Il ne désigne aucun approbateur et n'active pas G-05.",
@@ -853,7 +854,7 @@
     },
     {
       "id": "D05-Q10",
-      "text": "Séparation entre l'initiateur de l'opération et l'approbateur : à trancher dans D-01 (Q-D01-12), non contrôlée ici.",
+      "text": "Séparation entre l'initiateur de l'opération et l'approbateur : à trancher dans D-01 (Q-D01-14), non contrôlée ici.",
       "feeds": "D-05, D-01"
     },
     {
@@ -897,7 +898,7 @@
       {
         "id": "R-05",
         "class": "avant gel",
-        "action": "Corrigé : empreinte recalculée par G-05 puis à l'engagement, sur l'opération entière (action, paramètres, cible, route, fournisseur), tests B20 et X11."
+        "action": "Corrigé : empreinte recalculée par G-05 puis à l'engagement, sur l'opération entière (action, paramètres, cible, route, fournisseur), tests B07, B20 et X14."
       },
       {
         "id": "R-06",
@@ -937,7 +938,7 @@
       {
         "id": "R-13",
         "class": "question",
-        "action": "Renvoyé à D-01 (Q-D01-12, D05-Q10)."
+        "action": "Renvoyé à D-01 (Q-D01-14, D05-Q10)."
       },
       {
         "id": "R-14",
