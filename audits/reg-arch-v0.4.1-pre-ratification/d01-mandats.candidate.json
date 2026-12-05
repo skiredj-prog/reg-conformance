@@ -1,13 +1,16 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : Q-D01-02, 03, 04 et 08 reprennent le texte des questions 1 à 3 et 7 de T01 §12.8. La 0.1.0 avait réécrit les questions 1 et 2 et placé la question 1 en §12.4. La question propre à REG-ARCH sur les rôles M-RA-04 à M-RA-23 devient Q-D01-11. La note de l'intersection catalogue suit T01 §12.4 : sous O-2, la délégation porte sur la validation des rattachements, pas sur la décision G-03."
+  ],
   "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004) ni décision du propriétaire.",
   "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-01 : matrice des mandats, droits de refus, preuves requises et responsabilités ; HOLD sur l'adoption définitive du modèle. Directive PMO-TENIR-REG-2026-12-02, §5 : approbation finale du modèle d'autorité D-01 réservée au propriétaire.",
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
     "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
-    "gate_contracts_version": "0.1.0-candidate",
-    "lc_machines_version": "0.1.0-candidate"
+    "gate_contracts_version": "0.1.1-candidate",
+    "lc_machines_version": "0.1.1-candidate"
   },
   "columns": [
     "id",
@@ -857,7 +860,7 @@
       "lignes": [
         "M-RA-03"
       ],
-      "note": "Sous O-1 ou O-2 (T01 §12.4), l'autorité de catalogue tiendrait ou recevrait par délégation la décision G-03. Côté traduction : T01 X-08."
+      "note": "T01 §12.4 : sous O-1, l'autorité d'admission de G-03 valide aussi les rattachements profil → propriétés ; sous O-2, elle en délègue la validation dans un périmètre borné ; sous O-3, une autorité distincte les valide. Dans les trois cas, la décision G-03 reste à l'autorité d'admission. Côté traduction : T01 X-08."
     },
     "qualification": {
       "lignes": [
@@ -878,15 +881,15 @@
     },
     {
       "id": "Q-D01-02",
-      "text": "Qui tient D-01a : l'autorité de catalogue (O-1), un délégataire de D-01a (O-2), une autorité distincte (O-3), ou une décision conjointe avec l'autorité métier ? (T01 §12.4, question 1)"
+      "text": "L'autorité de catalogue REG+ relève-t-elle de D-01a (O-1), d'une délégation de D-01a (O-2) ou d'une autorité distincte (O-3) ? (T01 §12.8, question 1 ; options en T01 §12.4)"
     },
     {
       "id": "Q-D01-03",
-      "text": "D-01b fixe-t-il aussi les mandats des rôles d'exécution, de preuve, de journal, de guichet, de publication et d'audit (M-RA-04 à M-RA-23), ou seulement celui de l'admission ? (T01 §12.8, question 2)"
+      "text": "D-01b fixe-t-il aussi les mandats de l'autorité métier, de l'architecture et du risque, et de la qualification, ou seulement celui de l'admission ? (T01 §12.8, question 2)"
     },
     {
       "id": "Q-D01-04",
-      "text": "Qui accepte une déclaration de raffinement (026) ? (C-07 ; T01 §12.8, question 3)"
+      "text": "Qui accepte une déclaration de raffinement au sens de REG-ARCH-026 ? (C-07 ; T01 §12.8, question 3)"
     },
     {
       "id": "Q-D01-05",
@@ -902,7 +905,7 @@
     },
     {
       "id": "Q-D01-08",
-      "text": "EXT-E3 « résolu en phase 0 » vaut-il réponse partielle à D-01a ? (C-02 ; T01 §12.8, question 7)"
+      "text": "EXT-E3 « résolu en phase 0 » vaut-il réponse partielle à D-01a, ou reste-t-il un brouillon sans effet sur D-01 ? (C-02 ; T01 §12.8, question 7)"
     },
     {
       "id": "Q-D01-09",
@@ -911,6 +914,10 @@
     {
       "id": "Q-D01-10",
       "text": "La validité temporelle d'un mandat est-elle un paramètre de chaque mandat (004), sans réintroduire la note écartée de la v0.2 ? (C-38)"
+    },
+    {
+      "id": "Q-D01-11",
+      "text": "Si D-01b fixe d'autres mandats que celui de l'admission, couvre-t-il aussi les rôles d'exécution, de preuve, de journal, de guichet, de publication et d'audit de la matrice (M-RA-04 à M-RA-23) ? (question propre à REG-ARCH, qui complète Q-D01-03)"
     }
   ]
 }
