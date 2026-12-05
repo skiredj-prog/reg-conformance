@@ -424,17 +424,32 @@
         "vers": "CONTINUITE",
         "implique": false,
         "nature": "observé",
-        "contre_exemple": "Anomalie D0-T08-a du dossier RV-003 : la révision 4 de idem-t08a pointe sur la révision 2 au lieu de la 3. Le protocole D0BC en fait une question propre (B, « Intégrité causale »), distincte du contrôle des empreintes de l'archive (étape 1 du mandat du témoin). Le rejeu n'a pas été exécuté : l'écart reste ouvert.",
+        "contre_exemple": "Préparation du rejeu D0BC (RV-003) : l'archive du 18/11 passe le contrôle de son empreinte et de son manifeste (7000 entrées sur 7000), et le préflight relève dans son historique l'anomalie D0-T08-a : la révision 4 de idem-t08a pointe sur la révision 2, la révision attendue étant la 3. Le protocole en fait une question propre (B, « Intégrité causale »). Le rejeu n'a pas été exécuté : l'écart reste ouvert.",
         "basis": [
           {
-            "line": 16,
-            "text": "révision 4 dont `prev_event_id` pointe sur la révision 2 au lieu de la 3",
-            "source": "TEMOIN"
+            "line": 21,
+            "text": "sha256 `08c05aabbe1014c5f0ce602f72c4b3b9301635e19a70bf5bbbdcccae428f2cd3`, manifeste 7000/7000",
+            "source": "D0BC"
           },
           {
-            "line": 14,
-            "text": "1. Recalculer le SHA-256 du ZIP et vérifier son manifeste (`MANIFEST.sha256`).",
-            "source": "TEMOIN"
+            "line": 12,
+            "text": "\"anomalie_T08a_presente_dans_l_historique\": {",
+            "source": "D0BC-PREFLIGHT"
+          },
+          {
+            "line": 16,
+            "text": "\"expected_prev_revision\": 3,",
+            "source": "D0BC-PREFLIGHT"
+          },
+          {
+            "line": 19,
+            "text": "\"prev_revision\": 2,",
+            "source": "D0BC-PREFLIGHT"
+          },
+          {
+            "line": 20,
+            "text": "\"revision\": 4",
+            "source": "D0BC-PREFLIGHT"
           },
           {
             "line": 14,
@@ -2194,6 +2209,11 @@
     "D0BC": {
       "title": "dossier RV-003, rejeu-d0bc-preparation-2026-12-02/PROTOCOLE.md (protocole gelé du rejeu D0BC)",
       "sha256": "463044766508f7d39d26b3195582be63cb65ba7ec731cc1f92a439435486c8d5",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "D0BC-PREFLIGHT": {
+      "title": "dossier RV-003, rejeu-d0bc-preparation-2026-12-02/preflight_d0bc.json (préflight gelé du rejeu D0BC)",
+      "sha256": "42d6f97fe23a8b24ed49472287f9947c76906eb99e6b69d56ef530875e67a2c1",
       "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "DIR": {

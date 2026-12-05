@@ -1431,7 +1431,7 @@ class U_MenaceD08(unittest.TestCase):
                 if x["nature"] == "construit [I]":
                     self.assertTrue(x["contre_exemple"].startswith("[I]"))
                 elif x["nature"] == "observé":
-                    self.assertTrue(any(e.get("source") in {"TEMOIN", "D0BC"} or "case" in e for e in x["basis"]))
+                    self.assertTrue(any(e.get("source") in {"TEMOIN", "D0BC", "D0BC-PREFLIGHT"} or "case" in e for e in x["basis"]))
                 else:
                     self.assertTrue(list(quotes_in(x["basis"])))
 
