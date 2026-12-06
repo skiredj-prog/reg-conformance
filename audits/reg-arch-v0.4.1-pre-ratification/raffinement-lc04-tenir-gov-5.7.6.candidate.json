@@ -1,0 +1,2176 @@
+{
+  "id": "REG-ARCH-RAFFINEMENT-LC04-TG576",
+  "version": "0.1.0-candidate",
+  "status": "ÉBAUCHE CANDIDATE de déclaration de raffinement (REG-ARCH-026) de la machine LC-04 proposée vers le registre d'opérations de TENIR-Gov 5.7.6. Ce n'est pas une revendication : personne ne revendique ici que TENIR-Gov réalise une garantie REG-ARCH. Non normative, non ratifiée, n'amende pas la candidate. NATIVE_REFINEMENT_HOLD.",
+  "revendication": null,
+  "mandate": [
+    {
+      "line": 148,
+      "text": "Définir les contrats de raffinement vers les implémentations.",
+      "source": "GEN"
+    },
+    {
+      "line": 155,
+      "text": "Le rattachement à TENIR-Gov ne peut être qualifié sans correspondance versionnée entre modèles abstraits, états concrets et preuves.",
+      "source": "GEN"
+    },
+    {
+      "line": 164,
+      "text": "Déclarations de raffinement candidates et limites.",
+      "source": "GEN"
+    },
+    {
+      "line": 51,
+      "text": "Aucune promotion de résultats de modèle en preuve de conformité native TENIR-Gov.",
+      "source": "DIR"
+    },
+    {
+      "line": 226,
+      "text": "`NATIVE_REFINEMENT_HOLD`",
+      "source": "DIR"
+    }
+  ],
+  "question": "[I] Que faudrait-il pour qu'une partie puisse revendiquer, au sens de 026, que TENIR-Gov 5.7.6 raffine LC-04 ; que montre la lecture du code au tag ; que manque-t-il ?",
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
+    "lc_machines_version": "0.1.3-candidate",
+    "lc_machines_sha256": "d57f875d270b34c6b7eab9a24c71219f3fba2855048a1ae87298502b692cbb05",
+    "d06_version": "0.1.1-candidate",
+    "d08_version": "0.1.0-candidate",
+    "d09_version": "0.1.1-candidate"
+  },
+  "reading_rules": [
+    "Ébauche, pas revendication : revendication vaut null et le verdict de 026 est UNVERIFIABLE.",
+    "[V] : constaté en lisant le fichier cité au tag v5.7.6 (citations épinglées) ; [I] : inférence de lecture, à vérifier. Aucun code de TENIR-Gov n'a été exécuté pour cette pièce.",
+    "Appariement : APPARIÉE (pas abstraits autorisés identifiés), APPARIÉE SOUS CONDITION (si la condition non vérifiée tient), AMBIGUË (l'image dépend de champs ou de l'historique), SANS PAS ABSTRAIT (aucun pas autorisé de LC-04 ne correspond). abstrait liste des suites de pas possibles.",
+    "Exigences (a) à (f) : ÉBAUCHÉ (contenu proposé, non revendiqué), PARTIEL ou ABSENT.",
+    "Rédigée par Claude (IA), qui a aussi rédigé la candidate et la machine LC-04 : aucune lecture ici n'est indépendante.",
+    "Identifiants propres : TR-nn (transitions légales concrètes), RG-nn (écarts), HR-nn (hypothèses), EX-nn (exclusions), Q-RAF-nn (questions au propriétaire)."
+  ],
+  "exigences_026": [
+    {
+      "id": "a",
+      "exigence": {
+        "line": 548,
+        "text": "(a) la garantie et les obligations couvertes",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "section": "a_garanties",
+      "etat": "ÉBAUCHÉ"
+    },
+    {
+      "id": "b",
+      "exigence": {
+        "line": 548,
+        "text": "(b) le périmètre et les exclusions",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "section": "b_perimetre",
+      "etat": "ÉBAUCHÉ"
+    },
+    {
+      "id": "c",
+      "exigence": {
+        "line": 548,
+        "text": "(c) les versions exactes de REG-ARCH, REG, REG+, TENIR-Gov ou autres composants effectivement concernés",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "section": "c_versions",
+      "etat": "ÉBAUCHÉ"
+    },
+    {
+      "id": "d",
+      "exigence": {
+        "line": 548,
+        "text": "(d) les hypothèses et leur méthode de validation",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "section": "d_hypotheses",
+      "etat": "ÉBAUCHÉ"
+    },
+    {
+      "id": "e",
+      "exigence": {
+        "line": 548,
+        "text": "(e) la relation de correspondance entre états/événements abstraits et traces concrètes",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "section": "e_correspondance",
+      "etat": "PARTIEL"
+    },
+    {
+      "id": "f",
+      "exigence": {
+        "line": 548,
+        "text": "(f) les preuves et leur validité",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "section": "f_preuves",
+      "etat": "ABSENT"
+    }
+  ],
+  "critere_026": [
+    {
+      "line": 550,
+      "text": "la déclaration DOIT définir une relation d’abstraction versionnée entre états/événements concrets et modèle abstrait, un état initial correspondant, et les règles d’appariement des transitions",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    {
+      "line": 550,
+      "text": "Chaque pas concret observable doit correspondre à un ou plusieurs pas abstraits autorisés",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    {
+      "line": 550,
+      "text": "un pas interne peut être ignoré seulement s’il ne modifie aucun état, événement ni propriété observable pertinente",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    {
+      "line": 550,
+      "text": "Aucune transition concrète ne peut produire un effet interdit par l’obligation revendiquée.",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    {
+      "line": 550,
+      "text": "La preuve DOIT couvrir toutes les transitions de la garantie dans le périmètre, les refus, erreurs et conditions de terminaison pertinents, et lier chaque hypothèse à une vérification.",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    {
+      "line": 550,
+      "text": "Une preuve par échantillonnage seule ne démontre pas la couverture exhaustive d’un espace de transitions.",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    {
+      "line": 552,
+      "text": "Une correspondance sans définition de relation, preuve de couverture des transitions et vérification des hypothèses est UNVERIFIABLE.",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    }
+  ],
+  "manifeste_027": {
+    "exigence": {
+      "line": 556,
+      "text": "chaque revendication DOIT inclure un manifeste fermé des dépendances nécessaires à la propriété",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "etat": "ABSENT",
+    "note": "[I] Le manifeste fermé et l'inventaire indépendant des entrées effectives (politique, configuration, fournisseur) restent à produire ; sans eux, aucune revendication n'est complète."
+  },
+  "a_garanties": {
+    "etat": "ÉBAUCHÉ",
+    "revendiquees": [],
+    "candidates": [
+      {
+        "id": "LC-04.I01",
+        "texte": "Contrôle et issue sont orthogonaux : aucun état de contrôle, ni la clôture, n'établit l'issue.",
+        "sources_lc04": [
+          "GL:GL-STATE-RECORDED",
+          "SA:§2"
+        ],
+        "ecarts": [
+          "RG-02",
+          "RG-05"
+        ],
+        "hypotheses": [],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.I02",
+        "texte": "Après engagement, l'issue ne passe de UNKNOWN à CONFIRMED_* que par G-07, sur éléments qualifiés.",
+        "sources_lc04": [
+          "RA:REG-ARCH-020",
+          "RA:§16 G-15 non introduite"
+        ],
+        "ecarts": [
+          "RG-05"
+        ],
+        "hypotheses": [
+          "HR-01"
+        ],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.I03",
+        "texte": "Une tentative terminée sans envoi porte l'issue CONFIRMED_NONEXECUTION.",
+        "sources_lc04": [
+          "GL:GL-STATE-RECORDED"
+        ],
+        "ecarts": [
+          "RG-02",
+          "RG-03",
+          "RG-12"
+        ],
+        "hypotheses": [],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.I04",
+        "texte": "Une identité de tentative produit au plus un engagement ; la clé ONCE est locale et ne garantit pas un effet externe « exactement une fois ».",
+        "sources_lc04": [
+          "RA:REG-ARCH-021"
+        ],
+        "ecarts": [
+          "RG-06",
+          "RG-07",
+          "RG-13"
+        ],
+        "hypotheses": [
+          "HR-02",
+          "HR-03"
+        ],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.I05",
+        "texte": "HELD_UNDETERMINED interdit tout rejeu et toute nouvelle tentative T8 jusqu'à G-07.",
+        "sources_lc04": [
+          "RA:REG-ARCH-020",
+          "GL:GL-LIFECYCLE-T"
+        ],
+        "ecarts": [
+          "RG-03",
+          "RG-09",
+          "RG-12"
+        ],
+        "hypotheses": [],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.X01",
+        "texte": "Engagement sans G-05 ni G-06.",
+        "sources_lc04": [
+          "RA:§5.2",
+          "SA:§2"
+        ],
+        "ecarts": [
+          "RG-06",
+          "RG-07"
+        ],
+        "hypotheses": [
+          "HR-02"
+        ],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.X02",
+        "texte": "Engagement sans réservation ONCE (G-06).",
+        "sources_lc04": [
+          "RA:§5.2 G-06",
+          "RA:REG-ARCH-021"
+        ],
+        "ecarts": [
+          "RG-01"
+        ],
+        "hypotheses": [],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.X03",
+        "texte": "Rejeu sur la même identité : interdit, et toujours interdit sans G-07 si l'issue est UNKNOWN.",
+        "sources_lc04": [
+          "RA:REG-ARCH-020",
+          "RA:§12 T-08",
+          "SA:§2"
+        ],
+        "ecarts": [],
+        "hypotheses": [],
+        "lecture": "[V] CONFIRMED et FAILED n'ont aucune sortie ; transition_to refuse DISPATCHING sur une opération déjà envoyée."
+      },
+      {
+        "id": "LC-04.X04",
+        "texte": "Reprise implicite après interruption : interdite.",
+        "sources_lc04": [
+          "RA:REG-ARCH-020",
+          "SA:§2"
+        ],
+        "ecarts": [],
+        "hypotheses": [],
+        "lecture": "[V] Aucune transition légale de UNKNOWN vers DISPATCHING."
+      },
+      {
+        "id": "LC-04.X05",
+        "texte": "Une approbation tardive ne rouvre pas une tentative tenue arrivée à τ_K.",
+        "sources_lc04": [
+          "GL:GL-BOUND-HELD-ATTEMPT"
+        ],
+        "ecarts": [
+          "RG-03"
+        ],
+        "hypotheses": [
+          "HR-01"
+        ],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.X06",
+        "texte": "Aucun effet sous une autorisation éteinte.",
+        "sources_lc04": [
+          "GL:GL-BOUND-AUTHORIZATION"
+        ],
+        "ecarts": [],
+        "hypotheses": [],
+        "lecture": "[V] FAILED n'a aucune sortie."
+      },
+      {
+        "id": "LC-04.X07",
+        "texte": "Réservation sans autorisation G-05.",
+        "sources_lc04": [
+          "RA:§5.2"
+        ],
+        "ecarts": [
+          "RG-13",
+          "RG-14"
+        ],
+        "hypotheses": [
+          "HR-06"
+        ],
+        "lecture": "Voir les écarts cités."
+      },
+      {
+        "id": "LC-04.X08",
+        "texte": "Une échéance seule ne confirme ni l'échec ni l'absence d'effet.",
+        "sources_lc04": [
+          "RA:REG-ARCH-019",
+          "RA:REG-ARCH-020",
+          "AS:timeout_alone_is_not_failed"
+        ],
+        "ecarts": [],
+        "hypotheses": [
+          "HR-04"
+        ],
+        "lecture": "[I] Aucun chemin trouvé par lecture où une échéance seule écrit une non-exécution après envoi ; non démontré."
+      },
+      {
+        "id": "LC-04.X09",
+        "texte": "L'absence de réponse négative ne confirme pas l'exécution.",
+        "sources_lc04": [
+          "RA:REG-ARCH-019"
+        ],
+        "ecarts": [],
+        "hypotheses": [
+          "HR-01"
+        ],
+        "lecture": "[V] La réconciliation exige une réponse résolue du fournisseur ; [I] sa véracité est HR-01."
+      }
+    ]
+  },
+  "b_perimetre": {
+    "etat": "ÉBAUCHÉ",
+    "inclus": [
+      "[V] États et transitions légales du registre d'opérations, register() et transition_to() (TG-REG).",
+      "[V] Les 36 appels de transition_to du gestionnaire HOLD (6) et du gouverneur (30), seuls appels hors tests au tag.",
+      "[I] Un hôte, registre persistant sur fichier."
+    ],
+    "exclusions": [
+      {
+        "id": "EX-01",
+        "objet": "QUARANTINE_LOCK",
+        "raison": "Condition d'admission et d'envoi, pas un état de l'opération (RG-04)."
+      },
+      {
+        "id": "EX-02",
+        "objet": "Cycle de vie des réservations budgétaires",
+        "raison": "Machine distincte, couplée par la clé d'idempotence ; hors LC-04 [I]."
+      },
+      {
+        "id": "EX-03",
+        "objet": "Porte d'autorisation de commit du Profil S",
+        "raison": "Option par opération ; ses statuts ne sont pas appariés ici."
+      },
+      {
+        "id": "EX-04",
+        "objet": "Connecteurs tenir_kernel et toute route hors registre",
+        "raison": "Non inventoriés (RG-07, HR-02)."
+      },
+      {
+        "id": "EX-05",
+        "objet": "Comportement du fournisseur",
+        "raison": "Hors code ; posé en hypothèse (HR-01)."
+      }
+    ],
+    "consequence": "[I] Chaque exclusion retire une partie de ce que LC-04 garantit : une revendication devrait l'inclure ou restreindre ses garanties en le disant."
+  },
+  "c_versions": {
+    "etat": "ÉBAUCHÉ",
+    "reg_arch": {
+      "version": "v0.4.1 candidate, non ratifiée",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846"
+    },
+    "modele_abstrait": {
+      "machine": "LC-04",
+      "path": "audits/reg-arch-v0.4.1-pre-ratification/lc-machines.candidate.json",
+      "version": "0.1.3-candidate",
+      "sha256": "d57f875d270b34c6b7eab9a24c71219f3fba2855048a1ae87298502b692cbb05",
+      "statut": "Proposition pour D-02, non décidée."
+    },
+    "reg": "Non concerné [I] : LC-04 ne lit aucune propriété du catalogue REG.",
+    "reg_plus": "Non concerné [I] : même raison.",
+    "tenir_gov": {
+      "depot": "skiredj-prog/tenir_governance",
+      "commit": "1881c90bb33a0cf1218df5381698c4e3c8dd4df2",
+      "tag": "v5.7.6",
+      "fichiers": [
+        {
+          "source": "TG-REG",
+          "path": "tenir_governance/operations/registry.py",
+          "sha256": "2f3210e73ffe04603bca26dcdfe5353deb6b4c9ee3ad2001ba6227fe3123e2df"
+        },
+        {
+          "source": "TG-HOLD",
+          "path": "tenir_governance/operations/hold.py",
+          "sha256": "c4f032011e46bc65841e0ae12fc2d9dba871e3f1b81d82c271f91d9261395f73"
+        },
+        {
+          "source": "TG-GOV",
+          "path": "tenir_governance/composition/governor.py",
+          "sha256": "9566cec01743499ba4d701d6c3bc1f8dfd02acb69b3730030ee1838a1d0d1c28"
+        }
+      ]
+    },
+    "versions_ulterieures": {
+      "note": "[V] Lecture seulement, sans transfert : mark_unknown et la ligne des sorties d'ESCALATED y sont identiques au tag.",
+      "shas": {
+        "38c198b": {
+          "sha": "38c198bc3907842fc9e4e29e095bc1a9d12cf2e9",
+          "ligne_mark_unknown": 3762,
+          "ligne_sorties_escalated": 158
+        },
+        "0b2e7e3": {
+          "sha": "0b2e7e35d2f8601578da19ba5fe04d141d2404ff",
+          "ligne_mark_unknown": 3762,
+          "ligne_sorties_escalated": 158
+        }
+      }
+    }
+  },
+  "d_hypotheses": [
+    {
+      "id": "HR-01",
+      "enonce": "[I] La réponse du fournisseur, à l'exécution comme à la réconciliation, reflète l'effet externe réel.",
+      "liens_d08": [
+        "HC-TEMOIN"
+      ],
+      "methode": "Témoin indépendant de l'effet, ou canal de réconciliation distinct du fournisseur.",
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HR-02",
+      "enonce": "[I] Aucune route n'atteint l'effet sans passer par le registre ; seuls register() et transition_to() écrivent l'état.",
+      "liens_d08": [],
+      "menaces_d08": [
+        "TM-07"
+      ],
+      "methode": "Inventaire indépendant des routes (027) et test négatif par route.",
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HR-03",
+      "enonce": "[I] Le stockage du registre n'est ni réécrit ni restauré hors de son API.",
+      "liens_d08": [
+        "HC-ANCRE"
+      ],
+      "menaces_d08": [
+        "TM-11"
+      ],
+      "methode": "Point de contrôle publié hors du stockage (D-07, D-08).",
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HR-04",
+      "enonce": "[I] Les instants comparés à τ_K et τ_R viennent d'une source de temps déclarée et fiable.",
+      "liens_d08": [
+        "HC-HORLOGE"
+      ],
+      "menaces_d08": [
+        "TM-03"
+      ],
+      "methode": "Source de temps déclarée et tolérance vérifiée.",
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HR-05",
+      "enonce": "[I] La politique chargée déclare τ_K (hold_tau_k_seconds), sans quoi la HOLD n'est pas bornée.",
+      "liens_d08": [],
+      "methode": "Contrôle de la configuration effective à la version chargée (manifeste de 027).",
+      "statut": "NON VALIDÉE"
+    },
+    {
+      "id": "HR-06",
+      "enonce": "[I] Les appelants n'écrivent RESERVED qu'avec la disposition, ne créent qu'en CREATED et n'appellent mark_unknown que sur DISPATCHING.",
+      "liens_d08": [],
+      "methode": "Revue de tous les appelants et tests négatifs (RG-06, RG-12, RG-14).",
+      "statut": "NON VALIDÉE"
+    }
+  ],
+  "e_correspondance": {
+    "etat": "PARTIEL",
+    "forme": "[I] Relation sur les transitions : chaque transition légale concrète (état source, état cible, appels) est appariée à des suites de pas de LC-04, ou déclarée sans pas abstrait. L'image d'un état lit aussi hold_record.exit_reason, hold_record.execution_record et non_execution_attested quand l'état seul est ambigu.",
+    "etat_initial": {
+      "concret": "CREATED",
+      "abstrait": "EVALUATING, issue NONE (LC-04.T01)",
+      "reserve": "register() accepte un enregistrement dans un autre état (RG-06)."
+    },
+    "table_legale": [
+      {
+        "line": 154,
+        "text": "OperationState.CREATED: {OperationState.RESERVED, OperationState.HOLD, OperationState.FAILED},",
+        "source": "TG-REG"
+      },
+      {
+        "line": 155,
+        "text": "OperationState.HOLD: {OperationState.RESERVED, OperationState.FAILED, OperationState.ESCALATED},",
+        "source": "TG-REG"
+      },
+      {
+        "line": 156,
+        "text": "OperationState.RESERVED: {OperationState.DISPATCHING, OperationState.FAILED},",
+        "source": "TG-REG"
+      },
+      {
+        "line": 157,
+        "text": "OperationState.DISPATCHING: {OperationState.CONFIRMED, OperationState.FAILED, OperationState.UNKNOWN},",
+        "source": "TG-REG"
+      },
+      {
+        "line": 158,
+        "text": "OperationState.ESCALATED: {OperationState.HOLD, OperationState.FAILED, OperationState.UNKNOWN},",
+        "source": "TG-REG"
+      },
+      {
+        "line": 159,
+        "text": "OperationState.UNKNOWN: {OperationState.CONFIRMED, OperationState.FAILED},  # reconcilable",
+        "source": "TG-REG"
+      },
+      {
+        "line": 160,
+        "text": "OperationState.CONFIRMED: set(),  # terminal",
+        "source": "TG-REG"
+      },
+      {
+        "line": 161,
+        "text": "OperationState.FAILED: set(),  # terminal",
+        "source": "TG-REG"
+      }
+    ],
+    "etats": [
+      {
+        "concret": "CREATED",
+        "image": {
+          "controle": "EVALUATING",
+          "issue": "NONE"
+        },
+        "statut": "APPARIÉ",
+        "note": "[V] État par défaut de l'enregistrement ; le gouverneur crée l'enregistrement avant l'évaluation sans fixer d'état.",
+        "basis": [
+          {
+            "line": 112,
+            "text": "CREATED = \"created\"",
+            "source": "TG-REG"
+          },
+          {
+            "line": 355,
+            "text": "state: OperationState = OperationState.CREATED",
+            "source": "TG-REG"
+          },
+          {
+            "line": 647,
+            "text": "record = OperationRecord(",
+            "source": "TG-GOV"
+          }
+        ]
+      },
+      {
+        "concret": "HOLD",
+        "image": {
+          "controle": "HOLDING",
+          "issue": "NONE"
+        },
+        "statut": "APPARIÉ SOUS CONDITION",
+        "note": "[I] HOLDING est borné par τ_K ; une HOLD sans τ_K déclaré ne l'est pas (RG-11, HR-05).",
+        "basis": [
+          {
+            "line": 113,
+            "text": "HOLD = \"hold\"                    # Suspended pending evidence/review",
+            "source": "TG-REG"
+          }
+        ]
+      },
+      {
+        "concret": "RESERVED",
+        "image": {
+          "controle": "RESERVED",
+          "issue": "NONE"
+        },
+        "statut": "APPARIÉ SOUS CONDITION",
+        "note": "[I] Atteint en un pas depuis CREATED ou HOLD : AUTHORIZED n'a pas d'image concrète (RG-01). RESERVED concret porte l'admission et la réservation budgétaire ; la clé ONCE est prise dès la création (RG-13).",
+        "basis": [
+          {
+            "line": 114,
+            "text": "RESERVED = \"reserved\"",
+            "source": "TG-REG"
+          }
+        ]
+      },
+      {
+        "concret": "DISPATCHING",
+        "image": {
+          "controle": "EXECUTING",
+          "issue": "NONE"
+        },
+        "statut": "AMBIGU",
+        "note": "[I] Recouvre « réclamé pour envoi, effet non commandé » et « effet commandé » ; le registre ne distingue pas les deux (RG-05).",
+        "basis": [
+          {
+            "line": 115,
+            "text": "DISPATCHING = \"dispatching\"",
+            "source": "TG-REG"
+          },
+          {
+            "line": 140,
+            "text": "DISPATCHING and UNKNOWN mean the operation may have been dispatched.",
+            "source": "TG-REG"
+          }
+        ]
+      },
+      {
+        "concret": "CONFIRMED",
+        "image": {
+          "controle": "COMPLETED",
+          "issue": "CONFIRMED_EXECUTION"
+        },
+        "statut": "APPARIÉ SOUS CONDITION",
+        "note": "[I] Contrôle et issue confondus dans un même état ; l'issue n'est qualifiée que si la réponse du fournisseur vaut élément de G-07 (HR-01, LC-04.Q04).",
+        "basis": [
+          {
+            "line": 116,
+            "text": "CONFIRMED = \"confirmed\"",
+            "source": "TG-REG"
+          }
+        ]
+      },
+      {
+        "concret": "FAILED",
+        "image": null,
+        "statut": "AMBIGU",
+        "images_possibles": [
+          {
+            "controle": "REJECTED",
+            "issue": "CONFIRMED_NONEXECUTION"
+          },
+          {
+            "controle": "INVALIDATED",
+            "issue": "CONFIRMED_NONEXECUTION"
+          },
+          {
+            "controle": "COMPLETED",
+            "issue": "CONFIRMED_NONEXECUTION"
+          },
+          {
+            "controle": "HALTED",
+            "issue": "CONFIRMED_NONEXECUTION"
+          }
+        ],
+        "note": "[I] L'image dépend du chemin (TR-03, TR-05, TR-08, TR-10, TR-13, TR-16), lisible seulement en partie dans hold_record.exit_reason, hold_record.execution_record et non_execution_attested (RG-02).",
+        "basis": [
+          {
+            "line": 117,
+            "text": "FAILED = \"failed\"",
+            "source": "TG-REG"
+          },
+          {
+            "line": 229,
+            "text": "execution_record: str = \"\"",
+            "source": "TG-REG"
+          }
+        ]
+      },
+      {
+        "concret": "UNKNOWN",
+        "image": null,
+        "statut": "AMBIGU",
+        "images_possibles": [
+          {
+            "controle": "COMPLETED",
+            "issue": "UNKNOWN"
+          },
+          {
+            "controle": "HALTED",
+            "issue": "UNKNOWN"
+          }
+        ],
+        "note": "[V] Issu de DISPATCHING (effet possible) ou d'ESCALATED (jamais envoyé ; execution_record CONFIRMED_NONEXECUTION seulement par expire_escalated, RG-12) : dans le second cas aucune image de LC-04 ne convient (RG-03).",
+        "basis": [
+          {
+            "line": 118,
+            "text": "UNKNOWN = \"unknown\"",
+            "source": "TG-REG"
+          },
+          {
+            "line": 358,
+            "text": "Per v7.1 §19 the runtime label stays UNKNOWN. An ESCALATED operation",
+            "source": "TG-HOLD"
+          },
+          {
+            "line": 359,
+            "text": "has not reached dispatch, so the record also says",
+            "source": "TG-HOLD"
+          }
+        ]
+      },
+      {
+        "concret": "ESCALATED",
+        "image": null,
+        "statut": "SANS IMAGE",
+        "note": "[V] Aucun état de LC-04 ne correspond ; HOLDING avec pas internes est écarté (TR-06) et soumis à Q-RAF-02 (RG-03).",
+        "basis": [
+          {
+            "line": 119,
+            "text": "ESCALATED = \"escalated\"          # Absorbing — awaiting authorized exit",
+            "source": "TG-REG"
+          },
+          {
+            "line": 104,
+            "text": "A time-based exit from ESCALATED is rejected: τ_K expiry produces",
+            "source": "TG-REG"
+          },
+          {
+            "line": 105,
+            "text": "UNKNOWN, not resolution (per v7.1 §19).",
+            "source": "TG-REG"
+          }
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "id": "TR-01",
+        "de": "CREATED",
+        "vers": "RESERVED",
+        "legale": {
+          "line": 154,
+          "text": "OperationState.CREATED: {OperationState.RESERVED, OperationState.HOLD, OperationState.FAILED},",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T02",
+            "LC-04.T07"
+          ]
+        ],
+        "statut": "APPARIÉE SOUS CONDITION",
+        "sites": {
+          "TG-GOV:867": "V"
+        },
+        "ecarts": [
+          "RG-01",
+          "RG-13",
+          "RG-14"
+        ],
+        "condition": "[I] G-05 et G-06 établies au même pas concret : disposition PASS ou FLAG enregistrée (admission_terms) et réservation faite.",
+        "basis": [
+          {
+            "line": 868,
+            "text": "idem_key, OperationState.RESERVED,",
+            "source": "TG-GOV"
+          },
+          {
+            "line": 869,
+            "text": "admission_terms=self._admission_terms(composed_decision),",
+            "source": "TG-GOV"
+          }
+        ]
+      },
+      {
+        "id": "TR-02",
+        "de": "CREATED",
+        "vers": "HOLD",
+        "legale": {
+          "line": 154,
+          "text": "OperationState.CREATED: {OperationState.RESERVED, OperationState.HOLD, OperationState.FAILED},",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T03"
+          ]
+        ],
+        "statut": "APPARIÉE SOUS CONDITION",
+        "sites": {
+          "TG-HOLD:117": "V"
+        },
+        "ecarts": [
+          "RG-11"
+        ],
+        "condition": "[I] HOLDING borné : τ_K déclaré par la politique (HR-05).",
+        "basis": [
+          {
+            "line": 104,
+            "text": "if record.state != OperationState.CREATED:",
+            "source": "TG-HOLD"
+          }
+        ]
+      },
+      {
+        "id": "TR-03",
+        "de": "CREATED",
+        "vers": "FAILED",
+        "legale": {
+          "line": 154,
+          "text": "OperationState.CREATED: {OperationState.RESERVED, OperationState.HOLD, OperationState.FAILED},",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T06"
+          ]
+        ],
+        "statut": "APPARIÉE",
+        "sites": {
+          "TG-GOV:880": "V",
+          "TG-GOV:892": "V"
+        },
+        "ecarts": [
+          "RG-02"
+        ],
+        "condition": "[V] HARD_VETO à l'évaluation, ou échec du passage à RESERVED requalifié HARD_VETO. [V] Si une réservation externe a été tentée, FAILED n'est pas écrit à ces lignes ; la compensation qui suit n'est pas analysée.",
+        "basis": [
+          {
+            "line": 891,
+            "text": "if not external_reservation_attempted:",
+            "source": "TG-GOV"
+          },
+          {
+            "line": 892,
+            "text": "self.registry.transition_to(idem_key, OperationState.FAILED)",
+            "source": "TG-GOV"
+          }
+        ]
+      },
+      {
+        "id": "TR-04",
+        "de": "HOLD",
+        "vers": "RESERVED",
+        "legale": {
+          "line": 155,
+          "text": "OperationState.HOLD: {OperationState.RESERVED, OperationState.FAILED, OperationState.ESCALATED},",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T04",
+            "LC-04.T07"
+          ]
+        ],
+        "statut": "APPARIÉE SOUS CONDITION",
+        "sites": {
+          "TG-GOV:3840": "V"
+        },
+        "ecarts": [
+          "RG-01",
+          "RG-14"
+        ],
+        "condition": "[I] Nouvelle évaluation PASS ou FLAG dans τ_K ; une libération humaine relève du contrat D-05, non réalisé au runtime.",
+        "basis": [
+          {
+            "line": 3846,
+            "text": "admission_terms=self._admission_terms(composed_decision),",
+            "source": "TG-GOV"
+          }
+        ]
+      },
+      {
+        "id": "TR-05",
+        "de": "HOLD",
+        "vers": "FAILED",
+        "legale": {
+          "line": 155,
+          "text": "OperationState.HOLD: {OperationState.RESERVED, OperationState.FAILED, OperationState.ESCALATED},",
+          "source": "TG-REG"
+        },
+        "statut": "AMBIGUË",
+        "sous_cas": [
+          {
+            "cas": "échéance de τ_K",
+            "abstrait": [
+              [
+                "LC-04.T05"
+              ]
+            ],
+            "statut": "APPARIÉE",
+            "sites": {
+              "TG-HOLD:331": "V",
+              "TG-GOV:4327": "I"
+            },
+            "ecarts": [],
+            "condition": "[V] execution_record CONFIRMED_NONEXECUTION enregistré.",
+            "basis": [
+              {
+                "line": 338,
+                "text": "\"execution_record\": \"CONFIRMED_NONEXECUTION\",",
+                "source": "TG-HOLD"
+              }
+            ]
+          },
+          {
+            "cas": "refus par nouvelle évaluation (HARD_VETO)",
+            "abstrait": [],
+            "statut": "SANS PAS ABSTRAIT",
+            "sites": {
+              "TG-GOV:3882": "V",
+              "TG-GOV:3904": "V",
+              "TG-GOV:3932": "V"
+            },
+            "ecarts": [
+              "RG-10",
+              "RG-02"
+            ],
+            "condition": "[V] exit_reason resolved_veto, sans execution_record. LC-04 ne sort de HOLDING vers REJECTED qu'à l'échéance de τ_K.",
+            "basis": [
+              {
+                "line": 3884,
+                "text": "hold_record_changes={\"exit_reason\": \"resolved_veto\"},",
+                "source": "TG-GOV"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "TR-06",
+        "de": "HOLD",
+        "vers": "ESCALATED",
+        "legale": {
+          "line": 155,
+          "text": "OperationState.HOLD: {OperationState.RESERVED, OperationState.FAILED, OperationState.ESCALATED},",
+          "source": "TG-REG"
+        },
+        "abstrait": [],
+        "statut": "SANS PAS ABSTRAIT",
+        "sites": {
+          "TG-HOLD:198": "V"
+        },
+        "ecarts": [
+          "RG-03"
+        ],
+        "condition": "[I] Un pas interne HOLDING → HOLDING supposerait qu'il ne change rien d'observable ; il change les sorties possibles (UNKNOWN à l'échéance de τ_K au lieu de FAILED). Option écartée ici, soumise à Q-RAF-02.",
+        "basis": [
+          {
+            "line": 194,
+            "text": "if record.state != OperationState.HOLD:",
+            "source": "TG-HOLD"
+          }
+        ]
+      },
+      {
+        "id": "TR-07",
+        "de": "RESERVED",
+        "vers": "DISPATCHING",
+        "legale": {
+          "line": 156,
+          "text": "OperationState.RESERVED: {OperationState.DISPATCHING, OperationState.FAILED},",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T09"
+          ]
+        ],
+        "statut": "APPARIÉE SOUS CONDITION",
+        "sites": {
+          "TG-GOV:2236": "V"
+        },
+        "ecarts": [
+          "RG-04",
+          "RG-05"
+        ],
+        "condition": "[I] Les critères locaux de LC-04.T09 (autorisation valide, trace durable, clé réservée, instantané des règles, approbation encore valide, opération inchangée) ne sont pas analysés dans le code. Sur des SHA ultérieurs, la menace TM-08 a un contre-exemple, sans transfert à ce tag.",
+        "basis": [
+          {
+            "line": 971,
+            "text": "if new_state in (OperationState.RESERVED, OperationState.DISPATCHING):",
+            "source": "TG-REG"
+          }
+        ]
+      },
+      {
+        "id": "TR-08",
+        "de": "RESERVED",
+        "vers": "FAILED",
+        "legale": {
+          "line": 156,
+          "text": "OperationState.RESERVED: {OperationState.DISPATCHING, OperationState.FAILED},",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T08"
+          ]
+        ],
+        "statut": "APPARIÉE SOUS CONDITION",
+        "sites": {
+          "TG-GOV:1180": "V",
+          "TG-GOV:3426": "I",
+          "TG-GOV:3446": "I",
+          "TG-GOV:4327": "I"
+        },
+        "ecarts": [
+          "RG-02"
+        ],
+        "condition": "[I] Extinction de l'autorisation (mandat changé, réservation perdue, τ_K dépassé à l'envoi). RESERVED n'est jamais envoyé, la non-exécution est donc fondée ; elle n'est pas enregistrée sur tous ces chemins.",
+        "basis": [
+          {
+            "line": 1163,
+            "text": "CONFIRMED_NONEXECUTION: the check runs before any DISPATCHING claim).",
+            "source": "TG-GOV"
+          }
+        ]
+      },
+      {
+        "id": "TR-09",
+        "de": "DISPATCHING",
+        "vers": "CONFIRMED",
+        "legale": {
+          "line": 157,
+          "text": "OperationState.DISPATCHING: {OperationState.CONFIRMED, OperationState.FAILED, OperationState.UNKNOWN},",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T11",
+            "LC-04.T13"
+          ]
+        ],
+        "statut": "APPARIÉE SOUS CONDITION",
+        "sites": {
+          "TG-GOV:3163": "I",
+          "TG-GOV:2820": "V"
+        },
+        "ecarts": [],
+        "condition": "[I] La confirmation du fournisseur vaut élément qualifié de G-07 (HR-01, LC-04.Q04).",
+        "basis": [
+          {
+            "line": 2673,
+            "text": "if record.state not in (OperationState.UNKNOWN, OperationState.DISPATCHING):",
+            "source": "TG-GOV"
+          }
+        ]
+      },
+      {
+        "id": "TR-10",
+        "de": "DISPATCHING",
+        "vers": "FAILED",
+        "legale": {
+          "line": 157,
+          "text": "OperationState.DISPATCHING: {OperationState.CONFIRMED, OperationState.FAILED, OperationState.UNKNOWN},",
+          "source": "TG-REG"
+        },
+        "statut": "AMBIGUË",
+        "sous_cas": [
+          {
+            "cas": "preuve de non-exécution",
+            "abstrait": [
+              [
+                "LC-04.T11",
+                "LC-04.T13"
+              ],
+              [
+                "LC-04.T12",
+                "LC-04.T13"
+              ]
+            ],
+            "statut": "APPARIÉE SOUS CONDITION",
+            "sites": {
+              "TG-GOV:3389": "V",
+              "TG-GOV:2958": "V",
+              "TG-GOV:3004": "V",
+              "TG-GOV:3052": "V",
+              "TG-GOV:3076": "V"
+            },
+            "ecarts": [],
+            "condition": "[V] Le registre ne garde qu'une attestation de non-exécution vérifiée par le runtime ; [I] une réponse FAILED du fournisseur est tenue pour vraie (HR-01).",
+            "basis": [
+              {
+                "line": 1288,
+                "text": "if not attestation.verified_by_runtime:",
+                "source": "TG-REG"
+              },
+              {
+                "line": 3393,
+                "text": "# Decision B3: once dispatch was possible, only proof of non-execution",
+                "source": "TG-GOV"
+              }
+            ]
+          },
+          {
+            "cas": "échec après réclamation, avant tout appel du fournisseur",
+            "abstrait": [
+              [
+                "LC-04.T08"
+              ]
+            ],
+            "statut": "AMBIGUË",
+            "sites": {
+              "TG-GOV:2271": "V",
+              "TG-GOV:2313": "V"
+            },
+            "ecarts": [
+              "RG-05"
+            ],
+            "condition": "[I] Appariable à T08 seulement si l'image distingue « effet non commandé » ; avec DISPATCHING ↦ EXECUTING, ce pas donne CONFIRMED_NONEXECUTION sans G-07, contraire à LC-04.I02.",
+            "basis": [
+              {
+                "line": 2292,
+                "text": "# The provider has not been called yet. Restore the",
+                "source": "TG-GOV"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "TR-11",
+        "de": "DISPATCHING",
+        "vers": "UNKNOWN",
+        "legale": {
+          "line": 157,
+          "text": "OperationState.DISPATCHING: {OperationState.CONFIRMED, OperationState.FAILED, OperationState.UNKNOWN},",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T11"
+          ],
+          [
+            "LC-04.T12"
+          ]
+        ],
+        "statut": "APPARIÉE",
+        "sites": {
+          "TG-GOV:2500": "I",
+          "TG-GOV:2543": "I",
+          "TG-GOV:2627": "I",
+          "TG-GOV:2710": "V",
+          "TG-GOV:2740": "V",
+          "TG-GOV:3096": "V",
+          "TG-GOV:3224": "V",
+          "TG-GOV:3400": "V",
+          "TG-GOV:3451": "V"
+        },
+        "ecarts": [],
+        "condition": "[I] T11 si une réponse ou l'échéance τ_R est constatée, T12 si l'exécution est interrompue ; l'issue reste UNKNOWN.",
+        "basis": [
+          {
+            "line": 2709,
+            "text": "if current is not None and current.state == OperationState.DISPATCHING:",
+            "source": "TG-GOV"
+          }
+        ]
+      },
+      {
+        "id": "TR-12",
+        "de": "ESCALATED",
+        "vers": "HOLD",
+        "legale": {
+          "line": 158,
+          "text": "OperationState.ESCALATED: {OperationState.HOLD, OperationState.FAILED, OperationState.UNKNOWN},",
+          "source": "TG-REG"
+        },
+        "abstrait": [],
+        "statut": "SANS PAS ABSTRAIT",
+        "sites": {
+          "TG-HOLD:281": "V"
+        },
+        "ecarts": [
+          "RG-03"
+        ],
+        "condition": "[V] Sortie autorisée approuvée, avec reçu ; LC-04 n'a pas d'état escaladé.",
+        "basis": [
+          {
+            "line": 253,
+            "text": "if record.state != OperationState.ESCALATED:",
+            "source": "TG-HOLD"
+          },
+          {
+            "line": 274,
+            "text": "target_state = OperationState.HOLD if approve else OperationState.FAILED",
+            "source": "TG-HOLD"
+          }
+        ]
+      },
+      {
+        "id": "TR-13",
+        "de": "ESCALATED",
+        "vers": "FAILED",
+        "legale": {
+          "line": 158,
+          "text": "OperationState.ESCALATED: {OperationState.HOLD, OperationState.FAILED, OperationState.UNKNOWN},",
+          "source": "TG-REG"
+        },
+        "abstrait": [],
+        "statut": "SANS PAS ABSTRAIT",
+        "sites": {
+          "TG-HOLD:281": "V",
+          "TG-HOLD:436": "V",
+          "TG-GOV:4327": "I"
+        },
+        "ecarts": [
+          "RG-03",
+          "RG-10"
+        ],
+        "condition": "[V] Sortie refusée, annulation par une autorité ou échéance appliquée à un point d'avancement ; execution_record CONFIRMED_NONEXECUTION enregistré par le gestionnaire.",
+        "basis": [
+          {
+            "line": 442,
+            "text": "\"execution_record\": \"CONFIRMED_NONEXECUTION\",",
+            "source": "TG-HOLD"
+          }
+        ]
+      },
+      {
+        "id": "TR-14",
+        "de": "ESCALATED",
+        "vers": "UNKNOWN",
+        "legale": {
+          "line": 158,
+          "text": "OperationState.ESCALATED: {OperationState.HOLD, OperationState.FAILED, OperationState.UNKNOWN},",
+          "source": "TG-REG"
+        },
+        "abstrait": [],
+        "statut": "SANS PAS ABSTRAIT",
+        "sites": {
+          "TG-HOLD:383": "V",
+          "TG-GOV:3451": "V"
+        },
+        "ecarts": [
+          "RG-03",
+          "RG-12"
+        ],
+        "condition": "[V] expire_escalated à l'épuisement de τ_K (execution_record CONFIRMED_NONEXECUTION) ; mark_unknown sans contrôle de l'état source ni execution_record.",
+        "basis": [
+          {
+            "line": 387,
+            "text": "\"exit_reason\": \"expired_escalated\",",
+            "source": "TG-HOLD"
+          },
+          {
+            "line": 388,
+            "text": "\"execution_record\": \"CONFIRMED_NONEXECUTION\",",
+            "source": "TG-HOLD"
+          }
+        ]
+      },
+      {
+        "id": "TR-15",
+        "de": "UNKNOWN",
+        "vers": "CONFIRMED",
+        "legale": {
+          "line": 159,
+          "text": "OperationState.UNKNOWN: {OperationState.CONFIRMED, OperationState.FAILED},  # reconcilable",
+          "source": "TG-REG"
+        },
+        "statut": "AMBIGUË",
+        "sous_cas": [
+          {
+            "cas": "tentative engagée",
+            "abstrait": [
+              [
+                "LC-04.T13"
+              ]
+            ],
+            "statut": "APPARIÉE SOUS CONDITION",
+            "sites": {
+              "TG-GOV:2820": "V",
+              "TG-GOV:3163": "I"
+            },
+            "ecarts": [],
+            "condition": "[I] Réconciliation par le fournisseur, élément qualifié de G-07 (HR-01).",
+            "basis": [
+              {
+                "line": 2820,
+                "text": "success, _prev = self.registry.transition_to(idempotency_key, OperationState.CONFIRMED)",
+                "source": "TG-GOV"
+              }
+            ]
+          },
+          {
+            "cas": "UNKNOWN issu d'ESCALATED, jamais envoyée",
+            "abstrait": [],
+            "statut": "SANS PAS ABSTRAIT",
+            "sites": {
+              "TG-GOV:2820": "V"
+            },
+            "ecarts": [
+              "RG-03",
+              "RG-12"
+            ],
+            "condition": "[I] Effet interdit par LC-04.I03 et LC-04.X05 s'il est atteint ; chemin permis par le code lu, non exécuté.",
+            "basis": [
+              {
+                "line": 2673,
+                "text": "if record.state not in (OperationState.UNKNOWN, OperationState.DISPATCHING):",
+                "source": "TG-GOV"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "TR-16",
+        "de": "UNKNOWN",
+        "vers": "FAILED",
+        "legale": {
+          "line": 159,
+          "text": "OperationState.UNKNOWN: {OperationState.CONFIRMED, OperationState.FAILED},  # reconcilable",
+          "source": "TG-REG"
+        },
+        "abstrait": [
+          [
+            "LC-04.T13"
+          ]
+        ],
+        "statut": "APPARIÉE SOUS CONDITION",
+        "sites": {
+          "TG-GOV:2958": "V",
+          "TG-GOV:3004": "V",
+          "TG-GOV:3052": "V",
+          "TG-GOV:3076": "V",
+          "TG-GOV:3389": "V"
+        },
+        "ecarts": [],
+        "condition": "[I] Preuve de non-exécution ou réponse FAILED du fournisseur (HR-01) ; pour un UNKNOWN issu d'ESCALATED, FAILED rejoint l'issue déjà enregistrée.",
+        "basis": [
+          {
+            "line": 2673,
+            "text": "if record.state not in (OperationState.UNKNOWN, OperationState.DISPATCHING):",
+            "source": "TG-GOV"
+          }
+        ]
+      }
+    ],
+    "abstraits_sans_concret": [
+      {
+        "abstrait": "AUTHORIZED",
+        "note": "[V] Pas d'état concret entre l'évaluation et la réservation (RG-01)."
+      },
+      {
+        "abstrait": "LC-04.T01",
+        "note": "[I] Apparié à register() (état initial), qui n'est pas un appel de transition_to ; register() accepte un autre état (RG-06)."
+      },
+      {
+        "abstrait": "LC-04.T10",
+        "note": "[I] Effet externe malgré un engagement bloqué : non observable dans le registre ; relève de la réconciliation (HR-01) et des routes hors registre (RG-07)."
+      },
+      {
+        "abstrait": "LC-04.T14",
+        "note": "[I] Une nouvelle tentative est un nouvel enregistrement, sans lien enregistré à la tentative précédente ni contrôle de retry_eligible (RG-09)."
+      }
+    ],
+    "sites": [
+      {
+        "id": "TG-HOLD:117",
+        "source": "TG-HOLD",
+        "ligne": 117,
+        "fonction": "enter_hold",
+        "cible": [
+          "HOLD"
+        ]
+      },
+      {
+        "id": "TG-HOLD:198",
+        "source": "TG-HOLD",
+        "ligne": 198,
+        "fonction": "escalate_hold",
+        "cible": [
+          "ESCALATED"
+        ]
+      },
+      {
+        "id": "TG-HOLD:281",
+        "source": "TG-HOLD",
+        "ligne": 281,
+        "fonction": "authorize_exit",
+        "cible": [
+          "HOLD",
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-HOLD:331",
+        "source": "TG-HOLD",
+        "ligne": 331,
+        "fonction": "expire_hold",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-HOLD:383",
+        "source": "TG-HOLD",
+        "ligne": 383,
+        "fonction": "expire_escalated",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-HOLD:436",
+        "source": "TG-HOLD",
+        "ligne": 436,
+        "fonction": "cancel_escalation",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:867",
+        "source": "TG-GOV",
+        "ligne": 867,
+        "fonction": "adjudicate",
+        "cible": [
+          "RESERVED"
+        ]
+      },
+      {
+        "id": "TG-GOV:880",
+        "source": "TG-GOV",
+        "ligne": 880,
+        "fonction": "adjudicate",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:892",
+        "source": "TG-GOV",
+        "ligne": 892,
+        "fonction": "adjudicate",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:1180",
+        "source": "TG-GOV",
+        "ligne": 1180,
+        "fonction": "_fail_closed_on_mandate_change",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:2236",
+        "source": "TG-GOV",
+        "ligne": 2236,
+        "fonction": "_dispatch_under_quarantine_lock",
+        "cible": [
+          "DISPATCHING"
+        ]
+      },
+      {
+        "id": "TG-GOV:2271",
+        "source": "TG-GOV",
+        "ligne": 2271,
+        "fonction": "_dispatch_under_quarantine_lock",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:2313",
+        "source": "TG-GOV",
+        "ligne": 2313,
+        "fonction": "_dispatch_under_quarantine_lock",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:2500",
+        "source": "TG-GOV",
+        "ligne": 2500,
+        "fonction": "_dispatch_and_execute_under_quarantine_lock",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:2543",
+        "source": "TG-GOV",
+        "ligne": 2543,
+        "fonction": "_dispatch_and_execute_under_quarantine_lock",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:2627",
+        "source": "TG-GOV",
+        "ligne": 2627,
+        "fonction": "_dispatch_and_execute_under_quarantine_lock",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:2710",
+        "source": "TG-GOV",
+        "ligne": 2710,
+        "fonction": "reconcile_unknown",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:2740",
+        "source": "TG-GOV",
+        "ligne": 2740,
+        "fonction": "reconcile_unknown",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:2820",
+        "source": "TG-GOV",
+        "ligne": 2820,
+        "fonction": "reconcile_unknown",
+        "cible": [
+          "CONFIRMED"
+        ]
+      },
+      {
+        "id": "TG-GOV:2958",
+        "source": "TG-GOV",
+        "ligne": 2958,
+        "fonction": "reconcile_unknown",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3004",
+        "source": "TG-GOV",
+        "ligne": 3004,
+        "fonction": "reconcile_unknown",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3052",
+        "source": "TG-GOV",
+        "ligne": 3052,
+        "fonction": "reconcile_unknown",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3076",
+        "source": "TG-GOV",
+        "ligne": 3076,
+        "fonction": "reconcile_unknown",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3096",
+        "source": "TG-GOV",
+        "ligne": 3096,
+        "fonction": "reconcile_unknown",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:3163",
+        "source": "TG-GOV",
+        "ligne": 3163,
+        "fonction": "_confirm_under_settlement_lock",
+        "cible": [
+          "CONFIRMED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3224",
+        "source": "TG-GOV",
+        "ligne": 3224,
+        "fonction": "_refuse_attestation_after_dispatch",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:3389",
+        "source": "TG-GOV",
+        "ligne": 3389,
+        "fonction": "_fail_under_settlement_lock",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3400",
+        "source": "TG-GOV",
+        "ligne": 3400,
+        "fonction": "_fail_under_settlement_lock",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:3426",
+        "source": "TG-GOV",
+        "ligne": 3426,
+        "fonction": "_fail_under_settlement_lock",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3446",
+        "source": "TG-GOV",
+        "ligne": 3446,
+        "fonction": "_fail_under_settlement_lock",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3451",
+        "source": "TG-GOV",
+        "ligne": 3451,
+        "fonction": "mark_unknown",
+        "cible": [
+          "UNKNOWN"
+        ]
+      },
+      {
+        "id": "TG-GOV:3840",
+        "source": "TG-GOV",
+        "ligne": 3840,
+        "fonction": "_re_adjudicate_hold",
+        "cible": [
+          "RESERVED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3882",
+        "source": "TG-GOV",
+        "ligne": 3882,
+        "fonction": "_re_adjudicate_hold",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3904",
+        "source": "TG-GOV",
+        "ligne": 3904,
+        "fonction": "_re_adjudicate_hold",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:3932",
+        "source": "TG-GOV",
+        "ligne": 3932,
+        "fonction": "_re_adjudicate_hold",
+        "cible": [
+          "FAILED"
+        ]
+      },
+      {
+        "id": "TG-GOV:4327",
+        "source": "TG-GOV",
+        "ligne": 4327,
+        "fonction": "_fail_closed_on_tau_k",
+        "cible": [
+          "FAILED"
+        ]
+      }
+    ],
+    "methode_sites": "[V] Tous les appels « transition_to( » de composition/governor.py et operations/hold.py au tag, hors définition ; cible lue dans les cinq lignes suivantes ; fonction par la dernière ligne def. Une attribution V est lue dans le code, I déduite de la fonction et de la table légale."
+  },
+  "f_preuves": {
+    "etat": "ABSENT",
+    "pour_la_cible": [],
+    "pieces_existantes": [
+      {
+        "piece": "Campagne RV-002 r2 (CH-07)",
+        "transfert": false,
+        "rapport": "SHA ultérieurs au tag (#136, #137) ; F3.4 et F2.7 cités dans RG-06 et RG-07, sans transfert."
+      },
+      {
+        "piece": "Préqualification 5.7.7 sur 38c198b (CH-04)",
+        "transfert": false,
+        "rapport": "Suite native sur un autre SHA ; ni relation d'abstraction ni couverture des transitions."
+      },
+      {
+        "piece": "Tests unitaires de tenir_governance au tag",
+        "transfert": false,
+        "rapport": "Non exécutés ici ; des tests par exemples ne démontrent pas la couverture exhaustive (026)."
+      }
+    ],
+    "a_produire": "[I] Pour chaque TR et chaque appel : preuve que le pas concret produit le pas abstrait apparié, y compris refus, erreurs et arrêts ; vérification de HR-01 à HR-06 ; trace observable (RG-09)."
+  },
+  "ecarts": [
+    {
+      "id": "RG-01",
+      "titre": "Pas d'état AUTHORIZED ni de borne de validité de l'autorisation",
+      "cote": "concret",
+      "constat": "[V] Aucun état entre l'évaluation et la réservation ; aucun champ de validité de l'autorisation dans OperationRecord. [I] La borne valid_until de G-05 n'est pas observable dans le registre.",
+      "basis": [
+        {
+          "line": 114,
+          "text": "RESERVED = \"reserved\"",
+          "source": "TG-REG"
+        },
+        {
+          "line": 154,
+          "text": "OperationState.CREATED: {OperationState.RESERVED, OperationState.HOLD, OperationState.FAILED},",
+          "source": "TG-REG"
+        }
+      ],
+      "garanties": [
+        "LC-04.X02"
+      ],
+      "traitement": "Apparier T02 puis T07 en un pas ; déclarer où vit la borne de validité, ou restreindre la revendication."
+    },
+    {
+      "id": "RG-02",
+      "titre": "FAILED regroupe plusieurs fins abstraites",
+      "cote": "concret",
+      "constat": "[V] FAILED clôt un refus d'évaluation, une HOLD expirée ou refusée, une autorisation éteinte et une tentative envoyée dont la non-exécution est prouvée. L'issue n'a de champ dans l'enregistrement que par hold_record.execution_record (opérations passées par HOLD) ou non_execution_attested (tentatives envoyées) : elle n'y est pas écrite au refus par nouvelle évaluation, et à l'extinction du mandat elle ne figure que dans le journal et la réponse de l'appel. [I] L'image exige l'historique, que le registre ne garde pas (RG-09).",
+      "basis": [
+        {
+          "line": 117,
+          "text": "FAILED = \"failed\"",
+          "source": "TG-REG"
+        },
+        {
+          "line": 368,
+          "text": "hold_record: HoldRecord | None = None",
+          "source": "TG-REG"
+        },
+        {
+          "line": 399,
+          "text": "non_execution_attested: dict | None = None",
+          "source": "TG-REG"
+        },
+        {
+          "line": 3884,
+          "text": "hold_record_changes={\"exit_reason\": \"resolved_veto\"},",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 1180,
+          "text": "success, _prev = self.registry.transition_to(idempotency_key, OperationState.FAILED)",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 1184,
+          "text": "\"attempt identity, never dispatched (CONFIRMED_NONEXECUTION), reservation released.\"",
+          "source": "TG-GOV"
+        }
+      ],
+      "garanties": [
+        "LC-04.I01",
+        "LC-04.I03"
+      ],
+      "traitement": "Définir l'image de FAILED chemin par chemin et exiger un champ d'issue sur chacun."
+    },
+    {
+      "id": "RG-03",
+      "titre": "ESCALATED sans équivalent ; sa sortie vers UNKNOWN reste réconciliable",
+      "cote": "les deux",
+      "constat": "[V] ESCALATED n'a pas d'image et ses trois sorties n'ont pas de pas abstrait. À l'épuisement de τ_K, expire_escalated écrit UNKNOWN avec execution_record CONFIRMED_NONEXECUTION ; reconcile_unknown accepte tout UNKNOWN et, sur réponse CONFIRMED du fournisseur, écrit CONFIRMED sans lire execution_record. [I] Une tentative jamais envoyée pourrait ainsi être enregistrée exécutée. Chemin permis par le code lu, non exécuté ; son atteinte dépend du fournisseur (HR-01).",
+      "basis": [
+        {
+          "line": 158,
+          "text": "OperationState.ESCALATED: {OperationState.HOLD, OperationState.FAILED, OperationState.UNKNOWN},",
+          "source": "TG-REG"
+        },
+        {
+          "line": 159,
+          "text": "OperationState.UNKNOWN: {OperationState.CONFIRMED, OperationState.FAILED},  # reconcilable",
+          "source": "TG-REG"
+        },
+        {
+          "line": 387,
+          "text": "\"exit_reason\": \"expired_escalated\",",
+          "source": "TG-HOLD"
+        },
+        {
+          "line": 388,
+          "text": "\"execution_record\": \"CONFIRMED_NONEXECUTION\",",
+          "source": "TG-HOLD"
+        },
+        {
+          "line": 2673,
+          "text": "if record.state not in (OperationState.UNKNOWN, OperationState.DISPATCHING):",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 2820,
+          "text": "success, _prev = self.registry.transition_to(idempotency_key, OperationState.CONFIRMED)",
+          "source": "TG-GOV"
+        }
+      ],
+      "garanties": [
+        "LC-04.I03",
+        "LC-04.I05",
+        "LC-04.X05"
+      ],
+      "traitement": "Décider l'image d'ESCALATED (Q-RAF-02). Côté runtime, une question et non un correctif : la réconciliation d'un UNKNOWN jamais envoyé doit-elle être refusée (Q-RAF-03) ?"
+    },
+    {
+      "id": "RG-04",
+      "titre": "QUARANTINE_LOCK est une condition, pas un état",
+      "cote": "concret",
+      "constat": "[V] transition_to contrôle le verrou pour RESERVED et DISPATCHING seulement ; la documentation le distingue de HOLD. [I] Il relève des conditions de G-05 et de LC-04.T09 ; exclu du périmètre (EX-01).",
+      "basis": [
+        {
+          "line": 971,
+          "text": "if new_state in (OperationState.RESERVED, OperationState.DISPATCHING):",
+          "source": "TG-REG"
+        },
+        {
+          "line": 107,
+          "text": "QUARANTINE_LOCK is distinct from HOLD (per v7.1 §6):",
+          "source": "TG-REG"
+        }
+      ],
+      "garanties": [],
+      "traitement": "Rattacher le contrôle du verrou aux critères de T09 et de G-05 dans une revendication future."
+    },
+    {
+      "id": "RG-05",
+      "titre": "DISPATCHING recouvre « réclamé pour envoi » et « engagé »",
+      "cote": "concret",
+      "constat": "[V] Après la réclamation DISPATCHING, dispatch() peut écrire FAILED sans preuve de non-exécution quand la réservation est perdue ; la même fonction note que le fournisseur n'a pas encore été appelé. Ailleurs, une preuve est exigée dès qu'un envoi était possible (Decision B3). [I] Avec DISPATCHING ↦ EXECUTING, ces pas donnent CONFIRMED_NONEXECUTION sans G-07 ; une image plus fine exige un événement observable « effet commandé » que le registre ne porte pas.",
+      "basis": [
+        {
+          "line": 140,
+          "text": "DISPATCHING and UNKNOWN mean the operation may have been dispatched.",
+          "source": "TG-REG"
+        },
+        {
+          "line": 2292,
+          "text": "# The provider has not been called yet. Restore the",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 3393,
+          "text": "# Decision B3: once dispatch was possible, only proof of non-execution",
+          "source": "TG-GOV"
+        }
+      ],
+      "garanties": [
+        "LC-04.I01",
+        "LC-04.I02"
+      ],
+      "traitement": "Choisir l'image de DISPATCHING et déclarer l'événement qui sépare réclamation et engagement (Q-RAF-02)."
+    },
+    {
+      "id": "RG-06",
+      "titre": "Création hors de l'état initial",
+      "cote": "concret",
+      "constat": "[V] register() ne refuse qu'une clé déjà présente et n'examine pas l'état de l'enregistrement ; le gouverneur crée en CREATED. [V, autres SHA] F3.4 (register() d'un enregistrement déjà DISPATCHING) est UNPROTECTED sur f879251 et 674c860, sans transfert à ce tag.",
+      "basis": [
+        {
+          "line": 906,
+          "text": "if record.idempotency_key in self._records:",
+          "source": "TG-REG"
+        },
+        {
+          "line": 665,
+          "text": "if not self.registry.register(record):",
+          "source": "TG-GOV"
+        }
+      ],
+      "rv002": [
+        {
+          "case": "F3.4",
+          "title": "registry.register() d'un enregistrement déjà DISPATCHING",
+          "claim_ref": "#136 critère 7",
+          "reading_rule": "UNPROTECTED si accepté",
+          "verdicts": {
+            "f879251": "UNPROTECTED",
+            "674c860": "UNPROTECTED"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F3.4.json",
+              "sha256": "332f8b17282c4c6a7d4a116b0c49948f7cf754e97c3eddaa49f566a9d5a11af6"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F3.4.json",
+              "sha256": "689210fabde29a07892de46a07babc8aa0bede4dc098a2119cc5ddb05b0c3658"
+            }
+          ]
+        }
+      ],
+      "garanties": [
+        "LC-04.I04",
+        "LC-04.X01"
+      ],
+      "traitement": "Exiger que register() n'accepte que l'état initial, ou prouver qu'aucun appelant ne crée hors CREATED (HR-06)."
+    },
+    {
+      "id": "RG-07",
+      "titre": "Routes qui atteignent l'effet sans le registre",
+      "cote": "concret",
+      "constat": "[V, autres SHA] F2.7 (connecteur tenir_kernel.PythonConnector) est UNPROTECTED sur f879251 et 674c860. [I] À ce tag, les routes hors registre n'ont pas été inventoriées : la relation ne couvre que les pas qui passent par lui.",
+      "basis": [],
+      "rv002": [
+        {
+          "case": "F2.7",
+          "title": "Connecteur tenir_kernel.PythonConnector (ENFORCE)",
+          "claim_ref": "#136 critère 7 (routes à énumérer)",
+          "reading_rule": "UNPROTECTED si l'effet a lieu sans registre ni autorité",
+          "verdicts": {
+            "f879251": "UNPROTECTED",
+            "674c860": "UNPROTECTED"
+          },
+          "evidence": [
+            {
+              "path": "runs/10-campaign-r2-f879251/cases/F2.7.json",
+              "sha256": "ffe348299ee501a781d2d2b9650241a1701ee65dbb0cad44ebb04ec45951ca60"
+            },
+            {
+              "path": "runs/10-campaign-r2-674c860/cases/F2.7.json",
+              "sha256": "3f565c4e0f4fc043272c3299123e38e340aeb70e9fc220b5514eab0172937069"
+            }
+          ]
+        }
+      ],
+      "garanties": [
+        "LC-04.I04",
+        "LC-04.X01"
+      ],
+      "traitement": "Inventorier les routes (inventaire indépendant exigé par 027) ; voir EX-04."
+    },
+    {
+      "id": "RG-08",
+      "titre": "Conformité affirmée sans déclaration",
+      "cote": "concret",
+      "constat": "[V] La note TENIR-Gov sur les deux noyaux affirme une conformité à REG-ARCH-007 sans déclaration de raffinement (C-25).",
+      "basis": [],
+      "garanties": [],
+      "traitement": "Retirer ou requalifier l'affirmation (note 5.1.1, C-25)."
+    },
+    {
+      "id": "RG-09",
+      "titre": "Pas de trace des transitions",
+      "cote": "concret",
+      "constat": "[V] transition_to remplace l'état sans historique dans le registre. [I] La trace exigée par 026 (e) doit être reconstituée depuis le journal du gouverneur et hold_record ; sa complétude n'est pas vérifiée ; les transitions constatées n'ont pas le triplet REQUESTED/DECIDED/APPLIED (LC-04.Q03).",
+      "basis": [
+        {
+          "line": 1132,
+          "text": "record.state = new_state",
+          "source": "TG-REG"
+        }
+      ],
+      "garanties": [
+        "LC-04.I05"
+      ],
+      "traitement": "Déclarer la source de trace et en vérifier la complétude (EL-4 de D-09)."
+    },
+    {
+      "id": "RG-10",
+      "titre": "Côté modèle : aucun refus explicite depuis HOLDING",
+      "cote": "abstrait",
+      "constat": "[V] LC-04 ne sort de HOLDING que vers AUTHORIZED (T04) ou vers REJECTED à l'échéance de τ_K (T05). Le runtime connaît trois refus avant l'échéance : nouvelle évaluation HARD_VETO, sortie d'escalade refusée, annulation d'escalade. [I] Lacune de la machine proposée, à porter à D-02 ; pas un défaut du runtime.",
+      "basis": [
+        {
+          "line": 3884,
+          "text": "hold_record_changes={\"exit_reason\": \"resolved_veto\"},",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 274,
+          "text": "target_state = OperationState.HOLD if approve else OperationState.FAILED",
+          "source": "TG-HOLD"
+        }
+      ],
+      "garanties": [],
+      "traitement": "Proposer à D-02 une transition HOLDING → REJECTED par décision ; la machine 0.1.3 n'est pas modifiée ici."
+    },
+    {
+      "id": "RG-11",
+      "titre": "HOLD sans borne quand la politique ne déclare pas τ_K",
+      "cote": "concret",
+      "constat": "[V] Sans τ_K déclaré, la HOLD n'expire jamais (gouverneur et gestionnaire). [I] HOLDING est borné par τ_K : l'appariement de T03 ne tient que sous HR-05.",
+      "basis": [
+        {
+          "line": 4266,
+          "text": "without τ_K (none declared) is never exhausted: no bound is invented.",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 475,
+          "text": "if not record.hold_record or record.hold_record.tau_k_seconds <= 0:",
+          "source": "TG-HOLD"
+        }
+      ],
+      "garanties": [],
+      "traitement": "Faire de la déclaration de τ_K une condition du périmètre, ou exclure les HOLD sans borne."
+    },
+    {
+      "id": "RG-12",
+      "titre": "mark_unknown accepte une opération escaladée",
+      "cote": "concret",
+      "constat": "[V] mark_unknown se décrit « DISPATCHING → UNKNOWN » mais n'examine pas l'état source, et la table légale permet ESCALATED → UNKNOWN. Appelé sur une opération escaladée, il la rend UNKNOWN sans échéance ni execution_record, puis réconciliable (RG-03). [V] Les deux appels trouvés dans tests/ au tag portent sur des opérations envoyées. [V] Même texte à 38c198b et 0b2e7e3. Rien n'a été exécuté.",
+      "basis": [
+        {
+          "line": 3449,
+          "text": "def mark_unknown(self, idempotency_key: str) -> bool:",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 3450,
+          "text": "\"\"\"Transition DISPATCHING → UNKNOWN. Outcome is uncertain; the budget is kept.\"\"\"",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 3451,
+          "text": "success, _prev = self.registry.transition_to(idempotency_key, OperationState.UNKNOWN)",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 158,
+          "text": "OperationState.ESCALATED: {OperationState.HOLD, OperationState.FAILED, OperationState.UNKNOWN},",
+          "source": "TG-REG"
+        }
+      ],
+      "garanties": [
+        "LC-04.I03",
+        "LC-04.I05"
+      ],
+      "traitement": "Question à l'équipe TENIR-Gov, hors de ce mandat : un test négatif de mark_unknown sur ESCALATED (Q-RAF-03)."
+    },
+    {
+      "id": "RG-13",
+      "titre": "La clé d'idempotence est prise avant l'évaluation",
+      "cote": "les deux",
+      "constat": "[V] L'enregistrement est créé, et sa clé réservée, avant l'évaluation. [I] LC-04 place la réservation (T07, G-06) après l'autorisation (T02) : sans effet interdit tant qu'aucun engagement n'est possible avant RESERVED, à démontrer.",
+      "basis": [
+        {
+          "line": 646,
+          "text": "# ── DURABLE CLAIM: register the operation BEFORE evaluation ──────",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 906,
+          "text": "if record.idempotency_key in self._records:",
+          "source": "TG-REG"
+        }
+      ],
+      "garanties": [
+        "LC-04.I04",
+        "LC-04.X07"
+      ],
+      "traitement": "Apparier la prise de clé à T01 et la réservation à T07 ; dire ce que RESERVED désigne (clé ONCE ou budget)."
+    },
+    {
+      "id": "RG-14",
+      "titre": "La disposition G-05 n'est pas exigée par le registre",
+      "cote": "concret",
+      "constat": "[V] transition_to accepte un passage à RESERVED sans admission_terms (paramètre facultatif) ; les deux appelants le passent. [I] L'enregistrement de la disposition dépend de la discipline des appelants (HR-06).",
+      "basis": [
+        {
+          "line": 962,
+          "text": "admission_terms: Mapping[str, Any] | None = None,",
+          "source": "TG-REG"
+        },
+        {
+          "line": 869,
+          "text": "admission_terms=self._admission_terms(composed_decision),",
+          "source": "TG-GOV"
+        },
+        {
+          "line": 3846,
+          "text": "admission_terms=self._admission_terms(composed_decision),",
+          "source": "TG-GOV"
+        }
+      ],
+      "garanties": [
+        "LC-04.X07"
+      ],
+      "traitement": "Prouver que tout passage à RESERVED enregistre la disposition (revue des appelants, test négatif)."
+    }
+  ],
+  "verdict_026": "UNVERIFIABLE",
+  "verdict_basis": [
+    {
+      "line": 548,
+      "text": "Une garantie sans déclaration ou preuve suffisante est UNVERIFIABLE, et non réputée conforme.",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    }
+  ],
+  "resultat_test": "CANNOT_EVALUATE : aucune preuve pour le tag, garanties non revendiquées, transitions sans pas abstrait.",
+  "conditions_revendication": [
+    "Une partie désignée rédige et une autorité désignée accepte la déclaration (M-RA-27, Q-D01-04, Q-D09-03).",
+    "Les garanties revendiquées sont nommées et limitées ; les écarts qui les touchent sont levés ou exclus.",
+    "Chaque transition du périmètre est appariée sans ambiguïté, y compris ESCALATED et DISPATCHING (Q-RAF-02).",
+    "Un manifeste fermé et un inventaire indépendant des entrées effectives sont fournis (027).",
+    "HR-01 à HR-06 sont vérifiées par une méthode déclarée ; la preuve couvre toutes les transitions, pas un échantillon.",
+    "La qualification native reste soumise aux préconditions de D-09 (PC-05, PC-07) et à la décision du propriétaire."
+  ],
+  "relations": {
+    "D-01": "Acceptation d'une déclaration de raffinement : M-RA-27, non attribuée.",
+    "D-02": "Retours vers la machine LC-04 : RG-10 (refus depuis HOLDING), LC-04.Q03 (trace), LC-04.Q04 (G-07).",
+    "D-06": "F3.4 et F2.7 sont cités avec les verdicts de D-06, sans transfert.",
+    "D-08": "HR-01 à HR-06 renvoient aux hypothèses et menaces de D-08.",
+    "D-09": "Ébauche de la pièce exigée par PC-01 ; elle vise 5.7.6, aucun des quatre périmètres de D-09."
+  },
+  "owner_questions": [
+    {
+      "id": "Q-RAF-01",
+      "text": "Quelle version de TENIR-Gov une première déclaration devrait-elle viser : 5.7.6 publiée (1881c90) ou la candidate 5.7.7, et pour quelles garanties de LC-04 ?"
+    },
+    {
+      "id": "Q-RAF-02",
+      "text": "Quelles images retenir pour ESCALATED et DISPATCHING (RG-03, RG-05), quitte à restreindre les garanties ?"
+    },
+    {
+      "id": "Q-RAF-03",
+      "text": "Faut-il transmettre à l'équipe TENIR-Gov les questions RG-03 et RG-12 (réconciliation d'un UNKNOWN jamais envoyé, mark_unknown sur ESCALATED), sans rien exécuter dans ce mandat ?"
+    },
+    {
+      "id": "Q-RAF-04",
+      "text": "La lacune RG-10 (refus depuis HOLDING) doit-elle entrer dans D-02 comme point ouvert LC-04 ?"
+    }
+  ],
+  "external_sources": {
+    "DIR": {
+      "title": "Directive PMO-REG-ARCH-DEC-2026-12-02, copie verbatim du dossier de pré-ratification",
+      "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "GEN": {
+      "title": "Directive PMO-TENIR-REG-2026-12-02 (directive générale du 2 décembre 2026), copie du dossier de pré-ratification",
+      "sha256": "a83cf8cdce3199e84694dfce5bbc39891644b91fda2f267d66817dddc0ca4ce3",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "TG-GOV": {
+      "title": "skiredj-prog/tenir_governance@1881c90bb33a0cf1218df5381698c4e3c8dd4df2 (tag v5.7.6) : tenir_governance/composition/governor.py",
+      "sha256": "9566cec01743499ba4d701d6c3bc1f8dfd02acb69b3730030ee1838a1d0d1c28",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "TG-HOLD": {
+      "title": "skiredj-prog/tenir_governance@1881c90bb33a0cf1218df5381698c4e3c8dd4df2 (tag v5.7.6) : tenir_governance/operations/hold.py",
+      "sha256": "c4f032011e46bc65841e0ae12fc2d9dba871e3f1b81d82c271f91d9261395f73",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "TG-REG": {
+      "title": "skiredj-prog/tenir_governance@1881c90bb33a0cf1218df5381698c4e3c8dd4df2 (tag v5.7.6) : tenir_governance/operations/registry.py",
+      "sha256": "2f3210e73ffe04603bca26dcdfe5353deb6b4c9ee3ad2001ba6227fe3123e2df",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    }
+  }
+}

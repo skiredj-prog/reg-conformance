@@ -1,6 +1,9 @@
 {
   "id": "REG-ARCH-D09-VALIDATION",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : date de contrôle des citations hors dépôt corrigée (6 décembre 2026 et non le 5, la pièce ayant été produite le 6 décembre UTC) ; relation ajoutée vers l'ébauche de déclaration de raffinement. Aucun état, verdict ni pièce n'a changé."
+  ],
   "status": "CANDIDATE : dossier candidat de validation réelle (décision D-09, lot C, GO préparation). Non normatif. Aucun résultat n'est produit ni requalifié ici ; la validation native reste HOLD. Aucun résultat de modèle n'est promu en preuve native.",
   "mandate": [
     {
@@ -919,7 +922,8 @@
     "D-01": "Qui désigne le contrôle indépendant (M-RA-28) et qui accepte une déclaration de raffinement (M-RA-27, Q-D01-04).",
     "D-06": "PV-01 fournit les verdicts RV-002 cités par la matrice D-06.",
     "D-07": "Conservation des dossiers de validation, négatifs et remplacés compris (CL-10).",
-    "D-08": "PC-04 renvoie aux hypothèses HC-SIG à HC-TEMOIN ; TM-09 et TM-10 décrivent les contrôles non indépendants."
+    "D-08": "PC-04 renvoie aux hypothèses HC-SIG à HC-TEMOIN ; TM-09 et TM-10 décrivent les contrôles non indépendants.",
+    "Raffinement": "L'ébauche REG-ARCH-RAFFINEMENT-LC04-TG576 vise TENIR-Gov 5.7.6 (1881c90), aucun des quatre périmètres : PC-01 y reste non satisfaite."
   },
   "owner_questions": [
     {
@@ -943,57 +947,57 @@
     "CB": {
       "title": "banc CB hors dépôt (poste du propriétaire, copie du 2 décembre 2026) : campaign-status.md",
       "sha256": "e230dc11cb08e6f68ac4811b643cf132ede72f683a75373eb162765b5c3862ca",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "CBSPEC": {
       "title": "skiredj-prog/reg-conformance@808e3ff018dcac07819afe379fb84a2254aab0e6 (branche draft/reg-arch-capture-boundary-v0.1, hors main) : audits/sector-mapping/v0.1/CAPTURE_BOUNDARY_SPEC_v0.1.md, blob f267a8079096fd2bce711869110dd155838b08a7",
       "sha256": "4d637dc1fca9c17d2359a0c10a236e4b74ca47f397cf8930e40dfae21d293444",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "D0BC": {
       "title": "dossier RV-003, rejeu-d0bc-preparation-2026-12-02/PROTOCOLE.md (protocole gelé du rejeu D0BC)",
       "sha256": "463044766508f7d39d26b3195582be63cb65ba7ec731cc1f92a439435486c8d5",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "D0BC-PREFLIGHT": {
       "title": "dossier RV-003, rejeu-d0bc-preparation-2026-12-02/preflight_d0bc.json (préflight gelé du rejeu D0BC)",
       "sha256": "42d6f97fe23a8b24ed49472287f9947c76906eb99e6b69d56ef530875e67a2c1",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "DIR": {
       "title": "Directive PMO-REG-ARCH-DEC-2026-12-02, copie verbatim du dossier de pré-ratification",
       "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "GEN": {
       "title": "Directive PMO-TENIR-REG-2026-12-02 (directive générale du 2 décembre 2026), copie du dossier de pré-ratification",
       "sha256": "a83cf8cdce3199e84694dfce5bbc39891644b91fda2f267d66817dddc0ca4ce3",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "PQ577": {
       "title": "dossier CH-04, prequalification-5.7.7-38c198b-2026-12-02/2-RAPPORT-TESTS-SHA-EXACT.md (rapport de tests sur le SHA exact)",
       "sha256": "10fe8ffa2a2c04f848693aad75d390557422aac378ae9b9975dc20441246407a",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "PQ577-LIM": {
       "title": "dossier CH-04, prequalification-5.7.7-38c198b-2026-12-02/4-REGISTRE-LIMITATIONS-OUVERTES.md",
       "sha256": "2d08b55b592507392058f7bae97a06294d4c6e4d57344a61d4db11f1b75fee15",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "PQ577-LIRE": {
       "title": "dossier CH-04, prequalification-5.7.7-38c198b-2026-12-02/LISEZMOI.md",
       "sha256": "6f5343f2fcce4968d0af2c6980230867a4185c92e39778a791558aadb2fa3b49",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "RV-FREEZE": {
       "title": "dossier RV-002 CH-07, 03-freeze/FREEZE-CH07-v1.json (gel des oracles, jamais modifié)",
       "sha256": "45ee444bc8671644a3fae3ada9b77a9d169d94923fa65cb1451db06f0dba99aa",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     },
     "TEMOIN": {
       "title": "dossier RV-003, rejeu-d0bc-temoin-2026-12-02/MANDAT-TEMOIN.md (mandat du témoin du rejeu D0BC)",
       "sha256": "5e4c514489d5aaed401a30602d8f635b07a82590bf3e0b3885b4de31978a9836",
-      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
     }
   }
 }

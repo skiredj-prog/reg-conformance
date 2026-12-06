@@ -10,10 +10,11 @@ Familles : S = structure et fidélité aux sources ; N = règle de non-passage (
 L, H, P, X, G, C, R, D, A = comportements par cycle ; E = événements ; K = constats épinglés ;
 M = mesure D-04 ; Z = registre des contradictions ; V = mandats D-01 ; Q = règles du guichet D-03 ;
 B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06 ; O = conservation D-07 ; U = menace D-08 ;
-I = validation D-09.
+I = validation D-09 ; Y = ébauche de déclaration de raffinement LC-04 → TENIR-Gov 5.7.6.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import threading
@@ -1634,10 +1635,194 @@ class I_ValidationD09(unittest.TestCase):
                 self.assertIn(ref, known, ref)
 
 
+RAF = json.loads((HERE / "raffinement-lc04-tenir-gov-5.7.6.candidate.json").read_text(encoding="utf-8"))
+MATCH_STATES = {"APPARIÉE", "APPARIÉE SOUS CONDITION", "AMBIGUË", "SANS PAS ABSTRAIT"}
+IMAGE_STATES = {"APPARIÉ", "APPARIÉ SOUS CONDITION", "AMBIGU", "SANS IMAGE"}
+REQUIREMENT_STATES = {"ÉBAUCHÉ", "PARTIEL", "ABSENT"}
+
+
+def raf_cases(transition):
+    """Les cas d'une transition concrète : ses sous-cas s'il en a, sinon elle-même."""
+    return transition.get("sous_cas") or [transition]
+
+
+class Y_RaffinementLC04(unittest.TestCase):
+    """Ébauche 026 LC-04 → TENIR-Gov 5.7.6 : aucune revendication, appariement complet de la table légale, limites nommées."""
+
+    def test_Y01_six_026_elements_and_no_claim(self):
+        self.assertIsNone(RAF["revendication"])
+        self.assertIn("pas une revendication", RAF["status"])
+        self.assertIn("NATIVE_REFINEMENT_HOLD", RAF["status"])
+        self.assertEqual([e["id"] for e in RAF["exigences_026"]], list("abcdef"))
+        for e in RAF["exigences_026"]:
+            with self.subTest(element=e["id"]):
+                self.assertEqual((e["exigence"]["path"], e["exigence"]["line"]), ("specs/reg-arch/v0.4.1-candidate/REG-ARCH.md", 548))
+                self.assertTrue(e["exigence"]["text"].startswith(f"({e['id']}) "))
+                self.assertIn(e["etat"], REQUIREMENT_STATES)
+                section = RAF[e["section"]]
+                if isinstance(section, dict):
+                    self.assertEqual(section["etat"], e["etat"])
+        self.assertEqual(RAF["exigences_026"][-1]["etat"], "ABSENT")
+        self.assertEqual(RAF["f_preuves"]["pour_la_cible"], [])
+        self.assertEqual(RAF["a_garanties"]["revendiquees"], [])
+        self.assertEqual(RAF["manifeste_027"]["etat"], "ABSENT")
+        base = RAF["base"]
+        self.assertEqual(base["lc_machines_version"], MACHINES["version"])
+        machines_sha = hashlib.sha256((HERE / "lc-machines.candidate.json").read_bytes()).hexdigest()
+        self.assertEqual((base["lc_machines_sha256"], RAF["c_versions"]["modele_abstrait"]["sha256"]), (machines_sha, machines_sha))
+        self.assertEqual((base["d06_version"], base["d08_version"], base["d09_version"]),
+                         (D06["version"], D08["version"], D09["version"]))
+
+    def test_Y02_every_legal_concrete_transition_is_mapped_once(self):
+        quoted = RAF["e_correspondance"]["table_legale"]
+        legal, sources = [], []
+        for quote in quoted:
+            m = re.match(r"OperationState\.(\w+): (?:\{(.*)\}|set\(\)),", quote["text"])
+            self.assertIsNotNone(m, quote["text"])
+            sources.append(m.group(1))
+            legal += [(m.group(1), b) for b in re.findall(r"OperationState\.(\w+)", m.group(2) or "")]
+        self.assertEqual(len(legal), 16)
+        transitions = RAF["e_correspondance"]["transitions"]
+        self.assertEqual([(t["de"], t["vers"]) for t in transitions], legal)
+        self.assertEqual([t["id"] for t in transitions], [f"TR-{n:02d}" for n in range(1, 17)])
+        states = [s["concret"] for s in RAF["e_correspondance"]["etats"]]
+        self.assertEqual(sorted(states), sorted(sources))
+        for t in transitions:
+            self.assertTrue(t["legale"]["text"].startswith(f"OperationState.{t['de']}: "), t["id"])
+            self.assertEqual("sous_cas" in t, t["statut"] == "AMBIGUË" and "abstrait" not in t)
+            for case in raf_cases(t):
+                with self.subTest(transition=t["id"], cas=case.get("cas")):
+                    self.assertIn(case["statut"], MATCH_STATES)
+                    self.assertEqual(case["statut"] == "SANS PAS ABSTRAIT", case["abstrait"] == [])
+                    if case["statut"] in {"SANS PAS ABSTRAIT", "AMBIGUË"}:
+                        self.assertTrue(case["ecarts"])
+                    self.assertRegex(case["condition"], r"^\[(V|I)\]")
+
+    def test_Y03_abstract_side_resolves_and_gaps_are_listed(self):
+        lc04 = MACHINE["LC-04"]
+        ids = {t["id"] for t in lc04["transitions"]}
+        states = {s["id"] for s in lc04["states"]}
+        used = set()
+        for t in RAF["e_correspondance"]["transitions"]:
+            for case in raf_cases(t):
+                for sequence in case["abstrait"]:
+                    self.assertTrue(sequence, t["id"])
+                    self.assertLessEqual(set(sequence), ids, t["id"])
+                    used |= set(sequence)
+        without = {x["abstrait"] for x in RAF["e_correspondance"]["abstraits_sans_concret"]}
+        self.assertEqual(ids - used, without & ids)
+        images = set()
+        for s in RAF["e_correspondance"]["etats"]:
+            with self.subTest(state=s["concret"]):
+                self.assertIn(s["statut"], IMAGE_STATES)
+                possible = ([s["image"]] if s["image"] else []) + s.get("images_possibles", [])
+                self.assertEqual(s["statut"] == "SANS IMAGE", possible == [])
+                if s["image"] is None and possible:
+                    self.assertEqual(s["statut"], "AMBIGU")
+                    self.assertGreaterEqual(len(possible), 2)
+                for image in possible:
+                    self.assertIn(image["controle"], states)
+                    self.assertIn(image["issue"], lc04["outcome_values"])
+                    images.add(image["controle"])
+        self.assertEqual(states - images, without & states)
+        self.assertEqual(RAF["e_correspondance"]["etat_initial"]["concret"], "CREATED")
+        self.assertTrue(RAF["e_correspondance"]["etat_initial"]["abstrait"].startswith(
+            next(s["id"] for s in lc04["states"] if s["kind"] == "initial")))
+
+    def test_Y04_every_transition_call_is_attributed(self):
+        e = RAF["e_correspondance"]
+        sites = {s["id"]: s for s in e["sites"]}
+        self.assertEqual(len(sites), 36)
+        self.assertEqual(sum(s["source"] == "TG-GOV" for s in sites.values()), 30)
+        states = {s["concret"] for s in e["etats"]}
+        attributed = set()
+        for t in e["transitions"]:
+            for case in raf_cases(t):
+                self.assertTrue(case["sites"], t["id"])
+                for sid, reading in case["sites"].items():
+                    self.assertIn(reading, {"V", "I"})
+                    self.assertIn(t["vers"], sites[sid]["cible"], (t["id"], sid))
+                    attributed.add(sid)
+        self.assertEqual(attributed, set(sites))
+        for s in sites.values():
+            self.assertEqual(s["id"], f"{s['source']}:{s['ligne']}")
+            self.assertLessEqual(set(s["cible"]), states)
+
+    def test_Y05_verdict_unverifiable_hypotheses_unvalidated_nothing_transferred(self):
+        self.assertEqual(RAF["verdict_026"], "UNVERIFIABLE")
+        self.assertTrue(RAF["resultat_test"].startswith("CANNOT_EVALUATE : "))
+        self.assertIn("UNVERIFIABLE", RAF["verdict_basis"][0]["text"])
+        self.assertEqual([h["id"] for h in RAF["d_hypotheses"]], [f"HR-{n:02d}" for n in range(1, 7)])
+        for h in RAF["d_hypotheses"]:
+            with self.subTest(hypothesis=h["id"]):
+                self.assertEqual(h["statut"], "NON VALIDÉE")
+                self.assertTrue(h["enonce"].startswith("[I]") and h["methode"])
+                self.assertLessEqual(set(h["liens_d08"]), {x["id"] for x in D08["hypotheses"]})
+                self.assertLessEqual(set(h.get("menaces_d08", [])), {x["id"] for x in D08["threats"]})
+        for piece in RAF["f_preuves"]["pieces_existantes"]:
+            self.assertIs(piece["transfert"], False)
+        self.assertEqual([g["id"] for g in RAF["ecarts"]], [f"RG-{n:02d}" for n in range(1, 15)])
+        for g in RAF["ecarts"]:
+            self.assertIn(g["cote"], {"concret", "abstrait", "les deux"})
+            self.assertRegex(g["constat"], r"^\[(V|I)")
+        d06 = {entry["case"]: entry for entry in rv002_entries(D06)}
+        cited = list(rv002_entries(RAF))
+        self.assertEqual({entry["case"] for entry in cited}, {"F3.4", "F2.7"})
+        for entry in cited:
+            self.assertEqual(entry["verdicts"], d06[entry["case"]]["verdicts"])
+            self.assertEqual(entry["evidence"], d06[entry["case"]]["evidence"])
+        lc04 = MACHINE["LC-04"]
+        self.assertEqual([c["id"] for c in RAF["a_garanties"]["candidates"]],
+                         [x["id"] for x in lc04["invariants"]] + [x["id"] for x in lc04["forbidden"]])
+        body = {k: v for k, v in RAF.items() if k != "reading_rules"}
+        for text in own_strings(without_cited_data(body)):
+            self.assertNotRegex(text.replace("PASS ou FLAG", ""), r"\bPASS\b")
+
+    def test_Y06_quotes_verbatim_and_references_resolve(self):
+        assert_quotes_verbatim(self, RAF)
+        tg = RAF["c_versions"]["tenir_gov"]
+        self.assertEqual((tg["commit"], tg["tag"]), ("1881c90bb33a0cf1218df5381698c4e3c8dd4df2", "v5.7.6"))
+        for f in tg["fichiers"]:
+            self.assertEqual(f["sha256"], RAF["external_sources"][f["source"]]["sha256"])
+        for later in RAF["c_versions"]["versions_ulterieures"]["shas"].values():
+            self.assertRegex(later["sha"], r"^[0-9a-f]{40}$")
+        self.assertEqual([q["id"] for q in RAF["owner_questions"]], [f"Q-RAF-{n:02d}" for n in range(1, 5)])
+        lc04 = MACHINE["LC-04"]
+        gaps = {g["id"] for g in RAF["ecarts"]}
+        text = json.dumps(RAF, ensure_ascii=False)
+        refs = {r"LC-04\.[TIXQ]\d\d": {x["id"] for part in ("transitions", "invariants", "forbidden", "open_points")
+                                         for x in lc04[part]},
+                r"\bRG-\d\d": gaps,
+                r"\bTR-\d\d": {t["id"] for t in RAF["e_correspondance"]["transitions"]},
+                r"\bHR-\d\d": {h["id"] for h in RAF["d_hypotheses"]},
+                r"\bEX-\d\d": {x["id"] for x in RAF["b_perimetre"]["exclusions"]},
+                r"Q-RAF-\d\d": {q["id"] for q in RAF["owner_questions"]},
+                r"\bHC-[A-Z]+": {h["id"] for h in D08["hypotheses"]},
+                r"\bTM-\d\d": {t["id"] for t in D08["threats"]},
+                r"M-RA-\d\d": {r["id"] for r in MANDATES["rows"]},
+                r"Q-D01-\d\d": {q["id"] for q in MANDATES["questions_for_owner"]},
+                r"Q-D09-\d\d": {q["id"] for q in D09["owner_questions"]},
+                r"\bPC-\d\d": {c["id"] for c in D09["preconditions"]},
+                r"\bEL-\d": {x["id"] for x in D09["elements"]},
+                r"(?<![\w-])C-\d\d": {x["id"] for x in REGISTER["entries"]}}
+        for pattern, known in refs.items():
+            for ref in set(re.findall(pattern, text)):
+                self.assertIn(ref, known, ref)
+        for t in RAF["e_correspondance"]["transitions"]:
+            for case in raf_cases(t):
+                self.assertLessEqual(set(case["ecarts"]), gaps, t["id"])
+        candidates = {c["id"] for c in RAF["a_garanties"]["candidates"]}
+        for g in RAF["ecarts"]:
+            self.assertLessEqual(set(g["garanties"]), candidates, g["id"])
+        for c in RAF["a_garanties"]["candidates"]:
+            self.assertLessEqual(set(c["ecarts"]), gaps, c["id"])
+            self.assertEqual(c["ecarts"], [g["id"] for g in RAF["ecarts"] if c["id"] in g["garanties"]])
+
+
 TEST_CLASSES = [S_StructureEtSources, N_NonPassage, L_Autorite, E_Evenements, H_Hypothese, P_Preuve, X_Execution,
                 G_Guichet, C_Representation, R_Enregistrement, D_Ecart, A_Artefact, M_MesureD04, K_Constats,
                 Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511, F_MatriceD06,
-                O_ConservationD07, U_MenaceD08, I_ValidationD09]
+                O_ConservationD07, U_MenaceD08, I_ValidationD09, Y_RaffinementLC04]
 
 if __name__ == "__main__":
     unittest.main()
