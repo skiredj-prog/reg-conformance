@@ -10,7 +10,8 @@ Familles : S = structure et fidélité aux sources ; N = règle de non-passage (
 L, H, P, X, G, C, R, D, A = comportements par cycle ; E = événements ; K = constats épinglés ;
 M = mesure D-04 ; Z = registre des contradictions ; V = mandats D-01 ; Q = règles du guichet D-03 ;
 B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06 ; O = conservation D-07 ; U = menace D-08 ;
-I = validation D-09 ; Y = ébauche de déclaration de raffinement LC-04 → TENIR-Gov 5.7.6.
+I = validation D-09 ; Y = ébauche de déclaration de raffinement LC-04 → TENIR-Gov 5.7.6 ;
+J = synthèse D-01 à D-09 (matrice, liste ratifier / différer / exclure, périmètre de la candidate).
 """
 from __future__ import annotations
 
@@ -1819,10 +1820,271 @@ class Y_RaffinementLC04(unittest.TestCase):
             self.assertEqual(c["ecarts"], [g["id"] for g in RAF["ecarts"] if c["id"] in g["garanties"]])
 
 
+SYN = json.loads((HERE / "decisions-d01-d09.candidate.json").read_text(encoding="utf-8"))
+DISPOSITIONS = {"RATIFIER", "DIFFÉRER", "EXCLURE DU PÉRIMÈTRE"}
+D_KEYS = [f"D-0{n}" for n in range(1, 10)]
+SYN_REF = re.compile(r"\b(?:X-ALL-\d\d|C-\d\d|X-\d\d|DP-\d\d|L-\d\d|CG-\d\d|RK-\d\d|RS-\d\d|Q-D0\d-\d\d|D05-Q\d\d|"
+                     r"LC-0\d\.Q\d\d|M-RA-\d\d|PC-\d\d|RG-\d\d|Q-RAF-\d\d|GR-\d\d|AV-\d\d|EL-\d|TM-\d\d|PM-\d\d|"
+                     r"CL-\d\d|HC-[A-Z]+)\b")
+
+
+def register_tokens(entry):
+    return {t.strip() for t in entry["decision"].split(";")}
+
+
+def synthesis_unit_of(line):
+    for unit in SYN["perimetre_candidate"]:
+        if unit["lignes"][0] <= line <= unit["lignes"][1]:
+            return unit["unite"]
+    raise AssertionError(line)
+
+
+class J_SyntheseD01D09(unittest.TestCase):
+    """Synthèse D-01 à D-09 : matrice, liste ratifier / différer / exclure et périmètre de la candidate, rien de décidé."""
+
+    def test_J01_matrix_gives_the_five_fields_of_each_open_decision(self):
+        rows = SYN["matrice"]
+        self.assertEqual([r["id"] for r in rows], D_KEYS)
+        condition = SYN["conditions_de_sortie"][0]["condition"]
+        self.assertEqual((condition["source"], condition["line"]), ("DIR", 188))
+        for word in ("proposition", "fondement", "propriétaire", "statut", "justification"):
+            self.assertIn(word, condition["text"])
+        spec = SPEC.splitlines()
+        questions = {"D-01": ids_of(MANDATES["questions_for_owner"]), "D-03": ids_of(GUICHET["questions_for_owner"]),
+                     "D-02": [o["id"] for m in MACHINES["machines"] for o in m.get("open_points", [])] + ["Q-RAF-04"],
+                     "D-04": [], "D-05": ids_of(APPROVAL["open_points"]), "D-06": ids_of(D06["owner_questions"]),
+                     "D-07": ids_of(D07["owner_questions"]), "D-08": ids_of(D08["owner_questions"]),
+                     "D-09": ids_of(D09["owner_questions"])}
+        for n, row in enumerate(rows, start=1):
+            with self.subTest(decision=row["id"]):
+                for field in ("proposition", "fondement", "proprietaire", "statut", "justification", "liste"):
+                    self.assertTrue(row[field])
+                self.assertTrue(row["proposition"].startswith("[I] "))
+                self.assertEqual(row["statut"]["decision"], "OUVERTE")
+                self.assertIn(f"({row['id']})", row["statut"]["pmo"]["text"])
+                self.assertEqual(row["question"]["line"], 482 + n)
+                self.assertTrue(spec[481 + n].startswith(f"| {row['id']} |"))
+                self.assertEqual(row["proprietaire"]["mandat"], "M-RA-25")
+                self.assertEqual(row["questions"], questions[row["id"]])
+                for p in row["pieces"]:
+                    self.assertTrue((HERE / p["fichier"]).is_file())
+
+    def test_J02_every_quote_is_verbatim_or_pinned(self):
+        assert_quotes_verbatim(self, SYN)
+
+    def test_J03_three_dispositions_all_proposals_nothing_decided(self):
+        self.assertEqual((SYN["dispositions"]["source"], SYN["dispositions"]["line"]), ("DIR", 189))
+        for word in DISPOSITIONS:
+            self.assertIn(word.lower(), SYN["dispositions"]["text"].lower())
+        self.assertEqual((SYN["regle_decision_ouverte"]["source"], SYN["regle_decision_ouverte"]["line"]), ("DIR", 195))
+        items = SYN["liste_decisions"]
+        self.assertEqual([i["id"] for i in items], [f"L-{n:02d}" for n in range(1, len(items) + 1)])
+        for item in items + SYN["perimetre_candidate"]:
+            self.assertIn(item["disposition"], DISPOSITIONS)
+        for item in items:
+            with self.subTest(item=item["id"]):
+                self.assertEqual(item["statut"], "PROPOSITION [I], non décidée")
+                if item["disposition"] == "RATIFIER":
+                    self.assertTrue(item["motif"].startswith("[I] "))
+                    self.assertIsInstance(item["a_decider_avant"], list)
+                    self.assertIsInstance(item["reste_ouvert"], list)
+                    self.assertTrue(item["restrictions"])
+                elif item["disposition"] == "DIFFÉRER":
+                    self.assertTrue(item["condition_de_reprise"] and item["consequence"])
+                else:
+                    self.assertTrue(item["motif"])
+        own = " ".join(own_strings(SYN))
+        self.assertNotRegex(own, r"\b(?:RATIFIÉE?S?|APPROUVÉE?S?|DÉCIDÉE?S?|ADOPTÉE?S?)\b")
+        self.assertIn("Aucune ratification n'est demandée", " ".join(SYN["demandes_au_proprietaire"]))
+
+    def test_J04_owner_reserved_decisions_and_holds_are_not_proposed_for_ratification(self):
+        by_decision = {}
+        for item in SYN["liste_decisions"]:
+            by_decision.setdefault(item["decision"], []).append(item)
+        self.assertTrue(set(D_KEYS) <= set(by_decision))
+        self.assertEqual({i["disposition"] for i in by_decision["D-01"]}, {"DIFFÉRER"})
+        validation = [i for i in by_decision["D-09"] if "validation réelle" in i["objet"]]
+        self.assertEqual([i["disposition"] for i in validation], ["DIFFÉRER"])
+        reserved = [i for i in by_decision["D-07"] if "durées" in i["objet"]]
+        self.assertEqual([i["disposition"] for i in reserved], ["DIFFÉRER"])
+        self.assertEqual([i["disposition"] for i in by_decision["DEC-10"]], ["EXCLURE DU PÉRIMÈTRE"])
+        for item in SYN["liste_decisions"]:
+            if any(p["fichier"].startswith("raffinement-") for p in item["pieces"]):
+                self.assertEqual(item["disposition"], "EXCLURE DU PÉRIMÈTRE")
+        rows = {r["id"]: r for r in SYN["matrice"]}
+        for key, row in rows.items():
+            self.assertEqual(row["liste"], [i["id"] for i in by_decision[key]])
+
+    def test_J05_every_open_register_entry_and_exception_is_classified(self):
+        open_entries = [e for e in REGISTER["entries"] if e["statut"] == "OUVERT"]
+        seen = set()
+        for row in SYN["matrice"]:
+            keys = {row["id"], "DEC-01"} if row["id"] == "D-01" else {row["id"]}
+            with self.subTest(decision=row["id"]):
+                self.assertEqual(row["registre"], [e["id"] for e in open_entries if keys & register_tokens(e)])
+                self.assertEqual(row["exceptions"], [x["id"] for x in REGISTER["exceptions"] if row["id"] in register_tokens(x)])
+            seen |= set(row["registre"])
+        housekeeping = next(i for i in SYN["liste_decisions"] if i["id"] == "L-19")["entrees"]
+        self.assertTrue(all(not any(t.startswith(("D-0", "DEC-", "note")) for t in register_tokens(e))
+                            for e in REGISTER["entries"] if e["id"] in housekeeping))
+        self.assertEqual(seen | set(housekeeping), {e["id"] for e in open_entries})
+        self.assertNotIn("C-08", seen | set(housekeeping))
+        self.assertEqual({x for r in SYN["matrice"] for x in r["exceptions"]}, {x["id"] for x in REGISTER["exceptions"]})
+        d02 = next(i for i in SYN["liste_decisions"] if i["decision"] == "D-02")
+        row = next(r for r in SYN["matrice"] if r["id"] == "D-02")
+        self.assertEqual(d02["a_decider_avant"], row["registre"] + row["exceptions"] + ["Q-RAF-04"])
+        self.assertIn("RG-10", next(q["text"] for q in RAF["owner_questions"] if q["id"] == "Q-RAF-04"))
+
+    def test_J06_units_cover_the_candidate_once_and_follow_the_register(self):
+        units = SYN["perimetre_candidate"]
+        spec = SPEC.splitlines()
+        self.assertEqual((units[0]["lignes"][0], units[-1]["lignes"][1]), (1, len(spec)))
+        for a, b in zip(units, units[1:]):
+            self.assertEqual(a["lignes"][1] + 1, b["lignes"][0])
+        clauses = [u["unite"] for u in units if u["unite"].startswith("REG-ARCH-")]
+        self.assertEqual(sorted(clauses), sorted(row["clause"] for row in TRACEABILITY["rows"]))
+        cited = {}
+        for entry in REGISTER["entries"]:
+            if entry["statut"] != "OUVERT":
+                continue
+            for quote in entry["citations"]:
+                if quote["src"] == "RA":
+                    cited.setdefault(synthesis_unit_of(quote["line"]), set()).add(entry["id"])
+            for token in register_tokens(entry):
+                found = re.fullmatch(r"ratification de (\d{3}(?:bis)?)", token)
+                if found:
+                    cited.setdefault(f"REG-ARCH-{found.group(1)}", set()).add(entry["id"])
+        prerequisites = {d["id"]: d["contradiction"] for d in SYN["decisions_prealables"]}
+        for unit in units:
+            with self.subTest(unit=unit["unite"]):
+                start, end = unit["lignes"]
+                self.assertTrue(start <= unit["ancre"]["line"] <= end)
+                if unit["unite"].startswith("REG-ARCH-"):
+                    self.assertIn(unit["unite"], unit["ancre"]["text"])
+                if unit["disposition"] == "RATIFIER":
+                    got = set(unit["suivis"]) | {prerequisites[p] for p in unit["prealables"]}
+                    self.assertEqual(got, cited.get(unit["unite"], set()))
+                else:
+                    self.assertEqual(set(unit["contradictions_citees"]), cited.get(unit["unite"], set()))
+                    self.assertTrue(unit["motif"].startswith("[I] ") or unit.get("fondement"))
+
+    def test_J07_prerequisites_are_tied_to_ratification_by_the_register_itself(self):
+        units = {u["unite"]: u for u in SYN["perimetre_candidate"]}
+        entries = {e["id"]: e for e in REGISTER["entries"]}
+        for d in SYN["decisions_prealables"]:
+            with self.subTest(prerequisite=d["id"]):
+                entry = entries[d["contradiction"]]
+                self.assertEqual(entry["statut"], "OUVERT")
+                self.assertEqual(d["motif"]["registre"], d["contradiction"])
+                self.assertIn(d["motif"]["text"], entry[d["motif"]["champ"]])
+                self.assertRegex(d["motif"]["text"], r"ratifi|amendement|lecture|sens")
+                self.assertGreaterEqual(len(d["options"]), 2)
+                for unit in d["unites"]:
+                    self.assertEqual(units[unit]["disposition"], "RATIFIER")
+                    self.assertIn(d["id"], units[unit]["prealables"])
+        body = SYN["liste_decisions"][0]
+        self.assertEqual(body["decision"], "corps")
+        self.assertEqual(body["a_decider_avant"], [d["id"] for d in SYN["decisions_prealables"]])
+        self.assertEqual(body["exclus"], [u["unite"] for u in SYN["perimetre_candidate"] if u["disposition"] != "RATIFIER"])
+        self.assertEqual(body["reste_ouvert"], sorted({c for u in SYN["perimetre_candidate"]
+                                                       if u["disposition"] == "RATIFIER" for c in u["suivis"]}))
+
+    def test_J08_references_resolve_in_the_annexes(self):
+        known = set()
+        for path in sorted(HERE.glob("*.candidate.json")):
+            known |= annex_ids(path.name)
+        unresolved = {ref for text in own_strings(SYN) for ref in SYN_REF.findall(text) if ref not in known}
+        self.assertEqual(unresolved, set())
+        tensions = set(ids_of(D07["tensions"]))
+        for text in own_strings(SYN):
+            for tension in re.findall(r"D-07 (T-\d\d)", text):
+                self.assertIn(tension, tensions)
+        gates = {g["id"] for g in CONTRACTS["gates"]}
+        for item in SYN["liste_decisions"]:
+            for ref in item.get("reste_ouvert", []):
+                if "." in ref and not ref.startswith("LC-"):
+                    gate, field = ref.split(".")
+                    self.assertIn(gate, gates)
+        # La revue et le README : leurs renvois existent, leurs comptes sont ceux du répertoire.
+        exits = {c["id"] for c in SYN["conditions_de_sortie"]}
+        tests = [name for cls in TEST_CLASSES for name in dir(cls) if name.startswith("test_")]
+        mutants = re.findall(r'^    "(M\d\d) ', (HERE / "mutants.py").read_text(encoding="utf-8"), re.M)
+        for name in ("REVUE-CONTRADICTOIRE.md", "README.md"):
+            doc = (HERE / name).read_text(encoding="utf-8")
+            with self.subTest(document=name):
+                self.assertEqual({ref for ref in SYN_REF.findall(doc) if ref not in known}, set())
+                self.assertLessEqual(set(re.findall(r"\bCS-\d\b", doc)), exits)
+                self.assertLessEqual(set(re.findall(r"\b(T-\d\d) de D-07", doc)), tensions)
+                self.assertLessEqual(set(re.findall(r"\bR-\d\d\b", doc)), set(ids_of(APPROVAL["review"]["treatment"])))
+                self.assertLessEqual(set(re.findall(r"\bN\d\b", doc)), set(ids_of(APPROVAL["counter_review"]["treatment"])))
+                self.assertLessEqual(set(re.findall(r"(?<![\w.-])([A-LN-SU-Z]\d\d)(?![\w-])", doc)),
+                                     {t.split("_")[1] for t in tests})
+                self.assertLessEqual(set(re.findall(r"\bM\d\d\b", doc)), set(mutants))
+                current = "\n".join(line for line in doc.splitlines() if not line.startswith("| RC-"))  # constats : passé
+                self.assertEqual(set(re.findall(r"(\d+) tests\b", current)), {str(len(tests))})
+                self.assertEqual(set(re.findall(r"(\d+) mutants\b", current)), {str(len(mutants))})
+
+    def test_J09_exit_conditions_and_lot_reports_follow_the_directive(self):
+        exits = SYN["conditions_de_sortie"]
+        self.assertEqual([c["condition"]["line"] for c in exits], list(range(188, 194)))
+        for c in exits:
+            with self.subTest(condition=c["id"]):
+                self.assertIn(c["statut"], {"LIVRÉ", "PARTIEL", "ABSENT"})
+                self.assertTrue(c["limites"])
+                for ref in c["pieces"]:
+                    name, _, fragment = ref.partition("#")
+                    self.assertTrue((HERE / name).is_file(), ref)
+                    if fragment:
+                        self.assertIn(fragment, SYN)
+        self.assertEqual([c["statut"] for c in exits[4:]], ["PARTIEL", "PARTIEL"])
+        self.assertEqual([i["line"] for i in SYN["regle_de_reporting"]], list(range(203, 210)))
+        keys = ["sha_et_perimetre", "pieces", "modifications_proposees", "tests", "ecarts_et_hypotheses", "etablit",
+                "n_etablit_pas", "decisions_attendues"]
+        reported, expected = [], {i["id"] for i in SYN["liste_decisions"]} | {d["id"] for d in SYN["decisions_prealables"]}
+        for lot, report in SYN["rapport_lots"].items():
+            with self.subTest(lot=lot):
+                for key in keys:
+                    self.assertTrue(report[key])
+                self.assertIn(f"Lot {lot}", report["lot"]["text"])
+                for p in report["pieces"]:
+                    self.assertTrue((HERE / p["fichier"]).is_file())
+                    if p["fichier"].endswith(".json"):
+                        doc = json.loads((HERE / p["fichier"]).read_text(encoding="utf-8"))
+                        self.assertEqual((p["id"], p["version"]), (doc["id"], doc["version"]))
+                self.assertTrue(set(report["decisions_attendues"]) <= expected)
+                reported += report["tests"]["classes"]
+        self.assertEqual(sorted(reported + [type(self).__name__]), sorted(cls.__name__ for cls in TEST_CLASSES))
+        assigned = {x for r in SYN["rapport_lots"].values() for x in r["decisions_attendues"]}
+        self.assertEqual({i["id"] for i in SYN["liste_decisions"]} - assigned, set())
+
+    def test_J10_counts_and_sha_bound_results_are_drawn_from_sources(self):
+        for result in SYN["resultats_lies_au_sha"]:
+            self.assertRegex(result["commit"], r"^[0-9a-f]{40}$")
+            self.assertTrue(result["mesure"])
+        gates = {g["id"]: g for g in CONTRACTS["gates"]}
+        inactive = [g for g, v in gates.items() if v["activation"]["status"] == "INACTIVE"]
+        contracts = next(i for i in SYN["liste_decisions"] if i["decision"] == "DEC-03 (lot B)")
+        self.assertEqual(contracts["reste_ouvert"][:-1], [f"{g}.autorite" for g in inactive])
+        absent = [f"{g}.{c['id']}" for g, v in gates.items() for c in v["fields"]["conditions"].get("checks", [])
+                  if c.get("criterion") == "ABSENT"]
+        self.assertEqual(contracts["reste_ouvert"][-1:], absent)
+        proposed = sum(1 for g in gates.values() for f in g["fields"].values()
+                       if isinstance(f, dict) and f.get("status") == "PROPOSED")
+        self.assertIn(f"{proposed} champs PROPOSED", contracts["confirmations"])
+        base = SYN["base"]
+        self.assertEqual(base["transcription_sha256"], hashlib.sha256((ROOT / "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md").read_bytes()).hexdigest())
+        for name, version in base["annexes"].items():
+            self.assertEqual(json.loads((HERE / name).read_text(encoding="utf-8"))["version"], version)
+
+
+def ids_of(items):
+    return [item["id"] for item in items]
+
+
 TEST_CLASSES = [S_StructureEtSources, N_NonPassage, L_Autorite, E_Evenements, H_Hypothese, P_Preuve, X_Execution,
                 G_Guichet, C_Representation, R_Enregistrement, D_Ecart, A_Artefact, M_MesureD04, K_Constats,
                 Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511, F_MatriceD06,
-                O_ConservationD07, U_MenaceD08, I_ValidationD09, Y_RaffinementLC04]
+                O_ConservationD07, U_MenaceD08, I_ValidationD09, Y_RaffinementLC04, J_SyntheseD01D09]
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,7 @@
 {
   "id": "REG-ARCH-TRACEABILITY",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [{"version": "0.1.1-candidate", "date": "2026-12-06", "text": "Ligne 026 et niveau natif : une ébauche de déclaration de raffinement (LC-04 → TENIR-Gov 5.7.6) est versionnée depuis db82f20 ; la 0.1.0 disait qu'aucune ne l'était. Aucun statut ne change : le niveau modèle de 026 reste NOT_APPLICABLE, le niveau natif CANNOT_EVALUATE."}],
   "status": "CANDIDATE : matrice obligations REG-ARCH → cycles et portes → tests → preuves. Les résultats ne sont pas écrits ici : report.py les calcule à un SHA donné.",
   "base": {"repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1", "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846"},
   "status_values": ["PASS", "FAIL", "CANNOT_EVALUATE", "NOT_APPLICABLE"],
@@ -11,7 +12,7 @@
     "capture_boundary": "Tests CB-T01 à CB-T04 : banc hors dépôt, spécification sur la branche draft/reg-arch-capture-boundary-v0.1 (808e3ff), aucune campagne exécutée.",
     "native": "Conformité d'une implémentation : exige une déclaration de raffinement (026). NATIVE_REFINEMENT_HOLD."
   },
-  "native_default": {"status": "CANNOT_EVALUATE", "why": "Aucune déclaration de raffinement versionnée (REG-ARCH-026) ; validation native en HOLD (DEC-09, NATIVE_REFINEMENT_HOLD)."},
+  "native_default": {"status": "CANNOT_EVALUATE", "why": "Aucune déclaration de raffinement revendiquée ni acceptée (REG-ARCH-026) : la seule versionnée ici est une ébauche hors périmètre, de verdict UNVERIFIABLE ; validation native en HOLD (DEC-09, NATIVE_REFINEMENT_HOLD)."},
   "rows": [
     {"clause": "REG-ARCH-001", "title": "Distinction des statuts", "elements": ["toutes les annexes (statuts REPRIS, ADAPTÉ, AJOUTÉ, PROPOSED, ABSENT)"], "model_tests": ["test_S03_every_state_and_transition_is_sourced"], "candidate_tests": [], "candidate_oracles": [], "capture_boundary": []},
     {"clause": "REG-ARCH-002", "title": "Séparation des niveaux", "elements": ["LC-01 à LC-09", "G-01 à G-14"], "model_tests": ["test_S04_transitions_reference_known_states_and_gates", "test_E01_T02_accepted_without_applied_keeps_state"], "candidate_tests": ["T-13"], "candidate_oracles": [], "capture_boundary": []},
@@ -39,7 +40,7 @@
     {"clause": "REG-ARCH-023", "title": "Frontière transportable", "elements": ["G-12", "LC-07"], "model_tests": ["test_C01_publication_refused_without_boundary", "test_C02_withdrawn_representation_cannot_recirculate"], "candidate_tests": ["T-11"], "candidate_oracles": [], "capture_boundary": []},
     {"clause": "REG-ARCH-024", "title": "Artefact dérivé", "elements": ["LC-09.T01"], "model_tests": ["test_A01_build_requires_regeneration_inputs"], "candidate_tests": ["T-12"], "candidate_oracles": [], "capture_boundary": []},
     {"clause": "REG-ARCH-025", "title": "Porte G-Écart", "elements": ["G-Écart (renvoi, sans redéfinition)", "LC-08.T01"], "model_tests": ["test_S06_g_ecart_trace_fields_match_025_and_schema", "test_E04_gap_reused_on_same_refusal", "test_E05_unresolved_manifest_refusal_creates_no_gap", "test_D01_gap_cannot_be_created_by_direct_request"], "candidate_tests": [], "candidate_oracles": ["A-11", "A-12", "A-24", "A-25", "A-26"], "capture_boundary": ["CB-T02"]},
-    {"clause": "REG-ARCH-026", "title": "Raffinement et statut de l'appendice", "elements": ["déclarations de raffinement candidates (dossier, hors dépôt)"], "model_tests": [], "model_not_testable": "Une déclaration de raffinement porte sur une implémentation ; aucune n'est versionnée dans ce dépôt.", "candidate_tests": [], "candidate_oracles": ["A-14", "A-15", "A-16", "A-17"], "capture_boundary": []},
+    {"clause": "REG-ARCH-026", "title": "Raffinement et statut de l'appendice", "elements": ["ébauche de déclaration de raffinement LC-04 → TENIR-Gov 5.7.6 (raffinement-lc04-tenir-gov-5.7.6.candidate.json), hors périmètre de ratification"], "model_tests": [], "model_not_testable": "Une déclaration de raffinement porte sur une implémentation, pas sur le modèle. L'ébauche versionnée ici n'est revendiquée par personne ; les tests Y n'en éprouvent que la cohérence avec ses sources.", "candidate_tests": [], "candidate_oracles": ["A-14", "A-15", "A-16", "A-17"], "capture_boundary": []},
     {"clause": "REG-ARCH-027", "title": "PREPARE, PREVENT et invalidation", "elements": ["LC-02.T04", "LC-02.X01", "G-10 evidence_not_stale"], "model_tests": ["test_P03_stale_is_terminal_and_never_revived"], "candidate_tests": [], "candidate_oracles": ["A-13", "A-14", "A-15", "A-18", "A-19", "A-20", "A-21", "A-22", "A-23"], "capture_boundary": ["CB-T02", "CB-T03"]}
   ]
 }

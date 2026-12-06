@@ -1,4 +1,4 @@
-"""Rapport des annexes candidates REG-ARCH v0.4.1, lié à un SHA (lot B, PMO-REG-ARCH-DEC-2026-12-02).
+"""Rapport des annexes candidates REG-ARCH v0.4.1, lié à un SHA (lots A, B et C, PMO-REG-ARCH-DEC-2026-12-02).
 
 Exécute les tests de modèle (test_annexes.py), les oracles de la candidate
 (audits/reg-arch-v0.4.1/test_contract_oracles.py, non modifiés) et la qualification
@@ -202,7 +202,7 @@ def build_report():
     report = {
         "id": "REG-ARCH-ANNEXES-REPORT",
         "status": "Rapport de tests de modèle sur des annexes candidates. Non normatif ; ne qualifie aucune implémentation.",
-        "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, lot B (DEC-02, contrats de portes, DEC-04). "
+        "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, lots A, B et C (DEC-01 à DEC-10, contrats de portes). "
                    "RATIFICATION_HOLD, NATIVE_REFINEMENT_HOLD, MERGE_HOLD.",
         "provenance": provenance(),
         "summary": {
@@ -223,7 +223,7 @@ def build_report():
             "CANNOT_EVALUATE n'est jamais un PASS : un niveau sans test, ou dont les tests ne sont pas implémentés, reste non passant.",
             "NOT_APPLICABLE est justifié ligne par ligne (champ why).",
             "Les tests K épinglent des constats : un PASS dit que le constat est toujours vrai à ce SHA.",
-            "Le niveau natif reste CANNOT_EVALUATE : aucune déclaration de raffinement (026), NATIVE_REFINEMENT_HOLD.",
+            "Le niveau natif reste CANNOT_EVALUATE : aucune déclaration de raffinement revendiquée ni acceptée (026), NATIVE_REFINEMENT_HOLD.",
         ],
     }
     ok = (not reference_failed and len(killed) == len(mutant_results)
@@ -250,7 +250,7 @@ def cell(level):
 def markdown(report):
     p, s = report["provenance"], report["summary"]
     lines = [
-        "# Rapport des annexes candidates REG-ARCH v0.4.1 (lot B)",
+        "# Rapport des annexes candidates REG-ARCH v0.4.1 (lots A, B et C)",
         "",
         "Rapport de tests de modèle sur des annexes candidates. Non normatif. Il ne ratifie rien,",
         "n'amende pas la candidate figée et ne qualifie aucune implémentation.",
