@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.3-candidate",
+  "version": "0.1.4-candidate",
   "changes": [
+    "0.1.4 : ligne M-RA-31 et question Q-D01-15 sur les responsables que REG-ARCH-022 propose pour chaque interface externe, qu'aucune ligne ne couvrait (signalé par PTCode-01, T04 §15 ; RC-13 de la revue). L'acte n'est pas une admission (hors D-01a) ; son titulaire et son mandat relèvent de D-01b [I]. Côté traduction v0.2 (sha256 062653b6…) : seule M-TR-30 s'ajoute ; M-TR-01 à M-TR-29 sont identiques à la v0.1, vérifié par ce fil.",
     "0.1.3 : Q-D01-14 cite la règle voisine SR-1 et le contrôle CT-05 de T01 révisée (signalés par PTCode-01) ; la base déclare les machines et contrats de portes 0.1.3, contre lesquels la matrice est testée (la 0.1.2 déclarait encore 0.1.1) ; en conséquence, M-RA-19 (engagement) liste les deux refus que les machines 0.1.2 ont ajoutés à LC-04.T09.",
     "0.1.2 : côté traduction livré par PTCode-01 (MATRICE-MANDATS-cote-traduction.md, sha256 380ee537…), tiré de T01 v0.1 révisée (sha256 bd551728…). Q-D01-12 et Q-D01-13 reprennent les questions 8 et 9 de T01 §12.8 ; Q-D01-14 vient de la revue IA de D-05 (R-13). M-RA-29 ajoute le τ_K de composition (RFC-3 l.195) ; M-RA-26 dépend de M-RA-27.",
     "0.1.1 : Q-D01-02, 03, 04 et 08 reprennent le texte des questions 1 à 3 et 7 de T01 §12.8. La 0.1.0 avait réécrit les questions 1 et 2 et placé la question 1 en §12.4. La question propre à REG-ARCH sur les rôles M-RA-04 à M-RA-23 devient Q-D01-11. La note de l'intersection catalogue suit T01 §12.4 : sous O-2, la délégation porte sur la validation des rattachements, pas sur la décision G-03."
@@ -43,15 +44,17 @@
     "autorité DEC-01 : métier, architecture-risque, catalogue, qualification, ou « hors modèle (…) ». Une case vide veut dire « non attribuée », jamais « sans objet ».",
     "porte / cycle vaut « aucune » pour un acte qui ne passe par aucune porte.",
     "Les rôles sont ceux que propose la candidate (§4), pas des nominations (004). Le champ designation dit ce qui est désigné à ce jour.",
-    "Côté traduction : MATRICE-MANDATS-cote-traduction.md de PTCode-01, intégré tel quel dans la matrice commune (lignes M-TR-01 à M-TR-29)."
+    "Côté traduction : MATRICE-MANDATS-cote-traduction.md de PTCode-01, intégré tel quel dans la matrice commune (lignes M-TR-01 à M-TR-30)."
   ],
   "translation_side": {
     "status": "LIVRÉ",
     "file": "MATRICE-MANDATS-cote-traduction.md",
-    "sha256": "380ee537dfed54fbf82d9c03ce28b1282eacf079991575f204735cbb871fc1d9",
-    "rows": "M-TR-01 à M-TR-29",
-    "delivered": "PTCode-01, 5 décembre 2026, 18:51 UTC (travail d'IA, non revu par Aziz)",
-    "source": "T01-contrat-traduction-v0.1.md (révisée après revue contradictoire), sha256 bd551728f79b45c039c03ca732af23242cc228dfe57d95c09b15eaa33b9ef829 ; SHA256SUMS du dossier PTCode-01 e75632f8429d4f2ff61cc647c8380fd8096e3331eb46fdcde322312f8f7cdae3",
+    "version": "v0.2",
+    "sha256": "062653b6007312d1b0711af7c7308e44d5d80ae3e043bddcd01c09db5fc300d3",
+    "rows": "M-TR-01 à M-TR-30",
+    "delivered": "PTCode-01 : v0.1 le 5 décembre 2026 à 18:51 UTC ; v0.2 le 6 décembre 2026, avec la seule ligne M-TR-30 (travail d'IA, non revu par Aziz)",
+    "previous": "v0.1, sha256 380ee537dfed54fbf82d9c03ce28b1282eacf079991575f204735cbb871fc1d9, conservée dans le dossier du sprint PTCode-01",
+    "source": "T01-contrat-traduction-v0.1.md (révisée après revue contradictoire), sha256 bd551728f79b45c039c03ca732af23242cc228dfe57d95c09b15eaa33b9ef829 ; T04-cas-pilote-v0.1.md §15, sha256 ab2e9337f401192a4898f0d3306d2c9590d1f70b8e07f5d5852007dde51edc2e ; SHA256SUMS du dossier PTCode-01 87ad6f7aa2b5d89f051a1fd95814d2ee968b1d88d99ac337695eeac222e74d2a",
     "contribution": "ptcode-01-contribution.md, sha256 f8d5d14b53c9544ccd6da34ec767510b82f6b6291685a779682772975d27690e",
     "earlier_reference": "T01-contrat-traduction-v0.1-avant-revue.md §5, sha256 4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c"
   },
@@ -856,6 +859,31 @@
         "[V] directive PMO-TENIR-REG-2026-12-02 §5",
         "[V] directive PMO-REG-ARCH-DEC-2026-12-02 §6 (copie sha256 fde33b87…)"
       ]
+    },
+    {
+      "id": "M-RA-31",
+      "acte": "Établir et tenir l'entrée de frontière de chaque interface externe pertinente (022) : responsabilités, éléments attendus et conclusions exclues",
+      "porte_cycle": "aucune (§9, registre d'extériorité)",
+      "autorite_dec01": "",
+      "autorite_dec01_note": "Non attribuée : l'acte n'est pas une admission (hors D-01a) ; son titulaire et son mandat relèvent de D-01b, sous réserve de Q-D01-15 [I]. Côté traduction : M-TR-30 (contrat de l'adaptateur réel et qualification d'intégration), voisine et non assimilée.",
+      "acteur_role": "Rôles que la candidate propose pour chaque zone : responsable intégration (fournisseur de paiement), responsable du processus d'approbation (approbation humaine ambre), responsable aval (consommateurs aval du reçu)",
+      "mandat": {
+        "source": "Aucune ; à octroyer et contrôler par D-01b si Q-D01-15 le confirme [I].",
+        "perimetre": "Une interface externe et son entrée (022).",
+        "validite": "À définir (004)."
+      },
+      "droit_de_refus": [
+        "Refuser d'inscrire ou de maintenir une entrée dont les éléments attendus manquent [I]"
+      ],
+      "preuves_requises": "Pour chaque entrée : responsabilités, éléments attendus et conclusions exclues (022). Fournisseur de paiement : contrat fournisseur, identifiants de transaction, règles de réconciliation. Approbation ambre : identité, mandat, portée, durée, canal et retrait. Consommateurs aval : accusé de réception et règles d'usage.",
+      "responsabilite": "Répond de l'entrée et de sa tenue, pas de l'effet externe : ce que REG n'affirme pas automatiquement reste exclu (022).",
+      "designation": "Non désignée. La candidate présente ces entrées comme un modèle initial, non comme des contrats vérifiés. Pour la zone d'approbation, l'autorité opérationnelle reste distincte de l'autorité d'admission (C-36).",
+      "ancrage": [
+        "[V] RA l.393 (022)",
+        "[V] RA l.397, l.398 et l.399 (tableau du §9)",
+        "[V] RA l.401 (modèle initial)",
+        "[I] point proposé par PTCode-01 (T04 §15, sha256 ab2e9337…) et arbitré par ce fil le 6 décembre 2026 ; côté traduction : M-TR-30 (MATRICE-MANDATS-cote-traduction.md v0.2, sha256 062653b6…)"
+      ]
     }
   ],
   "dec01_intersections": {
@@ -941,6 +969,10 @@
     {
       "id": "Q-D01-14",
       "text": "L'initiateur d'une opération, ou l'agent qui la porte, peut-il en être l'approbateur ? (revue IA de D-05 par le fil RV-002, R-13 ; D05-Q10) Règle voisine, qui ne la tranche pas : T01 révisée, SR-1 (l.331) « Une même personne ne peut pas proposer et décider sur le même acte » et le contrôle CT-05 (l.418) visent le proposant d'une traduction, pas l'initiateur d'une opération."
+    },
+    {
+      "id": "Q-D01-15",
+      "text": "Les responsables que REG-ARCH-022 propose pour chaque interface externe (intégration, processus d'approbation, aval) reçoivent-ils leur mandat de D-01b, et qui établit l'entrée du fournisseur de paiement ? (M-RA-31 ; point proposé par PTCode-01, T04 §15 ; côté traduction M-TR-30)"
     }
   ]
 }

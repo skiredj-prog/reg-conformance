@@ -1,6 +1,13 @@
 {
   "id": "REG-ARCH-SYNTHESE-D01-D09",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [
+    {
+      "version": "0.1.1-candidate",
+      "date": "2026-12-06",
+      "text": "Matrice D-01 0.1.4 : la pièce de D-01 compte une ligne (M-RA-31) et une question (Q-D01-15) de plus, sur les responsables que REG-ARCH-022 propose ; l'unité REG-ARCH-022 porte la restriction correspondante. Les mesures liées à 9fe3f5d sont ajoutées aux résultats liés à un SHA. Aucune disposition ne change."
+    }
+  ],
   "status": "CANDIDATE : synthèse proposée pour la revue du propriétaire (conditions de sortie 1 et 2, CH-03). Non normative. Aucune disposition n'est décidée ; aucune ratification n'est demandée ici. RATIFICATION_HOLD.",
   "mandate": [
     {
@@ -28,14 +35,14 @@
       "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
     },
     "annexes": {
-      "d01-mandats.candidate.json": "0.1.3-candidate",
+      "d01-mandats.candidate.json": "0.1.4-candidate",
       "d03-guichet.candidate.json": "0.1.1-candidate",
       "d05-approbation.candidate.json": "0.3.0-candidate",
       "contradictions.candidate.json": "0.1.0-candidate",
       "lc-machines.candidate.json": "0.1.3-candidate",
       "gate-contracts.candidate.json": "0.1.3-candidate",
       "d04-mesure.candidate.json": "0.1.0-candidate",
-      "traceability.candidate.json": "0.1.1-candidate",
+      "traceability.candidate.json": "0.1.2-candidate",
       "d06-matrice.candidate.json": "0.1.1-candidate",
       "d07-conservation.candidate.json": "0.1.0-candidate",
       "d08-menace.candidate.json": "0.1.0-candidate",
@@ -64,12 +71,12 @@
   "matrice": [
     {
       "id": "D-01",
-      "proposition": "[I] Scinder D-01 en D-01a (qui admet une version de propriété, porte G-03) et D-01b (qui octroie, contrôle et retire les mandats), et traiter le modèle à quatre autorités de DEC-01 comme une décision distincte, dans le dossier D-01 commun avec PTCode-01. Pièce : matrice M-RA-01 à M-RA-30 (côté REG-ARCH), complétée par M-TR-01 à M-TR-29 (côté traduction, hors dépôt).",
+      "proposition": "[I] Scinder D-01 en D-01a (qui admet une version de propriété, porte G-03) et D-01b (qui octroie, contrôle et retire les mandats), et traiter le modèle à quatre autorités de DEC-01 comme une décision distincte, dans le dossier D-01 commun avec PTCode-01. Pièce : matrice M-RA-01 à M-RA-31 (côté REG-ARCH), complétée par M-TR-01 à M-TR-30 (côté traduction, hors dépôt).",
       "pieces": [
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.3-candidate"
+          "version": "0.1.4-candidate"
         }
       ],
       "fondement": [
@@ -144,7 +151,8 @@
         "Q-D01-11",
         "Q-D01-12",
         "Q-D01-13",
-        "Q-D01-14"
+        "Q-D01-14",
+        "Q-D01-15"
       ],
       "question": {
         "line": 483,
@@ -834,7 +842,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.3-candidate"
+          "version": "0.1.4-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -851,7 +859,7 @@
           "source": "GEN"
         }
       ],
-      "condition_de_reprise": "Arbitrage du propriétaire sur la carte D-01 unique (Q-D01-01 à Q-D01-14), commune à REG-ARCH et PTCode-01.",
+      "condition_de_reprise": "Arbitrage du propriétaire sur la carte D-01 unique (Q-D01-01 à Q-D01-15), commune à REG-ARCH et PTCode-01.",
       "consequence": "Restent ouverts avec elle : le responsable du guichet (D-03), les approbateurs et leurs canaux (D-05), l'autorité compétente de D-07 (Q-D07-01), l'acceptant d'une déclaration de raffinement (M-RA-27) et la désignation d'un contrôle indépendant (M-RA-28).",
       "statut": "PROPOSITION [I], non décidée"
     },
@@ -1272,7 +1280,7 @@
         {
           "fichier": "traceability.candidate.json",
           "id": "REG-ARCH-TRACEABILITY",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         },
         {
           "fichier": "test_annexes.py"
@@ -2048,7 +2056,9 @@
       "suivis": [
         "C-38"
       ],
-      "restrictions": []
+      "restrictions": [
+        "Les responsables du tableau du §9 sont des rôles proposés sur un « modèle initial » (l.401) : aucun n'est désigné, et leur mandat relèverait de D-01b, ce que Q-D01-15 demande au propriétaire (M-RA-31) [I]."
+      ]
     },
     {
       "unite": "REG-ARCH-023",
@@ -2587,7 +2597,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.3-candidate"
+          "version": "0.1.4-candidate"
         },
         {
           "fichier": "d03-guichet.candidate.json",
@@ -2664,7 +2674,7 @@
         {
           "fichier": "traceability.candidate.json",
           "id": "REG-ARCH-TRACEABILITY",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         },
         {
           "fichier": "lc_model.py"
@@ -2795,6 +2805,12 @@
       "portee": "Annexes des lots A, B et C avant cette synthèse",
       "resultat": "Tests de modèle 132/132 PASS, oracles de la candidate 20/20 PASS, mutants 27/27 détectés ; au niveau modèle 26 clauses PASS et 2 NOT_APPLICABLE justifiées ; oracles 5 PASS et 23 CANNOT_EVALUATE ; tests T-xx, Capture Boundary et natif 28 CANNOT_EVALUATE",
       "mesure": "report.py --require-clean, arbre propre, 6 décembre 2026 04:47 UTC"
+    },
+    {
+      "commit": "9fe3f5d5eeb5ad97d3859d76a3cda10c557261b0",
+      "portee": "Annexes des lots A, B et C, synthèse 0.1.0 et revue (RC-01 à RC-12), à la livraison du dossier",
+      "resultat": "Tests de modèle 142/142 PASS, oracles de la candidate 20/20 PASS, mutants 27/27 détectés ; défauts injectés 32/32 (synthèse, revue, README) et 20/20 (ébauche LC-04) détectés ; au niveau modèle 26 clauses PASS et 2 NOT_APPLICABLE justifiées ; oracles 5 PASS et 23 CANNOT_EVALUATE ; tests T-xx, Capture Boundary et natif 28 CANNOT_EVALUATE",
+      "mesure": "report.py --require-clean, arbre propre, 6 décembre 2026 de 05:13 à 05:16 UTC"
     }
   ],
   "risques": [

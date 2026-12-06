@@ -858,6 +858,27 @@ class V_Mandats(unittest.TestCase):
         self.assertRegex(side["sha256"], r"^[0-9a-f]{64}$")
         self.assertIn("sha256 ", side["source"])
 
+    def test_V05_boundary_owners_proposed_by_022_have_a_row_and_a_question(self):
+        # Les responsables que le tableau du §9 propose (dernière colonne, après « ; ») ont une ligne
+        # qui cite 022, sans désignation, et une question au propriétaire qui nomme cette ligne.
+        section = SPEC[SPEC.index("## 9. Registre d'extériorité"):SPEC.index("## 10.")]
+        table = [[norm(c) for c in line.strip().strip("|").split("|")] for line in section.splitlines()
+                 if line.startswith("| ") and not line.startswith("| ---")]
+        owners = [cells[3].rsplit(";", 1)[1].strip() for cells in table[1:]]
+        self.assertEqual(len(owners), 3)
+        rows = [r for r in MANDATES["rows"] if any("(022)" in a for a in r["ancrage"])]
+        self.assertTrue(rows)
+        for owner in owners:
+            with self.subTest(owner=owner):
+                self.assertTrue(owner.startswith("responsable "), owner)
+                self.assertTrue(any(owner in norm(r["acteur_role"]) for r in rows), owner)
+        for row in rows:
+            with self.subTest(row=row["id"]):
+                self.assertEqual(row["autorite_dec01"], "")
+                self.assertTrue(row["designation"].startswith("Non désignée"))
+                self.assertTrue(any("REG-ARCH-022" in q["text"] and row["id"] in q["text"]
+                                    for q in MANDATES["questions_for_owner"]))
+
 
 class Q_ReglesGuichet(unittest.TestCase):
     """Contrat de guichet candidat D-03 : rien ne passe au-delà du dépôt tant que ses règles manquent."""

@@ -53,6 +53,7 @@ aucune trace dans l'historique.
 | RC-10 | D-09 0.1.0 datait du 5 décembre le contrôle de ses citations hors dépôt, produites le 6 décembre UTC. | relecture | `db82f20` (D-09 0.1.1) |
 | RC-11 | Le README annonçait 81 tests, 14 mutants, les machines 0.1.1 et les étapes AV-01 à AV-08 de D-05. | relecture | commit de cette revue |
 | RC-12 | La traçabilité 0.1.0 plaçait hors dépôt les déclarations de raffinement candidates (ligne 026) ; une ébauche, sans revendication, y est versionnée depuis `db82f20`. La synthèse reprenait la formule. Aucun statut ne change. | relecture | commit de cette revue (traçabilité 0.1.1) |
+| RC-13 | La matrice D-01 ne couvrait pas les responsables que REG-ARCH-022 propose pour chaque interface externe (intégration, processus d'approbation, aval) : aucune ligne ne citait 022. | fil PTCode-01 (révision de T04, §15), vérifié par ce fil | commit de cette révision (d01-mandats 0.1.4 : M-RA-31, Q-D01-15 ; test V05, qui échoue sur 0.1.3 ; traçabilité 0.1.2 ; synthèse 0.1.1) |
 
 ## 3. Objections ouvertes
 
@@ -64,7 +65,7 @@ cette revue. Une erreur commune traverse toutes les relectures sans être vue. R
 dossier : CG-02 (revue indépendante recommandée), RK-01. À trancher par une revue humaine ou
 par une IA d'une autre famille, sur la tête livrée.
 
-**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 142 tests vérifient que
+**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 143 tests vérifient que
 les annexes suivent leurs sources et se comportent comme leurs tests l'attendent. Ils ne
 disent pas que les machines sont les bonnes. Les mutants ne couvrent que des défauts connus :
 la lacune RG-10 de LC-04 (pas de refus explicite depuis HOLDING) est apparue à la lecture du
@@ -106,8 +107,8 @@ causalité absente, collision divergente), le refus structurel source reste au j
 objet LC-08 : le dossier ne dit pas quelle suite gouvernée le reprend. [I] La candidate ne la
 définit pas non plus. À verser au registre si le propriétaire le juge utile.
 
-**OB-09. Couverture mince.** Onze clauses n'ont qu'un test de modèle (001, 009, 011, 012,
-013, 015, 016, 019, 022, 024, 027) ; 017 et 026 n'en ont aucun, NOT_APPLICABLE justifié.
+**OB-09. Couverture mince.** Dix clauses n'ont qu'un test de modèle (001, 009, 011, 012,
+013, 015, 016, 019, 024, 027) ; 017 et 026 n'en ont aucun, NOT_APPLICABLE justifié.
 Les tests T-01 à T-13 du §12 ne sont pas implémentés. Réponse : CS-4, limites déclarées.
 
 **OB-10. « 26 clauses PASS » se lit mal.** Au niveau modèle, 26 clauses sur 28 passent ;
@@ -144,7 +145,7 @@ n'est gouvernée par aucune politique. Réponse : RK-05 ; T-03 de D-07.
 
 ## 4. Ce que cette revue établit, et ce qu'elle n'établit pas
 
-Elle établit que les constats RC-01 à RC-12 ont été corrigés dans les commits cités, et que
+Elle établit que les constats RC-01 à RC-13 ont été corrigés dans les commits cités, et que
 les objections OB-01 à OB-14 sont consignées avec la pièce du dossier qui y répond ou les
 laisse ouvertes.
 

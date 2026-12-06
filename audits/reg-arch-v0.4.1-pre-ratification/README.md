@@ -26,13 +26,13 @@ jusqu'à la décision D-03.
 | Fichier | Rôle |
 |---|---|
 | `decisions-d01-d09.candidate.json` | Synthèse proposée pour la revue du propriétaire (conditions de sortie 1 et 2) : matrice D-01 à D-09 (proposition, fondement, propriétaire, statut, justification) ; liste L-01 à L-19 de 19 décisions proposées, 8 à ratifier, 7 à différer et 4 à exclure du périmètre ; six décisions préalables DP-01 à DP-06 ; 45 unités de la candidate ; conditions de sortie, rapport par lot, résultats liés à un SHA, risques et restrictions. Rien n'y est décidé, aucune ratification n'y est demandée. |
-| `REVUE-CONTRADICTOIRE.md` | Revue contradictoire du dossier, par IA et non indépendante : constats corrigés RC-01 à RC-12, objections ouvertes OB-01 à OB-14, ce qu'une revue indépendante devrait examiner d'abord. |
+| `REVUE-CONTRADICTOIRE.md` | Revue contradictoire du dossier, par IA et non indépendante : constats corrigés RC-01 à RC-13, objections ouvertes OB-01 à OB-14, ce qu'une revue indépendante devrait examiner d'abord. |
 
 ## Lot A
 
 | Fichier | Rôle |
 |---|---|
-| `d01-mandats.candidate.json` | Côté REG-ARCH de la matrice des mandats D-01 (0.1.3) : 30 lignes M-RA-01 à M-RA-30 dans l'en-tête commun convenu avec PTCode-01, questions Q-D01-01 à Q-D01-14. Aucune ligne ne vaut nomination. |
+| `d01-mandats.candidate.json` | Côté REG-ARCH de la matrice des mandats D-01 (0.1.4) : 31 lignes M-RA-01 à M-RA-31 dans l'en-tête commun convenu avec PTCode-01, questions Q-D01-01 à Q-D01-15. M-RA-31 couvre les responsables que REG-ARCH-022 propose (intégration, processus d'approbation, aval). Aucune ligne ne vaut nomination. |
 | `d03-guichet.candidate.json` | Règles de guichet candidates GR-01 à GR-08 (D-03, 0.1.1) ; complétude (GR-03), instruction et admissibilité (GR-04) et délais (GR-08) ABSENT faute de source ; questions Q-D03-01 à Q-D03-07. |
 | `d05-approbation.candidate.json` | Contrat d'approbation ambre candidat (D-05, 0.3.0) : champs, statuts DECLARED, AUTHENTICATED et VERIFIED_FOR_USE, étapes AV-01 à AV-16, points ouverts D05-Q01 à D05-Q14. Intègre deux revues d'IA du fil RV-002 (R-01 à R-16 sur `f6413f8`, N1 à N4 sur `8b7eb15`). |
 | `approval_model.py` | Évaluateur du contrat d'approbation candidat. |
@@ -48,7 +48,7 @@ jusqu'à la décision D-03.
 | `d04-mesure.candidate.json` | Gabarit de spécification d'une propriété mesurée (D-04) et une instance : la latence du §11 (D04-LAT-01), verdict INCOMPLETE. |
 | `traceability.candidate.json` | 28 lignes (001 à 027 et 010bis) : clause → éléments des machines et des portes → tests de modèle, tests T-xx du §12, oracles A-xx, tests Capture Boundary. |
 | `lc_model.py` | Interpréteur des machines et des contrats. La création d'Écart appelle l'oracle `g_ecart` de la candidate (`audits/reg-arch-v0.4.1/test_contract_oracles.py`), sans le modifier. |
-| `test_annexes.py` | 142 tests de modèle, positifs et négatifs, des trois lots et de la synthèse. |
+| `test_annexes.py` | 143 tests de modèle, positifs et négatifs, des trois lots et de la synthèse. |
 | `mutants.py` | Qualification des tests négatifs par 27 mutants connus (règle R-E du registre). |
 | `report.py` | Rapport lié au SHA : statut PASS, FAIL, CANNOT_EVALUATE ou NOT_APPLICABLE par clause et par niveau. |
 
@@ -95,7 +95,7 @@ jusqu'à la décision D-03.
 Testé avec Python 3.13 et PyYAML 6.0.4 (PyYAML figure déjà dans `requirements.txt`). Depuis ce répertoire :
 
 ```
-python -m unittest test_annexes      # 142 tests
+python -m unittest test_annexes      # 143 tests
 python mutants.py                    # 27 mutants, code 1 si l'un survit
 python report.py --out /tmp/reg-arch-annexes-report --require-clean
 ```
