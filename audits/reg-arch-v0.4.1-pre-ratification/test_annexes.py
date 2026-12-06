@@ -9,7 +9,8 @@ Une désignation d'autorité dans un test est une hypothèse de test, jamais une
 Familles : S = structure et fidélité aux sources ; N = règle de non-passage (DEC-03) ;
 L, H, P, X, G, C, R, D, A = comportements par cycle ; E = événements ; K = constats épinglés ;
 M = mesure D-04 ; Z = registre des contradictions ; V = mandats D-01 ; Q = règles du guichet D-03 ;
-B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06 ; O = conservation D-07 ; U = menace D-08.
+B = approbation D-05 ; W = note 5.1.1 ; F = matrice D-06 ; O = conservation D-07 ; U = menace D-08 ;
+I = validation D-09.
 """
 from __future__ import annotations
 
@@ -1534,10 +1535,109 @@ class U_MenaceD08(unittest.TestCase):
                 self.assertIn(ref, refs[key], ref)
 
 
+D09 = json.loads((HERE / "d09-validation.candidate.json").read_text(encoding="utf-8"))
+ELEMENT_STATES = {"PRÉSENT", "PARTIEL", "ABSENT"}
+CLASS_STATES = {"RÉALISÉ", "PRÉPARÉ, NON EXÉCUTÉ", "AUCUN", "SANS OBJET"}
+PRECONDITION_STATES = {"SATISFAITE", "PARTIELLE", "NON SATISFAITE", "NON ÉTABLIE", "SANS OBJET"}
+
+
+def listed_after(text, marker):
+    """Les termes d'une énumération « a, b et c » qui suit un marqueur."""
+    tail = text.split(marker, 1)[1].rstrip(".")
+    return re.split(r", | et ", tail)
+
+
+class I_ValidationD09(unittest.TestCase):
+    """Dossier candidat D-09 : six éléments, trois classes distinctes, préconditions, validation native en HOLD."""
+
+    def test_I01_six_elements_in_dec09_order(self):
+        names = listed_after(D09["mandate"][0]["text"], "avec ")
+        self.assertEqual([e["nom"] for e in D09["elements"]], names)
+        self.assertEqual([e["id"] for e in D09["elements"]], [f"EL-{n}" for n in range(1, 7)])
+        self.assertIn("| D-09 |", D09["question"]["text"])
+        for e in D09["elements"]:
+            self.assertTrue(e["contenu_exige"].startswith("[I]"), e["id"])
+
+    def test_I02_three_classes_kept_apart(self):
+        names = listed_after(D09["mandate"][1]["text"], "explicitement ")
+        self.assertEqual([c["nom"] for c in D09["classes"]], names)
+        ids = [c["id"] for c in D09["classes"]]
+        self.assertEqual(ids, ["CT-MODELE", "CT-NATIF", "CT-INDEPENDANT"])
+        for piece in D09["classes"][0]["pieces"]:
+            self.assertTrue((ROOT / piece).is_file(), piece)
+        for p in D09["perimeters"]:
+            with self.subTest(perimeter=p["id"]):
+                self.assertEqual(list(p["classes"]), ids)
+                self.assertLessEqual({c["statut"] for c in p["classes"].values()}, CLASS_STATES)
+                self.assertEqual(p["classes"]["CT-MODELE"]["statut"], "SANS OBJET")
+                self.assertNotEqual(p["classes"]["CT-INDEPENDANT"]["statut"], "RÉALISÉ")
+        self.assertTrue(D09["classes"][2]["statut"].startswith("AUCUN RÉALISÉ"))
+
+    def test_I03_every_perimeter_states_the_six_elements(self):
+        self.assertEqual([p["id"] for p in D09["perimeters"]], [f"PV-{n:02d}" for n in range(1, 5)])
+        for p in D09["perimeters"]:
+            for eid in (e["id"] for e in D09["elements"]):
+                element = p["elements"][eid]
+                with self.subTest(perimeter=p["id"], element=eid):
+                    self.assertIn(element["etat"], ELEMENT_STATES)
+                    self.assertTrue(element["text"])
+                    self.assertTrue(element["basis"] or element.get("pieces") or element.get("sha256sums"))
+            self.assertEqual(set(p["elements"]), {e["id"] for e in D09["elements"]})
+
+    def test_I04_native_validation_stays_on_hold(self):
+        native = D09["native_validation"]
+        self.assertEqual(native["statut"], "HOLD")
+        ids = [c["id"] for c in D09["preconditions"]]
+        everywhere = [k for k in ids if all(p["preconditions"][k]["etat"] == "NON SATISFAITE" for p in D09["perimeters"])]
+        self.assertEqual(native["preconditions_bloquantes_partout"], everywhere)
+        self.assertTrue(everywhere)
+        for p in D09["perimeters"]:
+            with self.subTest(perimeter=p["id"]):
+                self.assertEqual(list(p["preconditions"]), ids)
+                for state in p["preconditions"].values():
+                    self.assertIn(state["etat"], PRECONDITION_STATES)
+                    self.assertTrue(state["justification"])
+                verdict, _, why = p["validation_reg_arch"].partition(" : ")
+                self.assertIn(verdict, {"CANNOT_EVALUATE", "NOT_APPLICABLE"})
+                self.assertTrue(why)
+        self.assertTrue(D09["recommendation"]["text"].startswith("[I]"))
+        self.assertIn("non décidée", D09["recommendation"]["statut"])
+
+    def test_I05_quotes_verbatim_and_pins_match_d06(self):
+        assert_quotes_verbatim(self, D09)
+        pv01 = D09["perimeters"][0]
+        self.assertEqual(pv01["cible"]["shas"], {k: v["sha"] for k, v in D06["rv002"]["shas"].items()})
+        self.assertEqual(pv01["elements"]["EL-1"]["sha256sums"], D06["rv002"]["sha256sums"]["sha256"])
+        digests = [pv01["elements"]["EL-1"]["sha256sums"], D09["perimeters"][1]["elements"]["EL-1"]["sha256sums"]]
+        digests += list(D09["perimeters"][2]["elements"]["EL-1"]["sha256sums"].values())
+        digests += [piece["sha256"] for piece in pv01["elements"]["EL-5"]["pieces"]]
+        for digest in digests:
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+        for head in D09["observed_heads"]["heads"].values():
+            self.assertRegex(head, r"^[0-9a-f]{40}$")
+
+    def test_I06_no_result_is_claimed_and_references_resolve(self):
+        body = {k: v for k, v in D09.items() if k != "reading_rules"}
+        for text in own_strings(body):
+            self.assertNotRegex(text, r"\bPASS\b")
+        self.assertEqual([q["id"] for q in D09["owner_questions"]], [f"Q-D09-{n:02d}" for n in range(1, 5)])
+        text = json.dumps(D09, ensure_ascii=False)
+        refs = {r"Q-D08-\d\d": {q["id"] for q in D08["owner_questions"]},
+                r"\bHC-[A-Z]+": {h["id"] for h in D08["hypotheses"]},
+                r"\bTM-\d\d": {t["id"] for t in D08["threats"]},
+                r"Q-D01-\d\d": {q["id"] for q in MANDATES["questions_for_owner"]},
+                r"M-RA-\d\d": {r["id"] for r in MANDATES["rows"]},
+                r"\bCL-\d\d": {c["id"] for c in D07["classes"]},
+                r"\bPC-\d\d": {c["id"] for c in D09["preconditions"]}}
+        for pattern, known in refs.items():
+            for ref in set(re.findall(pattern, text)):
+                self.assertIn(ref, known, ref)
+
+
 TEST_CLASSES = [S_StructureEtSources, N_NonPassage, L_Autorite, E_Evenements, H_Hypothese, P_Preuve, X_Execution,
                 G_Guichet, C_Representation, R_Enregistrement, D_Ecart, A_Artefact, M_MesureD04, K_Constats,
                 Z_Registre, V_Mandats, Q_ReglesGuichet, B_Approbation, W_Note511, F_MatriceD06,
-                O_ConservationD07, U_MenaceD08]
+                O_ConservationD07, U_MenaceD08, I_ValidationD09]
 
 if __name__ == "__main__":
     unittest.main()
