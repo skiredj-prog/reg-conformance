@@ -1,0 +1,250 @@
+{
+  "id": "REG-ARCH-D03-GUICHET",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : la base déclare les machines 0.1.3, contre lesquelles les règles sont testées ; aucune règle ne change. La 0.1.0 déclarait 0.1.1."
+  ],
+  "status": "CANDIDATE : contrat de guichet proposé pour la décision D-03. Non normatif. Les règles du guichet 01-05 citées par EXT-E5 sont introuvables : les règles de complétude, d'admissibilité et de délai restent ABSENT, donc non passantes.",
+  "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, lot A ; arbitrage du propriétaire du 2 décembre 2026, 23:47 UTC (REG_ARCH_DEC03_SCOPE_CONFIRMED) : D-03 couvre les règles du guichet (LC-06, G-14).",
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "lc_machines_version": "0.1.3-candidate"
+  },
+  "scope": {
+    "cycle": "LC-06",
+    "gate": "G-14",
+    "creation": "LC-06.T07",
+    "deposit": "LC-06.T01",
+    "local_contracts": [
+      "LC-06.T02",
+      "LC-06.T03",
+      "LC-06.T04",
+      "LC-06.T05"
+    ],
+    "closure": "LC-06.T06"
+  },
+  "reading_rules": [
+    "REPRIS : la règle vient d'une source citée. PROPOSÉ : proposition à examiner. ABSENT : aucune source ; la règle est non passante (DEC-03).",
+    "Chaque fondement est une citation verbatim vérifiée par test_annexes.py à la ligne indiquée.",
+    "Ce contrat n'active rien : G-14 et les contrats locaux de LC-06 restent INACTIVE tant qu'aucun Responsable du guichet n'est désigné (004)."
+  ],
+  "sources": {
+    "D03": {
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "line": 485,
+      "text": "| D-03 | Quelles sont les définitions exactes des règles du guichet ? | Contrats référencés et versionnés |"
+    },
+    "LC06": {
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "line": 158,
+      "text": "| LC-06 — Configuration | Évaluation configuration | Workflow de dossier | Workflow dossier | Responsable du guichet |"
+    },
+    "G14": {
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "line": 236,
+      "text": "| G-14 — Clôture | Dossier ouvert → dossier clos | Motif ou décision de clôture absent |"
+    },
+    "R005": {
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "line": 174,
+      "text": "- dossier incomplet."
+    },
+    "R006": {
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "line": 188,
+      "text": "| Configuration admissible | Capacité démontrée |"
+    },
+    "R010a": {
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "line": 252,
+      "text": "Le refus d'une transition NE DOIT PAS modifier l'état de l'objet cible."
+    },
+    "R010b": {
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "line": 254,
+      "text": "Si ce refus entraîne la clôture d'un dossier, cette clôture DOIT être une transition distincte, causalement liée au refus."
+    },
+    "R010c": {
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "line": 256,
+      "text": "Une demande portant sur un autre SHA constitue un nouveau dossier lorsque la règle du workflow l'exige ; elle ne réouvre pas silencieusement le dossier clos."
+    },
+    "E5a": {
+      "path": "docs/exteriority-registry-v0.2.md",
+      "line": 50,
+      "text": "**REG affirme** : qu'un refus clôt la demande. Qu'un nouveau SHA crée un **nouveau dossier**."
+    },
+    "E5b": {
+      "path": "docs/exteriority-registry-v0.2.md",
+      "line": 51,
+      "text": "**REG n'affirme pas** : que le client a bien soumis la bonne version."
+    },
+    "E5c": {
+      "path": "docs/exteriority-registry-v0.2.md",
+      "line": 52,
+      "text": "le guichet associe un dossier à un `SHA` spécifique. La clôture est une transition distincte du refus (REG-ARCH-010)."
+    },
+    "E5d": {
+      "path": "docs/exteriority-registry-v0.2.md",
+      "line": 53,
+      "text": "**Propriétaire** : l'équipe d'opération ; l'enregistrement, REG."
+    },
+    "E5e": {
+      "path": "docs/exteriority-registry-v0.2.md",
+      "line": 54,
+      "text": "Un refus ne peut pas être \"annulé\" ; il est clos."
+    },
+    "E5f": {
+      "path": "docs/exteriority-registry-v0.2.md",
+      "line": 55,
+      "text": "Source : règles du guichet 01-05."
+    }
+  },
+  "rules": [
+    {
+      "id": "GR-01",
+      "titre": "Identité du dossier",
+      "texte": "Un dossier est ouvert pour un SHA exact et enregistre le demandeur et la version du présent contrat. Une demande sur un autre SHA ouvre un nouveau dossier ; elle ne rouvre jamais un dossier clos.",
+      "statut": "PROPOSÉ",
+      "fondement": [
+        "E5a",
+        "E5c",
+        "R010c"
+      ],
+      "note": "La candidate subordonne l'ouverture d'un nouveau dossier à la règle du workflow (C-40) ; la proposition la rend inconditionnelle.",
+      "machine": [
+        "LC-06.T07",
+        "LC-06.X01"
+      ]
+    },
+    {
+      "id": "GR-02",
+      "titre": "Dépôt",
+      "texte": "Le dépôt (DRAFT → SUBMITTED) est un acte enregistré : il date et identifie la soumission sans la juger. Seul le dépôt passe tant que D-03 n'est pas adoptée.",
+      "statut": "REPRIS",
+      "fondement": [
+        "LC06"
+      ],
+      "machine": [
+        "LC-06.T01"
+      ]
+    },
+    {
+      "id": "GR-03",
+      "titre": "Complétude",
+      "texte": "Liste des pièces exigées et règle de complétude d'un dossier.",
+      "statut": "ABSENT",
+      "fondement": [
+        "D03",
+        "E5f",
+        "R005"
+      ],
+      "effet": "Non passant : déclarer un dossier incomplet ou le mettre en instruction est refusé (CRITERIA_ABSENT, catégorie c, tentative G-Écart).",
+      "machine": [
+        "LC-06.T02",
+        "LC-06.T03"
+      ]
+    },
+    {
+      "id": "GR-04",
+      "titre": "Instruction et admissibilité",
+      "texte": "Critères d'admissibilité d'une configuration et forme de la conclusion motivée.",
+      "statut": "ABSENT",
+      "fondement": [
+        "D03",
+        "E5f"
+      ],
+      "effet": "Non passant : aucune configuration ne peut être déclarée admissible ou non admissible.",
+      "machine": [
+        "LC-06.T04",
+        "LC-06.T05",
+        "LC-06.I02"
+      ]
+    },
+    {
+      "id": "GR-05",
+      "titre": "Refus et clôture",
+      "texte": "Un refus ne modifie pas l'état du dossier et ne le clôt pas de lui-même. La clôture est une transition distincte, décidée par G-14 avec motif et décision, causalement liée au refus ou à la conclusion qui la motive. Un refus n'est jamais annulé : le dossier est clos, et une nouvelle demande ouvre un nouveau dossier.",
+      "statut": "REPRIS",
+      "fondement": [
+        "R010a",
+        "R010b",
+        "G14",
+        "E5e"
+      ],
+      "note": "EXT-E5 dit qu'un refus clôt la demande ; la proposition suit 010, où la clôture est une décision distincte (C-41).",
+      "machine": [
+        "LC-06.T06",
+        "LC-06.I01"
+      ]
+    },
+    {
+      "id": "GR-06",
+      "titre": "Non-réouverture",
+      "texte": "Un dossier clos n'est pas rouvert. La resoumission du même SHA après clôture reste une question au propriétaire (Q-D03-04).",
+      "statut": "PROPOSÉ",
+      "fondement": [
+        "R010c",
+        "E5e"
+      ],
+      "machine": [
+        "LC-06.X01"
+      ]
+    },
+    {
+      "id": "GR-07",
+      "titre": "Frontière",
+      "texte": "Le guichet n'établit pas que le demandeur a soumis la bonne version. Une configuration déclarée admissible ne démontre aucune capacité et ne vaut ni conformité, ni qualification, ni ratification.",
+      "statut": "REPRIS",
+      "fondement": [
+        "E5b",
+        "R006"
+      ],
+      "machine": []
+    },
+    {
+      "id": "GR-08",
+      "titre": "Délais",
+      "texte": "Aucun délai d'instruction, de complétude ou de conservation n'est fixé ici : ce sont des paramètres à arrêter par le propriétaire.",
+      "statut": "ABSENT",
+      "fondement": [
+        "D03"
+      ],
+      "machine": []
+    }
+  ],
+  "activation": {
+    "status": "INACTIVE",
+    "basis": "Responsable du guichet non désigné (004) ; GR-03, GR-04 et GR-08 ABSENT."
+  },
+  "questions_for_owner": [
+    {
+      "id": "Q-D03-01",
+      "text": "Où sont les « règles du guichet 01-05 » citées par EXT-E5 ? Les verser au dépôt, ou acter qu'elles n'existent pas (C-09)."
+    },
+    {
+      "id": "Q-D03-02",
+      "text": "Quelles pièces composent un dossier complet (GR-03) ?"
+    },
+    {
+      "id": "Q-D03-03",
+      "text": "Qui tient le rôle de Responsable du guichet ? EXT-E5 propose « l'équipe d'opération ». Ce mandat relève-t-il de D-01b (M-RA-14 et M-RA-20) ?"
+    },
+    {
+      "id": "Q-D03-04",
+      "text": "La resoumission du même SHA après clôture ouvre-t-elle un nouveau dossier, ou est-elle refusée (GR-06) ?"
+    },
+    {
+      "id": "Q-D03-05",
+      "text": "Un refus clôt-il toujours la demande, comme le dit EXT-E5, ou la clôture reste-t-elle une décision distincte, comme le dit 010 (C-41) ?"
+    },
+    {
+      "id": "Q-D03-06",
+      "text": "Faut-il des délais d'instruction, et lesquels (GR-08) ?"
+    },
+    {
+      "id": "Q-D03-07",
+      "text": "Quel est l'objet exact du guichet : l'évaluation d'une configuration (LC-06) seulement, ou aussi d'autres dépôts ?"
+    }
+  ]
+}

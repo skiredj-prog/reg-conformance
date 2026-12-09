@@ -1,0 +1,392 @@
+{
+  "id": "REG-ARCH-GATE-CONTRACTS",
+  "version": "0.1.3-candidate",
+  "changes": [{"version": "0.1.3-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.3-candidate (fenêtre du mandat relue à l'engagement, LC-04.T09). Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}, {"version": "0.1.2-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.2-candidate (revérification à l'engagement, LC-04.T09). Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}, {"version": "0.1.1-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.1-candidate. Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}],
+  "status": "CANDIDATE : contrats de portes proposés (lot B, arbitrage du 2 décembre 2026 : distincts de D-03, qui couvre les règles du guichet). Non normatifs, non ratifiés. N'amendent pas REG-ARCH v0.4.1 candidate.",
+  "base": {
+    "reg_arch": "v0.4.1 candidate (non ratifiée)",
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
+    "machines": "lc-machines.candidate.json 0.1.3-candidate"
+  },
+  "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-03 : pour chaque porte, identité et autorité, versions et périmètre, préconditions et invariants, effets autorisés et interdits, résultats de refus, journalisation et récupération. Critère absent ou indéterminé : état non passant, jamais acceptation implicite.",
+  "reading_rules": [
+    "Statut d'un champ : CANDIDATE = repris du texte de la candidate ; PROPOSED = proposition [I] tirée des clauses citées ; ABSENT = rien dans les sources, donc non passant ; OPEN = renvoyé à une décision D-0x.",
+    "Une condition (check) dont le critère est ABSENT fait toujours refuser la demande (catégorie c). Une condition non renseignée dans une demande est indéterminée et fait refuser.",
+    "Catégorie de refus : a, b ou c = refus structurel au sens de 010bis (autorité, liaison, critères), qui déclenche G-Écart ; ordinary = refus opérationnel ordinaire ; none = refus de G-Écart, qui ne déclenche jamais G-Écart. Base : explicite (texte de 010bis) ou [I] (lecture littérale ou proposition, à arbitrer dans D-02).",
+    "Activation : une porte qui exige une autorité non désignée reste INACTIVE et refuse (REG-ARCH-004, §13). Aucune autorité n'est désignée à ce jour : toutes les portes à autorité humaine ou organisationnelle sont INACTIVE.",
+    "La colonne « autorité DEC-01 » rattache chaque porte, à titre d'hypothèse, au modèle à quatre autorités de DEC-01 ; « hors modèle » signale une porte que ce modèle ne couvre pas. Cette colonne alimente la matrice commune des mandats D-01 ; elle ne décide rien."
+  ],
+  "field_map": {
+    "REG-ARCH-007": {"Identité": "identite", "Entrées": "entrees", "Demande": "demande", "Conditions": "conditions", "Autorité": "autorite", "Refus": "refus", "Effets": "effets_autorises", "Trace": "trace", "Frontière": "frontiere"},
+    "DEC-03": {"Identité et autorité requises": ["identite", "autorite"], "Versions et périmètre": ["entrees"], "Préconditions et invariants": ["conditions", "invariants"], "Effets autorisés et interdits": ["effets_autorises", "effets_interdits"], "Résultats de refus": ["refus"], "Journalisation et récupération": ["trace", "recuperation"]}
+  },
+  "common": {
+    "trace": "REQUESTED, puis DECIDED (ACCEPTED ou REFUSED, motif stable), puis APPLIED si la transition acceptée est appliquée sur la version attendue ; enveloppe REG-ARCH-012 (gate_id, gate_version, digest des règles, acteur, rôle, mandate_ref).",
+    "recuperation": "Crash entre DECIDED et APPLIED : décision non appliquée, nouvelle application sur version attendue (011, 015). Journal durable indisponible : aucun traitement (010bis, 018).",
+    "invariants": ["Un refus ne modifie pas l'état cible (010).", "Aucune acceptation implicite (DEC-03).", "Un VERIFIED sans portée n'autorise aucune promotion (014)."]
+  },
+  "gates": [
+    {
+      "id": "G-01", "name": "Formulation", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Hypothèse → nouvelle propriété candidate", "main_refusal": "Énoncé ou filiation insuffisant"},
+      "cycles": "LC-03 → LC-01 (création causale)",
+      "activation": {"status": "INACTIVE", "basis": "Autorité non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-01, version de contrat ; version de REG-ARCH active du périmètre."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable Discovery (LC-03)", "dec01": "hors modèle (Discovery) ; recoupe l'autorité métier si la propriété exprime une obligation [I]", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Hypothèse source (identifiant, version), énoncé de la propriété, filiation."},
+        "demande": {"status": "CANDIDATE", "text": "Hypothèse → nouvelle propriété candidate"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "statement_identified", "text": "Énoncé identifié et versionné, objet visé nommé.", "criterion": "PROPOSED", "refusal": "STATEMENT_INSUFFICIENT", "category": "ordinary", "basis": "[I] §3.2 (énoncé auquel peuvent être associés un périmètre et une méthode)"},
+          {"id": "filiation_resolved", "text": "Lien causal vers l'hypothèse source résoluble.", "criterion": "PROPOSED", "refusal": "FILIATION_INSUFFICIENT", "category": "b", "basis": "[I] lecture littérale de 010bis (b)"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["L'hypothèse ne change ni de type ni d'état (003).", "La propriété créée a un nouvel identifiant (003, 013)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["Création d'une propriété en CANDIDATE, liée causalement à l'hypothèse."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Mutation de type de l'hypothèse.", "Admission ou testabilité implicite."]},
+        "refus": {"status": "PROPOSED", "text": "Codes des conditions ; AUTHORITY_ABSENT (a) si la porte est inactive."},
+        "trace": {"status": "CANDIDATE", "text": "Enveloppe commune ; causation_event_ids vers la décision sur l'hypothèse (013)."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune."},
+        "frontiere": {"status": "PROPOSED", "text": "N'établit ni la testabilité, ni l'admission, ni la vérité de l'hypothèse."}
+      }
+    },
+    {
+      "id": "G-02", "name": "Testabilité", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Candidate → propriété testable", "main_refusal": "Méthode ou critères indéfinis"},
+      "cycles": "LC-01",
+      "activation": {"status": "INACTIVE", "basis": "Autorité non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-02, version de contrat."},
+        "autorite": {"status": "OPEN", "proposed_role": "Autorité d'admission (LC-01) ou Responsable de qualification [I]", "dec01": "qualification [I]", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Version de propriété en CANDIDATE ; méthode, critères et périmètre proposés, versionnés."},
+        "demande": {"status": "CANDIDATE", "text": "Candidate → propriété testable"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "method_defined", "text": "Méthode de contrôle définie et versionnée.", "criterion": "PROPOSED", "refusal": "METHOD_UNDEFINED", "category": "c", "basis": "[I] lecture littérale de 010bis (c) : critères absents sur l'objet source"},
+          {"id": "criteria_defined", "text": "Critères d'acceptation définis.", "criterion": "PROPOSED", "refusal": "CRITERIA_UNDEFINED", "category": "c", "basis": "[I] idem"},
+          {"id": "scope_defined", "text": "Périmètre défini (pour une mesure : spécification D-04 complète).", "criterion": "PROPOSED", "refusal": "SCOPE_UNDEFINED", "category": "c", "basis": "[I] §3.2, §11, DEC-04"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["Testable ne vaut pas admis (006)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["CANDIDATE → TESTABLE pour cette version."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Admission implicite.", "Effet sur d'autres versions."]},
+        "refus": {"status": "PROPOSED", "text": "Codes des conditions ; AUTHORITY_ABSENT (a)."},
+        "trace": {"status": "CANDIDATE", "text": "Enveloppe commune."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune."},
+        "frontiere": {"status": "PROPOSED", "text": "N'établit ni que la propriété est vraie ni qu'elle est admise."}
+      }
+    },
+    {
+      "id": "G-03", "name": "Admission", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Propriété → version admise", "main_refusal": "Autorité, mandat ou conditions manquants"},
+      "cycles": "LC-01",
+      "activation": {"status": "INACTIVE", "basis": "D-01 ouverte ; aucune autorité d'admission désignée (004, §13 : aucune porte d'admission activée sans autorité désignée)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-03, version de contrat."},
+        "autorite": {"status": "OPEN", "proposed_role": "Autorité d'admission (LC-01)", "dec01": "question centrale de D-01 : autorité de catalogue (registre d'extériorité v0.2, EXT-E3), autorité métier (formulation de REG-ARCH-025 : « autorité métier d'admission »), ou décision conjointe", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Version de propriété en TESTABLE ; décision d'admission (decision_ref) ; mandat de l'acteur avec sa version."},
+        "demande": {"status": "CANDIDATE", "text": "Propriété → version admise"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "mandate_valid", "text": "Acteur effectif, rôle, mandat applicable, périmètre et validité identifiables au moment de la décision.", "criterion": "PROPOSED", "refusal": "MANDATE_INVALID", "category": "a", "basis": "explicite : 004 et 010bis (a)"},
+          {"id": "decision_ref_present", "text": "Décision nominative référencée par decision_ref.", "criterion": "PROPOSED", "refusal": "DECISION_REF_ABSENT", "category": "a", "basis": "[I] registre d'extériorité v0.2 EXT-E3 ; fixture FX admission_authority.decision_ref_required"},
+          {"id": "source_testable", "text": "La version a passé G-02 (état TESTABLE).", "criterion": "PROPOSED", "derived_from_state": ["TESTABLE"], "refusal": "SOURCE_NOT_TESTABLE", "category": "c", "basis": "[I] 006 et 010bis (c) : la candidate n'exige pas G-02 avant G-03 en toutes lettres ; la fixture FX (EV-004) demande CANDIDATE → ADMITTED"},
+          {"id": "admission_conditions_satisfied", "text": "Conditions d'admission déclarées dans la décision et satisfaites.", "criterion": "PROPOSED", "refusal": "ADMISSION_CONDITIONS_UNSATISFIED", "category": "ordinary", "basis": "[I]"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["L'admission qualifie une version déterminée (003).", "L'admission n'est pas une autorisation d'exécuter (008)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["TESTABLE → ADMITTED pour cette version."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Admission d'autres versions.", "Satisfaction implicite (006)."]},
+        "refus": {"status": "CANDIDATE", "text": "AUTHORITY_ABSENT (a) : cas de base de 010bis, la propriété reste non admise et un Écart est créé."},
+        "trace": {"status": "CANDIDATE", "text": "Enveloppe commune avec mandate_ref et sa version (012)."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune ; après désignation, une nouvelle demande est nécessaire."},
+        "frontiere": {"status": "PROPOSED", "text": "N'établit ni la satisfaction de la propriété ni l'effet d'une exécution. Ne règle pas qui accepte une déclaration de satisfaction ou de raffinement (hors D-01 tel que rédigé)."}
+      }
+    },
+    {
+      "id": "G-04", "name": "Liaison runtime", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Invariant admis → règles applicables à une tentative", "main_refusal": "Version incompatible, invalide ou non résolue"},
+      "cycles": "LC-01 → LC-04 (liaison)",
+      "activation": {"status": "INACTIVE", "basis": "Autorité (politique) non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-04, version de contrat ; digest du snapshot des règles."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable d'exécution (politique de liaison) [I]", "dec01": "hors modèle (exécution) ; la correspondance source relève du catalogue [I]", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Version admise de l'invariant ; tentative ; snapshot des règles évaluées."},
+        "demande": {"status": "CANDIDATE", "text": "Invariant admis → règles applicables à une tentative"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "invariant_admitted", "text": "La version citée est ADMITTED.", "criterion": "PROPOSED", "refusal": "INVARIANT_NOT_ADMITTED", "category": "b", "basis": "[I] fixture FX : un invariant CANDIDATE présenté à l'admission runtime doit être refusé"},
+          {"id": "version_resolved", "text": "Version résolue sans ambiguïté.", "criterion": "PROPOSED", "refusal": "VERSION_UNRESOLVED", "category": "b", "basis": "[I] lecture littérale de 010bis (b)"},
+          {"id": "version_compatible", "text": "Version compatible avec la tentative.", "criterion": "PROPOSED", "refusal": "VERSION_INCOMPATIBLE", "category": "ordinary", "basis": "[I]"},
+          {"id": "version_valid", "text": "Version ni retirée, ni STALE.", "criterion": "PROPOSED", "refusal": "VERSION_INVALID", "category": "ordinary", "basis": "[I] 027"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["Toute décision runtime utilisant un invariant référence sa version admise et le snapshot des règles (008)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["Liaison enregistrée sur la tentative ; aucun changement d'état de LC-01."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Autorisation d'exécuter (008).", "Liaison à une version non admise."]},
+        "refus": {"status": "PROPOSED", "text": "Codes des conditions ; AUTHORITY_ABSENT (a)."},
+        "trace": {"status": "CANDIDATE", "text": "Enveloppe commune ; digest de la politique et identifiants des règles (§7.2)."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune ; un changement de version entre liaison et décision impose une nouvelle évaluation (015)."},
+        "frontiere": {"status": "CANDIDATE", "text": "L'admission ne constitue ni une autorisation universelle d'exécution ni une preuve d'effet externe (008)."}
+      }
+    },
+    {
+      "id": "G-05", "name": "ADMIT", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Intention → autorisation située", "main_refusal": "Conditions d'autorisation non satisfaites"},
+      "cycles": "LC-04",
+      "activation": {"status": "INACTIVE", "basis": "Politique ou approbateur non désignés (004) ; contrat d'approbation humaine D-05 absent."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-05, version de contrat ; version de la politique évaluée."},
+        "autorite": {"status": "OPEN", "proposed_role": "Politique habilitée ; approbateur humain ambre pour une libération de HOLD (§9)", "dec01": "hors modèle (exécution) ; approbation humaine : D-05", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Tentative en EVALUATING ou HOLDING ; liaison G-04 si un invariant est utilisé ; approbation (identité, mandat, portée, durée, canal, retrait) le cas échéant."},
+        "demande": {"status": "CANDIDATE", "text": "Intention → autorisation située"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "authorization_conditions_satisfied", "text": "Conditions d'autorisation de la politique satisfaites.", "criterion": "PROPOSED", "refusal": "AUTHORIZATION_CONDITIONS_UNMET", "category": "ordinary", "basis": "explicite : 010bis (condition d'autorisation non satisfaite, autorité et critères valides)"},
+          {"id": "rules_binding_present", "text": "Liaison G-04 présente quand la décision utilise un invariant.", "criterion": "PROPOSED", "refusal": "RULES_BINDING_ABSENT", "category": "b", "basis": "[I] 008 et lecture littérale de 010bis (b)"},
+          {"id": "hold_bound_not_reached", "text": "Pour une libération : τ_K non atteint.", "criterion": "PROPOSED", "refusal": "HOLD_BOUND_REACHED", "category": "ordinary", "basis": "GL-BOUND-HELD-ATTEMPT", "applies_when": "release"},
+          {"id": "human_approval_authenticated", "text": "Approbation humaine authentifiée selon le contrat D-05.", "criterion": "ABSENT", "refusal": "APPROVAL_CONTRACT_ABSENT", "category": "c", "basis": "D-05 ouverte ; « une approbation déclarée ne constitue pas une approbation authentifiée » (DEC-05)", "applies_when": "human_approval"}
+        ]},
+        "invariants": {"status": "PROPOSED", "text": ["L'autorisation porte sa borne (valid_until) ; au-delà, aucun effet (GL-BOUND-AUTHORIZATION)."]},
+        "effets_autorises": {"status": "PROPOSED", "text": ["EVALUATING ou HOLDING → AUTHORIZED."]},
+        "effets_interdits": {"status": "PROPOSED", "text": ["Réservation de clé ou engagement.", "Réouverture d'une tentative terminale (GL-BOUND-HELD-ATTEMPT)."]},
+        "refus": {"status": "PROPOSED", "text": "HARD_VETO : refus ordinaire, puis clôture distincte (LC-04.T06). AUTHORITY_ABSENT (a)."},
+        "trace": {"status": "PROPOSED", "text": "Enveloppe commune ; la disposition HOLD n'est pas exprimable dans DECIDED (LC-04.Q01)."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune."},
+        "frontiere": {"status": "CANDIDATE", "text": "Une approbation reçue ne remplace pas l'approbateur ; un email présent ne vaut pas validité (§9)."}
+      }
+    },
+    {
+      "id": "G-06", "name": "ONCE", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Autorisation → réservation/consommation de clé", "main_refusal": "Clé déjà consommée ou contrôle concurrent non garanti"},
+      "cycles": "LC-04",
+      "activation": {"status": "INACTIVE", "basis": "Politique ONCE non désignée (004) ; domaine, clé, durée et comportement concurrent non spécifiés (021)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-06, version de contrat ; spécification ONCE (domaine, clé, durée, concurrence)."},
+        "autorite": {"status": "OPEN", "proposed_role": "Politique ONCE (mécanisme) [I]", "dec01": "hors modèle (exécution)", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Tentative en AUTHORIZED ; clé ; spécification ONCE."},
+        "demande": {"status": "CANDIDATE", "text": "Autorisation → réservation/consommation de clé"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "once_spec_declared", "text": "Domaine, clé, durée et comportement concurrent déclarés.", "criterion": "PROPOSED", "refusal": "ONCE_SPEC_ABSENT", "category": "c", "basis": "021 ; [I] lecture littérale de 010bis (c)"},
+          {"id": "key_not_consumed", "text": "Clé non consommée dans son domaine.", "criterion": "PROPOSED", "refusal": "KEY_ALREADY_CONSUMED", "category": "ordinary", "basis": "explicite : 010bis (clé consommée)"},
+          {"id": "concurrency_guaranteed", "text": "Contrôle concurrent garanti au point de réservation.", "criterion": "PROPOSED", "refusal": "CONCURRENCY_NOT_GUARANTEED", "category": "ordinary", "basis": "[I]"},
+          {"id": "authorization_valid", "text": "Autorisation dans sa borne.", "criterion": "PROPOSED", "refusal": "AUTHORIZATION_EXPIRED", "category": "ordinary", "basis": "GL-BOUND-AUTHORIZATION"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["Idempotence d'ingestion, consommation de clé et idempotence fournisseur sont distinctes (021)."]},
+        "effets_autorises": {"status": "PROPOSED", "text": ["AUTHORIZED → RESERVED ; clé marquée consommée."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Garantie d'effet externe « exactement une fois » tirée de la seule clé locale (021)."]},
+        "refus": {"status": "CANDIDATE", "text": "Clé consommée : refus ordinaire, sans Écart (010bis)."},
+        "trace": {"status": "PROPOSED", "text": "Enveloppe commune ; clé et domaine."},
+        "recuperation": {"status": "PROPOSED", "text": "Crash après réservation : la clé reste consommée ; aucune deuxième réservation pour la même tentative."},
+        "frontiere": {"status": "CANDIDATE", "text": "Une clé locale ne suffit pas à garantir un effet externe exactement une fois (021)."}
+      }
+    },
+    {
+      "id": "G-07", "name": "Réconciliation", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Issue indéterminée → issue qualifiée", "main_refusal": "Éléments insuffisants"},
+      "cycles": "LC-04 (composante issue)",
+      "activation": {"status": "INACTIVE", "basis": "Autorité de réconciliation non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-07, version de contrat ; porte de réconciliation unique (§16, G-15 non introduite)."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable d'exécution, avec qualification des éléments [I]", "dec01": "qualification (évalue les preuves) [I]", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Tentative engagée d'issue UNKNOWN ; éléments (reçu qualifié lié à l'identifiant et au nonce, attestation de non-exécution vérifiée, rejet qualifié observé)."},
+        "demande": {"status": "CANDIDATE", "text": "Issue indéterminée → issue qualifiée"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "evidence_qualified", "text": "Éléments qualifiés établissant l'issue.", "criterion": "PROPOSED", "refusal": "EVIDENCE_INSUFFICIENT", "category": "ordinary", "basis": "explicite : 010bis (issue externe indéterminée)"},
+          {"id": "evidence_bound_to_attempt", "text": "Éléments liés à cette tentative (identifiant, nonce).", "criterion": "PROPOSED", "refusal": "EVIDENCE_NOT_BOUND", "category": "b", "basis": "[I] GL-RUNTIME-LABEL RESOLVED ; lecture littérale de 010bis (b)"},
+          {"id": "not_timeout_only", "text": "L'élément n'est pas une simple échéance ni une absence de réponse.", "criterion": "PROPOSED", "refusal": "TIMEOUT_ONLY", "category": "ordinary", "basis": "019 ; AttemptState timeout_alone_is_not_failed"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["HOLD (020) ne signifie ni échec, ni absence d'effet, ni annulation.", "L'état de contrôle ne change pas."]},
+        "effets_autorises": {"status": "PROPOSED", "text": ["Issue UNKNOWN → CONFIRMED_EXECUTION ou CONFIRMED_NONEXECUTION."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Rejeu non autorisé avant réconciliation (020).", "Confirmation par absence (019)."]},
+        "refus": {"status": "CANDIDATE", "text": "Éléments insuffisants : refus ordinaire, issue inchangée, sans Écart."},
+        "trace": {"status": "PROPOSED", "text": "Enveloppe commune ; références, digests et algorithmes des éléments."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune ; un élément contradictoire ultérieur ouvre un incident (LC-04.Q05)."},
+        "frontiere": {"status": "CANDIDATE", "text": "Un reçu émis ne vaut pas effet fournisseur réalisé (006)."}
+      }
+    },
+    {
+      "id": "G-08", "name": "Capture", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Pièce reçue → pièce enregistrée", "main_refusal": "Provenance ou intégrité insuffisantes"},
+      "cycles": "LC-02",
+      "activation": {"status": "INACTIVE", "basis": "Autorité non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-08, version de contrat."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable de qualification (LC-02) [I]", "dec01": "qualification [I]", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Pièce reçue, provenance déclarée, empreinte et algorithme."},
+        "demande": {"status": "CANDIDATE", "text": "Pièce reçue → pièce enregistrée"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "provenance_identified", "text": "Provenance identifiable.", "criterion": "PROPOSED", "refusal": "PROVENANCE_INSUFFICIENT", "category": "ordinary", "basis": "[I]"},
+          {"id": "integrity_verified", "text": "Intégrité contrôlée (empreinte recalculée).", "criterion": "PROPOSED", "refusal": "INTEGRITY_INSUFFICIENT", "category": "ordinary", "basis": "[I]"},
+          {"id": "digest_algorithm_recorded", "text": "Empreinte et algorithme enregistrés.", "criterion": "PROPOSED", "refusal": "DIGEST_MISSING", "category": "c", "basis": "[I] 012 (justificatifs : digests et algorithmes)"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["Capture, rattachement et qualification restent distincts (009)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["RECEIVED → CAPTURED."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Rattachement ou qualification implicites."]},
+        "refus": {"status": "PROPOSED", "text": "Codes des conditions ; AUTHORITY_ABSENT (a)."},
+        "trace": {"status": "CANDIDATE", "text": "Enveloppe commune."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune."},
+        "frontiere": {"status": "CANDIDATE", "text": "Un hash, une signature ou une ancre ne démontre ni la vérité ni la légitimité (017)."}
+      }
+    },
+    {
+      "id": "G-09", "name": "Rattachement", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Pièce → objet et version désignés", "main_refusal": "Liaison invalide ou ambiguë"},
+      "cycles": "LC-02",
+      "activation": {"status": "INACTIVE", "basis": "Autorité non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-09, version de contrat."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable de qualification (LC-02) [I]", "dec01": "qualification [I]", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Pièce CAPTURED ; objet et version cibles."},
+        "demande": {"status": "CANDIDATE", "text": "Pièce → objet et version désignés"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "target_designated", "text": "Objet et version cibles désignés et résolubles.", "criterion": "PROPOSED", "refusal": "LINK_INVALID", "category": "b", "basis": "explicite : 010bis (b) liaison insuffisante"},
+          {"id": "link_unambiguous", "text": "Une seule cible possible.", "criterion": "PROPOSED", "refusal": "LINK_AMBIGUOUS", "category": "b", "basis": "explicite : 010bis (b) liaison ambiguë"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["Capture, rattachement et qualification restent distincts (009)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["CAPTURED → LINKED."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Qualification implicite."]},
+        "refus": {"status": "CANDIDATE", "text": "Refus structurel (b) : la pièce reste CAPTURED et un Écart est tenté (lecture littérale ; la fixture du §11 ne le montre pas, LC-02.Q02)."},
+        "trace": {"status": "CANDIDATE", "text": "Enveloppe commune."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune."},
+        "frontiere": {"status": "PROPOSED", "text": "Un rattachement n'établit aucune conclusion probatoire."}
+      }
+    },
+    {
+      "id": "G-10", "name": "Qualification", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Pièce liée → conclusion probatoire bornée", "main_refusal": "Méthode, portée ou résultat insuffisant, ou pièce non liée à une version de propriété ayant passé G-02"},
+      "cycles": "LC-02",
+      "activation": {"status": "INACTIVE", "basis": "Autorité de qualification non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-10, version de contrat ; version de la méthode."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable de qualification (LC-02)", "dec01": "qualification (évalue les preuves)", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Pièce LINKED ; version de propriété TESTABLE ; manifeste fermé des dépendances (027)."},
+        "demande": {"status": "CANDIDATE", "text": "Pièce liée → conclusion probatoire bornée"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "linked_to_testable_version", "text": "Pièce liée à une version de propriété ayant passé G-02.", "criterion": "CANDIDATE", "refusal": "NOT_LINKED_TO_TESTABLE_VERSION", "category": "b", "basis": "[I] lecture littérale de 010bis (b) ; la fixture du §11 ne mentionne pas d'Écart pour Q-01"},
+          {"id": "method_sufficient", "text": "Méthode suffisante et versionnée.", "criterion": "CANDIDATE", "refusal": "METHOD_INSUFFICIENT", "category": "ordinary", "basis": "[I]"},
+          {"id": "scope_sufficient", "text": "Portée suffisante.", "criterion": "CANDIDATE", "refusal": "SCOPE_INSUFFICIENT", "category": "ordinary", "basis": "[I]"},
+          {"id": "result_sufficient", "text": "Résultat suffisant.", "criterion": "CANDIDATE", "refusal": "RESULT_INSUFFICIENT", "category": "ordinary", "basis": "[I]"},
+          {"id": "manifest_complete", "text": "Manifeste fermé et comparé à l'inventaire effectif.", "criterion": "CANDIDATE", "refusal": "MANIFEST_INCOMPLETE", "category": "c", "basis": "027 (UNVERIFIABLE) ; [I] catégorie"},
+          {"id": "evidence_not_stale", "text": "Aucune dépendance STALE ; jeton d'époque courant.", "criterion": "CANDIDATE", "refusal": "EVIDENCE_STALE", "category": "ordinary", "basis": "027"},
+          {"id": "verification_fields_complete", "text": "Objet, méthode, éléments, résultat, portée, vérificateur.", "criterion": "CANDIDATE", "refusal": "VERIFICATION_SCOPE_INCOMPLETE", "category": "c", "basis": "014"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["Un test exécuté ne vaut pas test réussi ; un journal intègre ne vaut pas affirmation vraie (006)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["LINKED → QUALIFIED, conclusion bornée enregistrée."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Satisfaction déclarée hors portée.", "Usage d'une preuve STALE (027)."]},
+        "refus": {"status": "CANDIDATE", "text": "Codes des conditions ; AUTHORITY_ABSENT (a)."},
+        "trace": {"status": "CANDIDATE", "text": "Enveloppe commune ; la liaison aux critères passe par l'objet et la version G-02 (012)."},
+        "recuperation": {"status": "CANDIDATE", "text": "Requalification : nouvelle preuve, l'ancienne reste STALE (027)."},
+        "frontiere": {"status": "CANDIDATE", "text": "Conservation d'un benchmark possible sans qualification probatoire (§11)."}
+      }
+    },
+    {
+      "id": "G-11", "name": "Reçu", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Enregistrement qualifié → reçu", "main_refusal": "Enregistrement durable ou portée manquante"},
+      "cycles": "LC-05 → reçu (objet sans cycle)",
+      "activation": {"status": "INACTIVE", "basis": "Autorité non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-11, version de contrat."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable du journal (LC-05) [I]", "dec01": "hors modèle (journal)", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Enregistrement durable ; portée déclarée du reçu."},
+        "demande": {"status": "CANDIDATE", "text": "Enregistrement qualifié → reçu"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "record_durable", "text": "Enregistrement durable (WRITTEN ou au-delà).", "criterion": "PROPOSED", "refusal": "DURABLE_RECORD_MISSING", "category": "ordinary", "basis": "[I] 018"},
+          {"id": "receipt_scope_declared", "text": "Ce que le reçu atteste dans REG et ce qu'il n'établit pas dans le monde externe.", "criterion": "PROPOSED", "refusal": "RECEIPT_SCOPE_MISSING", "category": "c", "basis": "§9 (le reçu DOIT préciser…) ; [I] catégorie"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["Reçu émis ne vaut pas effet fournisseur réalisé (006)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["Création d'un reçu borné."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Rapprochement financier ou constitution d'un dossier d'audit (§9, consommateurs aval)."]},
+        "refus": {"status": "PROPOSED", "text": "Codes des conditions ; AUTHORITY_ABSENT (a)."},
+        "trace": {"status": "PROPOSED", "text": "Enveloppe commune."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune."},
+        "frontiere": {"status": "CANDIDATE", "text": "Le reçu précise ce qu'il atteste dans REG et ce qu'il n'établit pas (§9)."}
+      }
+    },
+    {
+      "id": "G-12", "name": "Circulation", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "État qualifié → représentation diffusée", "main_refusal": "Sur-revendication ou frontière absente"},
+      "cycles": "LC-07",
+      "activation": {"status": "INACTIVE", "basis": "Autorité de publication non désignée (004). Toute affirmation nouvelle de conformité ou de garantie effective reste une décision réservée au propriétaire (directive PMO-TENIR-REG-2026-12-02 §5)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-12, version de contrat."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable de publication (LC-07) ; propriétaire pour toute revendication de conformité", "dec01": "hors modèle (publication)", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Représentation DRAFT ; état qualifié source et sa version."},
+        "demande": {"status": "CANDIDATE", "text": "État qualifié → représentation diffusée"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "source_state_qualified", "text": "La source est un état qualifié non STALE.", "criterion": "PROPOSED", "refusal": "SOURCE_NOT_QUALIFIED", "category": "b", "basis": "[I] 027 et lecture littérale de 010bis (b)"},
+          {"id": "boundary_fields_present", "text": "Objet et version, statut, portée, exclusions, référence de traçabilité, statut de validité (023).", "criterion": "PROPOSED", "refusal": "BOUNDARY_ABSENT", "category": "c", "basis": "023 ; [I] catégorie"},
+          {"id": "no_overclaim", "text": "Aucune certification non établie laissée entendre.", "criterion": "PROPOSED", "refusal": "OVERCLAIM", "category": "ordinary", "basis": "023 ; [I] catégorie"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["Une représentation ne laisse pas entendre une certification non établie (023)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["DRAFT → PUBLISHED."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Diffusion sans frontière transportable (T-11)."]},
+        "refus": {"status": "CANDIDATE", "text": "Codes des conditions ; AUTHORITY_ABSENT (a)."},
+        "trace": {"status": "PROPOSED", "text": "Enveloppe commune."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune ; retrait par LC-07.T04."},
+        "frontiere": {"status": "CANDIDATE", "text": "La garantie visée est la traçabilité d'une décision gouvernée, ni vérité universelle, ni certification (§15)."}
+      }
+    },
+    {
+      "id": "G-13", "name": "Supersession", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Version publiée → nouvelle référence courante", "main_refusal": "Filiation ou autorité manquante"},
+      "cycles": "LC-07, LC-09",
+      "activation": {"status": "INACTIVE", "basis": "Autorité non désignée (004)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-13, version de contrat."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable de publication (LC-07) ou de publication technique (LC-09)", "dec01": "hors modèle (publication)", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Version publiée courante ; nouvelle version ; filiation."},
+        "demande": {"status": "CANDIDATE", "text": "Version publiée → nouvelle référence courante"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "filiation_declared", "text": "Filiation entre l'ancienne et la nouvelle version.", "criterion": "PROPOSED", "refusal": "FILIATION_MISSING", "category": "b", "basis": "candidate (filiation manquante) ; [I] catégorie b"},
+          {"id": "new_version_releasable", "text": "La nouvelle version a passé G-12 (LC-07) ou sa publication (LC-09).", "criterion": "PROPOSED", "refusal": "NEW_VERSION_NOT_RELEASED", "category": "ordinary", "basis": "[I]"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["La supersession remplace une référence courante sans effacer l'historique (§4.3)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["Ancienne version → SUPERSEDED ; nouvelle version courante."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Effacement de l'historique."]},
+        "refus": {"status": "CANDIDATE", "text": "AUTHORITY_ABSENT (a) ; FILIATION_MISSING (b)."},
+        "trace": {"status": "PROPOSED", "text": "Enveloppe commune ; lien vers la nouvelle version."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune."},
+        "frontiere": {"status": "PROPOSED", "text": "La supersession n'est ni une réfutation ni un retrait (§4.3)."}
+      }
+    },
+    {
+      "id": "G-14", "name": "Clôture", "version": "0.1.0-candidate",
+      "candidate_row": {"passage": "Dossier ouvert → dossier clos", "main_refusal": "Motif ou décision de clôture absent"},
+      "cycles": "LC-06",
+      "activation": {"status": "INACTIVE", "basis": "Responsable du guichet non désigné (004) ; règles du guichet D-03 absentes (lot A)."},
+      "fields": {
+        "identite": {"status": "PROPOSED", "text": "G-14, version de contrat ; version des règles du guichet (D-03)."},
+        "autorite": {"status": "OPEN", "proposed_role": "Responsable du guichet (LC-06)", "dec01": "hors modèle (guichet, D-03)", "designated": false},
+        "entrees": {"status": "PROPOSED", "text": "Dossier ouvert ; motif ; décision de clôture ; refus ou conclusion qui la cause."},
+        "demande": {"status": "CANDIDATE", "text": "Dossier ouvert → dossier clos"},
+        "conditions": {"status": "PROPOSED", "checks": [
+          {"id": "closure_motive_stated", "text": "Motif de clôture énoncé.", "criterion": "PROPOSED", "refusal": "CLOSURE_MOTIVE_ABSENT", "category": "c", "basis": "candidate (motif absent) ; [I] catégorie"},
+          {"id": "closure_decision_recorded", "text": "Décision de clôture enregistrée par l'acteur habilité.", "criterion": "PROPOSED", "refusal": "CLOSURE_DECISION_ABSENT", "category": "a", "basis": "candidate (décision absente) ; [I] catégorie"},
+          {"id": "closure_linked_to_cause", "text": "Lien causal vers le refus ou la conclusion qui motive la clôture.", "criterion": "PROPOSED", "refusal": "CLOSURE_NOT_LINKED", "category": "b", "basis": "010 ; [I] catégorie"}
+        ]},
+        "invariants": {"status": "CANDIDATE", "text": ["La clôture est distincte du refus qui la cause (010).", "Un autre SHA ouvre un nouveau dossier ; le dossier clos n'est pas rouvert (010)."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["Dossier → CLOSED."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Réouverture silencieuse (010)."]},
+        "refus": {"status": "CANDIDATE", "text": "Codes des conditions ; AUTHORITY_ABSENT (a)."},
+        "trace": {"status": "CANDIDATE", "text": "Enveloppe commune ; causation_event_ids vers le refus (010, T-06)."},
+        "recuperation": {"status": "PROPOSED", "text": "Commune."},
+        "frontiere": {"status": "CANDIDATE", "text": "Configuration admissible ne vaut pas capacité démontrée (006)."}
+      }
+    },
+    {
+      "id": "G-Écart", "name": "Création d'Écart", "version": "défini par REG-ARCH-025",
+      "candidate_row": {"passage": "Refus structurel durable (010bis) → Écart LC-08 créé ou retrouvé", "main_refusal": "Refus ordinaire, causalité absente, versions non résolues, manifeste actif absent, clé collisionnelle à contenu divergent ou schéma invalide"},
+      "cycles": "toute porte → LC-08",
+      "defined_by": "REG-ARCH-025 (normatif dans la candidate) ; schéma audits/reg-arch-v0.4.1/trace-schema.json ; oracle g_ecart de audits/reg-arch-v0.4.1/test_contract_oracles.py. Ce contrat ne redéfinit rien (DEC-02) : il renvoie à ces trois sources.",
+      "activation": {"status": "ACTIVABLE_UNDER_CONDITIONS", "basis": "Acteur défini par 025 (contrôleur de transition du registre, sans délégation ni identité humaine) ; activable seulement si principal, assertion de capacité, portée, liaison de confiance, version active et schéma sont vérifiables."},
+      "fields": {
+        "identite": {"status": "CANDIDATE", "text": "gate_id, gate_version, reg_arch_version, manifeste actif (identifiant, version, digest) : 025."},
+        "autorite": {"status": "CANDIDATE", "proposed_role": "Contrôleur de transition du registre ; capability_id = record_structural_refusal", "dec01": "hors modèle : 025 précise que cette autorité ne résout pas D-01", "designated": "défini par 025"},
+        "entrees": {"status": "CANDIDATE", "text": "Événement durable de refus structurel ; versions, cible, source, motif, porte résolubles : 025 préconditions (1) à (4)."},
+        "demande": {"status": "CANDIDATE", "text": "Créer ou retrouver l'Écart lié au refus."},
+        "conditions": {"status": "CANDIDATE", "text": "025 préconditions (1) à (4) ; refus sinon.", "checks": []},
+        "invariants": {"status": "CANDIDATE", "text": ["La cible ne change jamais.", "Objet et événement de création visibles atomiquement.", "Clé déterministe dérivée de l'événement de refus et de la version de G-Écart."]},
+        "effets_autorises": {"status": "CANDIDATE", "text": ["outcome CREATED ou REUSED avec gap_object_id."]},
+        "effets_interdits": {"status": "CANDIDATE", "text": ["Admission, mutation de la cible, doublon, objet sans événement complet."]},
+        "refus": {"status": "CANDIDATE", "codes": ["NOT_STRUCTURAL_REFUSAL", "ACTIVE_MANIFEST_UNRESOLVED", "CONTROLLER_IDENTITY_UNVERIFIED", "CAPABILITY_SCOPE_INVALID", "IDEMPOTENCY_KEY_CONFLICT", "REQUEST_CONTEXT_INCOMPLETE"], "category": "none", "text": "Outcome REFUSED ou ABORTED ; un refus de G-Écart ne déclenche jamais G-Écart (oracle A-24). IDEMPOTENCY_KEY_CONFLICT est nommé par 025 ; les autres codes viennent de l'oracle et de validate_standard.py."},
+        "trace": {"status": "CANDIDATE", "required_fields_025": ["event_id", "event_type", "schema_version", "request_id", "source_refusal_event_id", "causation_event_ids", "source_object_id", "source_object_version", "target_object_id", "target_object_version", "refusal_category", "reason_code", "gate_id", "gate_version", "reg_arch_version", "active_manifest_id", "active_manifest_version", "active_manifest_digest", "requester_ref", "controller_principal_ref", "capability_assertion_ref", "trust_binding_ref", "capability_scope_version", "logical_order", "idempotency_key", "outcome", "gap_object_id"], "collision_fields_025": ["conflicting_prior_event_id", "request_fingerprint", "requested_reason"], "text": "Liste de 025, reprise à l'identique ; le schéma ajoute les trois champs de collision."},
+        "recuperation": {"status": "CANDIDATE", "text": "Crash avant commit : aucun résultat partiel. Crash après commit avant ACK : rejeu de la même clé, même Écart, sans nouvel événement de création (025)."},
+        "frontiere": {"status": "CANDIDATE", "text": "Journal durable indisponible : le contrôleur n'entre pas dans G-Écart ; le refus source reste non traité (025)."}
+      }
+    }
+  ]
+}

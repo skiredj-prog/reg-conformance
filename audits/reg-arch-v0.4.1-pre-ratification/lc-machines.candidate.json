@@ -1,0 +1,451 @@
+{
+  "id": "REG-ARCH-LC-MACHINES",
+  "version": "0.1.3-candidate",
+  "changes": [{"version": "0.1.3-candidate", "date": "2026-12-05", "text": "LC-04.T09, approval_still_valid : le critère relit la fenêtre courante du mandat à l'engagement (D-05 0.3.0, suite de la contre-lecture IA du fil RV-002, N3). Aucune transition ni aucun état ne change."}, {"version": "0.1.2-candidate", "date": "2026-12-05", "text": "LC-04.T09 revérifie l'autorisation au point d'engagement : approval_still_valid (quand l'autorisation repose sur une approbation) et operation_unchanged_since_authorization. Suite de la revue IA de D-05 par le fil RV-002 (R-04, R-05)."}, {"version": "0.1.1-candidate", "date": "2026-12-05", "text": "Ajout des transitions de création manquantes LC-02.T07, LC-05.T05, LC-06.T07 et LC-09.T06 : quatre cycles n'avaient pas de création de leur état initial, ce qui empêchait d'ouvrir un nouveau dossier pour un autre SHA (constat R-01 de la revue contradictoire). 59 transitions."}],
+  "status": "CANDIDATE : proposition pour la décision D-02. Non normative, non ratifiée. N'amende pas REG-ARCH v0.4.1 candidate.",
+  "base": {
+    "reg_arch": "v0.4.1 candidate (non ratifiée)",
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846"
+  },
+  "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-02 (machines complètes, tests positifs et négatifs, sans redéfinir G-Écart) ; lot B.",
+  "reading_rules": [
+    "Un état ou une transition marqué REPRIS vient d'une source existante citée ; ADAPTÉ signale un écart à cette source, motivé ; AJOUTÉ est une proposition [I] de ce fichier.",
+    "Le type de décideur dit qui tranche : une porte du catalogue (gate), G-Écart (gate_ecart, REG-ARCH-025), un mécanisme normatif de la candidate (mechanism), une règle de REG hors REG-ARCH (external_rule), un fait constaté sans décision (observation), un acte enregistré sans porte requise par REG-ARCH-007 (recorded_act), un mécanisme de service non encore spécifié (service_mechanism, D-06), ou un contrat local de transition (local_contract).",
+    "Un contrat local dont les critères sont ABSENT est non passant : la demande est refusée, jamais acceptée implicitement (DEC-03). Un contrat local PROPOSED porte des critères tirés des clauses citées, à examiner.",
+    "Lecture proposée pour D-02 (option B) : chaque transition de ce fichier est un contrat local versionné ; un événement DECIDED d'une transition sans porte du catalogue cite gate_id = identifiant de la transition et gate_version = version de ce fichier. L'option A (une porte du catalogue par transition) exigerait un amendement du catalogue.",
+    "Les rôles cités sont les rôles proposés par la candidate (§4) ; ce ne sont pas des nominations (REG-ARCH-004)."
+  ],
+  "sources": {
+    "RA": {"title": "REG-ARCH v0.4.1 candidate, transcription Markdown", "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md", "sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846", "in_repository": true},
+    "OR": {"title": "Oracles de modèle de la candidate (G-Écart, PREPARE/PREVENT)", "path": "audits/reg-arch-v0.4.1/test_contract_oracles.py", "sha256": "33094491c88e4d1bf35cce3845cdd731b2774a37bcee7aea387c9dc7db9bed20", "in_repository": true},
+    "GL": {"title": "Glossaire 1.0.0 (en vigueur)", "path": "glossary/glossary-v1.yaml", "sha256": "9236ca3514f4bd5451cd3a20a420b590ebe5b3eac823860f4eac2dee4542a7a2", "in_repository": true},
+    "AS": {"title": "Vocabulaire AttemptState (labels runtime)", "path": "lifecycle/attempt_state.py", "sha256": "3be4e75a58709b5ed466c68a3debcbb12102948b00db35a4a4205033953fa5f4", "in_repository": true},
+    "FX": {"title": "Fixture tranche latence 200 ms, contrat 0.1.3", "path": "experiments/reg-tranche1-latence-200ms.json", "sha256": "8c53c34d1bfed4bf47e8a7a5dad16bdf9b059495ec9ae72a9dc84ec0d5a5b3b6", "in_repository": true},
+    "AG": {"title": "REG Lifecycle — Repository & Artifact Governance v0.1 (proposition de travail)", "path": "specs/reg-arch/REG-LIFECYCLE-REPOSITORY-AND-ARTIFACT-GOVERNANCE-v0.1.md", "sha256": "5a0829537450dac520139c2843eec95c3d5942bbcedc50443efcacdc98a356b9", "in_repository": true},
+    "M4": {"title": "Fixture TENIR Workbench m4 v0.1 (états LC proposés, maturité DESIGN_ONLY)", "path": "archive TENIR-Workbench-MC-2026-11_Estate.zip, membre TENIR-Workbench/documents/nodes/reg_lifecycle_workbench.html", "sha256": "8efff015cb5eff3e33615ee0607ccc282582f30de13cf380f49445476cd40c44", "in_repository": false},
+    "SA": {"title": "REG Standard — Supporting Artifacts (Schemas, State Machine & Examples), §2 machine d'exécution", "path": "archive TENIR-Workbench-MC-2026-11_Estate.zip, membre TENIR-Workbench/documents/nodes/REG-Standard_Supporting-Artifacts_Schemas-StateMachine-Examples.pdf", "sha256": "1a4296de08080d8250302d519cc942053e72d9aefae1cc12370a42d9ef1820c0", "in_repository": false}
+  },
+  "cross_cycle_rules": [
+    {"id": "X-ALL-01", "text": "Un refus ne modifie ni l'état, ni la version, ni les événements antérieurs de l'objet cible ; il enrichit seulement sa séquence d'événements.", "sources": ["RA:REG-ARCH-010", "RA:REG-ARCH-010bis", "RA:REG-ARCH-012"]},
+    {"id": "X-ALL-02", "text": "Un refus structurel (a, b ou c de 010bis) déclenche une tentative G-Écart ; un refus ordinaire ne la déclenche pas ; un refus de G-Écart lui-même ne déclenche jamais G-Écart.", "sources": ["RA:REG-ARCH-010bis", "RA:REG-ARCH-025", "OR:test_A24"]},
+    {"id": "X-ALL-03", "text": "Une décision ACCEPTED n'est appliquée que si la version attendue de l'objet est inchangée ; sinon la non-application est enregistrée et l'état reste inchangé.", "sources": ["RA:REG-ARCH-011", "RA:REG-ARCH-015"]},
+    {"id": "X-ALL-04", "text": "Sans journal durable, aucune demande n'est traitée : ni application cible, ni création d'Écart, ni affirmation de traitement.", "sources": ["RA:REG-ARCH-010bis", "RA:REG-ARCH-018", "RA:REG-ARCH-025"]},
+    {"id": "X-ALL-05", "text": "Aucune qualification n'emporte automatiquement la suivante (huit paires de 006).", "sources": ["RA:REG-ARCH-006"]},
+    {"id": "X-ALL-06", "text": "L'absence de contradiction, de réponse ou de preuve négative ne justifie aucune confirmation.", "sources": ["RA:REG-ARCH-019"]}
+  ],
+  "machines": [
+    {
+      "id": "LC-01",
+      "name": "Autorité",
+      "object": "Version d'une propriété, et son admission",
+      "lane": "A",
+      "machine_scope": "Autonome",
+      "proposed_role": "Autorité d'admission",
+      "identity": "Couple (identifiant de propriété, version). L'admission qualifie une version déterminée et ne vaut pas pour les versions futures (REG-ARCH-003).",
+      "states": [
+        {"id": "CANDIDATE", "kind": "initial", "meaning": "Propriété candidate créée par G-01, non testable à ce stade.", "sources": ["RA:§5.2 G-01", "M4", "FX:EV-003"], "status": "REPRIS"},
+        {"id": "TESTABLE", "kind": "intermediate", "meaning": "Méthode et critères définis (G-02). Ne vaut pas admission (006).", "sources": ["RA:§5.2 G-02", "RA:REG-ARCH-006", "M4"], "status": "REPRIS"},
+        {"id": "ADMITTED", "kind": "intermediate", "meaning": "Version admise par une autorité habilitée : « invariant admis ». Ne vaut ni satisfaction (006) ni autorisation d'exécuter (008).", "sources": ["RA:§3.2", "RA:§5.2 G-03", "M4", "FX:EV-004"], "status": "REPRIS"},
+        {"id": "SUPERSEDED", "kind": "terminal", "meaning": "Version remplacée comme référence courante ; l'historique reste.", "sources": ["RA:§4.3", "M4"], "status": "REPRIS"},
+        {"id": "WITHDRAWN", "kind": "terminal", "meaning": "Admission retirée : la version cesse d'autoriser un usage.", "sources": ["RA:§4.3", "M4"], "status": "REPRIS"}
+      ],
+      "transitions": [
+        {"id": "LC-01.T01", "from": null, "to": "CANDIDATE", "kind": "creation", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-01"}, "effects": "Nouvel objet propriété, lien causal vers l'hypothèse source ; l'hypothèse ne change ni de type ni d'état.", "sources": ["RA:REG-ARCH-003", "RA:REG-ARCH-013", "RA:§11"]},
+        {"id": "LC-01.T02", "from": "CANDIDATE", "to": "TESTABLE", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-02"}, "sources": ["RA:§5.2 G-02"]},
+        {"id": "LC-01.T03", "from": ["CANDIDATE", "TESTABLE"], "to": "ADMITTED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-03"}, "sources": ["RA:§5.2 G-03", "RA:REG-ARCH-004", "RA:REG-ARCH-010bis"]},
+        {"id": "LC-01.T04", "from": "ADMITTED", "to": "SUPERSEDED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Autorité d'admission", "required": true}}, "note": "G-13 vise une « version publiée » ; son application à une version de propriété admise n'est pas établie par la candidate.", "sources": ["RA:§4.3", "RA:§5.2 G-13"]},
+        {"id": "LC-01.T05", "from": "ADMITTED", "to": "WITHDRAWN", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Autorité d'admission", "required": true}}, "note": "Retrait ou révocation d'admission : aucun critère ni aucune porte dans la candidate (lié à D-01b, retrait du mandat).", "sources": ["RA:§4.3"]}
+      ],
+      "links": [
+        {"gate": "G-04", "from_state": "ADMITTED", "creates": "Liaison des règles applicables à une tentative LC-04 ; l'état de la version admise ne change pas.", "sources": ["RA:§5.2 G-04", "RA:REG-ARCH-008"]}
+      ],
+      "forbidden": [
+        {"id": "LC-01.X02", "from": "ADMITTED", "to": "VERIFIED", "rule": "Aucun état « vérifié » ou « satisfait » dans LC-01 : la satisfaction est une conclusion bornée de LC-02 (006 l.2, 009, 014). La fixture FX (EV-006) utilise VERIFIED dans LC-01.", "sources": ["RA:REG-ARCH-006", "RA:REG-ARCH-009", "RA:REG-ARCH-014", "FX:EV-006"]},
+        {"id": "LC-01.X03", "from": "SUPERSEDED", "to": "ADMITTED", "rule": "Aucune réactivation d'une version remplacée.", "sources": ["RA:§4.3"]},
+        {"id": "LC-01.X04", "from": "WITHDRAWN", "to": "ADMITTED", "rule": "Aucune réactivation d'une admission retirée ; une nouvelle version passe G-01 à G-03.", "sources": ["RA:REG-ARCH-003"]}
+      ],
+      "invariants": [
+        {"id": "LC-01.I01", "text": "Une version admise référence la décision d'admission, l'acteur effectif, son rôle et son mandat au moment de la décision.", "sources": ["RA:REG-ARCH-004", "RA:REG-ARCH-012"]},
+        {"id": "LC-01.I02", "text": "L'admission de la version v ne vaut pas pour v+1.", "sources": ["RA:REG-ARCH-003"]},
+        {"id": "LC-01.I03", "text": "L'admission n'est ni une autorisation universelle d'exécution ni une preuve d'effet externe.", "sources": ["RA:REG-ARCH-008"]}
+      ],
+      "recovery": ["Un refus G-03 faute d'autorité laisse la propriété non admise et crée un Écart (cas de base 010bis) ; une nouvelle demande est nécessaire après désignation."],
+      "reuse": {"M4": "États repris tels quels.", "FX": "CANDIDATE et ADMITTED repris ; VERIFIED non repris (LC-01.X02). Une demande G-03 sur une version CANDIDATE est évaluée par G-03 et refusée (SOURCE_NOT_TESTABLE, catégorie c)."},
+      "open_points": [
+        {"id": "LC-01.Q01", "text": "La création d'une version v+1 d'une propriété existante n'a ni porte ni critère.", "feeds": "D-02"},
+        {"id": "LC-01.Q02", "text": "Retrait et révocation d'une admission : critères, autorité, effet sur les preuves dépendantes (STALE, 027).", "feeds": "D-01, D-02"}
+      ]
+    },
+    {
+      "id": "LC-02",
+      "name": "Preuve",
+      "object": "Élément de preuve et sa qualification probatoire bornée",
+      "lane": "Service commun, principalement A",
+      "machine_scope": "Partagée / instances",
+      "proposed_role": "Responsable de qualification",
+      "identity": "Identifiant de pièce, avec empreinte et algorithme ; une requalification crée une nouvelle pièce (027).",
+      "states": [
+        {"id": "RECEIVED", "kind": "initial", "meaning": "Pièce reçue, pas encore enregistrée.", "sources": ["RA:§5.2 G-08"], "status": "AJOUTÉ"},
+        {"id": "CAPTURED", "kind": "intermediate", "meaning": "Pièce enregistrée avec provenance et intégrité ; non liée (« élément de preuve non lié », 005).", "sources": ["RA:§5.2 G-08", "RA:REG-ARCH-005", "M4", "FX:EV-005 (UNLINKED)"], "status": "REPRIS"},
+        {"id": "LINKED", "kind": "intermediate", "meaning": "Pièce rattachée à un objet et une version désignés.", "sources": ["RA:§5.2 G-09", "M4", "FX:EV-005"], "status": "REPRIS"},
+        {"id": "QUALIFIED", "kind": "intermediate", "meaning": "Conclusion probatoire bornée enregistrée (objet, méthode, éléments, résultat, portée, vérificateur).", "sources": ["RA:§5.2 G-10", "RA:REG-ARCH-014", "M4"], "status": "REPRIS"},
+        {"id": "STALE", "kind": "terminal", "meaning": "Dépendance transitivement modifiée, révoquée ou non vérifiable : ni soutien de verdict, ni promotion, ni livraison comme preuve courante.", "sources": ["RA:REG-ARCH-027"], "status": "AJOUTÉ"},
+        {"id": "REFUTED", "kind": "terminal", "meaning": "Conclusion contestée sur la base d'éléments identifiés.", "sources": ["RA:§4.3", "M4"], "status": "REPRIS"},
+        {"id": "SUPERSEDED", "kind": "terminal", "meaning": "Conclusion remplacée par une nouvelle pièce qualifiée ; l'historique reste.", "sources": ["RA:§4.3", "M4"], "status": "REPRIS"}
+      ],
+      "transitions": [
+        {"id": "LC-02.T01", "from": "RECEIVED", "to": "CAPTURED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-08"}, "sources": ["RA:§5.2 G-08", "RA:REG-ARCH-009"]},
+        {"id": "LC-02.T02", "from": "CAPTURED", "to": "LINKED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-09"}, "sources": ["RA:§5.2 G-09", "RA:REG-ARCH-009"]},
+        {"id": "LC-02.T03", "from": "LINKED", "to": "QUALIFIED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-10"}, "sources": ["RA:§5.2 G-10", "RA:REG-ARCH-009", "RA:REG-ARCH-014"]},
+        {"id": "LC-02.T04", "from": ["LINKED", "QUALIFIED"], "to": "STALE", "kind": "transition", "direction": "restriction", "decided_by": {"type": "mechanism", "ref": "PREVENT (REG-ARCH-027)"}, "effects": "Marquage atomique après incrément d'époque ; calcul incomplet = périmètre fail closed.", "sources": ["RA:REG-ARCH-027", "OR:test_A13", "OR:test_A22"]},
+        {"id": "LC-02.T05", "from": "QUALIFIED", "to": "REFUTED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable de qualification", "required": true}}, "sources": ["RA:§4.3"]},
+        {"id": "LC-02.T06", "from": "QUALIFIED", "to": "SUPERSEDED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable de qualification", "required": true}}, "sources": ["RA:§4.3"]},
+        {"id": "LC-02.T07", "from": null, "to": "RECEIVED", "kind": "creation", "direction": "neutral", "decided_by": {"type": "observation"}, "note": "Réception d'une pièce : fait constaté, sans jugement. La capture (G-08) est une décision distincte (009). Ajoutée en 0.1.1.", "sources": ["RA:REG-ARCH-009", "RA:§5.2 G-08"]}
+      ],
+      "links": [
+        {"gate": "G-10", "from_state": "LINKED", "creates": "Conclusion probatoire bornée ; exige une pièce liée à une version de propriété ayant passé G-02.", "sources": ["RA:§5.2 G-10", "RA:REG-ARCH-012"]}
+      ],
+      "forbidden": [
+        {"id": "LC-02.X01", "from": "STALE", "to": "QUALIFIED", "rule": "Une requalification ne réactive jamais l'ancien artefact ; elle crée une nouvelle pièce.", "sources": ["RA:REG-ARCH-027", "OR:test_A20"]},
+        {"id": "LC-02.X02", "from": "CAPTURED", "to": "QUALIFIED", "rule": "Capture, rattachement et qualification sont trois opérations distinctes.", "sources": ["RA:REG-ARCH-009"]},
+        {"id": "LC-02.X03", "from": "RECEIVED", "to": "LINKED", "rule": "Pas de rattachement d'une pièce non enregistrée.", "sources": ["RA:REG-ARCH-009"]},
+        {"id": "LC-02.X04", "from": "STALE", "to": "LINKED", "rule": "Aucune réactivation d'une pièce STALE.", "sources": ["RA:REG-ARCH-027"]}
+      ],
+      "invariants": [
+        {"id": "LC-02.I01", "text": "Une pièce STALE n'est consommée que par un jeton lié à l'époque courante, au digest du manifeste et aux versions dépendantes, contrôlé au point de linéarisation ; sinon refus.", "sources": ["RA:REG-ARCH-027", "OR:test_A21", "OR:test_A23"]},
+        {"id": "LC-02.I02", "text": "Un journal intègre ne vaut pas affirmation vraie ; un test exécuté ne vaut pas test réussi.", "sources": ["RA:REG-ARCH-006", "RA:REG-ARCH-017"]},
+        {"id": "LC-02.I03", "text": "Une conclusion VERIFIED sans objet, méthode, éléments, résultat, portée et vérificateur ne permet aucune promotion.", "sources": ["RA:REG-ARCH-014"]}
+      ],
+      "recovery": ["Requalification : nouvelle pièce, nouvelles versions, hypothèses revalidées, manifeste complet, nouvel examen PREPARE (027) ; l'ancienne reste STALE."],
+      "reuse": {"M4": "CAPTURED, LINKED, QUALIFIED, REFUTED, SUPERSEDED repris ; RECEIVED et STALE ajoutés.", "FX": "UNLINKED correspond à CAPTURED ; LINKED repris.", "AG": "Le cycle d'artefact de preuve AG (REGISTERED à VERIFIED) n'est pas repris : proposition de travail non approuvée, écrite sur v0.1."},
+      "open_points": [
+        {"id": "LC-02.Q01", "text": "Le vocabulaire de la conclusion bornée (SUPPORTED, UNVERIFIABLE, INCONCLUSIVE…) n'est pas fixé par la candidate ; 027 et 026 en citent deux termes.", "feeds": "D-02, D-04"},
+        {"id": "LC-02.Q02", "text": "Lecture littérale de 010bis (b) : un refus G-09 pour liaison ambiguë et un refus G-10 pour pièce non liée seraient structurels et créeraient un Écart ; la fixture du §11 n'en mentionne pas.", "feeds": "D-02"}
+      ]
+    },
+    {
+      "id": "LC-03",
+      "name": "Hypothèse",
+      "object": "Supposition explicitée et confrontable",
+      "lane": "A",
+      "machine_scope": "Autonome",
+      "proposed_role": "Responsable Discovery",
+      "identity": "Identifiant d'hypothèse et version ; une hypothèse soutenue ne devient jamais une propriété par changement de type (REG-ARCH-003).",
+      "states": [
+        {"id": "STATED", "kind": "initial", "meaning": "Hypothèse énoncée (« hypothèse non résolue », 005).", "sources": ["M4", "FX:EV-001a"], "status": "REPRIS"},
+        {"id": "CHALLENGED", "kind": "intermediate", "meaning": "Contestation enregistrée ; toujours non résolue.", "sources": ["RA:§11", "M4", "FX:EV-001a"], "status": "REPRIS"},
+        {"id": "SUPPORTED", "kind": "intermediate", "meaning": "Hypothèse soutenue par des éléments liés. Peut être source d'une propriété (G-01).", "sources": ["RA:§3.1", "M4", "FX:EV-002"], "status": "REPRIS"},
+        {"id": "REFUTED", "kind": "terminal", "meaning": "Hypothèse réfutée sur la base d'éléments identifiés.", "sources": ["RA:§4.3", "M4"], "status": "REPRIS"},
+        {"id": "CLOSED", "kind": "terminal", "meaning": "Hypothèse close sans conclusion de vérité.", "sources": ["M4"], "status": "REPRIS"}
+      ],
+      "transitions": [
+        {"id": "LC-03.T01", "from": null, "to": "STATED", "kind": "creation", "direction": "neutral", "decided_by": {"type": "recorded_act"}, "note": "Création non causale, sans passage de lane : REG-ARCH-007 n'exige pas de porte ; l'acte est tracé (011, 012).", "sources": ["RA:REG-ARCH-007"]},
+        {"id": "LC-03.T02", "from": ["STATED", "SUPPORTED"], "to": "CHALLENGED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "PROPOSED", "checks": [{"id": "challenge_references_identified_elements", "refusal": "CHALLENGE_UNSUPPORTED", "category": "ordinary", "basis": "proposition [I] tirée du §4.3 (éléments identifiés)"}], "authority": {"role": "Responsable Discovery", "required": false}}, "note": "Le §11 parle d'« historique enrichi » ; la fixture FX et M4 en font un état. Ouvert à toute partie : contester ne promeut rien.", "sources": ["RA:§11", "RA:§4.3", "FX:EV-001a"]},
+        {"id": "LC-03.T03", "from": ["STATED", "CHALLENGED"], "to": "SUPPORTED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable Discovery", "required": true}}, "note": "« Demande de soutien » du §11 : refusée faute d'éléments liés. Aucun critère de soutien n'est défini : non passant.", "sources": ["RA:§11", "FX:EV-002"]},
+        {"id": "LC-03.T04", "from": ["STATED", "CHALLENGED", "SUPPORTED"], "to": "REFUTED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable Discovery", "required": true}}, "sources": ["RA:§4.3"]},
+        {"id": "LC-03.T05", "from": ["STATED", "CHALLENGED", "SUPPORTED"], "to": "CLOSED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable Discovery", "required": true}}, "sources": ["M4"]}
+      ],
+      "links": [
+        {"gate": "G-01", "from_state": ["STATED", "CHALLENGED", "SUPPORTED"], "creates": "Nouvelle propriété candidate LC-01 liée causalement ; l'hypothèse ne change pas d'état. La fixture du §11 formule P-01 depuis H-01 non soutenue : G-01 n'exige donc pas SUPPORTED.", "sources": ["RA:§5.2 G-01", "RA:§11", "RA:REG-ARCH-003"]}
+      ],
+      "forbidden": [
+        {"id": "LC-03.X01", "from": "SUPPORTED", "to": "CANDIDATE", "rule": "Pas de mutation de type : une hypothèse ne devient pas une propriété.", "sources": ["RA:REG-ARCH-003"]},
+        {"id": "LC-03.X02", "from": "REFUTED", "to": "SUPPORTED", "rule": "Pas de réactivation d'une hypothèse réfutée.", "sources": ["RA:§4.3"]}
+      ],
+      "invariants": [
+        {"id": "LC-03.I01", "text": "« Hypothèse non résolue » (STATED, CHALLENGED) n'est fusionnée avec aucun autre état non résolu d'un autre cycle.", "sources": ["RA:REG-ARCH-005"]}
+      ],
+      "recovery": [],
+      "reuse": {"M4": "États repris tels quels.", "FX": "STATED, CHALLENGED, SUPPORTED repris."},
+      "open_points": [
+        {"id": "LC-03.Q01", "text": "Critères de soutien (quels éléments liés suffisent) et de réfutation : à définir. Tant qu'ils manquent, le soutien est non passant.", "feeds": "D-02"}
+      ]
+    },
+    {
+      "id": "LC-04",
+      "name": "Exécution",
+      "object": "Tentative d'exécution gouvernée",
+      "lane": "B",
+      "machine_scope": "Autonome",
+      "proposed_role": "Responsable d'exécution",
+      "identity": "Identifiant de tentative ; tout effet ultérieur après une tentative terminale exige une nouvelle identité (GL-BOUND-HELD-ATTEMPT, GL-LIFECYCLE-T T8).",
+      "components": {
+        "control": "État de contrôle (ci-dessous). Les noms reprennent la machine d'exécution du document SA §2, avec RESERVED ajouté pour G-06.",
+        "outcome": "Issue enregistrée, orthogonale au contrôle : NONE (aucune issue enregistrée, tentative ouverte), UNKNOWN (réconciliation requise), CONFIRMED_EXECUTION, CONFIRMED_NONEXECUTION. L'issue suit ce que les éléments disponibles établissent, pas l'historique d'envoi (GL-STATE-RECORDED)."
+      },
+      "outcome_values": ["NONE", "UNKNOWN", "CONFIRMED_EXECUTION", "CONFIRMED_NONEXECUTION"],
+      "derived_predicates": [
+        {"id": "HELD_UNDETERMINED", "definition": "Tentative engagée (EXECUTING, COMPLETED ou HALTED) dont l'issue enregistrée est UNKNOWN.", "meaning": "C'est le « HOLD » de REG-ARCH-020 : rejeu non autorisé interdit jusqu'à G-07. Ce n'est pas l'état HOLDING, qui porte la disposition HOLD avant envoi.", "sources": ["RA:REG-ARCH-020", "GL:GL-STATE-RECORDED", "SA:§2"]}
+      ],
+      "states": [
+        {"id": "EVALUATING", "kind": "initial", "meaning": "Intention reçue ; liaison des règles (G-04) et évaluation (G-05) en cours.", "sources": ["SA:§2", "RA:§2.3"], "status": "REPRIS"},
+        {"id": "HOLDING", "kind": "intermediate", "meaning": "Disposition HOLD avant tout envoi, bornée par τ_K.", "sources": ["SA:§2", "GL:GL-DISPOSITION", "GL:GL-BOUND-HELD-ATTEMPT"], "status": "REPRIS"},
+        {"id": "AUTHORIZED", "kind": "intermediate", "meaning": "Autorisation située accordée par G-05, avec sa borne de validité (valid_until).", "sources": ["SA:§2", "RA:§5.2 G-05", "GL:GL-BOUND-AUTHORIZATION"], "status": "REPRIS"},
+        {"id": "RESERVED", "kind": "intermediate", "meaning": "Clé ONCE réservée ou consommée pour cette tentative (G-06).", "sources": ["RA:§5.2 G-06", "RA:REG-ARCH-021"], "status": "AJOUTÉ"},
+        {"id": "EXECUTING", "kind": "intermediate", "meaning": "Engagement effectué ou possible : un effet externe a pu se produire.", "sources": ["SA:§2", "RA:§2.3"], "status": "REPRIS"},
+        {"id": "COMPLETED", "kind": "terminal", "meaning": "Phase d'exécution close (réponse reçue ou borne τ_R atteinte). N'établit pas l'issue.", "sources": ["SA:§2", "GL:GL-RUNTIME-LABEL AWAITING"], "status": "ADAPTÉ"},
+        {"id": "HALTED", "kind": "terminal", "meaning": "Exécution interrompue après engagement possible. N'établit pas l'issue.", "sources": ["SA:§2"], "status": "REPRIS"},
+        {"id": "REJECTED", "kind": "terminal", "meaning": "HARD_VETO, ou HOLD arrivé à τ_K : aucune autorisation exécutable.", "sources": ["SA:§2", "GL:GL-BOUND-HELD-ATTEMPT"], "status": "REPRIS"},
+        {"id": "INVALIDATED", "kind": "terminal", "meaning": "Autorisation éteinte avant engagement (expiration, révocation, dérive d'état).", "sources": ["SA:§2", "GL:GL-BOUND-AUTHORIZATION", "RA:REG-ARCH-015"], "status": "REPRIS"}
+      ],
+      "transitions": [
+        {"id": "LC-04.T01", "from": null, "to": "EVALUATING", "kind": "creation", "direction": "neutral", "decided_by": {"type": "recorded_act"}, "effects": {"outcome": "NONE"}, "sources": ["SA:§2"]},
+        {"id": "LC-04.T02", "from": "EVALUATING", "to": "AUTHORIZED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-05"}, "note": "Disposition PASS ou FLAG (SA §2).", "sources": ["RA:§5.2 G-05", "SA:§2"]},
+        {"id": "LC-04.T03", "from": "EVALUATING", "to": "HOLDING", "kind": "transition", "direction": "neutral", "decided_by": {"type": "external_rule", "ref": "Disposition HOLD (RFC-0 §4) ; GL-DISPOSITION"}, "note": "L'enveloppe 012 ne connaît que ACCEPTED ou REFUSED : la proposition enregistre la mise en attente comme acceptation de la transition EVALUATING → HOLDING, motif DISPOSITION_HOLD (option iii de LC-04.Q01).", "sources": ["SA:§2", "GL:GL-DISPOSITION", "RA:REG-ARCH-012"]},
+        {"id": "LC-04.T04", "from": "HOLDING", "to": "AUTHORIZED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-05"}, "note": "Libération par approbation humaine ou politique avant τ_K. L'approbation humaine relève du contrat D-05, absent : sans lui, la libération humaine est non passante.", "sources": ["SA:§2", "RA:§9 approbation humaine ambre", "GL:GL-BOUND-HELD-ATTEMPT"]},
+        {"id": "LC-04.T05", "from": "HOLDING", "to": "REJECTED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "external_rule", "ref": "Échéance de τ_K : disposition prédéclarée, refus par défaut, terminal pour cette identité (GL-BOUND-HELD-ATTEMPT)"}, "effects": {"outcome": "CONFIRMED_NONEXECUTION"}, "note": "Jamais envoyée : CONFIRMED_NONEXECUTION (GL-STATE-RECORDED).", "sources": ["GL:GL-BOUND-HELD-ATTEMPT", "GL:GL-STATE-RECORDED", "SA:§2"]},
+        {"id": "LC-04.T06", "from": "EVALUATING", "to": "REJECTED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "PROPOSED", "checks": [{"id": "prior_refusal_hard_veto", "refusal": "NO_PRIOR_HARD_VETO", "category": "ordinary", "basis": "proposition [I] : clôture distincte, causalement liée au refus (analogie avec REG-ARCH-010)"}], "authority": {"role": "Responsable d'exécution", "required": false}}, "effects": {"outcome": "CONFIRMED_NONEXECUTION"}, "sources": ["RA:REG-ARCH-010", "SA:§2"]},
+        {"id": "LC-04.T07", "from": "AUTHORIZED", "to": "RESERVED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-06"}, "sources": ["RA:§5.2 G-06", "RA:REG-ARCH-021"]},
+        {"id": "LC-04.T08", "from": ["AUTHORIZED", "RESERVED"], "to": "INVALIDATED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "external_rule", "ref": "Borne de l'autorisation dépassée, révocation ou dérive (GL-BOUND-AUTHORIZATION ; SA §2)"}, "effects": {"outcome": "CONFIRMED_NONEXECUTION"}, "note": "La clé consommée le reste.", "sources": ["GL:GL-BOUND-AUTHORIZATION", "SA:§2", "RA:REG-ARCH-015"]},
+        {"id": "LC-04.T09", "from": "RESERVED", "to": "EXECUTING", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "PROPOSED", "checks": [
+          {"id": "authorization_valid", "refusal": "AUTHORIZATION_EXPIRED", "category": "ordinary", "basis": "GL-BOUND-AUTHORIZATION"},
+          {"id": "durable_trace_established", "refusal": "DURABLE_TRACE_UNAVAILABLE", "category": "ordinary", "basis": "REG-ARCH-018"},
+          {"id": "key_reserved_for_attempt", "refusal": "KEY_NOT_RESERVED", "category": "ordinary", "basis": "REG-ARCH-021"},
+          {"id": "rules_snapshot_referenced", "refusal": "RULES_SNAPSHOT_MISSING", "category": "b", "basis": "REG-ARCH-008 ; lecture littérale de 010bis (b) [I]"},
+          {"id": "approval_still_valid", "applies_when": "authorized_by_approval", "refusal": "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "category": "ordinary", "basis": "D-05 0.3.0, engagement_recheck : approbation et mandat non révoqués, fenêtre courante du mandat relue, instant < valid_until ; RFC-4 v0.3 §2.1"},
+          {"id": "operation_unchanged_since_authorization", "refusal": "OPERATION_CHANGED_AFTER_AUTHORIZATION", "category": "ordinary", "basis": "REG-ARCH-015 ; D-05 0.2.0, empreinte recalculée sur l'opération transmise ; catégorie [I] (D05-Q12)"}
+        ], "authority": {"role": "Responsable d'exécution", "required": true}}, "note": "Engagement : aucune porte du catalogue entre G-06 et G-07. Critères tirés de 008, 015, 018, 021, du glossaire et du contrat D-05 candidat.", "sources": ["RA:REG-ARCH-008", "RA:REG-ARCH-015", "RA:REG-ARCH-018", "RA:REG-ARCH-021", "SA:§2"]},
+        {"id": "LC-04.T10", "from": "RESERVED", "to": "EXECUTING", "kind": "transition", "direction": "neutral", "decided_by": {"type": "observation", "ref": "Effet externe possible malgré un engagement bloqué (REG-ARCH-018)"}, "effects": {"outcome": "NONE", "incident": true}, "note": "Incident à réconcilier ; ni annulation présumée, ni rejeu aveugle.", "sources": ["RA:REG-ARCH-018"]},
+        {"id": "LC-04.T11", "from": "EXECUTING", "to": "COMPLETED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "observation", "ref": "Réponse reçue ou borne τ_R atteinte"}, "effects": {"outcome": "UNKNOWN"}, "note": "L'issue reste UNKNOWN jusqu'à G-07, même si une réponse est reçue : seule G-07 qualifie une issue.", "sources": ["SA:§2", "GL:GL-RUNTIME-LABEL AWAITING", "RA:REG-ARCH-019"]},
+        {"id": "LC-04.T12", "from": "EXECUTING", "to": "HALTED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "observation", "ref": "Interruption après engagement possible"}, "effects": {"outcome": "UNKNOWN"}, "sources": ["SA:§2", "RA:REG-ARCH-020"]},
+        {"id": "LC-04.T13", "from": ["COMPLETED", "HALTED"], "to": null, "outcome_from": "UNKNOWN", "outcome_to": ["CONFIRMED_EXECUTION", "CONFIRMED_NONEXECUTION"], "kind": "outcome", "direction": "neutral", "decided_by": {"type": "gate", "ref": "G-07"}, "note": "L'état de contrôle ne change pas : la réconciliation ne rouvre pas la tentative.", "sources": ["RA:§5.2 G-07", "RA:REG-ARCH-020", "GL:GL-STATE-RECORDED", "GL:GL-LIFECYCLE-T"]},
+        {"id": "LC-04.T14", "from": ["COMPLETED", "HALTED", "REJECTED", "INVALIDATED"], "to": "EVALUATING", "kind": "creation", "direction": "neutral", "decided_by": {"type": "external_rule", "ref": "Nouvelle tentative après non-exécution confirmée et retry_eligible (GL-LIFECYCLE-T T8, GL-RETRY-ELIGIBLE)"}, "creates_new_identity": true, "requires_outcome": "CONFIRMED_NONEXECUTION", "note": "Crée une nouvelle tentative ; l'ancienne reste terminale. Jamais d'exécution automatique : G-05 et G-06 sont repassées.", "sources": ["GL:GL-LIFECYCLE-T", "SA:§2", "AS"]}
+      ],
+      "forbidden": [
+        {"id": "LC-04.X01", "from": "EVALUATING", "to": "EXECUTING", "rule": "Engagement sans G-05 ni G-06.", "sources": ["RA:§5.2", "SA:§2"]},
+        {"id": "LC-04.X02", "from": "AUTHORIZED", "to": "EXECUTING", "rule": "Engagement sans réservation ONCE (G-06).", "sources": ["RA:§5.2 G-06", "RA:REG-ARCH-021"]},
+        {"id": "LC-04.X03", "from": "COMPLETED", "to": "EXECUTING", "rule": "Rejeu sur la même identité : interdit, et toujours interdit sans G-07 si l'issue est UNKNOWN.", "sources": ["RA:REG-ARCH-020", "RA:§12 T-08", "SA:§2"]},
+        {"id": "LC-04.X04", "from": "HALTED", "to": "EXECUTING", "rule": "Reprise implicite après interruption : interdite.", "sources": ["RA:REG-ARCH-020", "SA:§2"]},
+        {"id": "LC-04.X05", "from": "REJECTED", "to": "AUTHORIZED", "rule": "Une approbation tardive ne rouvre pas une tentative tenue arrivée à τ_K.", "sources": ["GL:GL-BOUND-HELD-ATTEMPT"]},
+        {"id": "LC-04.X06", "from": "INVALIDATED", "to": "RESERVED", "rule": "Aucun effet sous une autorisation éteinte.", "sources": ["GL:GL-BOUND-AUTHORIZATION"]},
+        {"id": "LC-04.X07", "from": "EVALUATING", "to": "RESERVED", "rule": "Réservation sans autorisation G-05.", "sources": ["RA:§5.2"]},
+        {"id": "LC-04.X08", "outcome_from": "UNKNOWN", "outcome_to": "CONFIRMED_NONEXECUTION", "via": "timeout", "rule": "Une échéance seule ne confirme ni l'échec ni l'absence d'effet.", "sources": ["RA:REG-ARCH-019", "RA:REG-ARCH-020", "AS:timeout_alone_is_not_failed"]},
+        {"id": "LC-04.X09", "outcome_from": "UNKNOWN", "outcome_to": "CONFIRMED_EXECUTION", "via": "absence_of_contradiction", "rule": "L'absence de réponse négative ne confirme pas l'exécution.", "sources": ["RA:REG-ARCH-019"]}
+      ],
+      "invariants": [
+        {"id": "LC-04.I01", "text": "Contrôle et issue sont orthogonaux : aucun état de contrôle, ni la clôture, n'établit l'issue.", "sources": ["GL:GL-STATE-RECORDED", "SA:§2"]},
+        {"id": "LC-04.I02", "text": "Après engagement, l'issue ne passe de UNKNOWN à CONFIRMED_* que par G-07, sur éléments qualifiés.", "sources": ["RA:REG-ARCH-020", "RA:§16 G-15 non introduite"]},
+        {"id": "LC-04.I03", "text": "Une tentative terminée sans envoi porte l'issue CONFIRMED_NONEXECUTION.", "sources": ["GL:GL-STATE-RECORDED"]},
+        {"id": "LC-04.I04", "text": "Une identité de tentative produit au plus un engagement ; la clé ONCE est locale et ne garantit pas un effet externe « exactement une fois ».", "sources": ["RA:REG-ARCH-021"]},
+        {"id": "LC-04.I05", "text": "HELD_UNDETERMINED interdit tout rejeu et toute nouvelle tentative T8 jusqu'à G-07.", "sources": ["RA:REG-ARCH-020", "GL:GL-LIFECYCLE-T"]}
+      ],
+      "recovery": [
+        "Crash après DECIDED ACCEPTED et avant APPLIED : la décision reste non appliquée (011) ; une nouvelle application vérifie la version attendue (015).",
+        "Effet possible sans trace durable : incident, issue UNKNOWN, réconciliation G-07 (018)."
+      ],
+      "runtime_label_mappings": {
+        "AS (lifecycle/attempt_state.py)": {
+          "PENDING": "Contrôle EVALUATING, HOLDING, AUTHORIZED ou RESERVED ; issue NONE. À la clôture : CONFIRMED_NONEXECUTION si l'envoi est exclu, sinon UNKNOWN (GL-RUNTIME-LABEL PENDING).",
+          "AWAITING_QUALIFICATION": "Contrôle EXECUTING, issue NONE avant τ_R ; COMPLETED avec issue UNKNOWN après τ_R sans reçu qualifiant (GL-RUNTIME-LABEL AWAITING). Le glossaire écrit AWAITING, le module AWAITING_QUALIFICATION : même libellé présumé [I].",
+          "UNKNOWN": "Issue UNKNOWN (contrôle COMPLETED ou HALTED).",
+          "FAILED": "Issue CONFIRMED_NONEXECUTION seulement si jamais envoyée, rejet qualifié observé, ou attestation de non-exécution vérifiée ; sinon UNKNOWN (GL-RUNTIME-LABEL FAILED).",
+          "RESOLVED": "Issue CONFIRMED_EXECUTION (GL-RUNTIME-LABEL RESOLVED ; nom à confirmer contre la v6.3)."
+        },
+        "SA §2": {
+          "EVALUATING": "EVALUATING", "HOLDING": "HOLDING", "AUTHORIZED": "AUTHORIZED", "EXECUTING": "EXECUTING", "COMPLETED": "COMPLETED", "HALTED": "HALTED", "REJECTED": "REJECTED", "INVALIDATED": "INVALIDATED",
+          "RELEASED": "Transition HOLDING → AUTHORIZED par G-05 (pas un état ici) : SA ne dit pas où mène RELEASED.",
+          "EXPIRED": "Transition HOLDING → REJECTED à τ_K (pas un état ici)."
+        }
+      },
+      "reuse": {"SA": "Huit états repris ; RELEASED et EXPIRED traités comme transitions ; RESERVED ajouté pour G-06.", "AS": "Labels runtime traduits, jamais utilisés comme états canoniques (GL-RUNTIME-LABEL).", "M4": "M4 donne les labels AS comme états de LC-04 : non repris tels quels, car ce sont des labels runtime."},
+      "open_points": [
+        {"id": "LC-04.Q01", "text": "La disposition HOLD n'est ni ACCEPTED ni REFUSED dans l'enveloppe 012. Options : (i) ajouter une valeur DEFERRED à 012 (amendement) ; (ii) refuser avec motif HOLD, ce qui contredit 010 si l'état change ; (iii) accepter la transition EVALUATING → HOLDING (retenu ici, à valider).", "feeds": "D-02"},
+        {"id": "LC-04.Q02", "text": "L'engagement (RESERVED → EXECUTING) n'a pas de porte du catalogue ; ses critères sont ici tirés de 008, 018 et 021.", "feeds": "D-02, D-06"},
+        {"id": "LC-04.Q03", "text": "Les transitions constatées (réponse reçue, échéance, interruption) n'entrent pas dans le triplet REQUESTED/DECIDED/APPLIED de 011 : leur trace est à définir.", "feeds": "D-02"},
+        {"id": "LC-04.Q04", "text": "Une réponse qualifiée reçue immédiatement passe-t-elle par G-07 ? Proposé : oui, G-07 étant la porte de réconciliation unique (§16).", "feeds": "D-02"},
+        {"id": "LC-04.Q05", "text": "Un élément contradictoire après CONFIRMED_* : la proposition ouvre un incident et un Écart, sans changer l'issue en silence ; à décider.", "feeds": "D-02, D-08"}
+      ]
+    },
+    {
+      "id": "LC-05",
+      "name": "Enregistrement",
+      "object": "Entrée de journal, chaîne, checkpoint, ancre",
+      "lane": "Service commun",
+      "machine_scope": "Partagée",
+      "proposed_role": "Responsable du journal",
+      "identity": "Identifiant d'entrée et position logique ; l'entrée d'origine n'est jamais modifiée (016).",
+      "states": [
+        {"id": "SUBMITTED", "kind": "initial", "meaning": "Entrée soumise, pas encore durable.", "sources": ["RA:REG-ARCH-018"], "status": "AJOUTÉ"},
+        {"id": "WRITTEN", "kind": "intermediate", "meaning": "Entrée durable dans le journal append-only.", "sources": ["M4", "RA:REG-ARCH-016"], "status": "REPRIS"},
+        {"id": "CHECKPOINTED", "kind": "intermediate", "meaning": "Entrée couverte par un checkpoint.", "sources": ["M4", "RA:§4 LC-05"], "status": "REPRIS"},
+        {"id": "ANCHORED", "kind": "terminal", "meaning": "Checkpoint ancré ; ne démontre ni vérité, ni légitimité, ni satisfaction, ni effet fournisseur (017).", "sources": ["M4", "RA:REG-ARCH-017"], "status": "REPRIS"},
+        {"id": "NOT_PERSISTED", "kind": "terminal", "meaning": "Écriture durable impossible : rien n'est durable ; l'engagement qui en dépend est bloqué.", "sources": ["RA:REG-ARCH-018"], "status": "AJOUTÉ"}
+      ],
+      "transitions": [
+        {"id": "LC-05.T01", "from": "SUBMITTED", "to": "WRITTEN", "kind": "transition", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "D-06"}, "sources": ["RA:REG-ARCH-016", "RA:§14 D-06"]},
+        {"id": "LC-05.T02", "from": "SUBMITTED", "to": "NOT_PERSISTED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "observation", "ref": "Échec de persistance (REG-ARCH-018)"}, "sources": ["RA:REG-ARCH-018"]},
+        {"id": "LC-05.T03", "from": "WRITTEN", "to": "CHECKPOINTED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "D-06, D-08"}, "sources": ["RA:§14 D-06", "RA:§14 D-08"]},
+        {"id": "LC-05.T04", "from": "CHECKPOINTED", "to": "ANCHORED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "D-08"}, "sources": ["RA:§14 D-08", "RA:REG-ARCH-017"]},
+        {"id": "LC-05.T05", "from": null, "to": "SUBMITTED", "kind": "creation", "direction": "neutral", "decided_by": {"type": "service_mechanism", "ref": "journal"}, "note": "Soumission d'une entrée au journal ; rien n'est durable avant WRITTEN (018). Ajoutée en 0.1.1.", "sources": ["RA:REG-ARCH-018"]}
+      ],
+      "links": [
+        {"gate": "G-11", "from_state": ["WRITTEN", "CHECKPOINTED", "ANCHORED"], "creates": "Reçu borné ; aucun cycle LC ne gouverne le reçu dans la candidate.", "sources": ["RA:§5.2 G-11", "RA:§3.2"]}
+      ],
+      "forbidden": [
+        {"id": "LC-05.X01", "from": "WRITTEN", "to": "SUBMITTED", "rule": "Aucun effacement ni réécriture : une correction ajoute un événement qui référence l'élément corrigé.", "sources": ["RA:REG-ARCH-016"]},
+        {"id": "LC-05.X02", "from": "NOT_PERSISTED", "to": "WRITTEN", "rule": "Une entrée non persistée ne devient pas durable a posteriori ; une nouvelle entrée est soumise.", "sources": ["RA:REG-ARCH-018"]}
+      ],
+      "invariants": [
+        {"id": "LC-05.I01", "text": "Le journal est append-only au niveau logique ; « corrigé par un nouvel enregistrement » est une relation, pas un état de l'entrée d'origine.", "sources": ["RA:REG-ARCH-016", "M4"]},
+        {"id": "LC-05.I02", "text": "L'ordre entre objets repose sur les liens causaux ; les horodatages seuls ne suffisent pas.", "sources": ["RA:§7.2"]},
+        {"id": "LC-05.I03", "text": "Tant que D-06 et D-08 sont ouvertes, aucune garantie de durabilité, d'ordre ou d'ancrage n'est revendicable (UNVERIFIABLE, 026).", "sources": ["RA:§18", "RA:REG-ARCH-026"]}
+      ],
+      "recovery": ["Persistance partielle d'une transaction multi-objets : incident enregistré, aucune application partielle non gouvernée (018)."],
+      "reuse": {"M4": "WRITTEN, CHECKPOINTED, ANCHORED repris ; CORRECTED_BY_NEW_RECORD traité comme relation (la note de M4 dit aussi que l'original reste immuable)."},
+      "open_points": [
+        {"id": "LC-05.Q01", "text": "Le reçu (G-11) n'a pas de cycle propre : supersession, retrait et validité d'un reçu ne sont pas gouvernés.", "feeds": "D-02"}
+      ]
+    },
+    {
+      "id": "LC-06",
+      "name": "Configuration",
+      "object": "Dossier d'évaluation de configuration (guichet)",
+      "lane": "Workflow de dossier",
+      "machine_scope": "Workflow dossier",
+      "proposed_role": "Responsable du guichet",
+      "identity": "Identifiant de dossier lié à un SHA ; une demande sur un autre SHA ouvre un nouveau dossier quand la règle du workflow l'exige (010).",
+      "states": [
+        {"id": "DRAFT", "kind": "initial", "meaning": "Dossier en préparation.", "sources": ["M4"], "status": "REPRIS"},
+        {"id": "SUBMITTED", "kind": "intermediate", "meaning": "Dossier déposé au guichet.", "sources": ["M4"], "status": "REPRIS"},
+        {"id": "INCOMPLETE", "kind": "intermediate", "meaning": "« Dossier incomplet » (005), distinct de tout autre état non résolu.", "sources": ["RA:REG-ARCH-005"], "status": "AJOUTÉ"},
+        {"id": "IN_REVIEW", "kind": "intermediate", "meaning": "Dossier en instruction selon les règles du guichet (D-03).", "sources": ["M4"], "status": "REPRIS"},
+        {"id": "ADMISSIBLE", "kind": "intermediate", "meaning": "Configuration admissible ; ne vaut pas capacité démontrée (006).", "sources": ["M4", "RA:REG-ARCH-006"], "status": "REPRIS"},
+        {"id": "NOT_ADMISSIBLE", "kind": "intermediate", "meaning": "Configuration jugée non admissible : conclusion d'instruction, pas un refus de transition.", "sources": ["M4 (REJECTED)"], "status": "ADAPTÉ"},
+        {"id": "CLOSED", "kind": "terminal", "meaning": "Dossier clos par G-14, avec motif et décision.", "sources": ["RA:§5.2 G-14", "RA:REG-ARCH-010"], "status": "AJOUTÉ"}
+      ],
+      "transitions": [
+        {"id": "LC-06.T01", "from": "DRAFT", "to": "SUBMITTED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "recorded_act"}, "sources": ["M4"]},
+        {"id": "LC-06.T02", "from": "SUBMITTED", "to": "INCOMPLETE", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable du guichet", "required": true}}, "note": "Règle de complétude : D-03.", "sources": ["RA:§14 D-03"]},
+        {"id": "LC-06.T03", "from": ["SUBMITTED", "INCOMPLETE"], "to": "IN_REVIEW", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable du guichet", "required": true}}, "note": "Règle de recevabilité : D-03.", "sources": ["RA:§14 D-03"]},
+        {"id": "LC-06.T04", "from": "IN_REVIEW", "to": "ADMISSIBLE", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable du guichet", "required": true}}, "note": "Règles du guichet : D-03, introuvables à ce jour.", "sources": ["RA:§14 D-03"]},
+        {"id": "LC-06.T05", "from": "IN_REVIEW", "to": "NOT_ADMISSIBLE", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable du guichet", "required": true}}, "sources": ["RA:§14 D-03"]},
+        {"id": "LC-06.T06", "from": ["SUBMITTED", "INCOMPLETE", "IN_REVIEW", "ADMISSIBLE", "NOT_ADMISSIBLE"], "to": "CLOSED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "gate", "ref": "G-14"}, "sources": ["RA:§5.2 G-14", "RA:REG-ARCH-010"]},
+        {"id": "LC-06.T07", "from": null, "to": "DRAFT", "kind": "creation", "direction": "neutral", "decided_by": {"type": "recorded_act"}, "note": "Ouverture d'un dossier pour un SHA donné ; une demande sur un autre SHA ouvre un nouveau dossier et ne rouvre pas un dossier clos (010). Ajoutée en 0.1.1.", "sources": ["RA:REG-ARCH-010", "M4"]}
+      ],
+      "forbidden": [
+        {"id": "LC-06.X01", "from": "CLOSED", "to": "IN_REVIEW", "rule": "Un dossier clos n'est pas rouvert en silence ; une demande sur un autre SHA ouvre un nouveau dossier.", "sources": ["RA:REG-ARCH-010"]},
+        {"id": "LC-06.X02", "from": "SUBMITTED", "to": "ADMISSIBLE", "rule": "Pas d'admissibilité sans instruction.", "sources": ["RA:REG-ARCH-006"]}
+      ],
+      "invariants": [
+        {"id": "LC-06.I01", "text": "La clôture est une transition distincte, causalement liée au refus ou à la conclusion qui la motive.", "sources": ["RA:REG-ARCH-010", "RA:§12 T-06"]},
+        {"id": "LC-06.I02", "text": "Tant que D-03 manque, le guichet ne peut déclarer aucune configuration admissible.", "sources": ["DEC-03", "RA:§14 D-03"]}
+      ],
+      "recovery": [],
+      "reuse": {"M4": "DRAFT, SUBMITTED, IN_REVIEW, ADMISSIBLE repris ; REJECTED renommé NOT_ADMISSIBLE pour ne pas confondre conclusion et refus ; SUPERSEDED traité comme relation entre dossiers (010) ; INCOMPLETE et CLOSED ajoutés."},
+      "open_points": [
+        {"id": "LC-06.Q01", "text": "Règles du guichet (complétude, recevabilité, admissibilité) : D-03, lot A, arbitrage d'Aziz du 2 décembre 23:47 UTC.", "feeds": "D-03"}
+      ]
+    },
+    {
+      "id": "LC-07",
+      "name": "Réclamation",
+      "object": "Déclaration et représentation diffusée",
+      "lane": "C",
+      "machine_scope": "Autonome",
+      "proposed_role": "Responsable de publication",
+      "identity": "Identifiant de représentation et version ; une nouvelle version devient référence courante par G-13.",
+      "states": [
+        {"id": "DRAFT", "kind": "initial", "meaning": "Représentation préparée à partir d'un état qualifié, non diffusée.", "sources": ["M4", "RA:§2.3"], "status": "REPRIS"},
+        {"id": "PUBLISHED", "kind": "intermediate", "meaning": "Représentation diffusée, portant objet, version, statut, portée, exclusions, référence de traçabilité et statut de validité (023).", "sources": ["RA:§5.2 G-12", "RA:REG-ARCH-023", "M4"], "status": "REPRIS"},
+        {"id": "SUPERSEDED", "kind": "terminal", "meaning": "Remplacée comme référence courante ; l'historique reste.", "sources": ["RA:§5.2 G-13", "M4"], "status": "REPRIS"},
+        {"id": "WITHDRAWN", "kind": "terminal", "meaning": "Retrait : la représentation cesse d'être autorisée.", "sources": ["RA:§4.3", "M4"], "status": "REPRIS"}
+      ],
+      "transitions": [
+        {"id": "LC-07.T01", "from": null, "to": "DRAFT", "kind": "creation", "direction": "neutral", "decided_by": {"type": "recorded_act"}, "note": "Préparation interne à la lane C ; le passage de lane a lieu à la diffusion (G-12).", "sources": ["RA:REG-ARCH-007"]},
+        {"id": "LC-07.T02", "from": "DRAFT", "to": "PUBLISHED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "gate", "ref": "G-12"}, "sources": ["RA:§5.2 G-12", "RA:REG-ARCH-023", "RA:§12 T-11"]},
+        {"id": "LC-07.T03", "from": "PUBLISHED", "to": "SUPERSEDED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "gate", "ref": "G-13"}, "sources": ["RA:§5.2 G-13"]},
+        {"id": "LC-07.T04", "from": "PUBLISHED", "to": "WITHDRAWN", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "PROPOSED", "checks": [{"id": "withdrawal_motive_stated", "refusal": "WITHDRAWAL_MOTIVE_ABSENT", "category": "c", "basis": "proposition [I] : motif identifié (sur-revendication, réfutation, qualification devenue STALE, supersession)"}], "authority": {"role": "Responsable de publication", "required": true}}, "note": "Le rôle habilité pour G-12 doit l'être pour le retrait, sinon une représentation pourrait circuler sans pouvoir être retirée [I].", "sources": ["RA:§4.3", "RA:REG-ARCH-023"]}
+      ],
+      "forbidden": [
+        {"id": "LC-07.X01", "from": "WITHDRAWN", "to": "PUBLISHED", "rule": "Pas de remise en circulation d'une représentation retirée ; une nouvelle version passe G-12.", "sources": ["RA:§4.3"]},
+        {"id": "LC-07.X02", "from": "SUPERSEDED", "to": "PUBLISHED", "rule": "Une version remplacée ne redevient pas courante.", "sources": ["RA:§4.3"]}
+      ],
+      "invariants": [
+        {"id": "LC-07.I01", "text": "Une représentation ne laisse pas entendre une certification non établie.", "sources": ["RA:REG-ARCH-023"]},
+        {"id": "LC-07.I02", "text": "Une représentation dérivée d'une preuve ou d'un verdict STALE ne circule plus comme courante.", "sources": ["RA:REG-ARCH-027", "RA:REG-ARCH-023"]}
+      ],
+      "recovery": [],
+      "reuse": {"M4": "DRAFT, PUBLISHED, SUPERSEDED, WITHDRAWN repris ; QUALIFIED et APPROVED de M4 deviennent des conditions de G-12 (contrôle 023, autorité de diffusion)."},
+      "open_points": [
+        {"id": "LC-07.Q01", "text": "Une représentation dont la qualification devient STALE doit-elle passer automatiquement en retrait (mécanisme) ou sur décision ? Proposé : mécanisme, comme le marquage STALE de 027.", "feeds": "D-02"}
+      ]
+    },
+    {
+      "id": "LC-08",
+      "name": "Écart",
+      "object": "Écart classé et vérifié",
+      "lane": "Service commun",
+      "machine_scope": "Autonome (créé par refus structurel)",
+      "proposed_role": "Responsable d'audit",
+      "identity": "Identifiant d'Écart dérivé de la clé déterministe de G-Écart ; distinct de l'objet cible (025).",
+      "states": [
+        {"id": "DETECTED", "kind": "initial", "meaning": "Écart créé ou retrouvé par G-Écart, lié causalement au refus source.", "sources": ["RA:REG-ARCH-025", "M4"], "status": "REPRIS"},
+        {"id": "CLASSIFIED", "kind": "intermediate", "meaning": "Écart classé.", "sources": ["RA:§4 LC-08", "M4"], "status": "REPRIS"},
+        {"id": "ASSIGNED", "kind": "intermediate", "meaning": "Écart attribué à un responsable.", "sources": ["M4"], "status": "REPRIS"},
+        {"id": "REMEDIATED", "kind": "intermediate", "meaning": "Remédiation déclarée.", "sources": ["M4"], "status": "REPRIS"},
+        {"id": "VERIFIED", "kind": "intermediate", "meaning": "Remédiation vérifiée selon 014.", "sources": ["RA:§4 LC-08", "RA:REG-ARCH-014", "M4"], "status": "REPRIS"},
+        {"id": "CLOSED", "kind": "terminal", "meaning": "Écart clos.", "sources": ["M4"], "status": "REPRIS"}
+      ],
+      "transitions": [
+        {"id": "LC-08.T01", "from": null, "to": "DETECTED", "kind": "creation", "direction": "neutral", "decided_by": {"type": "gate_ecart", "ref": "G-Écart"}, "sources": ["RA:REG-ARCH-025", "RA:REG-ARCH-010bis"]},
+        {"id": "LC-08.T02", "from": "DETECTED", "to": "CLASSIFIED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable d'audit", "required": true}}, "sources": ["M4"]},
+        {"id": "LC-08.T03", "from": "CLASSIFIED", "to": "ASSIGNED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable d'audit", "required": true}}, "sources": ["M4"]},
+        {"id": "LC-08.T04", "from": "ASSIGNED", "to": "REMEDIATED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable d'audit", "required": true}}, "sources": ["M4"]},
+        {"id": "LC-08.T05", "from": "REMEDIATED", "to": "VERIFIED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "PROPOSED", "checks": [{"id": "verification_fields_complete", "refusal": "VERIFICATION_SCOPE_INCOMPLETE", "category": "c", "basis": "REG-ARCH-014 (objet, méthode, éléments, résultat, portée, vérificateur)"}], "authority": {"role": "Responsable d'audit", "required": true}}, "sources": ["RA:REG-ARCH-014"]},
+        {"id": "LC-08.T06", "from": "VERIFIED", "to": "CLOSED", "kind": "transition", "direction": "neutral", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable d'audit", "required": true}}, "note": "M4 associe G-14 à LC-08 ; la candidate réserve G-14 aux dossiers.", "sources": ["M4", "RA:§5.2 G-14"]}
+      ],
+      "forbidden": [
+        {"id": "LC-08.X01", "from": "DETECTED", "to": "CLOSED", "rule": "Pas de clôture sans vérification.", "sources": ["RA:§4 LC-08"]},
+        {"id": "LC-08.X02", "from": "CLOSED", "to": "DETECTED", "rule": "Pas de réouverture silencieuse ; un nouveau refus structurel crée ou retrouve un Écart par G-Écart.", "sources": ["RA:REG-ARCH-025"]}
+      ],
+      "invariants": [
+        {"id": "LC-08.I01", "text": "La création d'un Écart ne transforme pas le refus en acceptation et ne modifie jamais la cible.", "sources": ["RA:REG-ARCH-010bis", "RA:REG-ARCH-025"]},
+        {"id": "LC-08.I02", "text": "La clôture d'un Écart ne vaut pas acceptation rétroactive de la demande refusée : une nouvelle demande est nécessaire [I].", "sources": ["RA:REG-ARCH-010"]}
+      ],
+      "recovery": ["Crash avant commit : aucun résultat partiel ; crash après commit avant ACK : même clé, même Écart, sans doublon (025, oracle A-12)."],
+      "reuse": {"M4": "États repris tels quels.", "OR": "La création réutilise l'oracle g_ecart de la candidate, sans le redéfinir."},
+      "open_points": [
+        {"id": "LC-08.Q01", "text": "Les Écarts du déploiement « shadow » (§13 : divergences traitées comme Écarts) ne viennent pas d'un refus structurel : aucune porte ne les crée.", "feeds": "D-02"}
+      ]
+    },
+    {
+      "id": "LC-09",
+      "name": "Artefact",
+      "object": "Version d'un livrable",
+      "lane": "Service commun",
+      "machine_scope": "Autonome",
+      "proposed_role": "Responsable publication tech.",
+      "identity": "Identifiant d'artefact, version, sources versionnées, générateur et paramètres s'il est déclaré régénérable (024).",
+      "states": [
+        {"id": "DRAFT", "kind": "initial", "meaning": "Artefact en préparation.", "sources": ["M4"], "status": "REPRIS"},
+        {"id": "BUILT", "kind": "intermediate", "meaning": "Artefact produit ; s'il est déclaré régénérable, sources, générateur et paramètres sont enregistrés (024).", "sources": ["M4", "RA:REG-ARCH-024"], "status": "REPRIS"},
+        {"id": "REVIEWED", "kind": "intermediate", "meaning": "Artefact revu.", "sources": ["M4"], "status": "REPRIS"},
+        {"id": "RELEASED", "kind": "intermediate", "meaning": "Artefact publié comme version.", "sources": ["M4"], "status": "REPRIS"},
+        {"id": "SUPERSEDED", "kind": "terminal", "meaning": "Version remplacée comme référence courante.", "sources": ["RA:§5.2 G-13", "M4"], "status": "REPRIS"},
+        {"id": "WITHDRAWN", "kind": "terminal", "meaning": "Version retirée.", "sources": ["RA:§4.3", "M4"], "status": "REPRIS"}
+      ],
+      "transitions": [
+        {"id": "LC-09.T01", "from": "DRAFT", "to": "BUILT", "kind": "transition", "direction": "neutral", "decided_by": {"type": "local_contract", "criteria_status": "PROPOSED", "checks": [{"id": "regeneration_inputs_recorded", "refusal": "REGENERATION_INPUTS_MISSING", "category": "c", "basis": "REG-ARCH-024, si l'artefact est déclaré régénérable"}], "authority": {"role": "Responsable publication technique", "required": false}}, "sources": ["RA:REG-ARCH-024"]},
+        {"id": "LC-09.T02", "from": "BUILT", "to": "REVIEWED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable publication technique", "required": true}}, "sources": ["M4"]},
+        {"id": "LC-09.T03", "from": "REVIEWED", "to": "RELEASED", "kind": "transition", "direction": "promotion", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable publication technique", "required": true}}, "sources": ["M4"]},
+        {"id": "LC-09.T04", "from": "RELEASED", "to": "SUPERSEDED", "kind": "transition", "direction": "restriction", "decided_by": {"type": "gate", "ref": "G-13"}, "sources": ["RA:§5.2 G-13"]},
+        {"id": "LC-09.T05", "from": "RELEASED", "to": "WITHDRAWN", "kind": "transition", "direction": "restriction", "decided_by": {"type": "local_contract", "criteria_status": "ABSENT", "authority": {"role": "Responsable publication technique", "required": true}}, "sources": ["RA:§4.3"]},
+        {"id": "LC-09.T06", "from": null, "to": "DRAFT", "kind": "creation", "direction": "neutral", "decided_by": {"type": "recorded_act"}, "note": "Préparation d'une version d'artefact, sans revendication. Ajoutée en 0.1.1.", "sources": ["M4", "RA:REG-ARCH-024"]}
+      ],
+      "forbidden": [
+        {"id": "LC-09.X01", "from": "DRAFT", "to": "RELEASED", "rule": "Pas de publication sans production ni revue.", "sources": ["M4"]},
+        {"id": "LC-09.X02", "from": "SUPERSEDED", "to": "RELEASED", "rule": "Une version remplacée ne redevient pas courante.", "sources": ["RA:§4.3"]}
+      ],
+      "invariants": [
+        {"id": "LC-09.I01", "text": "Une modification manuelle non tracée invalide la déclaration de régénérabilité jusqu'à régularisation.", "sources": ["RA:REG-ARCH-024"]}
+      ],
+      "recovery": [],
+      "reuse": {"M4": "États repris tels quels.", "AG": "Non repris : AG décrit le cycle d'un artefact de preuve (proposition de travail non approuvée)."},
+      "open_points": [
+        {"id": "LC-09.Q01", "text": "Critères de revue et de publication d'un artefact ; dans ce dépôt, les publications sont des décisions du propriétaire sur un SHA précis.", "feeds": "D-02"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2947 @@
+{
+  "id": "REG-ARCH-SYNTHESE-D01-D09",
+  "version": "0.1.2-candidate",
+  "changes": [
+    {
+      "version": "0.1.2-candidate",
+      "date": "2026-12-09",
+      "text": "Q-D01-01 tranchée par le propriétaire le 9 décembre 2026, 08:12 UTC (« Scinder en D-01a et D-01b ») : matrice D-01 0.1.5 et registre 0.1.1 (C-01 résolue, retirée du registre de D-01, des suivis du §14, de 025 et du §18 et de ce qui reste ouvert après L-01). La décision D-01 reste ouverte (D-01a, D-01b) et L-02 reste à différer. Les mesures liées à d00405a sont ajoutées aux résultats liés à un SHA. Aucune disposition ne change."
+    },
+    {
+      "version": "0.1.1-candidate",
+      "date": "2026-12-06",
+      "text": "Matrice D-01 0.1.4 : la pièce de D-01 compte une ligne (M-RA-31) et une question (Q-D01-15) de plus, sur les responsables que REG-ARCH-022 propose ; l'unité REG-ARCH-022 porte la restriction correspondante. Les mesures liées à 9fe3f5d sont ajoutées aux résultats liés à un SHA. Aucune disposition ne change."
+    }
+  ],
+  "status": "CANDIDATE : synthèse proposée pour la revue du propriétaire (conditions de sortie 1 et 2, CH-03). Non normative. Aucune disposition n'est décidée ; aucune ratification n'est demandée ici. RATIFICATION_HOLD.",
+  "mandate": [
+    {
+      "line": 161,
+      "text": "- Matrice D-01 à D-09.",
+      "source": "GEN"
+    },
+    {
+      "line": 162,
+      "text": "- Dossier de pré-ratification v0.4.1.",
+      "source": "GEN"
+    },
+    {
+      "line": 186,
+      "text": "Avant de proposer une ratification, l'équipe doit livrer :",
+      "source": "DIR"
+    }
+  ],
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
+    "docx_sha256": {
+      "line": 3,
+      "text": "sha256: 2c86c2cf275cf2c4028c0f2437de332d3bc1c5b99c4967eb68c8aef0db1532c4",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "annexes": {
+      "d01-mandats.candidate.json": "0.1.5-candidate",
+      "d03-guichet.candidate.json": "0.1.1-candidate",
+      "d05-approbation.candidate.json": "0.3.0-candidate",
+      "contradictions.candidate.json": "0.1.1-candidate",
+      "lc-machines.candidate.json": "0.1.3-candidate",
+      "gate-contracts.candidate.json": "0.1.3-candidate",
+      "d04-mesure.candidate.json": "0.1.0-candidate",
+      "traceability.candidate.json": "0.1.2-candidate",
+      "d06-matrice.candidate.json": "0.1.1-candidate",
+      "d07-conservation.candidate.json": "0.1.0-candidate",
+      "d08-menace.candidate.json": "0.1.0-candidate",
+      "d09-validation.candidate.json": "0.1.1-candidate",
+      "raffinement-lc04-tenir-gov-5.7.6.candidate.json": "0.1.0-candidate"
+    }
+  },
+  "reading_rules": [
+    "Dispositions : RATIFIER, DIFFÉRER ou EXCLURE DU PÉRIMÈTRE, les trois termes de la condition de sortie 2. Chacune est une proposition [I], non décidée.",
+    "RATIFIER porte a_decider_avant (ce que le propriétaire tranche d'abord) et reste_ouvert (ce qui resterait ouvert et serait déclaré comme lacune). DIFFÉRER porte condition_de_reprise. EXCLURE DU PÉRIMÈTRE porte motif.",
+    "Décision préalable DP-nn : une entrée du registre que le registre lui-même lie à une ratification, à un amendement ou à une double lecture d'une clause normative ; elle se tranche avant de ratifier l'unité visée.",
+    "suivis : entrées ouvertes du registre qui citent une ligne de l'unité sans en bloquer la ratification.",
+    "Les résultats ne sont pas écrits ici, sauf les mesures liées à un SHA nommé (resultats_lies_au_sha).",
+    "Identifiants propres : L-nn (liste), DP-nn (décisions préalables), CG-nn (conditions globales), CS-n (conditions de sortie), RK-nn (risques), RS-nn (restrictions)."
+  ],
+  "regle_decision_ouverte": {
+    "line": 195,
+    "text": "**Une décision laissée ouverte n'est pas considérée comme approuvée par défaut.**",
+    "source": "DIR"
+  },
+  "dispositions": {
+    "line": 189,
+    "text": "2. Une liste explicite des décisions à ratifier, différer ou exclure du périmètre.",
+    "source": "DIR"
+  },
+  "matrice": [
+    {
+      "id": "D-01",
+      "proposition": "[I] D-01 étant scindée par le propriétaire (Q-D01-01, 9 décembre 2026, 08:12 UTC) en D-01a (qui admet une version de propriété, porte G-03) et D-01b (qui octroie, contrôle et retire les mandats), trancher D-01a et D-01b par Q-D01-02 à Q-D01-15, en commençant par l'autorité de catalogue (Q-D01-02), et traiter le modèle à quatre autorités de DEC-01 comme une décision distincte, dans le dossier D-01 commun avec PTCode-01. Pièce : matrice M-RA-01 à M-RA-31 (côté REG-ARCH), complétée par M-TR-01 à M-TR-30 (côté traduction, hors dépôt).",
+      "pieces": [
+        {
+          "fichier": "d01-mandats.candidate.json",
+          "id": "REG-ARCH-D01-MANDATS",
+          "version": "0.1.5-candidate"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 58,
+          "text": "Adopter comme hypothèse de travail la séparation entre :",
+          "source": "DIR"
+        },
+        {
+          "line": 65,
+          "text": "T01 Policy-to-Code et REG-ARCH doivent travailler sur un seul modèle commun.",
+          "source": "DIR"
+        },
+        {
+          "line": 67,
+          "text": "Livrable : matrice des mandats, droits de refus, preuves requises et responsabilités.",
+          "source": "DIR"
+        },
+        {
+          "line": 143,
+          "text": "Un rôle documentaire ne constitue pas une nomination.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 157,
+          "text": "Les travaux PTCode-01 et REG-ARCH doivent partager une seule décision D-01.",
+          "source": "GEN"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire : approbation finale du modèle d'autorité réservée, question par question sur le dossier D-01 commun à REG-ARCH et PTCode-01 ; Q-D01-01 tranchée le 9 décembre 2026, 08:12 UTC.",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          },
+          {
+            "line": 536,
+            "text": "- Approbation finale du modèle d'autorité D-01.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE, côté REG-ARCH livré ; côté traduction livré par PTCode-01 hors dépôt",
+        "pmo": {
+          "line": 56,
+          "text": "**DEC-01 — Autorité d'admission (D-01) — GO analyse**",
+          "source": "DIR"
+        },
+        "hold": {
+          "line": 69,
+          "text": "**HOLD :** adoption définitive du modèle avant arbitrage du propriétaire.",
+          "source": "DIR"
+        },
+        "arbitrage": "Q-D01-01 tranchée par le propriétaire le 9 décembre 2026, 08:12 UTC, « Scinder en D-01a et D-01b » ; D-01a et D-01b restent ouvertes, la décision D-01 aussi."
+      },
+      "justification": "Les deux formulations de D-01 dans la candidate visent deux actes distincts (C-01) ; le propriétaire a retenu la scission en D-01a et D-01b sans trancher ni l'une ni l'autre. Tant qu'aucune autorité n'est désignée, aucune porte à autorité ne peut être activée (004, §13) ; l'adoption définitive est en HOLD et réservée au propriétaire. Différer est donc la seule disposition compatible avec les directives.",
+      "questions": [
+        "Q-D01-01",
+        "Q-D01-02",
+        "Q-D01-03",
+        "Q-D01-04",
+        "Q-D01-05",
+        "Q-D01-06",
+        "Q-D01-07",
+        "Q-D01-08",
+        "Q-D01-09",
+        "Q-D01-10",
+        "Q-D01-11",
+        "Q-D01-12",
+        "Q-D01-13",
+        "Q-D01-14",
+        "Q-D01-15"
+      ],
+      "question": {
+        "line": 483,
+        "text": "| D-01 | Qui octroie et contrôle le mandat d'admission ? | Politique d'autorité approuvée |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [
+        "C-02",
+        "C-03",
+        "C-04",
+        "C-05",
+        "C-06",
+        "C-07",
+        "C-20",
+        "C-36"
+      ],
+      "exceptions": [
+        "X-06"
+      ],
+      "liste": [
+        "L-02"
+      ]
+    },
+    {
+      "id": "D-02",
+      "proposition": "[I] Adopter les neuf machines LC-01 à LC-09 et les règles inter-cycles X-ALL-01 à X-ALL-06 (0.1.3-candidate) comme réponse à D-02, G-Écart restant défini par 025 ; les points ouverts restent déclarés comme lacunes.",
+      "pieces": [
+        {
+          "fichier": "lc-machines.candidate.json",
+          "id": "REG-ARCH-LC-MACHINES",
+          "version": "0.1.3-candidate"
+        },
+        {
+          "fichier": "lc_model.py"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 73,
+          "text": "Définir les machines à états complètes des cycles LC, avec transitions, préconditions, événements, refus, reprises et invariants.",
+          "source": "DIR"
+        },
+        {
+          "line": 75,
+          "text": "Ne pas redéfinir G-Écart : son contrat existe déjà dans REG-ARCH-025.",
+          "source": "DIR"
+        },
+        {
+          "line": 77,
+          "text": "Livrables : machines versionnées et tests positifs/négatifs.",
+          "source": "DIR"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire (ratification).",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE 0.1.3-candidate",
+        "pmo": {
+          "line": 71,
+          "text": "**DEC-02 — Cycles de vie (D-02) — GO**",
+          "source": "DIR"
+        }
+      },
+      "justification": "L'artefact attendu par le §14 existe : états, transitions, préconditions, refus, reprises et invariants des neuf cycles, tests positifs et négatifs au niveau modèle, mutants connus détectés. Chaque entrée du registre rattachée à D-02 porte une proposition que le propriétaire peut confirmer ou écarter. La lecture du runtime a fait apparaître une lacune propre à LC-04 (RG-10, refus depuis HOLDING) : à trancher avant (Q-RAF-04).",
+      "questions": [
+        "LC-01.Q01",
+        "LC-01.Q02",
+        "LC-02.Q01",
+        "LC-02.Q02",
+        "LC-03.Q01",
+        "LC-04.Q01",
+        "LC-04.Q02",
+        "LC-04.Q03",
+        "LC-04.Q04",
+        "LC-04.Q05",
+        "LC-05.Q01",
+        "LC-06.Q01",
+        "LC-07.Q01",
+        "LC-08.Q01",
+        "LC-09.Q01",
+        "Q-RAF-04"
+      ],
+      "question": {
+        "line": 484,
+        "text": "| D-02 | Quels états et transitions complets sont canoniques pour chaque cycle LC ? G-Écart est déjà défini par REG-ARCH-025. | Machines versionnées des cycles LC ; G-Écart défini par REG-ARCH-025 |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [
+        "C-10",
+        "C-11",
+        "C-12",
+        "C-13",
+        "C-14",
+        "C-15",
+        "C-16",
+        "C-17",
+        "C-18",
+        "C-19",
+        "C-24",
+        "C-27",
+        "C-30",
+        "C-37"
+      ],
+      "exceptions": [
+        "X-01",
+        "X-02",
+        "X-03",
+        "X-05",
+        "X-06",
+        "X-07",
+        "X-08",
+        "X-09",
+        "X-10"
+      ],
+      "liste": [
+        "L-03"
+      ]
+    },
+    {
+      "id": "D-03",
+      "proposition": "[I] Contrat de guichet GR-01 à GR-08 pour LC-06 et G-14, périmètre confirmé par le propriétaire le 2 décembre 2026 à 23:47 UTC ; GR-03 (complétude), GR-04 (instruction et admissibilité) et GR-08 (délais) restent ABSENT faute de source, donc non passants.",
+      "pieces": [
+        {
+          "fichier": "d03-guichet.candidate.json",
+          "id": "REG-ARCH-D03-GUICHET",
+          "version": "0.1.1-candidate"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 90,
+          "text": "Les critères absents ou indéterminés doivent conduire à un état non passant, jamais à une acceptation implicite.",
+          "source": "DIR"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire (ratification) ; responsable du guichet à désigner (004).",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE 0.1.1-candidate, activation INACTIVE",
+        "pmo": {
+          "line": 79,
+          "text": "**DEC-03 — Contrats de portes (D-03) — GO**",
+          "source": "DIR"
+        },
+        "arbitrage": "REG_ARCH_DEC03_SCOPE_CONFIRMED, 2 décembre 2026, 23:47 UTC (C-08 RÉSOLU) : D-03 couvre les règles du guichet ; les contrats généraux des portes sont un livrable distinct du lot B."
+      },
+      "justification": "Trois règles sur huit n'ont pas de source : les « règles du guichet 01-05 » citées sont introuvables (C-09). Un contrat incomplet ne répond pas à « contrats référencés et versionnés » (§14) ; G-14 reste INACTIVE.",
+      "questions": [
+        "Q-D03-01",
+        "Q-D03-02",
+        "Q-D03-03",
+        "Q-D03-04",
+        "Q-D03-05",
+        "Q-D03-06",
+        "Q-D03-07"
+      ],
+      "question": {
+        "line": 485,
+        "text": "| D-03 | Quelles sont les définitions exactes des règles du guichet ? | Contrats référencés et versionnés |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [
+        "C-09",
+        "C-27",
+        "C-40",
+        "C-41"
+      ],
+      "exceptions": [
+        "X-04",
+        "X-08"
+      ],
+      "liste": [
+        "L-05"
+      ]
+    },
+    {
+      "id": "D-04",
+      "proposition": "[I] Exiger pour toute propriété mesurée le gabarit de DEC-04 (point de départ, point d'arrivée, unité, méthode, environnement, période, portée de la conclusion, seuil et auteur du seuil), sans seuil universel ; une spécification incomplète ne passe pas G-02. L'assertion de latence 200 ms reste INCOMPLETE (D04-LAT-01).",
+      "pieces": [
+        {
+          "fichier": "d04-mesure.candidate.json",
+          "id": "REG-ARCH-D04-MEASURED-PROPERTY",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 94,
+          "text": "Définir exactement chaque propriété mesurée : point de départ, point d'arrivée, unité, méthode, environnement et portée de la conclusion.",
+          "source": "DIR"
+        },
+        {
+          "line": 96,
+          "text": "Aucun seuil universel ne doit être inventé.",
+          "source": "DIR"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire (ratification) ; auteur du seuil de latence à désigner.",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE 0.1.0-candidate",
+        "pmo": {
+          "line": 92,
+          "text": "**DEC-04 — Mesures et latence (D-04) — GO spécification**",
+          "source": "DIR"
+        }
+      },
+      "justification": "Le gabarit répond à la forme exigée par DEC-04 ; la question du §14 porte sur une assertion précise, que les pièces ne définissent pas : seule l'unité est connue (§11, C-11). D'où deux dispositions distinctes.",
+      "questions": [],
+      "question": {
+        "line": 486,
+        "text": "| D-04 | Quelle assertion précise porte la mesure de latence ? | Spécification de propriété |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [
+        "C-11"
+      ],
+      "exceptions": [],
+      "liste": [
+        "L-06",
+        "L-07"
+      ]
+    },
+    {
+      "id": "D-05",
+      "proposition": "[I] Contrat d'interface ambre AV-01 à AV-16 : une approbation DECLARED ne satisfait jamais G-05 ; identité, mandat, périmètre, validité et révocation sont vérifiés à l'usage et revérifiés au point d'engagement.",
+      "pieces": [
+        {
+          "fichier": "d05-approbation.candidate.json",
+          "id": "REG-ARCH-D05-APPROBATION",
+          "version": "0.3.0-candidate"
+        },
+        {
+          "fichier": "approval_model.py"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 100,
+          "text": "Spécifier la vérification de l'identité, du mandat, du périmètre, de la durée de validité et de la révocation des approbations.",
+          "source": "DIR"
+        },
+        {
+          "line": 102,
+          "text": "Une approbation déclarée ne constitue pas une approbation authentifiée.",
+          "source": "DIR"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire (ratification) ; approbateurs, mandats et canaux relèvent de D-01b.",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE 0.3.0-candidate, G-05 INACTIVE",
+        "pmo": {
+          "line": 98,
+          "text": "**DEC-05 — Approbations humaines (D-05) — GO contrat**",
+          "source": "DIR"
+        }
+      },
+      "justification": "Les vérifications dépendent d'entrées que D-01b (approbateurs, canaux, séparation initiateur et approbateur) et D-08 (authentification, racines de confiance, révocation, horloges) n'ont pas fixées ; ratifier avant figerait des étapes sans leurs paramètres. Le critère d'approbation de G-05 reste ABSENT, donc non passant.",
+      "questions": [
+        "D05-Q01",
+        "D05-Q02",
+        "D05-Q03",
+        "D05-Q04",
+        "D05-Q05",
+        "D05-Q06",
+        "D05-Q07",
+        "D05-Q08",
+        "D05-Q09",
+        "D05-Q10",
+        "D05-Q11",
+        "D05-Q12",
+        "D05-Q13",
+        "D05-Q14"
+      ],
+      "question": {
+        "line": 487,
+        "text": "| D-05 | Comment sont validées les approbations humaines ? | Contrat d'interface ambre |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [
+        "C-36",
+        "C-38"
+      ],
+      "exceptions": [],
+      "liste": [
+        "L-08"
+      ]
+    },
+    {
+      "id": "D-06",
+      "proposition": "[I] D-06 fixe des propriétés observables, pas une technologie. Ces propriétés sont celles que la candidate exige déjà : 018 (blocage sans trace durable, incident), 021 (contrôle ONCE borné), 025 (atomicité, reprise, collision) et 027 (époque, point de linéarisation, STALE). D-06 n'en ajoute pas. Toute revendication native sur ces propriétés exige une campagne liée à un SHA exact couvrant les sept tests, avec oracles gelés avant exécution, contrôle de l'instrument par mutants et limites déclarées. C'est la méthode déjà suivie par RV-002. Les résultats de modèle et d'oracles restent au niveau modèle ; ils ne deviennent jamais une preuve native.",
+      "pieces": [
+        {
+          "fichier": "d06-matrice.candidate.json",
+          "id": "REG-ARCH-D06-MATRICE",
+          "version": "0.1.1-candidate"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 106,
+          "text": "Réutiliser les travaux existants de G-Écart, PREPARE/PREVENT et Capture Boundary CB-01 à CB-05.",
+          "source": "DIR"
+        },
+        {
+          "line": 118,
+          "text": "Livrable : matrice contrat → oracle → résultat → preuve → limite.",
+          "source": "DIR"
+        },
+        {
+          "line": 532,
+          "text": "Elles n’imposent ni langage, ni base de données, ni moteur, ni topologie d’implémentation.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire (ratification) ; toute revendication native nouvelle lui est réservée.",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          },
+          {
+            "line": 542,
+            "text": "- Publication d'affirmations nouvelles de conformité ou de garanties effectives.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE 0.1.1-candidate",
+        "pmo": {
+          "line": 104,
+          "text": "**DEC-06 — Persistance, concurrence et reprise (D-06) — GO expérimental**",
+          "source": "DIR"
+        }
+      },
+      "justification": "La proposition n'ajoute aucune exigence : elle reprend celles de 018, 021, 025 et 027 et fixe la méthode d'une revendication native. Elle répond à « quels mécanismes » par « aucun imposé », comme §17 le dit des obligations 025 à 027 ; Q-D06-01 doit confirmer ce recadrage.",
+      "questions": [
+        "Q-D06-01",
+        "Q-D06-02",
+        "Q-D06-03"
+      ],
+      "question": {
+        "line": 488,
+        "text": "| D-06 | Quels mécanismes assurent persistance, concurrence et récupération ? | Spécification technique |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [
+        "C-16",
+        "C-21",
+        "C-30",
+        "C-31",
+        "C-32"
+      ],
+      "exceptions": [],
+      "liste": [
+        "L-09"
+      ]
+    },
+    {
+      "id": "D-07",
+      "proposition": "[I] Principes P-01 à P-11 et classes CL-01 à CL-10 de conservation, d'accès, d'intégrité et de protection ; durées, habilitations nominatives, lieux et modalités d'effacement laissés à l'autorité compétente.",
+      "pieces": [
+        {
+          "fichier": "d07-conservation.candidate.json",
+          "id": "REG-ARCH-D07-CONSERVATION",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 122,
+          "text": "Préparer la politique de rétention, d'accès, d'intégrité et de protection des journaux et preuves.",
+          "source": "DIR"
+        },
+        {
+          "line": 124,
+          "text": "Les durées et habilitations institutionnelles demeurent à approuver par l'autorité compétente.",
+          "source": "DIR"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire pour les principes et les classes ; autorité compétente, non désignée, pour durées et habilitations (Q-D07-01).",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE 0.1.0-candidate",
+        "pmo": {
+          "line": 120,
+          "text": "**DEC-07 — Conservation et accès (D-07) — GO politique candidate**",
+          "source": "DIR"
+        }
+      },
+      "justification": "Les principes reprennent 016, 7.2 et 017 et ajoutent trois propositions marquées [I] (P-09 à P-11) ; aucune durée ni habilitation n'y figure. Les paramètres réservés ne peuvent pas être ratifiés ici : DEC-07 les renvoie à une autorité qui n'est pas désignée.",
+      "questions": [
+        "Q-D07-01",
+        "Q-D07-02",
+        "Q-D07-03",
+        "Q-D07-04",
+        "Q-D07-05"
+      ],
+      "tensions": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05"
+      ],
+      "question": {
+        "line": 489,
+        "text": "| D-07 | Quelles politiques de rétention, d'accès et de protection s'appliquent ? | Politique de journal et de preuve |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [],
+      "exceptions": [],
+      "liste": [
+        "L-10",
+        "L-11"
+      ]
+    },
+    {
+      "id": "D-08",
+      "proposition": "[I] Cadre de confiance : cinq propriétés tenues distinctes (intégrité, authenticité, continuité, complétude, vérité externe), sans équivalence automatique ; hypothèses HC-SIG à HC-TEMOIN déclarées NON VALIDÉE ; principes PM-01 à PM-07 et menaces TM-01 à TM-14 ; aucun mécanisme choisi.",
+      "pieces": [
+        {
+          "fichier": "d08-menace.candidate.json",
+          "id": "REG-ARCH-D08-MENACE",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 128,
+          "text": "Définir les hypothèses relatives aux signatures, clés, horloges, révocations, ancrages et témoins indépendants.",
+          "source": "DIR"
+        },
+        {
+          "line": 138,
+          "text": "Aucune équivalence automatique entre ces propriétés.",
+          "source": "DIR"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire (ratification et choix des mécanismes, Q-D08-01 à Q-D08-06).",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE 0.1.0-candidate",
+        "pmo": {
+          "line": 126,
+          "text": "**DEC-08 — Confiance cryptographique (D-08) — GO modèle de menace**",
+          "source": "DIR"
+        }
+      },
+      "justification": "Le cadre fait ce que DEC-08 demande sans choisir de mécanisme, et déclare ses hypothèses comme le §18 l'exige. Les mécanismes restent au propriétaire.",
+      "questions": [
+        "Q-D08-01",
+        "Q-D08-02",
+        "Q-D08-03",
+        "Q-D08-04",
+        "Q-D08-05",
+        "Q-D08-06"
+      ],
+      "question": {
+        "line": 490,
+        "text": "| D-08 | Quel modèle de confiance couvre signatures, horloges et ancrages ? | Modèle de menace et vérification |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [],
+      "exceptions": [],
+      "liste": [
+        "L-12",
+        "L-13"
+      ]
+    },
+    {
+      "id": "D-09",
+      "proposition": "[I] (1) Adopter les six éléments EL-1 à EL-6 comme forme de tout dossier de validation. (2) Prendre pour première validation réelle le périmètre de PV-01, le seul qui réunit déjà les six éléments, sur un SHA que le propriétaire choisit : la recommandation de RV-002 (f879251 rejeté comme réparation B1, 674c860 en HOLD) n'est pas décidée. (3) Avant tout résultat REG-ARCH sur ce périmètre : une déclaration de raffinement pour ce SHA (PC-01), les autorités des portes exercées (PC-05) et un contrôle indépendant désigné, sur le modèle du mandat de témoin de RV-003 (PC-07). (4) Le rejeu D0BC (PV-02) reste à décider pour lui-même ; il ne valide pas REG-ARCH.",
+      "pieces": [
+        {
+          "fichier": "d09-validation.candidate.json",
+          "id": "REG-ARCH-D09-VALIDATION",
+          "version": "0.1.1-candidate"
+        },
+        {
+          "fichier": "raffinement-lc04-tenir-gov-5.7.6.candidate.json",
+          "id": "REG-ARCH-RAFFINEMENT-LC04-TG576",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "fondement": [
+        {
+          "line": 142,
+          "text": "Constituer un dossier de validation sur un périmètre concret, avec sources figées, oracles, topologie, traces, résultats et limites.",
+          "source": "DIR"
+        },
+        {
+          "line": 144,
+          "text": "Le dossier doit distinguer explicitement tests de modèle, tests natifs et contrôles indépendants.",
+          "source": "DIR"
+        },
+        {
+          "line": 146,
+          "text": "La validation native demeure HOLD tant que ses préconditions ne sont pas satisfaites.",
+          "source": "DIR"
+        }
+      ],
+      "proprietaire": {
+        "decide": "Propriétaire : qualification de conformité et campagnes live réservées.",
+        "fondement": [
+          {
+            "line": 535,
+            "text": "- Ratification de REG-ARCH ou modification normative de REG/REG+.",
+            "source": "GEN"
+          },
+          {
+            "line": 539,
+            "text": "- Qualification de conformité d'une implémentation.",
+            "source": "GEN"
+          },
+          {
+            "line": 540,
+            "text": "- Autorisation de campagnes live ayant des effets externes.",
+            "source": "GEN"
+          }
+        ],
+        "mandat": "M-RA-25"
+      },
+      "statut": {
+        "decision": "OUVERTE",
+        "pieces": "CANDIDATE 0.1.1-candidate",
+        "pmo": {
+          "line": 140,
+          "text": "**DEC-09 — Validation réelle (D-09) — GO préparation**",
+          "source": "DIR"
+        },
+        "validation_native": "HOLD"
+      },
+      "justification": "Les six éléments sont ceux que DEC-09 énumère ; les adopter comme forme ne lève pas le HOLD. La première validation réelle exige PC-05 et PC-07, non satisfaites dans les quatre périmètres, et PC-01 pour un périmètre REG-ARCH ; l'ébauche de raffinement reste UNVERIFIABLE.",
+      "questions": [
+        "Q-D09-01",
+        "Q-D09-02",
+        "Q-D09-03",
+        "Q-D09-04"
+      ],
+      "question": {
+        "line": 491,
+        "text": "| D-09 | Quelles pièces réelles constituent la première validation ? | Dossier de validation accessible |",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "registre": [
+        "C-07",
+        "C-25",
+        "C-26",
+        "C-32",
+        "C-35"
+      ],
+      "exceptions": [],
+      "liste": [
+        "L-14",
+        "L-15"
+      ]
+    }
+  ],
+  "liste_decisions": [
+    {
+      "id": "L-01",
+      "objet": "Corps de la candidate, unité par unité (perimetre_candidate)",
+      "decision": "corps",
+      "pieces": [
+        {
+          "fichier": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ],
+      "disposition": "RATIFIER",
+      "motif": "[I] Les obligations 001 à 027 et 010bis sont couvertes au niveau modèle (resultats_lies_au_sha) et aucune entrée ouverte du registre ne les contredit sans proposition ; six lectures ou amendements possibles se tranchent avant (DP-01 à DP-06) ; les unités hors corps normatif sont exclues.",
+      "a_decider_avant": [
+        "DP-01",
+        "DP-02",
+        "DP-03",
+        "DP-04",
+        "DP-05",
+        "DP-06"
+      ],
+      "reste_ouvert": [
+        "C-02",
+        "C-03",
+        "C-04",
+        "C-07",
+        "C-09",
+        "C-10",
+        "C-16",
+        "C-17",
+        "C-18",
+        "C-19",
+        "C-20",
+        "C-21",
+        "C-25",
+        "C-27",
+        "C-37",
+        "C-38",
+        "C-39",
+        "C-40",
+        "C-41"
+      ],
+      "exclus": [
+        "TITRE",
+        "PRÉFACE",
+        "§11",
+        "§16",
+        "ANNEXE-A"
+      ],
+      "restrictions": [
+        "D-01 à D-09 restent ouvertes sauf disposition contraire de cette liste, et sont déclarées comme hypothèses ou lacunes (§18).",
+        "Ratifier le corps ne rend aucune porte exerçable : toutes les portes à autorité restent INACTIVE tant que D-01 n'est pas tranchée (004, §13)."
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-02",
+      "objet": "D-01 : autorité d'admission (D-01a), mandats (D-01b) et modèle à quatre autorités de DEC-01",
+      "decision": "D-01",
+      "pieces": [
+        {
+          "fichier": "d01-mandats.candidate.json",
+          "id": "REG-ARCH-D01-MANDATS",
+          "version": "0.1.5-candidate"
+        }
+      ],
+      "disposition": "DIFFÉRER",
+      "motif": "Adoption définitive en HOLD (DEC-01) et approbation finale réservée au propriétaire ; dossier commun avec PTCode-01 en cours.",
+      "fondement": [
+        {
+          "line": 69,
+          "text": "**HOLD :** adoption définitive du modèle avant arbitrage du propriétaire.",
+          "source": "DIR"
+        },
+        {
+          "line": 536,
+          "text": "- Approbation finale du modèle d'autorité D-01.",
+          "source": "GEN"
+        }
+      ],
+      "condition_de_reprise": "Arbitrage du propriétaire sur D-01a et D-01b (Q-D01-02 à Q-D01-15), dans le dossier D-01 commun à REG-ARCH et PTCode-01 ; Q-D01-01 (scission) est tranchée depuis le 9 décembre 2026, 08:12 UTC.",
+      "consequence": "Restent ouverts avec elle : le responsable du guichet (D-03), les approbateurs et leurs canaux (D-05), l'autorité compétente de D-07 (Q-D07-01), l'acceptant d'une déclaration de raffinement (M-RA-27) et la désignation d'un contrôle indépendant (M-RA-28).",
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-03",
+      "objet": "D-02 : machines LC-01 à LC-09 (0.1.3-candidate)",
+      "decision": "D-02",
+      "pieces": [
+        {
+          "fichier": "lc-machines.candidate.json",
+          "id": "REG-ARCH-LC-MACHINES",
+          "version": "0.1.3-candidate"
+        }
+      ],
+      "disposition": "RATIFIER",
+      "motif": "[I] Artefact attendu complet et testé au niveau modèle ; chaque entrée rattachée porte une proposition.",
+      "a_decider_avant": [
+        "C-10",
+        "C-11",
+        "C-12",
+        "C-13",
+        "C-14",
+        "C-15",
+        "C-16",
+        "C-17",
+        "C-18",
+        "C-19",
+        "C-24",
+        "C-27",
+        "C-30",
+        "C-37",
+        "X-01",
+        "X-02",
+        "X-03",
+        "X-05",
+        "X-06",
+        "X-07",
+        "X-08",
+        "X-09",
+        "X-10",
+        "Q-RAF-04"
+      ],
+      "reste_ouvert": [
+        "LC-01.Q01",
+        "LC-01.Q02",
+        "LC-02.Q01",
+        "LC-02.Q02",
+        "LC-03.Q01",
+        "LC-04.Q01",
+        "LC-04.Q02",
+        "LC-04.Q03",
+        "LC-04.Q04",
+        "LC-04.Q05",
+        "LC-05.Q01",
+        "LC-06.Q01",
+        "LC-07.Q01",
+        "LC-08.Q01",
+        "LC-09.Q01"
+      ],
+      "restrictions": [
+        "Résultats de modèle seulement ; aucune promotion en preuve native (RS-01).",
+        "G-Écart reste défini par 025 ; les machines ne le redéfinissent pas."
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-04",
+      "objet": "Contrats des portes G-01 à G-14 et G-Écart (0.1.3-candidate)",
+      "decision": "DEC-03 (lot B)",
+      "pieces": [
+        {
+          "fichier": "gate-contracts.candidate.json",
+          "id": "REG-ARCH-GATE-CONTRACTS",
+          "version": "0.1.3-candidate"
+        }
+      ],
+      "disposition": "RATIFIER",
+      "motif": "[I] Les quinze contrats couvrent les champs de 007 et de DEC-03 ; 77 champs sont des propositions à confirmer une à une, 89 reprennent le texte de la candidate.",
+      "fondement": [
+        {
+          "line": 145,
+          "text": "- Consolider les contrats des portes G-01 à G-14 et G-Écart.",
+          "source": "GEN"
+        }
+      ],
+      "a_decider_avant": [
+        "C-37",
+        "X-06",
+        "X-07",
+        "X-10"
+      ],
+      "confirmations": "Confirmer ou écarter les 77 champs PROPOSED (lecture [I] des clauses citées).",
+      "reste_ouvert": [
+        "G-01.autorite",
+        "G-02.autorite",
+        "G-03.autorite",
+        "G-04.autorite",
+        "G-05.autorite",
+        "G-06.autorite",
+        "G-07.autorite",
+        "G-08.autorite",
+        "G-09.autorite",
+        "G-10.autorite",
+        "G-11.autorite",
+        "G-12.autorite",
+        "G-13.autorite",
+        "G-14.autorite",
+        "G-05.human_approval_authenticated"
+      ],
+      "restrictions": [
+        "Les 14 champs autorité restent OPEN (D-01) : 14 portes INACTIVE, G-Écart seule activable sous les conditions de 025.",
+        "Le critère d'approbation humaine de G-05 reste ABSENT, donc non passant, jusqu'à D-05."
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-05",
+      "objet": "D-03 : règles du guichet GR-01 à GR-08",
+      "decision": "D-03",
+      "pieces": [
+        {
+          "fichier": "d03-guichet.candidate.json",
+          "id": "REG-ARCH-D03-GUICHET",
+          "version": "0.1.1-candidate"
+        }
+      ],
+      "disposition": "DIFFÉRER",
+      "motif": "GR-03, GR-04 et GR-08 sont ABSENT faute de source (C-09).",
+      "condition_de_reprise": "Le propriétaire verse les règles du guichet 01-05 ou acte leur absence, fixe GR-03, GR-04 et GR-08, et désigne le responsable du guichet (004) ; Q-D03-01 à Q-D03-07.",
+      "consequence": "G-14 reste INACTIVE ; un dossier ne peut pas dépasser le dépôt (LC-06).",
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-06",
+      "objet": "D-04 : gabarit de propriété mesurée",
+      "decision": "D-04",
+      "pieces": [
+        {
+          "fichier": "d04-mesure.candidate.json",
+          "id": "REG-ARCH-D04-MEASURED-PROPERTY",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "disposition": "RATIFIER",
+      "motif": "[I] Le gabarit reprend les éléments exigés par DEC-04 et n'invente aucun seuil.",
+      "a_decider_avant": [],
+      "reste_ouvert": [],
+      "restrictions": [
+        "Aucun seuil, aucune mesure : ratifier le gabarit ne qualifie aucune propriété."
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-07",
+      "objet": "D-04 : assertion de latence 200 ms (D04-LAT-01)",
+      "decision": "D-04",
+      "pieces": [
+        {
+          "fichier": "d04-mesure.candidate.json",
+          "id": "REG-ARCH-D04-MEASURED-PROPERTY",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "disposition": "DIFFÉRER",
+      "motif": "INCOMPLETE : seule l'unité est définie ; le seuil n'a ni auteur ni justification de calibration.",
+      "condition_de_reprise": "Un auteur désigné fixe les champs manquants et justifie le seuil ; C-11 tranchée (fixture révisée ou déclarée historique).",
+      "consequence": "La propriété ne passe pas G-02 (règle de complétude du gabarit).",
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-08",
+      "objet": "D-05 : contrat d'interface ambre AV-01 à AV-16",
+      "decision": "D-05",
+      "pieces": [
+        {
+          "fichier": "d05-approbation.candidate.json",
+          "id": "REG-ARCH-D05-APPROBATION",
+          "version": "0.3.0-candidate"
+        }
+      ],
+      "disposition": "DIFFÉRER",
+      "motif": "Dépend de D-01b et de D-08, non tranchées.",
+      "condition_de_reprise": "D-01b fixe approbateurs, mandats et canaux (D05-Q08, D05-Q10, D05-Q13, D05-Q14) ; D-08 fixe authentification, racines de confiance, révocation et horloges (D05-Q01) ; D05-Q01 à D05-Q14 tranchés ou déclarés.",
+      "consequence": "G-05 reste INACTIVE ; aucune libération de HOLDING par approbation humaine n'est possible.",
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-09",
+      "objet": "D-06 : propriétés observables de persistance, concurrence et reprise, et méthode de campagne",
+      "decision": "D-06",
+      "pieces": [
+        {
+          "fichier": "d06-matrice.candidate.json",
+          "id": "REG-ARCH-D06-MATRICE",
+          "version": "0.1.1-candidate"
+        }
+      ],
+      "disposition": "RATIFIER",
+      "motif": "[I] N'ajoute aucune exigence à 018, 021, 025 et 027 ; fixe la méthode d'une revendication native.",
+      "a_decider_avant": [
+        "Q-D06-01"
+      ],
+      "reste_ouvert": [
+        "Q-D06-02",
+        "Q-D06-03",
+        "C-16",
+        "C-21",
+        "C-30",
+        "C-31",
+        "C-32"
+      ],
+      "restrictions": [
+        "Aucune campagne native ni Capture Boundary exécutée ; aucun mécanisme choisi (§18)."
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-10",
+      "objet": "D-07 : principes P-01 à P-11 et classes CL-01 à CL-10",
+      "decision": "D-07",
+      "pieces": [
+        {
+          "fichier": "d07-conservation.candidate.json",
+          "id": "REG-ARCH-D07-CONSERVATION",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "disposition": "RATIFIER",
+      "motif": "[I] Reprend 016, 7.2 et 017 ; P-09 à P-11 sont des propositions à adopter comme telles.",
+      "a_decider_avant": [],
+      "reste_ouvert": [
+        "D-07 T-01",
+        "D-07 T-02",
+        "D-07 T-03",
+        "D-07 T-04",
+        "D-07 T-05",
+        "Q-D07-02",
+        "Q-D07-03",
+        "Q-D07-04",
+        "Q-D07-05"
+      ],
+      "restrictions": [
+        "Aucune durée ni habilitation (L-11)."
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-11",
+      "objet": "D-07 : durées, habilitations nominatives, lieux et effacement des données personnelles",
+      "decision": "D-07",
+      "pieces": [
+        {
+          "fichier": "d07-conservation.candidate.json",
+          "id": "REG-ARCH-D07-CONSERVATION",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "disposition": "DIFFÉRER",
+      "motif": "Réservés à l'autorité compétente par DEC-07 ; cette autorité n'est pas désignée.",
+      "fondement": [
+        {
+          "line": 124,
+          "text": "Les durées et habilitations institutionnelles demeurent à approuver par l'autorité compétente.",
+          "source": "DIR"
+        }
+      ],
+      "condition_de_reprise": "Désignation de l'autorité compétente (Q-D07-01), puis approbation par elle.",
+      "consequence": "La conservation n'a pas de durée gouvernée ; les pièces hors dépôt restent sans politique (T-03).",
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-12",
+      "objet": "D-08 : cadre de confiance (propriétés, non-équivalences, principes, menaces, hypothèses)",
+      "decision": "D-08",
+      "pieces": [
+        {
+          "fichier": "d08-menace.candidate.json",
+          "id": "REG-ARCH-D08-MENACE",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "disposition": "RATIFIER",
+      "motif": "[I] Exécute DEC-08 sans choisir de mécanisme ; les hypothèses restent déclarées NON VALIDÉE.",
+      "a_decider_avant": [],
+      "reste_ouvert": [
+        "HC-SIG",
+        "HC-CLE",
+        "HC-HORLOGE",
+        "HC-REVOC",
+        "HC-ANCRE",
+        "HC-TEMOIN"
+      ],
+      "restrictions": [
+        "Aucune hypothèse validée ; aucune garantie cryptographique établie."
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-13",
+      "objet": "D-08 : mécanismes (signature, forme canonique, ancrage, source de temps, témoins)",
+      "decision": "D-08",
+      "pieces": [
+        {
+          "fichier": "d08-menace.candidate.json",
+          "id": "REG-ARCH-D08-MENACE",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "disposition": "DIFFÉRER",
+      "motif": "Choix réservés au propriétaire ; aucun n'est proposé ici.",
+      "condition_de_reprise": "Choix du propriétaire sur Q-D08-01 à Q-D08-06.",
+      "consequence": "HC-SIG à HC-TEMOIN restent des hypothèses ; D-05 reste différée.",
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-14",
+      "objet": "D-09 : forme du dossier de validation (EL-1 à EL-6)",
+      "decision": "D-09",
+      "pieces": [
+        {
+          "fichier": "d09-validation.candidate.json",
+          "id": "REG-ARCH-D09-VALIDATION",
+          "version": "0.1.1-candidate"
+        }
+      ],
+      "disposition": "RATIFIER",
+      "motif": "[I] Les six éléments sont ceux de DEC-09 ; les adopter comme forme ne lève pas le HOLD natif.",
+      "a_decider_avant": [
+        "Q-D09-04"
+      ],
+      "reste_ouvert": [],
+      "restrictions": [
+        "La validation native reste HOLD (L-15)."
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-15",
+      "objet": "D-09 : première validation réelle",
+      "decision": "D-09",
+      "pieces": [
+        {
+          "fichier": "d09-validation.candidate.json",
+          "id": "REG-ARCH-D09-VALIDATION",
+          "version": "0.1.1-candidate"
+        }
+      ],
+      "disposition": "DIFFÉRER",
+      "motif": "Validation native en HOLD ; PC-05 et PC-07 non satisfaites dans les quatre périmètres.",
+      "fondement": [
+        {
+          "line": 146,
+          "text": "La validation native demeure HOLD tant que ses préconditions ne sont pas satisfaites.",
+          "source": "DIR"
+        }
+      ],
+      "condition_de_reprise": "PC-05 et PC-07 satisfaites, PC-01 pour un périmètre REG-ARCH ; Q-D09-01 à Q-D09-03 ; décision du propriétaire sur un dossier vérifiable à une version exacte.",
+      "consequence": "Le niveau natif reste CANNOT_EVALUATE pour les 28 clauses.",
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-16",
+      "objet": "Note 5.1.1 sur les deux noyaux (DEC-10)",
+      "decision": "DEC-10",
+      "pieces": [
+        {
+          "fichier": "note-5.1.1.candidate.md"
+        }
+      ],
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "Soumise pour adoption distincte ; C-25 suit cette adoption.",
+      "fondement": [
+        {
+          "line": 160,
+          "text": "Livrable : formulation finale de la note 5.1.1, à soumettre pour adoption distincte.",
+          "source": "DIR"
+        },
+        {
+          "line": 153,
+          "text": "La note 5.1.1 doit préserver la neutralité du standard : REG-ARCH n'impose pas une architecture à deux noyaux.",
+          "source": "GEN"
+        }
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-17",
+      "objet": "Ébauche de déclaration de raffinement LC-04 → TENIR-Gov 5.7.6",
+      "decision": "026 (contrats de raffinement)",
+      "pieces": [
+        {
+          "fichier": "raffinement-lc04-tenir-gov-5.7.6.candidate.json",
+          "id": "REG-ARCH-RAFFINEMENT-LC04-TG576",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "Ce n'est pas une revendication ; NATIVE_REFINEMENT_HOLD ; aucun acceptant désigné (M-RA-27). RG-10 et Q-RAF-01 à Q-RAF-04 restent des entrées de travail.",
+      "fondement": [
+        {
+          "line": 226,
+          "text": "`NATIVE_REFINEMENT_HOLD`\\",
+          "source": "DIR"
+        },
+        {
+          "line": 155,
+          "text": "Le rattachement à TENIR-Gov ne peut être qualifié sans correspondance versionnée entre modèles abstraits, états concrets et preuves.",
+          "source": "GEN"
+        }
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-18",
+      "objet": "Outils et matrices : traçabilité, tests de modèle, mutants, rapport, modèles exécutables",
+      "decision": "outillage",
+      "pieces": [
+        {
+          "fichier": "traceability.candidate.json",
+          "id": "REG-ARCH-TRACEABILITY",
+          "version": "0.1.2-candidate"
+        },
+        {
+          "fichier": "test_annexes.py"
+        },
+        {
+          "fichier": "mutants.py"
+        },
+        {
+          "fichier": "report.py"
+        },
+        {
+          "fichier": "lc_model.py"
+        },
+        {
+          "fichier": "approval_model.py"
+        }
+      ],
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "Aides de vérification, non normatives ; leurs résultats restent liés au SHA de chaque rapport.",
+      "fondement": [
+        {
+          "line": 578,
+          "text": "Des matrices de traçabilité, validateurs de schéma, modèles de transition, tests adversariaux et dossiers reproductibles peuvent servir d’aides.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 578,
+          "text": "Aucun format ou outil n’est imposé ; ces éléments ne constituent pas seuls une preuve suffisante.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    },
+    {
+      "id": "L-19",
+      "objet": "Entrées du registre sans décision D-01 à D-09 (terminologie, registre, outillage, rédaction)",
+      "decision": "tenue",
+      "pieces": [
+        {
+          "fichier": "contradictions.candidate.json",
+          "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
+          "version": "0.1.1-candidate"
+        }
+      ],
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "Décisions ordinaires du propriétaire (révision du glossaire, PR de registre, workflow CI, correction de pièces), hors ratification de REG-ARCH.",
+      "entrees": [
+        "C-22",
+        "C-23",
+        "C-28",
+        "C-29",
+        "C-33",
+        "C-34",
+        "C-39"
+      ],
+      "statut": "PROPOSITION [I], non décidée"
+    }
+  ],
+  "decisions_prealables": [
+    {
+      "id": "DP-01",
+      "contradiction": "C-10",
+      "unites": [
+        "REG-ARCH-025"
+      ],
+      "motif": {
+        "registre": "C-10",
+        "champ": "prochaine_action",
+        "text": "avant toute ratification de 025"
+      },
+      "question": "Le schéma de trace de G-Écart est-il révisé (valeur pour une liaison insuffisante, et au besoin pour des critères indéterminés) avant la ratification de 025, ou la lacune est-elle déclarée ?",
+      "options": [
+        "[I] (a) Réviser le schéma, pièce d'audit figée de la candidate : décision distincte, le texte de 025 n'est pas amendé.",
+        "[I] (b) Ratifier 025 en déclarant la lacune du schéma comme lacune (§18)."
+      ],
+      "amende_le_texte": "non"
+    },
+    {
+      "id": "DP-02",
+      "contradiction": "C-12",
+      "unites": [
+        "REG-ARCH-010bis"
+      ],
+      "motif": {
+        "registre": "C-12",
+        "champ": "impact",
+        "text": "Deux lectures de (b) sont possibles"
+      },
+      "question": "010bis (b) vise-t-il toute absence de lien (lecture littérale, retenue par les annexes, LC-02.Q02) ou seulement une liaison insuffisante entre objets existants ?",
+      "options": [
+        "[I] (a) Lecture littérale, consignée dans l'acte de ratification.",
+        "[I] (b) Lecture restreinte, consignée de même ; l'écrire dans le texte serait un amendement."
+      ],
+      "amende_le_texte": "selon l'option"
+    },
+    {
+      "id": "DP-03",
+      "contradiction": "C-14",
+      "unites": [
+        "REG-ARCH-012"
+      ],
+      "motif": {
+        "registre": "C-14",
+        "champ": "traitement_propose",
+        "text": "(i) valeur DEFERRED dans 012 (amendement)"
+      },
+      "question": "Comment l'enveloppe 012 trace-t-elle une mise en attente (HOLD), qui n'est ni une acceptation ni un refus ?",
+      "options": [
+        "[I] (i) Valeur DEFERRED dans 012 : amendement, donc nouvelle candidate.",
+        "[I] (ii) Refus motivé HOLD : contraire à 010 si l'état change.",
+        "[I] (iii) Acceptation de la transition EVALUATING → HOLDING (X-05), retenue par les annexes."
+      ],
+      "amende_le_texte": "selon l'option"
+    },
+    {
+      "id": "DP-04",
+      "contradiction": "C-15",
+      "unites": [
+        "REG-ARCH-020"
+      ],
+      "motif": {
+        "registre": "C-15",
+        "champ": "titre",
+        "text": "HOLD a deux sens"
+      },
+      "question": "Au §8.2, HOLD qualifie une tentative engagée dont l'issue est inconnue ; dans RFC-0 et le glossaire ratifié, HOLD est une disposition prise avant tout envoi. Quelle lecture la ratification consigne-t-elle ?",
+      "options": [
+        "[I] (a) Consigner la distinction des annexes : HOLDING avant envoi, « engagé et issue UNKNOWN » pour 020 ; le glossaire est révisé ensuite (décision distincte).",
+        "[I] (b) Réviser le libellé du §8.2 : amendement, donc nouvelle candidate."
+      ],
+      "amende_le_texte": "selon l'option"
+    },
+    {
+      "id": "DP-05",
+      "contradiction": "C-16",
+      "unites": [
+        "§5.2"
+      ],
+      "motif": {
+        "registre": "C-16",
+        "champ": "traitement_propose",
+        "text": "Option A : porte du catalogue (amendement)."
+      },
+      "question": "L'engagement d'une exécution reçoit-il une porte du catalogue, ou un contrat local versionné ?",
+      "options": [
+        "[I] (A) Porte ajoutée au catalogue du §5.2 : amendement, donc nouvelle candidate.",
+        "[I] (B) Contrat local versionné (LC-04.T09, exception X-01), retenu par les annexes."
+      ],
+      "amende_le_texte": "selon l'option"
+    },
+    {
+      "id": "DP-06",
+      "contradiction": "C-19",
+      "unites": [
+        "§13"
+      ],
+      "motif": {
+        "registre": "C-19",
+        "champ": "prochaine_action",
+        "text": "Choisir une lecture avant de ratifier le §13."
+      },
+      "question": "Les divergences du mode shadow « traitées comme Écarts » sont-elles des objets LC-08, que G-Écart ne peut pas créer, ou un registre distinct ?",
+      "options": [
+        "[I] (a) Registre distinct des divergences, sans objet LC-08.",
+        "[I] (b) Porte de création distincte pour les divergences (LC-08.Q01) : ajoute une porte au catalogue, donc amendement."
+      ],
+      "amende_le_texte": "selon l'option"
+    }
+  ],
+  "perimetre_candidate": [
+    {
+      "unite": "TITRE",
+      "titre": "En-tête de transcription et page de titre",
+      "lignes": [
+        1,
+        13
+      ],
+      "ancre": {
+        "line": 1,
+        "text": "<!-- Generated by tools/reg_arch_markdown.py",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "[I] En-tête produit par l'outil de transcription et page de titre ; aucune exigence.",
+      "contradictions_citees": [],
+      "fondement": [
+        {
+          "line": 1,
+          "text": "<!-- Generated by tools/reg_arch_markdown.py",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "PRÉFACE",
+      "titre": "Préface",
+      "lignes": [
+        14,
+        25
+      ],
+      "ancre": {
+        "line": 14,
+        "text": "## Préface (hors portée normative)",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "La candidate la déclare hors portée normative.",
+      "contradictions_citees": [],
+      "fondement": [
+        {
+          "line": 14,
+          "text": "## Préface (hors portée normative)",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 16,
+          "text": "Cette préface n'est pas normative. Elle ne crée aucune exigence.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "MÉTADONNÉES",
+      "titre": "Métadonnées",
+      "lignes": [
+        26,
+        38
+      ],
+      "ancre": {
+        "line": 26,
+        "text": "## Métadonnées",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": [
+        "[I] Version, Date, Statut et Autorité d'approbation (l.31 à l.35) décrivent l'état candidat ; l'acte de ratification les remplace, sans toucher Périmètre et Hors périmètre (l.36 et l.37).",
+        "L'autorité d'approbation « À désigner » est le propriétaire selon la matrice des mandats (M-RA-25)."
+      ],
+      "fondement": [
+        {
+          "line": 35,
+          "text": "| Autorité d'approbation | À désigner |",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 37,
+          "text": "| Hors périmètre | Certification, vérification des dépôts et attestation de comportements existants |",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "REG-ARCH-001",
+      "titre": "Distinction des statuts",
+      "lignes": [
+        39,
+        60
+      ],
+      "ancre": {
+        "line": 59,
+        "text": "**REG-ARCH-001 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-002",
+      "titre": "Séparation des niveaux",
+      "lignes": [
+        61,
+        84
+      ],
+      "ancre": {
+        "line": 73,
+        "text": "**REG-ARCH-002 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "§2.3",
+      "titre": "Articulation générale",
+      "lignes": [
+        85,
+        113
+      ],
+      "ancre": {
+        "line": 85,
+        "text": "### 2.3. Articulation générale",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-16"
+      ],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-003",
+      "titre": "Identité typée",
+      "lignes": [
+        114,
+        140
+      ],
+      "ancre": {
+        "line": 118,
+        "text": "**REG-ARCH-003 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-004",
+      "titre": "Attribution effective",
+      "lignes": [
+        141,
+        146
+      ],
+      "ancre": {
+        "line": 143,
+        "text": "**REG-ARCH-004 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-38"
+      ],
+      "restrictions": []
+    },
+    {
+      "unite": "§4",
+      "titre": "Articulation des cycles de vie (table des cycles)",
+      "lignes": [
+        147,
+        164
+      ],
+      "ancre": {
+        "line": 147,
+        "text": "## 4. Articulation des cycles de vie",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-18",
+        "C-19"
+      ],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-005",
+      "titre": "États locaux",
+      "lignes": [
+        165,
+        177
+      ],
+      "ancre": {
+        "line": 167,
+        "text": "**REG-ARCH-005 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-006",
+      "titre": "Absence de promotion implicite",
+      "lignes": [
+        178,
+        192
+      ],
+      "ancre": {
+        "line": 180,
+        "text": "**REG-ARCH-006 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "§4.3",
+      "titre": "Terminaison et correction",
+      "lignes": [
+        193,
+        198
+      ],
+      "ancre": {
+        "line": 193,
+        "text": "### 4.3. Terminaison et correction",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-007",
+      "titre": "Porte explicite",
+      "lignes": [
+        199,
+        218
+      ],
+      "ancre": {
+        "line": 203,
+        "text": "**REG-ARCH-007 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "§5.2",
+      "titre": "Catalogue des portes",
+      "lignes": [
+        219,
+        237
+      ],
+      "ancre": {
+        "line": 219,
+        "text": "### 5.2. Catalogue des portes",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [
+        "DP-05"
+      ],
+      "suivis": [
+        "C-18",
+        "C-20",
+        "C-27",
+        "C-39"
+      ],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-008",
+      "titre": "Liaison explicite",
+      "lignes": [
+        238,
+        243
+      ],
+      "ancre": {
+        "line": 240,
+        "text": "**REG-ARCH-008 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-009",
+      "titre": "Trois opérations distinctes",
+      "lignes": [
+        244,
+        249
+      ],
+      "ancre": {
+        "line": 246,
+        "text": "**REG-ARCH-009 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-010",
+      "titre": "Effets séparés",
+      "lignes": [
+        250,
+        257
+      ],
+      "ancre": {
+        "line": 252,
+        "text": "**REG-ARCH-010 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-37",
+        "C-40",
+        "C-41"
+      ],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-010bis",
+      "titre": "Refus structurel et création d'un Écart distinct",
+      "lignes": [
+        258,
+        263
+      ],
+      "ancre": {
+        "line": 258,
+        "text": "REG-ARCH-010bis —",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [
+        "DP-02"
+      ],
+      "suivis": [
+        "C-10"
+      ],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-011",
+      "titre": "Séparation temporelle",
+      "lignes": [
+        264,
+        279
+      ],
+      "ancre": {
+        "line": 268,
+        "text": "**REG-ARCH-011 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-17"
+      ],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-012",
+      "titre": "Données minimales",
+      "lignes": [
+        280,
+        303
+      ],
+      "ancre": {
+        "line": 282,
+        "text": "**REG-ARCH-012 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [
+        "DP-03"
+      ],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-013",
+      "titre": "Deux relations distinctes",
+      "lignes": [
+        304,
+        313
+      ],
+      "ancre": {
+        "line": 306,
+        "text": "**REG-ARCH-013 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-014",
+      "titre": "Portée de vérification",
+      "lignes": [
+        314,
+        326
+      ],
+      "ancre": {
+        "line": 316,
+        "text": "**REG-ARCH-014 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-015",
+      "titre": "Application sur version attendue",
+      "lignes": [
+        327,
+        332
+      ],
+      "ancre": {
+        "line": 329,
+        "text": "**REG-ARCH-015 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-016",
+      "titre": "Historique non effacé",
+      "lignes": [
+        333,
+        340
+      ],
+      "ancre": {
+        "line": 337,
+        "text": "**REG-ARCH-016 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "suivis_annexes": [
+        {
+          "annexe": "d07-conservation.candidate.json",
+          "id": "T-01"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "unite": "§7.2",
+      "titre": "Reconstruction",
+      "lignes": [
+        341,
+        355
+      ],
+      "ancre": {
+        "line": 341,
+        "text": "### 7.2. Reconstruction",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "suivis_annexes": [
+        {
+          "annexe": "d07-conservation.candidate.json",
+          "id": "T-02"
+        }
+      ],
+      "restrictions": [
+        "« Lecteur autorisé » n'est défini nulle part (tension T-02 de D-07)."
+      ]
+    },
+    {
+      "unite": "REG-ARCH-017",
+      "titre": "Non-confusion des garanties",
+      "lignes": [
+        356,
+        364
+      ],
+      "ancre": {
+        "line": 358,
+        "text": "**REG-ARCH-017 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": [
+        "Aucun test de modèle : NOT_APPLICABLE justifié (propriété sémantique, renvoyée au modèle de menace D-08)."
+      ]
+    },
+    {
+      "unite": "REG-ARCH-018",
+      "titre": "Sortie gouvernée",
+      "lignes": [
+        365,
+        372
+      ],
+      "ancre": {
+        "line": 367,
+        "text": "**REG-ARCH-018 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": [
+        "Aucune campagne native (D-06)."
+      ]
+    },
+    {
+      "unite": "REG-ARCH-019",
+      "titre": "Justification positive",
+      "lignes": [
+        373,
+        378
+      ],
+      "ancre": {
+        "line": 377,
+        "text": "**REG-ARCH-019 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-020",
+      "titre": "Issue indéterminée",
+      "lignes": [
+        379,
+        384
+      ],
+      "ancre": {
+        "line": 381,
+        "text": "**REG-ARCH-020 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [
+        "DP-04"
+      ],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-021",
+      "titre": "Portée locale de l'idempotence",
+      "lignes": [
+        385,
+        390
+      ],
+      "ancre": {
+        "line": 387,
+        "text": "**REG-ARCH-021 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-022",
+      "titre": "Contrat de frontière (registre d'extériorité)",
+      "lignes": [
+        391,
+        404
+      ],
+      "ancre": {
+        "line": 393,
+        "text": "**REG-ARCH-022 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-38"
+      ],
+      "restrictions": [
+        "Les responsables du tableau du §9 sont des rôles proposés sur un « modèle initial » (l.401) : aucun n'est désigné, et leur mandat relèverait de D-01b, ce que Q-D01-15 demande au propriétaire (M-RA-31) [I]."
+      ]
+    },
+    {
+      "unite": "REG-ARCH-023",
+      "titre": "Frontière transportable",
+      "lignes": [
+        405,
+        417
+      ],
+      "ancre": {
+        "line": 407,
+        "text": "**REG-ARCH-023 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-024",
+      "titre": "Artefact dérivé",
+      "lignes": [
+        418,
+        419
+      ],
+      "ancre": {
+        "line": 418,
+        "text": "**REG-ARCH-024 —**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "§11",
+      "titre": "Tranche de référence : latence 200 ms",
+      "lignes": [
+        420,
+        437
+      ],
+      "ancre": {
+        "line": 420,
+        "text": "## 11. Tranche de référence : latence 200 ms",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "[I] La candidate la présente comme fixture illustrative. La placer hors du périmètre normatif retire la part §11 de C-12 et C-13 ; la lecture de 010bis (b) reste à trancher (DP-02).",
+      "contradictions_citees": [
+        "C-12",
+        "C-13"
+      ],
+      "fondement": [
+        {
+          "line": 422,
+          "text": "Cette tranche est une fixture illustrative, non une exécution attestée.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 436,
+          "text": "Elle ne prouve ni la performance ni l'existence historique de ces événements.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "§12",
+      "titre": "Vérification de conformité",
+      "lignes": [
+        438,
+        466
+      ],
+      "ancre": {
+        "line": 438,
+        "text": "## 12. Vérification de conformité",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": [
+        "T-01 à T-13 n'ont aucune implémentation exécutable dans le dépôt ; aucun workflow CI n'exécute les contrôles de modèle (C-28)."
+      ],
+      "fondement": [
+        {
+          "line": 440,
+          "text": "Les tests suivants sont requis ; aucun résultat d'exécution n'est revendiqué ici.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "§13",
+      "titre": "Déploiement progressif",
+      "lignes": [
+        467,
+        478
+      ],
+      "ancre": {
+        "line": 467,
+        "text": "## 13. Déploiement progressif",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [
+        "DP-06"
+      ],
+      "suivis": [],
+      "restrictions": [],
+      "fondement": [
+        {
+          "line": 477,
+          "text": "Aucune porte d'admission ne doit être activée sans autorité désignée.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "§14",
+      "titre": "Décisions ouvertes",
+      "lignes": [
+        479,
+        492
+      ],
+      "ancre": {
+        "line": 479,
+        "text": "## 14. Décisions ouvertes",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-04",
+        "C-09"
+      ],
+      "restrictions": [
+        "Ratifier le §14 ne tranche aucune des décisions D-01 à D-09.",
+        "§14 et §18 posent D-01 de deux façons (C-01) ; la scission retenue par le propriétaire le 9 décembre 2026, 08:12 UTC (Q-D01-01) y répond sans amender le texte."
+      ]
+    },
+    {
+      "unite": "§15",
+      "titre": "Critère final d'acceptation",
+      "lignes": [
+        493,
+        498
+      ],
+      "ancre": {
+        "line": 493,
+        "text": "## 15. Critère final d'acceptation",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "suivis_annexes": [
+        {
+          "annexe": "d07-conservation.candidate.json",
+          "id": "T-02"
+        }
+      ],
+      "restrictions": [
+        "« Lecteur autorisé » n'est défini nulle part (tension T-02 de D-07)."
+      ],
+      "fondement": [
+        {
+          "line": 497,
+          "text": "**La garantie visée est la traçabilité d'une décision gouvernée. Elle n'est ni une garantie universelle de vérité, ni une certification, ni une preuve automatique d'effet externe.**",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "§16",
+      "titre": "Journal des changements",
+      "lignes": [
+        499,
+        529
+      ],
+      "ancre": {
+        "line": 499,
+        "text": "## 16. Journal des changements",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "[I] Journal des changements : il ne crée aucune obligation, mais il est placé avant la fin du corps normatif (l.572) ; l'exclure est une lecture à confirmer. Ses lignes de non-introduction ne valent pas interdiction normative (C-38).",
+      "contradictions_citees": [
+        "C-38"
+      ],
+      "fondement": [
+        {
+          "line": 572,
+          "text": "Fin du corps normatif REG-ARCH v0.4.1 candidate.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "§17",
+      "titre": "Amendements normatifs v0.4.1 candidate",
+      "lignes": [
+        530,
+        533
+      ],
+      "ancre": {
+        "line": 530,
+        "text": "### 17. Amendements normatifs v0.4.1 candidate",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": []
+    },
+    {
+      "unite": "REG-ARCH-025",
+      "titre": "Porte G-Écart",
+      "lignes": [
+        534,
+        545
+      ],
+      "ancre": {
+        "line": 534,
+        "text": "### REG-ARCH-025 — Porte G-Écart",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [
+        "DP-01"
+      ],
+      "suivis": [
+        "C-03",
+        "C-19",
+        "C-21"
+      ],
+      "restrictions": [
+        "Les oracles A-11 à A-26 restent des oracles de la candidate, pas un runtime ; la fonction g_ecart des oracles calcule l'empreinte de collision sans JCS (C-21)."
+      ]
+    },
+    {
+      "unite": "REG-ARCH-026",
+      "titre": "Raffinement et statut de l'appendice",
+      "lignes": [
+        546,
+        553
+      ],
+      "ancre": {
+        "line": 546,
+        "text": "### REG-ARCH-026 — Raffinement et statut de l’appendice",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-07",
+        "C-25"
+      ],
+      "restrictions": [
+        "Aucun acceptant désigné (M-RA-27, C-07) : toute revendication reste UNVERIFIABLE.",
+        "Aucun test de modèle : NOT_APPLICABLE justifié (une déclaration porte sur une implémentation ; l'ébauche LC-04 versionnée ici n'est revendiquée par personne)."
+      ],
+      "fondement": [
+        {
+          "line": 552,
+          "text": "Une correspondance sans définition de relation, preuve de couverture des transitions et vérification des hypothèses est UNVERIFIABLE.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "REG-ARCH-027",
+      "titre": "PREPARE, PREVENT et invalidation",
+      "lignes": [
+        554,
+        567
+      ],
+      "ancre": {
+        "line": 554,
+        "text": "### REG-ARCH-027 — PREPARE, PREVENT et invalidation",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [],
+      "restrictions": [
+        "Aucune campagne Capture Boundary ; aucune revendication ne porte encore de manifeste fermé."
+      ]
+    },
+    {
+      "unite": "§18",
+      "titre": "Décisions toujours ouvertes",
+      "lignes": [
+        568,
+        573
+      ],
+      "ancre": {
+        "line": 568,
+        "text": "### 18. Décisions toujours ouvertes",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "RATIFIER",
+      "prealables": [],
+      "suivis": [
+        "C-02"
+      ],
+      "restrictions": [
+        "Les décisions différées par la liste L-02 à L-19 sont déclarées comme hypothèses ou lacunes dans l'acte de ratification.",
+        "[I] La phrase « Cette candidate n’est ni ratifiée ni promue » (l.572) décrit l'état candidat ; l'acte de ratification la remplace."
+      ],
+      "fondement": [
+        {
+          "line": 570,
+          "text": "Ces décisions limitent les garanties démontrables et doivent être déclarées comme hypothèses ou lacunes.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "unite": "ANNEXE-A",
+      "titre": "Appendix A (informatif)",
+      "lignes": [
+        574,
+        580
+      ],
+      "ancre": {
+        "line": 574,
+        "text": "## Appendix A — Informative, nonnormative",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      },
+      "disposition": "EXCLURE DU PÉRIMÈTRE",
+      "motif": "La candidate la déclare informative.",
+      "contradictions_citees": [],
+      "fondement": [
+        {
+          "line": 574,
+          "text": "## Appendix A — Informative, nonnormative",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 576,
+          "text": "Cet appendice n’ajoute aucune obligation, garantie, hiérarchie, équivalence ni prescription de produit.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    }
+  ],
+  "conditions_globales": [
+    {
+      "id": "CG-01",
+      "text": "Revue du dossier complet par le propriétaire avant toute demande de ratification.",
+      "fondement": [
+        {
+          "line": 229,
+          "text": "**Instruction à l'équipe :** avancer sur les lots A, B et C, soumettre les décisions d'autorité et les limites de portée au PMO, et ne demander de ratification qu'après livraison et revue du dossier complet.",
+          "source": "DIR"
+        }
+      ]
+    },
+    {
+      "id": "CG-02",
+      "text": "[I] Revue contradictoire indépendante recommandée avant toute ratification : la candidate, les annexes et ce dossier ont été rédigés et relus par des IA de la même famille ; aucune revue humaine ni indépendante n'est consignée (REVUE-CONTRADICTOIRE.md).",
+      "fondement": [
+        {
+          "line": 192,
+          "text": "5. Un rapport de revue contradictoire.",
+          "source": "DIR"
+        }
+      ]
+    },
+    {
+      "id": "CG-03",
+      "text": "Dossier vérifiable sur une version exacte : SHA de la tête de la PR #96 à la livraison, empreinte de la transcription et du DOCX source de la candidate.",
+      "fondement": [
+        {
+          "line": 544,
+          "text": "Toute demande de décision doit être accompagnée d'un dossier vérifiable sur une version exacte.",
+          "source": "GEN"
+        }
+      ]
+    },
+    {
+      "id": "CG-04",
+      "text": "Toute décision différée ou exclue est déclarée comme hypothèse ou lacune ; aucune n'est approuvée par défaut.",
+      "fondement": [
+        {
+          "line": 195,
+          "text": "**Une décision laissée ouverte n'est pas considérée comme approuvée par défaut.**",
+          "source": "DIR"
+        },
+        {
+          "line": 570,
+          "text": "Ces décisions limitent les garanties démontrables et doivent être déclarées comme hypothèses ou lacunes.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    }
+  ],
+  "conditions_de_sortie": [
+    {
+      "id": "CS-1",
+      "condition": {
+        "line": 188,
+        "text": "1. Une matrice D-01 à D-09 comportant pour chaque décision : proposition, fondement, propriétaire, statut et justification.",
+        "source": "DIR"
+      },
+      "statut": "LIVRÉ",
+      "pieces": [
+        "decisions-d01-d09.candidate.json#matrice"
+      ],
+      "limites": "Propositions [I], non décidées ; rédigées par une IA."
+    },
+    {
+      "id": "CS-2",
+      "condition": {
+        "line": 189,
+        "text": "2. Une liste explicite des décisions à ratifier, différer ou exclure du périmètre.",
+        "source": "DIR"
+      },
+      "statut": "LIVRÉ",
+      "pieces": [
+        "decisions-d01-d09.candidate.json#liste_decisions",
+        "decisions-d01-d09.candidate.json#perimetre_candidate"
+      ],
+      "limites": "19 entrées et 45 unités de la candidate ; 6 décisions préalables à trancher."
+    },
+    {
+      "id": "CS-3",
+      "condition": {
+        "line": 190,
+        "text": "3. Des contrats de portes et machines à états versionnés.",
+        "source": "DIR"
+      },
+      "statut": "LIVRÉ",
+      "pieces": [
+        "lc-machines.candidate.json",
+        "gate-contracts.candidate.json"
+      ],
+      "limites": "Non ratifiés ; 15 points ouverts ; 14 portes INACTIVE."
+    },
+    {
+      "id": "CS-4",
+      "condition": {
+        "line": 191,
+        "text": "4. Une matrice de traçabilité vers les tests et preuves.",
+        "source": "DIR"
+      },
+      "statut": "LIVRÉ",
+      "pieces": [
+        "traceability.candidate.json",
+        "report.py"
+      ],
+      "limites": "Les tests T-01 à T-13 ne sont pas implémentés ; aucune campagne Capture Boundary ; niveau natif CANNOT_EVALUATE ; les annexes du lot C sont reliées à leurs tests (F, O, U, I, Y), pas aux lignes de la matrice de traçabilité."
+    },
+    {
+      "id": "CS-5",
+      "condition": {
+        "line": 192,
+        "text": "5. Un rapport de revue contradictoire.",
+        "source": "DIR"
+      },
+      "statut": "PARTIEL",
+      "pieces": [
+        "REVUE-CONTRADICTOIRE.md"
+      ],
+      "limites": "Revue par IA, de la même famille que l'IA rédactrice : elle n'est pas indépendante (CG-02)."
+    },
+    {
+      "id": "CS-6",
+      "condition": {
+        "line": 193,
+        "text": "6. Un dossier de pré-ratification avec SHA exact, risques et restrictions.",
+        "source": "DIR"
+      },
+      "statut": "PARTIEL",
+      "pieces": [
+        "decisions-d01-d09.candidate.json#risques",
+        "decisions-d01-d09.candidate.json#restrictions"
+      ],
+      "limites": "Un fichier ne peut pas citer le commit qui le contient : le SHA exact figure dans le dossier hors dépôt et dans le corps de la PR #96 ; la revue du propriétaire (CG-01) n'a pas eu lieu."
+    }
+  ],
+  "regle_de_reporting": [
+    {
+      "line": 203,
+      "text": "- SHA exact et périmètre testé.",
+      "source": "DIR"
+    },
+    {
+      "line": 204,
+      "text": "- Travaux réalisés et modifications proposées.",
+      "source": "DIR"
+    },
+    {
+      "line": 205,
+      "text": "- Tests exécutés et résultats.",
+      "source": "DIR"
+    },
+    {
+      "line": 206,
+      "text": "- Écarts et hypothèses.",
+      "source": "DIR"
+    },
+    {
+      "line": 207,
+      "text": "- Ce que les preuves établissent.",
+      "source": "DIR"
+    },
+    {
+      "line": 208,
+      "text": "- Ce qu'elles n'établissent pas.",
+      "source": "DIR"
+    },
+    {
+      "line": 209,
+      "text": "- Décision éventuellement attendue du propriétaire.",
+      "source": "DIR"
+    }
+  ],
+  "rapport_lots": {
+    "A": {
+      "lot": {
+        "line": 164,
+        "text": "**Lot A — Gouvernance et cohérence**",
+        "source": "DIR"
+      },
+      "travaux_du_lot": {
+        "line": 168,
+        "text": "Travaux : D-01, D-03, D-05, note 5.1.1, contradictions terminologiques et documents de portée.",
+        "source": "DIR"
+      },
+      "pieces": [
+        {
+          "fichier": "d01-mandats.candidate.json",
+          "id": "REG-ARCH-D01-MANDATS",
+          "version": "0.1.5-candidate"
+        },
+        {
+          "fichier": "d03-guichet.candidate.json",
+          "id": "REG-ARCH-D03-GUICHET",
+          "version": "0.1.1-candidate"
+        },
+        {
+          "fichier": "d05-approbation.candidate.json",
+          "id": "REG-ARCH-D05-APPROBATION",
+          "version": "0.3.0-candidate"
+        },
+        {
+          "fichier": "note-5.1.1.candidate.md"
+        },
+        {
+          "fichier": "contradictions.candidate.json",
+          "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
+          "version": "0.1.1-candidate"
+        },
+        {
+          "fichier": "approval_model.py"
+        }
+      ],
+      "tests": {
+        "classes": [
+          "Z_Registre",
+          "V_Mandats",
+          "Q_ReglesGuichet",
+          "B_Approbation",
+          "W_Note511"
+        ],
+        "resultats": "Non écrits ici : report.py les calcule au SHA du rapport (voir resultats_lies_au_sha)."
+      },
+      "sha_et_perimetre": "Tête de la PR #96 à la livraison (dossier hors dépôt), base ccfd817, candidate figée. Périmètre testé : fidélité des citations, cohérence des pièces, modèle d'approbation D-05 ; aucun runtime.",
+      "modifications_proposees": "Aucune modification de la candidate, des RFC ni des catalogues ; propositions [I] dans les annexes, une à une décidables.",
+      "ecarts_et_hypotheses": "Registre C-01 à C-41 (39 entrées ouvertes, C-01 et C-08 résolues), exceptions X-01 à X-10 proposées ; D-01 en HOLD ; GR-03, GR-04 et GR-08 ABSENT ; C-36 et C-38 rattachées à D-05.",
+      "etablit": "Les citations du dépôt figurent à leur ligne ; les sources hors dépôt sont épinglées par empreinte. Le modèle d'approbation refuse, dans les cas testés, une approbation déclarée, expirée, révoquée, hors mandat ou hors périmètre.",
+      "n_etablit_pas": "Aucune autorité n'est désignée ; aucune règle absente du guichet n'est comblée ; la note 5.1.1 n'est pas adoptée ; aucune revue indépendante.",
+      "decisions_attendues": [
+        "L-02",
+        "L-05",
+        "L-08",
+        "L-16",
+        "L-19"
+      ]
+    },
+    "B": {
+      "lot": {
+        "line": 170,
+        "text": "**Lot B — Modèles et contrôles**",
+        "source": "DIR"
+      },
+      "travaux_du_lot": {
+        "line": 174,
+        "text": "Travaux : D-02, D-04, contrats des portes, tests de modèle et matrices de traçabilité.",
+        "source": "DIR"
+      },
+      "pieces": [
+        {
+          "fichier": "lc-machines.candidate.json",
+          "id": "REG-ARCH-LC-MACHINES",
+          "version": "0.1.3-candidate"
+        },
+        {
+          "fichier": "gate-contracts.candidate.json",
+          "id": "REG-ARCH-GATE-CONTRACTS",
+          "version": "0.1.3-candidate"
+        },
+        {
+          "fichier": "d04-mesure.candidate.json",
+          "id": "REG-ARCH-D04-MEASURED-PROPERTY",
+          "version": "0.1.0-candidate"
+        },
+        {
+          "fichier": "traceability.candidate.json",
+          "id": "REG-ARCH-TRACEABILITY",
+          "version": "0.1.2-candidate"
+        },
+        {
+          "fichier": "lc_model.py"
+        },
+        {
+          "fichier": "mutants.py"
+        },
+        {
+          "fichier": "report.py"
+        },
+        {
+          "fichier": "test_annexes.py"
+        }
+      ],
+      "tests": {
+        "classes": [
+          "S_StructureEtSources",
+          "N_NonPassage",
+          "L_Autorite",
+          "E_Evenements",
+          "H_Hypothese",
+          "P_Preuve",
+          "X_Execution",
+          "G_Guichet",
+          "C_Representation",
+          "R_Enregistrement",
+          "D_Ecart",
+          "A_Artefact",
+          "M_MesureD04",
+          "K_Constats"
+        ],
+        "resultats": "Non écrits ici : report.py les calcule au SHA du rapport (voir resultats_lies_au_sha)."
+      },
+      "sha_et_perimetre": "Tête de la PR #96 à la livraison (dossier hors dépôt), base ccfd817. Périmètre testé : machines et contrats candidats exécutés par lc_model.py, oracles de la candidate non modifiés, qualification par mutants ; aucun runtime.",
+      "modifications_proposees": "Machines LC, contrats de portes, gabarit D-04 et matrice de traçabilité candidats ; aucune modification de la candidate.",
+      "ecarts_et_hypotheses": "15 points ouverts des machines ; X-01 à X-10 ; 77 champs PROPOSED ; RG-10 relevée par la lecture du runtime ; C-21 (oracle sans JCS) ; C-28 (aucun workflow CI).",
+      "etablit": "Les machines et contrats candidats se comportent comme leurs tests l'attendent, au niveau modèle ; les mutants connus sont détectés ; les oracles de la candidate passent sans modification.",
+      "n_etablit_pas": "Aucune conformité d'implémentation ; T-01 à T-13 non implémentés ; un mutant non prévu peut survivre ; machines et contrats non ratifiés.",
+      "decisions_attendues": [
+        "L-01",
+        "L-03",
+        "L-04",
+        "L-06",
+        "L-07",
+        "L-18",
+        "DP-01",
+        "DP-02",
+        "DP-03",
+        "DP-04",
+        "DP-05",
+        "DP-06"
+      ]
+    },
+    "C": {
+      "lot": {
+        "line": 176,
+        "text": "**Lot C — Preuves et frontières**",
+        "source": "DIR"
+      },
+      "travaux_du_lot": {
+        "line": 180,
+        "text": "Travaux : D-06, D-07, D-08, D-09, Capture Boundary, reprises et vérification indépendante.",
+        "source": "DIR"
+      },
+      "pieces": [
+        {
+          "fichier": "d06-matrice.candidate.json",
+          "id": "REG-ARCH-D06-MATRICE",
+          "version": "0.1.1-candidate"
+        },
+        {
+          "fichier": "d07-conservation.candidate.json",
+          "id": "REG-ARCH-D07-CONSERVATION",
+          "version": "0.1.0-candidate"
+        },
+        {
+          "fichier": "d08-menace.candidate.json",
+          "id": "REG-ARCH-D08-MENACE",
+          "version": "0.1.0-candidate"
+        },
+        {
+          "fichier": "d09-validation.candidate.json",
+          "id": "REG-ARCH-D09-VALIDATION",
+          "version": "0.1.1-candidate"
+        },
+        {
+          "fichier": "raffinement-lc04-tenir-gov-5.7.6.candidate.json",
+          "id": "REG-ARCH-RAFFINEMENT-LC04-TG576",
+          "version": "0.1.0-candidate"
+        }
+      ],
+      "tests": {
+        "classes": [
+          "F_MatriceD06",
+          "O_ConservationD07",
+          "U_MenaceD08",
+          "I_ValidationD09",
+          "Y_RaffinementLC04"
+        ],
+        "resultats": "Non écrits ici : report.py les calcule au SHA du rapport (voir resultats_lies_au_sha)."
+      },
+      "sha_et_perimetre": "Tête de la PR #96 à la livraison (dossier hors dépôt) ; TENIR-Gov lu au tag v5.7.6 (1881c90), jamais exécuté ; dossiers RV-002 et RV-003 lus contre leurs SHA256SUMS.",
+      "modifications_proposees": "Matrice D-06, politique D-07, modèle de menace D-08, dossier D-09, ébauche de raffinement ; aucune modification de la candidate ni de TENIR-Gov.",
+      "ecarts_et_hypotheses": "HC-SIG à HC-TEMOIN non validées ; RG-01 à RG-14 ; PC-05 et PC-07 non satisfaites ; Q-D06, Q-D07, Q-D08, Q-D09 et Q-RAF ouvertes ; tensions T-01 à T-05 de D-07.",
+      "etablit": "Les verdicts RV-002 cités sont lus dans les fichiers de cas, contrôlés contre le SHA256SUMS du dossier, sans requalification ; la correspondance LC-04 → 5.7.6 couvre les 16 transitions légales et les 36 sites d'appel lus au tag.",
+      "n_etablit_pas": "Aucune campagne Capture Boundary ; aucune validation native ; aucun code TENIR-Gov exécuté ; RG-03, RG-05 et RG-12 sont des lectures, non des défauts constatés ; aucune hypothèse de confiance validée.",
+      "decisions_attendues": [
+        "L-09",
+        "L-10",
+        "L-11",
+        "L-12",
+        "L-13",
+        "L-14",
+        "L-15",
+        "L-17"
+      ]
+    }
+  },
+  "resultats_lies_au_sha": [
+    {
+      "commit": "9ca4429813ac263fb5afc98005853510e0d5cea3",
+      "portee": "Annexes du lot B à leur première livraison",
+      "resultat": "Tests de modèle 56/56 PASS, oracles de la candidate 20/20 PASS, mutants 10/10 détectés",
+      "mesure": "report.py --require-clean, arbre propre ; remesuré le 6 décembre 2026 dans un worktree propre"
+    },
+    {
+      "commit": "db82f20029ef691a0e97180d24609092d18be5b4",
+      "portee": "Annexes des lots A, B et C avant cette synthèse",
+      "resultat": "Tests de modèle 132/132 PASS, oracles de la candidate 20/20 PASS, mutants 27/27 détectés ; au niveau modèle 26 clauses PASS et 2 NOT_APPLICABLE justifiées ; oracles 5 PASS et 23 CANNOT_EVALUATE ; tests T-xx, Capture Boundary et natif 28 CANNOT_EVALUATE",
+      "mesure": "report.py --require-clean, arbre propre, 6 décembre 2026 04:47 UTC"
+    },
+    {
+      "commit": "9fe3f5d5eeb5ad97d3859d76a3cda10c557261b0",
+      "portee": "Annexes des lots A, B et C, synthèse 0.1.0 et revue (RC-01 à RC-12), à la livraison du dossier",
+      "resultat": "Tests de modèle 142/142 PASS, oracles de la candidate 20/20 PASS, mutants 27/27 détectés ; défauts injectés 32/32 (synthèse, revue, README) et 20/20 (ébauche LC-04) détectés ; au niveau modèle 26 clauses PASS et 2 NOT_APPLICABLE justifiées ; oracles 5 PASS et 23 CANNOT_EVALUATE ; tests T-xx, Capture Boundary et natif 28 CANNOT_EVALUATE",
+      "mesure": "report.py --require-clean, arbre propre, 6 décembre 2026 de 05:13 à 05:16 UTC"
+    },
+    {
+      "commit": "d00405ab074fb4c8604c84ecaed7e26c3f7d2a9b",
+      "portee": "Matrice D-01 0.1.4 (M-RA-31, Q-D01-15), synthèse 0.1.1 et revue (RC-01 à RC-13), tête de la PR #96 depuis le 9 décembre 2026",
+      "resultat": "Tests de modèle 143/143 PASS, oracles de la candidate 20/20 PASS, mutants 27/27 détectés ; défauts injectés 32/32 (synthèse, revue, README) et 20/20 (ébauche LC-04) détectés ; au niveau modèle 26 clauses PASS et 2 NOT_APPLICABLE justifiées ; oracles 5 PASS et 23 CANNOT_EVALUATE ; tests T-xx, Capture Boundary et natif 28 CANNOT_EVALUATE ; vérifications GitHub 9/9 au vert",
+      "mesure": "report.py --require-clean, arbre propre, 6 décembre 2026 de 10:14 à 10:20 UTC ; vérifications GitHub lues le 9 décembre 2026 à 08:08 UTC"
+    }
+  ],
+  "risques": [
+    {
+      "id": "RK-01",
+      "text": "Revue non indépendante : la candidate v0.4 et v0.4.1, les annexes et ce dossier ont été rédigés et relus par des IA de la même famille ; une erreur commune peut traverser toutes les relectures.",
+      "parade": "CG-02"
+    },
+    {
+      "id": "RK-02",
+      "text": "Un PASS du niveau modèle peut être lu comme une conformité ; il ne dit rien d'une implémentation.",
+      "parade": "report.py le rappelle à chaque rapport ; niveau natif CANNOT_EVALUATE."
+    },
+    {
+      "id": "RK-03",
+      "text": "Les propositions [I] sont nombreuses (champs PROPOSED, exceptions, lectures) ; une ratification globale les rendrait normatives sans décision explicite de chacune.",
+      "parade": "a_decider_avant et confirmations de chaque entrée RATIFIER."
+    },
+    {
+      "id": "RK-04",
+      "text": "Sans D-01, aucune porte à autorité ne peut être activée : une ratification ne rend pas l'architecture exerçable.",
+      "parade": "L-01, restrictions ; dossier D-01 commun, une décision du propriétaire par question."
+    },
+    {
+      "id": "RK-05",
+      "text": "Pièces hors dépôt (directives, banc Capture Boundary, dossiers RV-002 et RV-003, copies TENIR-Gov) contrôlables seulement par empreinte, sans politique de conservation.",
+      "parade": "Empreintes dans chaque annexe ; T-03 de D-07."
+    },
+    {
+      "id": "RK-06",
+      "text": "Aucun workflow CI n'exécute ces tests : une régression ne serait pas signalée.",
+      "parade": "C-28 ; rapport lié au SHA à chaque livraison."
+    },
+    {
+      "id": "RK-07",
+      "text": "Les écarts RG-03, RG-05 et RG-12 sont des chemins permis par le code lu, non exécutés ; les présenter comme défauts constatés serait une affirmation nouvelle.",
+      "parade": "Q-RAF-03 : question à l'équipe TENIR-Gov, rien exécuté."
+    },
+    {
+      "id": "RK-08",
+      "text": "Collisions de vocabulaire avec le glossaire ratifié (HOLD, qualification, rattachement, libellés runtime) : deux lectures d'une même clause restent possibles.",
+      "parade": "DP-04 ; C-22 et C-39 (L-19)."
+    },
+    {
+      "id": "RK-09",
+      "text": "La qualification par mutants ne couvre que des défauts connus : la lecture du runtime a révélé une lacune de LC-04 (RG-10) que les 27 mutants ne visaient pas.",
+      "parade": "Q-RAF-04 dans a_decider_avant de L-03."
+    }
+  ],
+  "restrictions": [
+    {
+      "id": "RS-01",
+      "citation": {
+        "line": 51,
+        "text": "Aucune promotion de résultats de modèle en preuve de conformité native TENIR-Gov.",
+        "source": "DIR"
+      }
+    },
+    {
+      "id": "RS-02",
+      "citation": {
+        "line": 211,
+        "text": "Aucune opération de merge, tag, publication ou ratification n'est déduite d'une CI verte.",
+        "source": "DIR"
+      }
+    },
+    {
+      "id": "RS-03",
+      "citation": {
+        "line": 217,
+        "text": "**HOLD :** ratification normative, fusion, publication, promotion de conformité native, intégration et production.",
+        "source": "DIR"
+      }
+    },
+    {
+      "id": "RS-04",
+      "citation": {
+        "line": 167,
+        "text": "**HOLD :** ratification, conformité runtime, merge normatif et publication.",
+        "source": "GEN"
+      }
+    },
+    {
+      "id": "RS-05",
+      "citation": {
+        "line": 52,
+        "text": "Integration Lock, E2E et Production restent HOLD.",
+        "source": "DIR"
+      }
+    },
+    {
+      "id": "RS-06",
+      "citation": {
+        "line": 497,
+        "text": "**La garantie visée est la traçabilité d'une décision gouvernée. Elle n'est ni une garantie universelle de vérité, ni une certification, ni une preuve automatique d'effet externe.**",
+        "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+      }
+    },
+    {
+      "id": "RS-07",
+      "citation": {
+        "line": 155,
+        "text": "Le rattachement à TENIR-Gov ne peut être qualifié sans correspondance versionnée entre modèles abstraits, états concrets et preuves.",
+        "source": "GEN"
+      }
+    }
+  ],
+  "demandes_au_proprietaire": [
+    "Revoir le dossier complet (CG-01). Aucune ratification n'est demandée par ce fichier.",
+    "Choisir, pour chaque entrée L-01 à L-19, de ratifier, différer ou exclure ; la proposition n'engage rien.",
+    "Trancher DP-01 à DP-06 avant de ratifier les unités qu'elles conditionnent.",
+    "Arbitrer D-01a et D-01b (Q-D01-02 à Q-D01-15) dans le dossier commun avec PTCode-01 ; Q-D01-01 est tranchée.",
+    "Dire si une revue contradictoire indépendante doit précéder toute ratification (CG-02)."
+  ],
+  "external_sources": {
+    "DIR": {
+      "title": "Directive PMO-REG-ARCH-DEC-2026-12-02, copie verbatim du dossier de pré-ratification",
+      "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "GEN": {
+      "title": "Directive PMO-TENIR-REG-2026-12-02 (directive générale du 2 décembre 2026), copie du dossier de pré-ratification",
+      "sha256": "a83cf8cdce3199e84694dfce5bbc39891644b91fda2f267d66817dddc0ca4ce3",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    }
+  }
+}

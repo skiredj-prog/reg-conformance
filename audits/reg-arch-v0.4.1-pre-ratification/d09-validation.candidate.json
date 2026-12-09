@@ -1,0 +1,1003 @@
+{
+  "id": "REG-ARCH-D09-VALIDATION",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : date de contrôle des citations hors dépôt corrigée (6 décembre 2026 et non le 5, la pièce ayant été produite le 6 décembre UTC) ; relation ajoutée vers l'ébauche de déclaration de raffinement. Aucun état, verdict ni pièce n'a changé."
+  ],
+  "status": "CANDIDATE : dossier candidat de validation réelle (décision D-09, lot C, GO préparation). Non normatif. Aucun résultat n'est produit ni requalifié ici ; la validation native reste HOLD. Aucun résultat de modèle n'est promu en preuve native.",
+  "mandate": [
+    {
+      "line": 142,
+      "text": "Constituer un dossier de validation sur un périmètre concret, avec sources figées, oracles, topologie, traces, résultats et limites.",
+      "source": "DIR"
+    },
+    {
+      "line": 144,
+      "text": "Le dossier doit distinguer explicitement tests de modèle, tests natifs et contrôles indépendants.",
+      "source": "DIR"
+    },
+    {
+      "line": 146,
+      "text": "La validation native demeure HOLD tant que ses préconditions ne sont pas satisfaites.",
+      "source": "DIR"
+    }
+  ],
+  "question": {
+    "line": 491,
+    "text": "| D-09 | Quelles pièces réelles constituent la première validation ? | Dossier de validation accessible |",
+    "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+  },
+  "open_in_candidate": {
+    "line": 570,
+    "text": "ni une validation réelle indépendante (D-09)",
+    "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+  },
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
+    "lc_machines_version": "0.1.3-candidate",
+    "d08_version": "0.1.0-candidate"
+  },
+  "reading_rules": [
+    "EL-1 à EL-6 : les six éléments de DEC-09, dans l'ordre de la directive. PRÉSENT, PARTIEL ou ABSENT dit si la pièce existe, pas si elle suffit.",
+    "CT-MODELE, CT-NATIF et CT-INDEPENDANT : les trois classes de DEC-09. Une pièce n'appartient qu'à une classe ; aucune n'est promue dans une autre.",
+    "Préconditions : SATISFAITE, PARTIELLE, NON SATISFAITE, NON ÉTABLIE (non vérifiable sur les pièces citées) ou SANS OBJET, toujours justifiée.",
+    "validation_reg_arch est le seul champ au vocabulaire de verdict (PASS, FAIL, CANNOT_EVALUATE, NOT_APPLICABLE) ; NOT_APPLICABLE y est justifié.",
+    "Identifiants propres à D-09 : EL-n (éléments), CT-xxx (classes), PC-nn (préconditions), PV-nn (périmètres)."
+  ],
+  "elements": [
+    {
+      "id": "EL-1",
+      "nom": "sources figées",
+      "contenu_exige": "[I] SHA exacts du code sous test et de l'instrument, empreintes de toutes les pièces, gel daté antérieur à toute exécution."
+    },
+    {
+      "id": "EL-2",
+      "nom": "oracles",
+      "contenu_exige": "[I] Prédiction et règle de lecture de chaque cas, gelées avant exécution, avec leur vocabulaire de verdict ; instrument éprouvé sur des défauts connus."
+    },
+    {
+      "id": "EL-3",
+      "nom": "topologie",
+      "contenu_exige": "[I] Hôtes, processus, stockages, réseau, horloges, frontières d'autorité, composants simulés et ce qui les sépare."
+    },
+    {
+      "id": "EL-4",
+      "nom": "traces",
+      "contenu_exige": "[I] Sorties brutes de chaque exécution, y compris invalidées ou remplacées, sous empreintes."
+    },
+    {
+      "id": "EL-5",
+      "nom": "résultats",
+      "contenu_exige": "[I] Verdict par cas, lié au SHA, dans le vocabulaire déclaré, sans transfert à un autre SHA."
+    },
+    {
+      "id": "EL-6",
+      "nom": "limites",
+      "contenu_exige": "[I] Hypothèses de confiance (D-08), puissance des essais, ce qui n'est pas testé, ce que le résultat n'établit pas."
+    }
+  ],
+  "classes": [
+    {
+      "id": "CT-MODELE",
+      "nom": "tests de modèle",
+      "definition": "Tests exécutés sur un modèle des contrats (lc_model.py, approval_model.py) ou sur les oracles A-xx de la candidate. Ils éprouvent la cohérence des contrats, jamais une implémentation.",
+      "pieces": [
+        "audits/reg-arch-v0.4.1-pre-ratification/test_annexes.py",
+        "audits/reg-arch-v0.4.1-pre-ratification/mutants.py",
+        "audits/reg-arch-v0.4.1/test_contract_oracles.py"
+      ],
+      "statut": "RÉALISÉ : résultats calculés par report.py au SHA du rapport.",
+      "ne_vaut_pas": "Preuve native ni contrôle indépendant.",
+      "basis": [
+        {
+          "line": 51,
+          "text": "- Aucune promotion de résultats de modèle en preuve de conformité native TENIR-Gov.",
+          "source": "DIR"
+        }
+      ]
+    },
+    {
+      "id": "CT-NATIF",
+      "nom": "tests natifs",
+      "definition": "Tests exécutés sur une implémentation non modifiée, à un SHA exact, par son équipe ou par un banc. Ils portent sur ce que l'implémentation revendique ; ils ne portent sur REG-ARCH qu'à travers une déclaration de raffinement (026).",
+      "statut": "RÉALISÉ pour PV-01 et PV-03, sur leurs SHA ; préparé, non exécuté, pour PV-02 et PV-04.",
+      "ne_vaut_pas": "Conformité à REG-ARCH sans déclaration de raffinement, ni contrôle indépendant quand l'exécutant rédige aussi le rapport.",
+      "basis": [
+        {
+          "line": 548,
+          "text": "Une garantie sans déclaration ou preuve suffisante est UNVERIFIABLE, et non réputée conforme.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "CT-INDEPENDANT",
+      "nom": "contrôles indépendants",
+      "definition": "Contrôles menés par une partie que l'exécutant ne désigne, n'outille ni ne contrôle, sur des pièces figées, avec son propre rapport. Seule cette classe peut fonder une validation dite indépendante.",
+      "statut": "AUCUN RÉALISÉ. Un seul est préparé : le témoin du rejeu D0BC, non désigné.",
+      "ne_vaut_pas": "Un runner neuf, un vérificateur écrit par l'exécutant ou une revue IA du même auteur.",
+      "basis": [
+        {
+          "line": 570,
+          "text": "ni une validation réelle indépendante (D-09)",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 15,
+          "text": "Toujours `NOT_ESTABLISHED` : un runner neuf et un vérificateur séparé ne suffisent pas",
+          "source": "D0BC"
+        }
+      ]
+    }
+  ],
+  "preconditions": [
+    {
+      "id": "PC-01",
+      "text": "Déclaration de raffinement versionnée (026) reliant REG-ARCH, les états concrets de l'implémentation visée et les preuves, à son SHA exact.",
+      "basis": [
+        {
+          "line": 155,
+          "text": "Le rattachement à TENIR-Gov ne peut être qualifié sans correspondance versionnée entre modèles abstraits, états concrets et preuves.",
+          "source": "GEN"
+        }
+      ]
+    },
+    {
+      "id": "PC-02",
+      "text": "Code sous test et instrument figés à des SHA exacts, empreintes publiées avant exécution.",
+      "basis": [
+        {
+          "line": 544,
+          "text": "Toute demande de décision doit être accompagnée d'un dossier vérifiable sur une version exacte.",
+          "source": "GEN"
+        }
+      ]
+    },
+    {
+      "id": "PC-03",
+      "text": "[I] Oracles, prédictions et règles de lecture gelés avant exécution ; instrument éprouvé sur des défauts connus.",
+      "basis": [
+        {
+          "line": 363,
+          "text": "Avant de juger les candidats, montrer que l'instrument détecte des défauts connus.",
+          "source": "RV-FREEZE"
+        }
+      ]
+    },
+    {
+      "id": "PC-04",
+      "text": "Hypothèses de confiance (D-08) dont dépend chaque affirmation déclarées ; une affirmation qui dépend d'une hypothèse non validée est bornée par elle.",
+      "basis": [
+        {
+          "line": 570,
+          "text": "Ces décisions limitent les garanties démontrables et doivent être déclarées comme hypothèses ou lacunes.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "PC-05",
+      "text": "Autorités désignées pour les portes exercées ; sans désignation, la porte reste inactive.",
+      "basis": [
+        {
+          "line": 477,
+          "text": "Aucune porte d'admission ne doit être activée sans autorité désignée.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "PC-06",
+      "text": "Autorisation explicite du propriétaire pour l'exécution, et pour toute campagne à effets externes.",
+      "basis": [
+        {
+          "line": 540,
+          "text": "- Autorisation de campagnes live ayant des effets externes.",
+          "source": "GEN"
+        }
+      ]
+    },
+    {
+      "id": "PC-07",
+      "text": "Contrôle indépendant désigné par le propriétaire, dès que la validation se dit indépendante.",
+      "basis": [
+        {
+          "line": 47,
+          "text": "Chaque équipe doit distinguer les comportements **spécifiés, implémentés, testés, observés et indépendamment qualifiés**.",
+          "source": "GEN"
+        }
+      ]
+    },
+    {
+      "id": "PC-08",
+      "text": "[I] Topologie d'exécution disponible et conforme aux exigences de l'implémentation sous test.",
+      "basis": [
+        {
+          "line": 7,
+          "text": "**Execution boundary:** the local host is Windows and the SUT explicitly rejects non-POSIX. WSL is inaccessible in this environment.",
+          "source": "CB"
+        }
+      ]
+    }
+  ],
+  "perimeters": [
+    {
+      "id": "PV-01",
+      "nom": "Barrière de mandat B1 de TENIR-Gov, campagne RV-002 r2 (CH-07)",
+      "objet": "Propriétés revendiquées par tenir_governance #136 (critères 1 à 10) et #137 (portes B1, C2, L1, SOURCE-WHEEL), sur deux SHA exacts.",
+      "cible": {
+        "depot": "skiredj-prog/tenir_governance",
+        "prs": [
+          136,
+          137
+        ],
+        "shas": {
+          "f879251": "f8792518b8c0e284a3528d62484e04f3ebc9bba8",
+          "674c860": "674c8606089251ea2f74890bd47bce3a717c3b91"
+        }
+      },
+      "rapport_a_reg_arch": "[I] Rapprochable de LC-04 entre G-05 et l'engagement (D-06, D-08). Sans déclaration de raffinement, aucune lecture REG-ARCH n'en est tirée.",
+      "elements": {
+        "EL-1": {
+          "etat": "PRÉSENT",
+          "text": "Gel daté des SHA et arbres des deux candidats, des empreintes du banc et de l'environnement ; erratum ; SHA256SUMS du dossier.",
+          "basis": [
+            {
+              "line": 2,
+              "text": "\"id\": \"CH07-RV002-FREEZE-2026-12-02-v1\",",
+              "source": "RV-FREEZE"
+            },
+            {
+              "line": 3,
+              "text": "\"created_utc\": \"2026-12-02T23:50:56Z\",",
+              "source": "RV-FREEZE"
+            },
+            {
+              "line": 435,
+              "text": "Ce fichier n'est jamais modifié ; toute correction du banc va dans un ERRATA daté (predictions_changed = false obligatoire).",
+              "source": "RV-FREEZE"
+            },
+            {
+              "line": 436,
+              "text": "Le runner refuse de démarrer si les empreintes du banc diffèrent de celles de ce fichier ou du dernier erratum.",
+              "source": "RV-FREEZE"
+            }
+          ],
+          "sha256sums": "e3fd74566ab5ee71a778a8b996ef8e2762151241d6f12c77f5d57763db4ca848"
+        },
+        "EL-2": {
+          "etat": "PRÉSENT",
+          "text": "Prédiction et règle de lecture gelées pour chacun des 33 cas ; instrument éprouvé par mutants avant tout jugement.",
+          "basis": [
+            {
+              "line": 363,
+              "text": "Avant de juger les candidats, montrer que l'instrument détecte des défauts connus.",
+              "source": "RV-FREEZE"
+            }
+          ]
+        },
+        "EL-3": {
+          "etat": "PRÉSENT",
+          "text": "Un hôte Linux, crash de processus seulement, effet simulé dans un registre cible indépendant, instrumentation dans le processus du candidat.",
+          "basis": [
+            {
+              "line": 426,
+              "text": "Un seul hôte Linux, 4 vCPU ; CLOCK_MONOTONIC comparable entre processus du même hôte.",
+              "source": "RV-FREEZE"
+            },
+            {
+              "line": 427,
+              "text": "SIGKILL réel = crash de processus seulement ; pas de perte d'alimentation, pas de panne disque.",
+              "source": "RV-FREEZE"
+            },
+            {
+              "line": 430,
+              "text": "L'« effet » est une ligne dans un registre cible SQLite indépendant (WAL) ; le fournisseur est installé après construction du client.",
+              "source": "RV-FREEZE"
+            }
+          ]
+        },
+        "EL-4": {
+          "etat": "PRÉSENT",
+          "text": "Fichiers de cas de chaque run, runs remplacés compris, sous empreintes.",
+          "basis": [
+            {
+              "line": 439,
+              "text": "Les sorties brutes de tous les runs, y compris ceux invalidés par un erratum, sont conservées.",
+              "source": "RV-FREEZE"
+            }
+          ]
+        },
+        "EL-5": {
+          "etat": "PRÉSENT",
+          "text": "Verdict par cas et par SHA, dans le vocabulaire du gel (digest et tableau r2).",
+          "basis": [],
+          "pieces": [
+            {
+              "path": "20-results-r2/results-digest.json",
+              "sha256": "672ffe1332f3e37550bc218245b0f8b8440fded384c953543c14f55781809a2b"
+            },
+            {
+              "path": "20-results-r2/results-table.csv",
+              "sha256": "e72baa3c0bdb3c1da18346492c035848d8a9dc3dbb2e35230dac633e2b16768e"
+            }
+          ]
+        },
+        "EL-6": {
+          "etat": "PRÉSENT",
+          "text": "Aucun transfert ; puissance bornée des essais de course ; hypothèses de confiance et d'environnement déclarées.",
+          "basis": [
+            {
+              "line": 437,
+              "text": "Résultats liés au SHA exact ; aucun transfert à un autre SHA (ni à main, ni à #146).",
+              "source": "RV-FREEZE"
+            }
+          ]
+        }
+      },
+      "classes": {
+        "CT-MODELE": {
+          "statut": "SANS OBJET",
+          "text": "Le périmètre porte sur une implémentation ; aucun modèle n'y est exécuté.",
+          "basis": []
+        },
+        "CT-NATIF": {
+          "statut": "RÉALISÉ",
+          "text": "Campagne r2 sur f879251 et 674c860, code non modifié ; verdicts cités par D-06 et D-08.",
+          "basis": []
+        },
+        "CT-INDEPENDANT": {
+          "statut": "AUCUN",
+          "text": "Banc et rapport écrits par la même IA ; aucune décision du propriétaire n'y est inscrite.",
+          "basis": [
+            {
+              "line": 4,
+              "text": "Claude, fil « Tester la sécurité des mandats RV-002 » (revue IA ; aucune décision d'Aziz n'y est inscrite)",
+              "source": "RV-FREEZE"
+            }
+          ]
+        }
+      },
+      "preconditions": {
+        "PC-01": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucune déclaration de raffinement (026) pour ce SHA."
+        },
+        "PC-02": {
+          "etat": "SATISFAITE",
+          "justification": "SHA, arbres et empreintes du banc gelés avant exécution."
+        },
+        "PC-03": {
+          "etat": "SATISFAITE",
+          "justification": "Prédictions gelées ; instrument éprouvé par trois mutants."
+        },
+        "PC-04": {
+          "etat": "PARTIELLE",
+          "justification": "Hypothèses d'environnement et de confiance déclarées dans le gel ; aucune hypothèse D-08 validée."
+        },
+        "PC-05": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucune autorité désignée (D-01 ouverte) : les portes REG-ARCH exercées resteraient inactives."
+        },
+        "PC-06": {
+          "etat": "SATISFAITE",
+          "justification": "Exécution sous le GO du chantier CH-07 ; effet simulé, sans effet externe."
+        },
+        "PC-07": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucun contrôle indépendant désigné."
+        },
+        "PC-08": {
+          "etat": "SATISFAITE",
+          "justification": "Hôte Linux disponible et déclaré."
+        }
+      },
+      "preconditions_basis": [
+        {
+          "line": 5,
+          "text": "PMO-TENIR-REG-2026-12-02, CH-07, RV002_B1_REPAIR_AND_ADVERSARIAL_TESTS_GO / INTEGRATION_HOLD",
+          "source": "RV-FREEZE"
+        }
+      ],
+      "validation_reg_arch": "CANNOT_EVALUATE : aucune déclaration de raffinement (026) ne relie ces propriétés à REG-ARCH ; les verdicts restent ceux de RV-002, liés à leurs SHA."
+    },
+    {
+      "id": "PV-02",
+      "nom": "Rejeu du run D0BC du 18 novembre 2026 (RV-003, RV003-D0BC-REPLAY-01)",
+      "objet": "Reproductibilité des 94 sous-cas du run D0BC (candidat dev3 sur le natif 674c860), anomalie causale D0-T08-a, indépendance.",
+      "cible": {
+        "depot": "skiredj-prog/tenir_governance",
+        "natif": "674c8606089251ea2f74890bd47bce3a717c3b91",
+        "candidat": "59f6ab09da80ae3f989eba9ad9144dd1fd56c1c9"
+      },
+      "rapport_a_reg_arch": "Aucun : le rejeu porte sur la reproductibilité d'une campagne RV-003, pas sur un contrat REG-ARCH. [I] C'est le seul dossier du projet qui prévoit un témoin désigné.",
+      "elements": {
+        "EL-1": {
+          "etat": "PRÉSENT",
+          "text": "Archive, paquet du candidat, natif, oracles et lanceur épinglés ; SHA256SUMS du dossier de préparation.",
+          "basis": [
+            {
+              "line": 21,
+              "text": "sha256 `08c05aabbe1014c5f0ce602f72c4b3b9301635e19a70bf5bbbdcccae428f2cd3`, manifeste 7000/7000",
+              "source": "D0BC"
+            },
+            {
+              "line": 23,
+              "text": "| Candidat | HEAD `59f6ab09da80ae3f989eba9ad9144dd1fd56c1c9`, arbre `04da0f58591f237c5646212d2b7e98941d2c0449` | [V] |",
+              "source": "D0BC"
+            }
+          ],
+          "sha256sums": "57cb2b87661e1be8d7bf186f79a55243e62def5ad26afe27b5b6729afdf8b1b4"
+        },
+        "EL-2": {
+          "etat": "PRÉSENT",
+          "text": "Oracles gelés depuis un commit antérieur au harnais ; valeurs attendues extraites du 18/11, qui ne sont pas des vérités ; tests négatifs du comparateur.",
+          "basis": [
+            {
+              "line": 25,
+              "text": "| Oracles | `experimental/rv003_dev3/tests/definitions.json`, sha256 `f6f74d192200252ed4017c5df55b69283e756f29bcca47a71306a754ec74a53b`, inchangés depuis le commit `0051c2bb`, antérieur au code du harnais | [V] |",
+              "source": "D0BC"
+            },
+            {
+              "line": 57,
+              "text": "Les références sont dans `attendus_d0bc.json`, extrait de l'archive du 18/11 et gelé avant tout rejeu. Ce sont les valeurs enregistrées, pas des vérités.",
+              "source": "D0BC"
+            },
+            {
+              "line": 97,
+              "text": "`rejeu_d0bc.py selftest` altère des copies de l'archive du 18/11. Chaque altération doit produire le verdict attendu.",
+              "source": "D0BC"
+            }
+          ]
+        },
+        "EL-3": {
+          "etat": "PRÉSENT",
+          "text": "Interpréteur et bibliothèques identiques à ceux du producteur, utilisateur sans privilège, réseau vide, clés neuves hors de l'archive.",
+          "basis": [
+            {
+              "line": 35,
+              "text": "**Réseau.** `run_isolated.sh` lance le contrôleur dans un espace réseau vide (`unshare -rn`), avec `lo` seulement.",
+              "source": "D0BC"
+            },
+            {
+              "line": 132,
+              "text": "**Lieu d'exécution.** Ce conteneur convient : interpréteur, cryptography et SQLite identiques à ceux du producteur.",
+              "source": "D0BC"
+            }
+          ]
+        },
+        "EL-4": {
+          "etat": "ABSENT",
+          "text": "Rien n'est exécuté : l'exécution est en HOLD.",
+          "basis": [
+            {
+              "line": 3,
+              "text": "`D0BC_REPLAY_PREPARATION_GO / REPLAY_EXECUTION_HOLD / T08A_CAUSALITY_OPEN / INDEPENDENT_QUALIFICATION_HOLD`",
+              "source": "D0BC"
+            }
+          ]
+        },
+        "EL-5": {
+          "etat": "ABSENT",
+          "text": "Aucun résultat ; la question C reste non établie par construction.",
+          "basis": [
+            {
+              "line": 85,
+              "text": "**Question C** : `NOT_ESTABLISHED`, toujours.",
+              "source": "D0BC"
+            }
+          ]
+        },
+        "EL-6": {
+          "etat": "PRÉSENT",
+          "text": "Le rejeu ne qualifie rien, même s'il reproduit tout.",
+          "basis": [
+            {
+              "line": 5,
+              "text": "Ce rejeu, s'il a lieu, n'est ni une qualification, ni un témoignage, ni une preuve rétroactive.",
+              "source": "D0BC"
+            }
+          ]
+        }
+      },
+      "classes": {
+        "CT-MODELE": {
+          "statut": "SANS OBJET",
+          "text": "Le périmètre porte sur une implémentation ; aucun modèle n'y est exécuté.",
+          "basis": []
+        },
+        "CT-NATIF": {
+          "statut": "PRÉPARÉ, NON EXÉCUTÉ",
+          "text": "Campagne confinée prête ; préflight à 27 contrôles sur 29, les deux manquants étant des décisions du propriétaire.",
+          "basis": [
+            {
+              "line": 333,
+              "text": "\"statut\": \"PREFLIGHT_READY_PENDING_DECISIONS\"",
+              "source": "D0BC-PREFLIGHT"
+            }
+          ]
+        },
+        "CT-INDEPENDANT": {
+          "statut": "PRÉPARÉ, NON EXÉCUTÉ",
+          "text": "Mandat de témoin rédigé, témoin non désigné ; même exécuté, il ne vaut pas qualification indépendante.",
+          "basis": [
+            {
+              "line": 131,
+              "text": "Le contrôleur refuse de lancer une campagne sans ce fichier.",
+              "source": "D0BC"
+            },
+            {
+              "line": 21,
+              "text": "jamais comme une qualification indépendante.",
+              "source": "TEMOIN"
+            }
+          ]
+        }
+      },
+      "preconditions": {
+        "PC-01": {
+          "etat": "SANS OBJET",
+          "justification": "Le rejeu ne vise aucun contrat REG-ARCH ; PC-01 s'appliquerait si ce périmètre était lu comme validation REG-ARCH."
+        },
+        "PC-02": {
+          "etat": "SATISFAITE",
+          "justification": "Sources gelées et empreintes contrôlées par le préflight."
+        },
+        "PC-03": {
+          "etat": "SATISFAITE",
+          "justification": "Oracles gelés ; comparateur éprouvé par altérations connues."
+        },
+        "PC-04": {
+          "etat": "PARTIELLE",
+          "justification": "Environnement et clés déclarés ; aucune hypothèse D-08 validée."
+        },
+        "PC-05": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucune autorité désignée (D-01 ouverte) : les portes REG-ARCH exercées resteraient inactives."
+        },
+        "PC-06": {
+          "etat": "NON SATISFAITE",
+          "justification": "Acte de GO d'exécution absent : contrôle bloquant du préflight."
+        },
+        "PC-07": {
+          "etat": "NON SATISFAITE",
+          "justification": "Témoin non désigné : contrôle bloquant du préflight."
+        },
+        "PC-08": {
+          "etat": "SATISFAITE",
+          "justification": "Lieu d'exécution conforme selon le protocole."
+        }
+      },
+      "preconditions_basis": [
+        {
+          "line": 3,
+          "text": "\"acte_d_autorisation_d_execution\",",
+          "source": "D0BC-PREFLIGHT"
+        }
+      ],
+      "validation_reg_arch": "NOT_APPLICABLE : le rejeu porte sur la reproductibilité d'une campagne RV-003, pas sur un contrat REG-ARCH."
+    },
+    {
+      "id": "PV-03",
+      "nom": "Candidat TENIR-Gov 5.7.7 au SHA 38c198b, préqualification (CH-04)",
+      "objet": "Suite interne du runtime et harnais REG Conformance sur le candidat 5.7.7.",
+      "cible": {
+        "depot": "skiredj-prog/tenir_governance",
+        "pr": 146,
+        "sha": "38c198bc3907842fc9e4e29e095bc1a9d12cf2e9",
+        "instrument": "skiredj-prog/reg-conformance@18c5679f96132b5d3e944632d665f1ae3bf36975 (PR #91)"
+      },
+      "rapport_a_reg_arch": "Aucun direct : le harnais mesure les RFC REG, pas REG-ARCH v0.4.1, et aucune déclaration de raffinement n'existe.",
+      "elements": {
+        "EL-1": {
+          "etat": "PRÉSENT",
+          "text": "SHA du candidat et de l'instrument, dépôt propre ; SHA256SUMS du dossier de préqualification et du dossier des mesures brutes.",
+          "basis": [
+            {
+              "line": 4,
+              "text": "`38c198bc3907842fc9e4e29e095bc1a9d12cf2e9`, dépôt propre, et sur l'instrument REG",
+              "source": "PQ577"
+            },
+            {
+              "line": 10,
+              "text": "| Instrument REG | `18c5679f96132b5d3e944632d665f1ae3bf36975`, PR #91, brouillon, **en conflit avec main** |",
+              "source": "PQ577-LIRE"
+            }
+          ],
+          "sha256sums": {
+            "prequalification": "77db1cb10182adf18cb5637cfbc9f8ef9403084acac0ab5dd9b3364e290d836f",
+            "mesures": "abb3117348fc1227ccee29a4d48e2fe79d4a9cc2f6f28aad96733345b64f740d"
+          }
+        },
+        "EL-2": {
+          "etat": "PARTIEL",
+          "text": "Lignes du harnais et contrôles de propriété ; les prédictions de l'exercice de conformité portent sur un autre SHA.",
+          "basis": [
+            {
+              "line": 76,
+              "text": "| D6 | **L'exercice de conformité n'a pas été rejoué sur `38c198b`** : les 44 prédictions sur 44 portent sur `ec00d98` | une moitié de la « mesure reproduite sur les SHA exacts » reste à faire |",
+              "source": "PQ577-LIM"
+            }
+          ]
+        },
+        "EL-3": {
+          "etat": "PARTIEL",
+          "text": "Interpréteur déclaré ; aucune topologie de déploiement.",
+          "basis": [
+            {
+              "line": 19,
+              "text": "| Python | 3.12.3 |",
+              "source": "PQ577"
+            }
+          ]
+        },
+        "EL-4": {
+          "etat": "PRÉSENT",
+          "text": "Sorties brutes du harnais et des suites, et relevé de couverture, sous empreintes.",
+          "basis": [
+            {
+              "line": 31,
+              "text": "Les mesures brutes auxquelles tout ce dossier",
+              "source": "PQ577-LIRE"
+            }
+          ]
+        },
+        "EL-5": {
+          "etat": "PRÉSENT",
+          "text": "Suite interne sans échec ; harnais rendu incomplet (code 2).",
+          "basis": [
+            {
+              "line": 26,
+              "text": "61 lignes, `ran_at 2026-11-30T02:24:22Z`, `exit_code 2`, `conformance_status INCOMPLETE`,",
+              "source": "PQ577"
+            },
+            {
+              "line": 43,
+              "text": "**Un code 2 n'est pas un PASS.**",
+              "source": "PQ577"
+            }
+          ]
+        },
+        "EL-6": {
+          "etat": "PRÉSENT",
+          "text": "Registre des limitations ouvertes ; la suite interne ne remplace pas la campagne REG.",
+          "basis": [
+            {
+              "line": 7,
+              "text": "« Aucune réussite de la suite interne ne remplace la campagne REG Conformance. »",
+              "source": "PQ577"
+            }
+          ]
+        }
+      },
+      "classes": {
+        "CT-MODELE": {
+          "statut": "SANS OBJET",
+          "text": "Le périmètre porte sur une implémentation ; aucun modèle n'y est exécuté.",
+          "basis": []
+        },
+        "CT-NATIF": {
+          "statut": "RÉALISÉ",
+          "text": "Suite interne et harnais REG sur 38c198b ; mesures liées à ce SHA.",
+          "basis": []
+        },
+        "CT-INDEPENDANT": {
+          "statut": "AUCUN",
+          "text": "Mesures et dossier produits par l'équipe du projet ; aucun contrôle indépendant.",
+          "basis": []
+        }
+      },
+      "preconditions": {
+        "PC-01": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucune déclaration de raffinement (026) pour ce SHA."
+        },
+        "PC-02": {
+          "etat": "SATISFAITE",
+          "justification": "Mesures sur 38c198b et l'instrument 18c5679 ; elles ne valent pas pour une autre tête."
+        },
+        "PC-03": {
+          "etat": "PARTIELLE",
+          "justification": "Prédictions de l'exercice de conformité non rejouées sur 38c198b (D6)."
+        },
+        "PC-04": {
+          "etat": "NON ÉTABLIE",
+          "justification": "Le dossier de préqualification ne rattache pas ses affirmations aux hypothèses de D-08, postérieures."
+        },
+        "PC-05": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucune autorité désignée (D-01 ouverte) : les portes REG-ARCH exercées resteraient inactives."
+        },
+        "PC-06": {
+          "etat": "SATISFAITE",
+          "justification": "Mesures prises sous le GO du chantier CH-04 ; aucun effet externe."
+        },
+        "PC-07": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucun contrôle indépendant désigné."
+        },
+        "PC-08": {
+          "etat": "SATISFAITE",
+          "justification": "Hôte Linux disponible."
+        }
+      },
+      "preconditions_basis": [
+        {
+          "line": 4,
+          "text": "décision `TENIR_GOV_577_PREQUALIFICATION_GO / RELEASE_HOLD`.",
+          "source": "PQ577-LIRE"
+        }
+      ],
+      "validation_reg_arch": "CANNOT_EVALUATE : le harnais mesure les RFC REG ; aucune correspondance entre REG-ARCH et le candidat 5.7.7."
+    },
+    {
+      "id": "PV-04",
+      "nom": "Capture Boundary sur G4-A (tenir_governance #73)",
+      "objet": "Propriétés CB-01 à CB-05 de la spécification Capture Boundary v0.1 sur l'implémentation expérimentale G4-A.",
+      "cible": {
+        "depot": "skiredj-prog/tenir_governance",
+        "pr": 73,
+        "sha": "74224235949631f5ecbd7cf4b7d468382cea720b",
+        "specification": "skiredj-prog/reg-conformance@808e3ff018dcac07819afe379fb84a2254aab0e6 (hors main)"
+      },
+      "rapport_a_reg_arch": "[I] CB-01 à CB-05 recoupent D-06 et D-08 (atomicité, omission, reçu, vérification indépendante) ; la spécification n'est pas dans main.",
+      "elements": {
+        "EL-1": {
+          "etat": "PARTIEL",
+          "text": "Spécification et implémentation épinglées par SHA ; spécification hors main ; la tête de #73 a changé depuis l'épinglage.",
+          "basis": [
+            {
+              "line": 3,
+              "text": "**Contract input:** `CAPTURE_BOUNDARY_SPEC_v0.1.md`, commit `808e3ff018dcac07819afe379fb84a2254aab0e6`",
+              "source": "CB"
+            },
+            {
+              "line": 5,
+              "text": "**SUT identified:** `skiredj-prog/tenir_governance`, PR #73, exact head `74224235949631f5ecbd7cf4b7d468382cea720b`.",
+              "source": "CB"
+            },
+            {
+              "line": 25,
+              "text": "Preserve the exact head SHA and report any later head separately.",
+              "source": "CB"
+            }
+          ]
+        },
+        "EL-2": {
+          "etat": "PRÉSENT",
+          "text": "Oracles CB-T01 à CB-T04 ; autotests de classification des oracles seulement.",
+          "basis": [
+            {
+              "line": 35,
+              "text": "| CB-T01 | Événement omis, avec/sans témoin indépendant | Avec témoin: divergence détectée et HOLD; sans témoin: INCONCLUSIVE, jamais PASS d'exhaustivité | CB-03 |",
+              "source": "CBSPEC"
+            },
+            {
+              "line": 9,
+              "text": "These self-tests verify oracle classification only; they are not SUT evidence. No CB-T01–CB-T04 test has been run against G4-A.",
+              "source": "CB"
+            }
+          ]
+        },
+        "EL-3": {
+          "etat": "ABSENT",
+          "text": "Aucun hôte POSIX disponible pour le banc ; l'implémentation refuse un hôte non POSIX.",
+          "basis": [
+            {
+              "line": 7,
+              "text": "**Execution boundary:** the local host is Windows and the SUT explicitly rejects non-POSIX. WSL is inaccessible in this environment.",
+              "source": "CB"
+            }
+          ]
+        },
+        "EL-4": {
+          "etat": "ABSENT",
+          "text": "Aucune campagne.",
+          "basis": [
+            {
+              "line": 23,
+              "text": "**Status:** `ORACLE SELF-TESTS PASS / G4-A TARGET IDENTIFIED / CB SUT CAMPAIGN NOT RUN / PRODUCTION HOLD`.",
+              "source": "CB"
+            }
+          ]
+        },
+        "EL-5": {
+          "etat": "ABSENT",
+          "text": "Aucun verdict d'implémentation ; les comptes de tests de G4-A n'en tiennent pas lieu.",
+          "basis": [
+            {
+              "line": 25,
+              "text": "Do not derive CB campaign PASS from G4-A's reported targeted/full test counts.",
+              "source": "CB"
+            }
+          ]
+        },
+        "EL-6": {
+          "etat": "PRÉSENT",
+          "text": "Ce qui manque avant tout verdict est énoncé par le banc.",
+          "basis": [
+            {
+              "line": 25,
+              "text": "A POSIX runner, explicit adapter, independent witness/checkpoint/trust sources, and CB-specific captured results are required before reporting implementation-level CB verdicts.",
+              "source": "CB"
+            }
+          ]
+        }
+      },
+      "classes": {
+        "CT-MODELE": {
+          "statut": "SANS OBJET",
+          "text": "Le périmètre porte sur une implémentation ; aucun modèle n'y est exécuté.",
+          "basis": []
+        },
+        "CT-NATIF": {
+          "statut": "PRÉPARÉ, NON EXÉCUTÉ",
+          "text": "Banc prêt, jamais lancé contre G4-A.",
+          "basis": []
+        },
+        "CT-INDEPENDANT": {
+          "statut": "AUCUN",
+          "text": "Le banc est distinct de G4-A, mais aucun contrôleur indépendant n'est désigné et la vérification indépendante (CB-05) est GAP.",
+          "basis": []
+        }
+      },
+      "preconditions": {
+        "PC-01": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucune déclaration de raffinement (026) pour ce SHA."
+        },
+        "PC-02": {
+          "etat": "PARTIELLE",
+          "justification": "SHA épinglé ; spécification hors main ; tête de #73 différente de l'épinglage."
+        },
+        "PC-03": {
+          "etat": "PARTIELLE",
+          "justification": "Oracles définis ; seuls les autotests de classification ont tourné."
+        },
+        "PC-04": {
+          "etat": "PARTIELLE",
+          "justification": "La spécification liste les hypothèses à expliciter avant test ; aucune n'est validée."
+        },
+        "PC-05": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucune autorité désignée (D-01 ouverte) : les portes REG-ARCH exercées resteraient inactives."
+        },
+        "PC-06": {
+          "etat": "NON ÉTABLIE",
+          "justification": "Aucune autorisation d'exécution du banc n'est citée par les pièces de ce dossier."
+        },
+        "PC-07": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucun contrôle indépendant désigné."
+        },
+        "PC-08": {
+          "etat": "NON SATISFAITE",
+          "justification": "Aucun hôte POSIX pour le banc."
+        }
+      },
+      "preconditions_basis": [
+        {
+          "line": 21,
+          "text": "**Hypothèses à expliciter avant test:**",
+          "source": "CBSPEC"
+        }
+      ],
+      "validation_reg_arch": "CANNOT_EVALUATE : aucune campagne exécutée."
+    }
+  ],
+  "native_validation": {
+    "statut": "HOLD",
+    "basis": [
+      {
+        "line": 146,
+        "text": "La validation native demeure HOLD tant que ses préconditions ne sont pas satisfaites.",
+        "source": "DIR"
+      }
+    ],
+    "raison": "Dans chacun des quatre périmètres, PC-05 et PC-07 ne sont pas satisfaites ; PC-01 ne l'est dans aucun périmètre qui vise REG-ARCH.",
+    "levee": "Décision du propriétaire sur un dossier vérifiable à une version exacte, une fois les préconditions satisfaites.",
+    "preconditions_bloquantes_partout": [
+      "PC-05",
+      "PC-07"
+    ]
+  },
+  "observed_heads": {
+    "date": "2026-12-06T04:04Z",
+    "source": "API GitHub, lecture seule ; aucune mesure n'est transférée d'une tête à une autre.",
+    "heads": {
+      "skiredj-prog/tenir_governance#136": "f8792518b8c0e284a3528d62484e04f3ebc9bba8",
+      "skiredj-prog/tenir_governance#137": "674c8606089251ea2f74890bd47bce3a717c3b91",
+      "skiredj-prog/tenir_governance#146": "0b2e7e35d2f8601578da19ba5fe04d141d2404ff",
+      "skiredj-prog/tenir_governance#73": "9d8bf1c462589ac497e3e03ece48d1d9ab0b9db3",
+      "skiredj-prog/reg-conformance#91": "80c2963f777edf80da7f892a135238811c89f94b"
+    },
+    "lecture": "Les têtes de #136 et #137 sont celles de RV-002. Celles de #146, #73 et #91 ont changé depuis les mesures de PV-03 et l'épinglage de PV-04."
+  },
+  "recommendation": {
+    "statut": "PROPOSITION, non décidée",
+    "text": "[I] (1) Adopter les six éléments EL-1 à EL-6 comme forme de tout dossier de validation. (2) Prendre pour première validation réelle le périmètre de PV-01, le seul qui réunit déjà les six éléments, sur un SHA que le propriétaire choisit : la recommandation de RV-002 (f879251 rejeté comme réparation B1, 674c860 en HOLD) n'est pas décidée. (3) Avant tout résultat REG-ARCH sur ce périmètre : une déclaration de raffinement pour ce SHA (PC-01), les autorités des portes exercées (PC-05) et un contrôle indépendant désigné, sur le modèle du mandat de témoin de RV-003 (PC-07). (4) Le rejeu D0BC (PV-02) reste à décider pour lui-même ; il ne valide pas REG-ARCH."
+  },
+  "relations": {
+    "D-01": "Qui désigne le contrôle indépendant (M-RA-28) et qui accepte une déclaration de raffinement (M-RA-27, Q-D01-04).",
+    "D-06": "PV-01 fournit les verdicts RV-002 cités par la matrice D-06.",
+    "D-07": "Conservation des dossiers de validation, négatifs et remplacés compris (CL-10).",
+    "D-08": "PC-04 renvoie aux hypothèses HC-SIG à HC-TEMOIN ; TM-09 et TM-10 décrivent les contrôles non indépendants.",
+    "Raffinement": "L'ébauche REG-ARCH-RAFFINEMENT-LC04-TG576 vise TENIR-Gov 5.7.6 (1881c90), aucun des quatre périmètres : PC-01 y reste non satisfaite."
+  },
+  "owner_questions": [
+    {
+      "id": "Q-D09-01",
+      "text": "Quel périmètre pour la première validation réelle (PV-01 à PV-04, ou un autre), et sur quel SHA ?"
+    },
+    {
+      "id": "Q-D09-02",
+      "text": "Qui désigne le contrôle indépendant (M-RA-28), selon quels critères (Q-D08-04) ?"
+    },
+    {
+      "id": "Q-D09-03",
+      "text": "Qui rédige et qui accepte la déclaration de raffinement exigée par PC-01 (M-RA-27, Q-D01-04) ?"
+    },
+    {
+      "id": "Q-D09-04",
+      "text": "Les six éléments EL-1 à EL-6 deviennent-ils la forme exigée de tout dossier de validation, y compris pour les campagnes déjà menées ?"
+    }
+  ],
+  "external_sources": {
+    "CB": {
+      "title": "banc CB hors dépôt (poste du propriétaire, copie du 2 décembre 2026) : campaign-status.md",
+      "sha256": "e230dc11cb08e6f68ac4811b643cf132ede72f683a75373eb162765b5c3862ca",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "CBSPEC": {
+      "title": "skiredj-prog/reg-conformance@808e3ff018dcac07819afe379fb84a2254aab0e6 (branche draft/reg-arch-capture-boundary-v0.1, hors main) : audits/sector-mapping/v0.1/CAPTURE_BOUNDARY_SPEC_v0.1.md, blob f267a8079096fd2bce711869110dd155838b08a7",
+      "sha256": "4d637dc1fca9c17d2359a0c10a236e4b74ca47f397cf8930e40dfae21d293444",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "D0BC": {
+      "title": "dossier RV-003, rejeu-d0bc-preparation-2026-12-02/PROTOCOLE.md (protocole gelé du rejeu D0BC)",
+      "sha256": "463044766508f7d39d26b3195582be63cb65ba7ec731cc1f92a439435486c8d5",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "D0BC-PREFLIGHT": {
+      "title": "dossier RV-003, rejeu-d0bc-preparation-2026-12-02/preflight_d0bc.json (préflight gelé du rejeu D0BC)",
+      "sha256": "42d6f97fe23a8b24ed49472287f9947c76906eb99e6b69d56ef530875e67a2c1",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "DIR": {
+      "title": "Directive PMO-REG-ARCH-DEC-2026-12-02, copie verbatim du dossier de pré-ratification",
+      "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "GEN": {
+      "title": "Directive PMO-TENIR-REG-2026-12-02 (directive générale du 2 décembre 2026), copie du dossier de pré-ratification",
+      "sha256": "a83cf8cdce3199e84694dfce5bbc39891644b91fda2f267d66817dddc0ca4ce3",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "PQ577": {
+      "title": "dossier CH-04, prequalification-5.7.7-38c198b-2026-12-02/2-RAPPORT-TESTS-SHA-EXACT.md (rapport de tests sur le SHA exact)",
+      "sha256": "10fe8ffa2a2c04f848693aad75d390557422aac378ae9b9975dc20441246407a",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "PQ577-LIM": {
+      "title": "dossier CH-04, prequalification-5.7.7-38c198b-2026-12-02/4-REGISTRE-LIMITATIONS-OUVERTES.md",
+      "sha256": "2d08b55b592507392058f7bae97a06294d4c6e4d57344a61d4db11f1b75fee15",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "PQ577-LIRE": {
+      "title": "dossier CH-04, prequalification-5.7.7-38c198b-2026-12-02/LISEZMOI.md",
+      "sha256": "6f5343f2fcce4968d0af2c6980230867a4185c92e39778a791558aadb2fa3b49",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "RV-FREEZE": {
+      "title": "dossier RV-002 CH-07, 03-freeze/FREEZE-CH07-v1.json (gel des oracles, jamais modifié)",
+      "sha256": "45ee444bc8671644a3fae3ada9b77a9d169d94923fa65cb1451db06f0dba99aa",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "TEMOIN": {
+      "title": "dossier RV-003, rejeu-d0bc-temoin-2026-12-02/MANDAT-TEMOIN.md (mandat du témoin du rejeu D0BC)",
+      "sha256": "5e4c514489d5aaed401a30602d8f635b07a82590bf3e0b3885b4de31978a9836",
+      "verified": "Citations contrôlées le 6 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    }
+  }
+}

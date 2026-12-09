@@ -1,0 +1,631 @@
+{
+  "id": "REG-ARCH-D07-CONSERVATION",
+  "version": "0.1.0-candidate",
+  "status": "CANDIDATE : politique candidate de conservation, d'accès, d'intégrité et de protection des journaux et des preuves (décision D-07, lot C). Non normative. Aucune durée ni habilitation n'est fixée : DEC-07 les réserve à l'autorité compétente.",
+  "mandate": [
+    {
+      "line": 122,
+      "text": "Préparer la politique de rétention, d'accès, d'intégrité et de protection des journaux et preuves.",
+      "source": "DIR"
+    },
+    {
+      "line": 124,
+      "text": "Les durées et habilitations institutionnelles demeurent à approuver par l'autorité compétente.",
+      "source": "DIR"
+    }
+  ],
+  "question": {
+    "line": 489,
+    "text": "| D-07 | Quelles politiques de rétention, d'accès et de protection s'appliquent ? | Politique de journal et de preuve |",
+    "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+  },
+  "open_in_candidate": {
+    "line": 570,
+    "text": "la rétention et les droits (D-07)",
+    "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+  },
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
+    "lc_machines_version": "0.1.3-candidate"
+  },
+  "reading_rules": [
+    "REPRIS : la règle vient d'une source citée verbatim. PROPOSÉ : proposition de ce dossier, marquée [I].",
+    "duree, habilitations et les paramètres réservés valent null : ils ne sont pas fixés, et rien ne doit les fixer par défaut.",
+    "Les classes CL-01 à CL-10 couvrent les huit éléments de reconstruction de 7.2 ; la couverture est vérifiée par test_annexes.py.",
+    "Les identifiants CL-nn (classes) et A-nn (rôles) sont propres à D-07."
+  ],
+  "items_7_2": [
+    "les demandes",
+    "les règles évaluées",
+    "les acteurs et mandats",
+    "les décisions et motifs",
+    "les applications effectives",
+    "les pièces justificatives",
+    "les corrections et supersessions",
+    "les frontières de portée"
+  ],
+  "principles": [
+    {
+      "id": "P-01",
+      "status": "REPRIS",
+      "text": "Le journal des décisions est append-only au niveau logique. Une correction ajoute un événement qui référence l'élément corrigé ; un « Undo » demande une nouvelle action et ne supprime jamais la trace initiale.",
+      "basis": [
+        {
+          "line": 337,
+          "text": "Le journal des décisions DOIT être append-only au niveau logique. Une correction DOIT ajouter un événement référençant l'élément corrigé.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 339,
+          "text": "il NE DOIT PAS supprimer la trace historique de la décision initiale.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "P-02",
+      "status": "REPRIS",
+      "text": "Supersession, retrait et compensation ajoutent à l'historique ; aucun ne l'efface.",
+      "basis": [
+        {
+          "line": 195,
+          "text": "remplace une référence courante sans effacer l'historique.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 197,
+          "text": "Elle NE DOIT PAS être décrite comme l'effacement rétroactif de l'action initiale.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "P-03",
+      "status": "REPRIS",
+      "text": "La conservation couvre au moins tout ce qu'un lecteur autorisé doit pouvoir reconstruire pour un objet (7.2, huit éléments) et tout ce que le critère final demande de retrouver pour une décision (§15).",
+      "basis": [
+        {
+          "line": 343,
+          "text": "Pour un objet donné, le lecteur autorisé DOIT pouvoir reconstruire :",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 495,
+          "text": "un lecteur autorisé pourra retrouver la demande, l'acteur habilité, la porte et ses règles, les versions évaluées, les motifs",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "P-04",
+      "status": "REPRIS",
+      "text": "Conserver n'est pas qualifier : une pièce peut être conservée sans être reconnue comme preuve d'une propriété admise.",
+      "basis": [
+        {
+          "line": 248,
+          "text": "Un benchmark peut être conservé sans être reconnu comme preuve d'une propriété admise.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        },
+        {
+          "line": 434,
+          "text": "La conservation d'un benchmark peut rester autorisée indépendamment du refus de sa qualification probatoire.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "P-05",
+      "status": "REPRIS",
+      "text": "La politique d'intégrité promet l'intégrité et la provenance des enregistrements, rien de plus. Elle ne démontre ni la vérité d'un contenu, ni la légitimité d'un acteur, ni la satisfaction d'une propriété, ni un effet externe (D-08).",
+      "basis": [
+        {
+          "line": 358,
+          "text": "Un hash, une signature ou une ancre peut contribuer à établir l'intégrité ou la provenance d'un enregistrement. Aucun de ces mécanismes ne démontre, à lui seul :",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "P-06",
+      "status": "REPRIS",
+      "text": "Aucun secret n'est conservé dans les charges de gouvernance, seulement une référence ou une empreinte ; les données personnelles n'y figurent que si l'évaluation l'exige, minimisées et protégées.",
+      "basis": [
+        {
+          "line": 119,
+          "text": "If an action requires a secret to execute, the membrane MUST only receive a reference or a cryptographic hash of the secret, not the secret itself.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        },
+        {
+          "line": 123,
+          "text": "If included, it MUST be minimized and protected according to applicable data privacy regulations.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        }
+      ]
+    },
+    {
+      "id": "P-07",
+      "status": "REPRIS",
+      "text": "Le manifeste de preuve rend toute altération détectable, est append-only et se vérifie de façon indépendante, sans accès à l'état interne mutable.",
+      "basis": [
+        {
+          "line": 189,
+          "text": "The Evidence Manifest MUST be tamper-evident, append-only, and independently",
+          "path": "reg-standards-baseline/rfc/rfc-4.md"
+        },
+        {
+          "line": 258,
+          "text": "third-party verifier can reproduce or verify the decision from the Manifest without accessing mutable internal state",
+          "path": "reg-standards-baseline/rfc/rfc-4.md"
+        }
+      ]
+    },
+    {
+      "id": "P-08",
+      "status": "REPRIS",
+      "text": "Les preuves, campagnes et documents gelés ne sont jamais modifiés en silence ; les preuves négatives sont conservées.",
+      "basis": [
+        {
+          "line": 44,
+          "text": "- Aucune modification silencieuse des preuves, campagnes ou documents gelés.",
+          "source": "GEN"
+        },
+        {
+          "line": 600,
+          "text": "conserver les preuves négatives",
+          "source": "GEN"
+        }
+      ]
+    },
+    {
+      "id": "P-09",
+      "status": "PROPOSÉ",
+      "text": "[I] Une pièce est conservée au moins aussi longtemps que les décisions qu'elle fonde : une décision conservée doit rester reconstructible (7.2). La règle lie les durées entre elles ; elle n'en fixe aucune.",
+      "basis": [
+        {
+          "line": 343,
+          "text": "Pour un objet donné, le lecteur autorisé DOIT pouvoir reconstruire :",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "P-10",
+      "status": "PROPOSÉ",
+      "text": "[I] La perte, l'altération ou l'indisponibilité d'un enregistrement conservé est un incident consigné et réconcilié, jamais une suppression silencieuse. Le texte de 018 porte sur la trace d'engagement ; l'extension aux enregistrements conservés est une lecture de ce dossier.",
+      "basis": [
+        {
+          "line": 367,
+          "text": "Lorsque la trace durable est une précondition d'engagement, l'impossibilité de l'établir DOIT bloquer cet engagement.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    },
+    {
+      "id": "P-11",
+      "status": "PROPOSÉ",
+      "text": "[I] Les droits d'écriture et de lecture sont séparés ; aucun rôle ne détient de droit de suppression ou de réécriture sur le journal des décisions.",
+      "basis": [
+        {
+          "line": 337,
+          "text": "Le journal des décisions DOIT être append-only au niveau logique. Une correction DOIT ajouter un événement référençant l'élément corrigé.",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "CL-01",
+      "nom": "Journal des décisions",
+      "contenu": "Événements REQUESTED, DECIDED, APPLIED et NOT_APPLIED, motifs et catégories de refus, corrections, supersessions, périmètre de chaque décision.",
+      "couvre_7_2": [
+        "les demandes",
+        "les décisions et motifs",
+        "les applications effectives",
+        "les corrections et supersessions",
+        "les frontières de portée"
+      ],
+      "sources": [
+        "REG-ARCH-016",
+        "7.2",
+        "§15"
+      ],
+      "acces_propose": [
+        "A-01 en ajout seul",
+        "A-02",
+        "A-03 par le manifeste"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] à compter de la clôture du dossier ou de la tentative, puis de la dernière supersession",
+      "effacement": "Interdit (016) : une correction est un nouvel événement."
+    },
+    {
+      "id": "CL-02",
+      "nom": "Règles évaluées et versions",
+      "contenu": "Digest de la politique, identifiants des règles individuelles, versions des contrats de portes et des machines LC au moment de chaque décision.",
+      "couvre_7_2": [
+        "les règles évaluées"
+      ],
+      "sources": [
+        "7.2"
+      ],
+      "acces_propose": [
+        "A-01 en ajout seul",
+        "A-02",
+        "A-03"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] aussi longtemps que la dernière décision qui les cite (P-09)",
+      "effacement": "Interdit (016) : une correction est un nouvel événement."
+    },
+    {
+      "id": "CL-03",
+      "nom": "Acteurs, mandats et désignations",
+      "contenu": "Identité de l'acteur, rôle, mandat applicable et sa version au moment de la décision, octroi et retrait des mandats (matrice D-01).",
+      "couvre_7_2": [
+        "les acteurs et mandats"
+      ],
+      "sources": [
+        "REG-ARCH-004",
+        "7.2",
+        "D-01"
+      ],
+      "acces_propose": [
+        "A-02",
+        "A-03 pour la seule référence au mandat"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] aussi longtemps que la dernière décision prise sous ce mandat (P-09)",
+      "effacement": "Ouvert : voir T-01 pour les données personnelles ; aucune suppression silencieuse (P-08)."
+    },
+    {
+      "id": "CL-04",
+      "nom": "Approbations, refus d'approbation et traces G-05",
+      "contenu": "Enregistrements d'approbation signés, refus, trace de G-05 (contrôles échoués, autorisation produite, revérification à l'engagement), contrat D-05.",
+      "couvre_7_2": [
+        "les acteurs et mandats",
+        "les pièces justificatives"
+      ],
+      "sources": [
+        "D-05",
+        "§9"
+      ],
+      "acces_propose": [
+        "A-02",
+        "A-03 pour l'empreinte et la signature"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] durée à fixer avec D-05 (D05-Q02), sans durée inventée",
+      "effacement": "Ouvert : voir T-01 pour les données personnelles ; aucune suppression silencieuse (P-08)."
+    },
+    {
+      "id": "CL-05",
+      "nom": "Éléments de preuve et manifestes",
+      "contenu": "Pièces conservées avec provenance et intégrité identifiables, manifestes de preuve, liens de rattachement et de qualification.",
+      "couvre_7_2": [
+        "les pièces justificatives"
+      ],
+      "sources": [
+        "§4.1 (Élément de preuve)",
+        "REG-ARCH-009",
+        "RFC-4"
+      ],
+      "acces_propose": [
+        "A-01 en ajout seul",
+        "A-02",
+        "A-03"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] aussi longtemps que la dernière décision ou qualification qu'elles fondent (P-09)",
+      "effacement": "Ouvert : voir T-01 pour les données personnelles ; aucune suppression silencieuse (P-08)."
+    },
+    {
+      "id": "CL-06",
+      "nom": "Reçus",
+      "contenu": "Reçus G-11 émis ou remis, bornés à l'enregistrement ou à la décision qu'ils couvrent.",
+      "couvre_7_2": [
+        "les décisions et motifs"
+      ],
+      "sources": [
+        "§4.1 (Reçu)",
+        "§9 (consommateurs aval)"
+      ],
+      "acces_propose": [
+        "A-02",
+        "A-03",
+        "A-04 pour son propre reçu"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] aussi longtemps que la décision couverte",
+      "effacement": "Ouvert : voir T-01 pour les données personnelles ; aucune suppression silencieuse (P-08)."
+    },
+    {
+      "id": "CL-07",
+      "nom": "Écarts, incidents et réconciliations",
+      "contenu": "Objets Écart et leurs événements, incidents de persistance (018), tentatives en HOLD et réconciliations (G-07).",
+      "couvre_7_2": [
+        "les décisions et motifs",
+        "les corrections et supersessions"
+      ],
+      "sources": [
+        "REG-ARCH-018",
+        "REG-ARCH-020",
+        "REG-ARCH-025"
+      ],
+      "acces_propose": [
+        "A-01 en ajout seul",
+        "A-02"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] à compter de la clôture de l'Écart ou de la réconciliation",
+      "effacement": "Interdit (016) : une correction est un nouvel événement."
+    },
+    {
+      "id": "CL-08",
+      "nom": "Mesures et benchmarks conservés sans qualification",
+      "contenu": "Mesures (D-04) et benchmarks conservés, qualifiés ou non ; un refus de qualification n'entraîne pas leur suppression.",
+      "couvre_7_2": [
+        "les pièces justificatives"
+      ],
+      "sources": [
+        "REG-ARCH-009",
+        "§11"
+      ],
+      "acces_propose": [
+        "A-02"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] à fixer ; la conservation reste possible après un refus de qualification (P-04)",
+      "effacement": "Ouvert : voir T-01 pour les données personnelles ; aucune suppression silencieuse (P-08)."
+    },
+    {
+      "id": "CL-09",
+      "nom": "Échanges avec l'extérieur",
+      "contenu": "Demandes émises, réponses reçues, identifiants de transaction et réconciliation documentée avec un fournisseur ; frontières déclarées au registre d'extériorité.",
+      "couvre_7_2": [
+        "les applications effectives",
+        "les frontières de portée"
+      ],
+      "sources": [
+        "§9",
+        "REG-ARCH-022"
+      ],
+      "acces_propose": [
+        "A-02"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] aussi longtemps que la tentative et sa réconciliation",
+      "effacement": "Ouvert : voir T-01 pour les données personnelles ; aucune suppression silencieuse (P-08)."
+    },
+    {
+      "id": "CL-10",
+      "nom": "Dossiers de validation et campagnes",
+      "contenu": "Sources figées, oracles, topologie, traces, résultats (y compris négatifs, inconclusifs et remplacés) et limites d'un dossier de validation (D-09).",
+      "couvre_7_2": [
+        "les pièces justificatives",
+        "les frontières de portée"
+      ],
+      "sources": [
+        "DEC-09",
+        "directive générale §1"
+      ],
+      "acces_propose": [
+        "A-02",
+        "A-03"
+      ],
+      "duree": null,
+      "habilitations": null,
+      "declencheur_propose": "[I] aussi longtemps que la dernière décision ou affirmation qui s'y appuie (P-09)",
+      "effacement": "Ouvert : voir T-01 pour les données personnelles ; aucune suppression silencieuse (P-08)."
+    }
+  ],
+  "access": {
+    "lecteur_autorise": {
+      "text": "La candidate exige un « lecteur autorisé » (7.2, §15) sans le définir ni dire qui octroie ce droit.",
+      "basis": [
+        {
+          "line": 343,
+          "text": "Pour un objet donné, le lecteur autorisé DOIT pouvoir reconstruire :",
+          "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+        }
+      ],
+      "status": "OUVERT (Q-D07-02)"
+    },
+    "roles_proposes": [
+      {
+        "id": "A-01",
+        "role": "Rédacteur du journal (REG)",
+        "droits": "[I] Ajout seul ; ni suppression ni réécriture (P-11)."
+      },
+      {
+        "id": "A-02",
+        "role": "Lecteur autorisé interne (audit, porteur de la décision)",
+        "droits": "[I] Lecture des classes de son périmètre ; chaque accès à une classe protégée est lui-même journalisé."
+      },
+      {
+        "id": "A-03",
+        "role": "Vérificateur tiers",
+        "droits": "Manifeste et matériel de confiance public, sans accès à l'état interne mutable (P-07).",
+        "basis": [
+          {
+            "line": 92,
+            "text": "A third-party auditor MUST be able to verify a Standing attestation using only the cryptographic artifact and public trust material",
+            "path": "reg-standards-baseline/rfc/rfc-3.md"
+          }
+        ]
+      },
+      {
+        "id": "A-04",
+        "role": "Consommateur aval du reçu",
+        "droits": "[I] Son propre reçu, borné (§9).",
+        "basis": [
+          {
+            "line": 399,
+            "text": "| Consommateurs aval du reçu | Émission ou remise d'un reçu borné |",
+            "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+          }
+        ]
+      },
+      {
+        "id": "A-05",
+        "role": "Administrateur du stockage",
+        "droits": "[I] Exploitation sans lecture des contenus protégés ni droit de suppression ; ses actions sont journalisées."
+      }
+    ],
+    "note": "Ces rôles sont des fonctions, pas des personnes. Aucune habilitation nominative n'est proposée (DEC-07)."
+  },
+  "integrity": {
+    "requirements": [
+      {
+        "text": "Journal append-only au niveau logique (P-01).",
+        "status": "REPRIS"
+      },
+      {
+        "text": "Altération détectable, append-only et vérifiable indépendamment pour le manifeste de preuve (P-07).",
+        "status": "REPRIS"
+      },
+      {
+        "text": "Empreintes au moins SHA-256 lorsque la politique en utilise.",
+        "status": "REPRIS",
+        "basis": [
+          {
+            "line": 71,
+            "text": "**Minimum Baseline:** At the time of publication, hash functions MUST be at least SHA-256.",
+            "path": "reg-standards-baseline/rfc/rfc-6.md"
+          }
+        ]
+      },
+      {
+        "text": "[I] Toute copie d'une pièce citée garde l'empreinte de l'original ; une empreinte divergente est un incident (P-10).",
+        "status": "PROPOSÉ"
+      }
+    ],
+    "mechanism": null,
+    "mechanism_note": "Le mécanisme n'est pas choisi ici : RFC-4 le laisse ouvert sous condition de propriété équivalente ; le choix relève de D-06 et le modèle de menace de D-08.",
+    "mechanism_basis": [
+      {
+        "line": 52,
+        "text": "tree or transparency log, but implementations MAY use equivalent append-only",
+        "path": "reg-standards-baseline/rfc/rfc-4.md"
+      }
+    ],
+    "limit": "Intégrité et provenance seulement (P-05, 017)."
+  },
+  "protection": {
+    "secrets": "Jamais conservés ; référence ou empreinte seulement (P-06).",
+    "personal_data": "[I] Minimisées et tenues hors du journal des décisions quand c'est possible, par référence à un stockage distinct (P-06, T-01).",
+    "confidentiality": null,
+    "confidentiality_note": "Aucune source du dossier ne fixe d'exigence de chiffrement au repos ou en transit, ni de cloisonnement (Q-D07-04)."
+  },
+  "reserved_parameters": {
+    "durees_de_conservation": null,
+    "habilitations_nominatives": null,
+    "lieux_de_conservation": null,
+    "modalites_effacement_donnees_personnelles": null,
+    "approbateur": "autorité compétente au sens de DEC-07, non désignée (Q-D07-01)",
+    "basis": [
+      {
+        "line": 124,
+        "text": "Les durées et habilitations institutionnelles demeurent à approuver par l'autorité compétente.",
+        "source": "DIR"
+      }
+    ]
+  },
+  "tensions": [
+    {
+      "id": "T-01",
+      "statut": "OUVERT",
+      "text": "Effacement ou limitation des données personnelles face au journal append-only (016) et au manifeste append-only (RFC-4). Les obligations légales applicables sont à identifier par l'autorité compétente ; ce dossier n'en cite aucune.",
+      "options": [
+        "[I] (a) Données personnelles hors du journal, référencées par un identifiant ou une empreinte (dans l'esprit de RFC-6 §5.1 et §5.2).",
+        "[I] (b) Donnée chiffrée dont la clé est détruite, l'événement et son empreinte restant au journal ; à évaluer avec D-08.",
+        "[I] (c) Exception gouvernée par un événement de correction, sans suppression de l'événement initial."
+      ],
+      "basis": [
+        {
+          "line": 123,
+          "text": "If included, it MUST be minimized and protected according to applicable data privacy regulations.",
+          "path": "reg-standards-baseline/rfc/rfc-6.md"
+        }
+      ]
+    },
+    {
+      "id": "T-02",
+      "statut": "OUVERT",
+      "text": "« Lecteur autorisé » n'est défini nulle part ; la reconstruction (7.2) et le critère final (§15) en dépendent."
+    },
+    {
+      "id": "T-03",
+      "statut": "OUVERT",
+      "text": "Des pièces citées par ce dossier n'existent que hors dépôt : le banc Capture Boundary sur le poste du propriétaire, les dossiers RV-002 et RV-003 dans le dossier partagé du projet. Leur conservation n'est gouvernée par aucune politique."
+    },
+    {
+      "id": "T-04",
+      "statut": "OUVERT",
+      "text": "Durée de conservation des approbations et des refus d'approbation : renvoyée par D-05 à D-07 (D05-Q02), sans durée proposée ici."
+    },
+    {
+      "id": "T-05",
+      "statut": "OUVERT",
+      "text": "[I] Une campagne remplacée (par exemple la campagne r1 de RV-002, remplacée par r2) reste conservée avec un événement de supersession ; le dossier ne dit pas encore qui décide qu'une campagne est remplacée.",
+      "basis": [
+        {
+          "line": 44,
+          "text": "- Aucune modification silencieuse des preuves, campagnes ou documents gelés.",
+          "source": "GEN"
+        }
+      ]
+    }
+  ],
+  "relations": {
+    "D-01": "Qui octroie le droit de lecture et les mandats d'écriture (Q-D07-01, Q-D07-02).",
+    "D-05": "Conservation des approbations et des refus (CL-04, D05-Q02).",
+    "D-06": "Mécanismes de persistance et de reprise ; 018 en cas de trace durable impossible.",
+    "D-08": "Mécanismes d'intégrité et de provenance, et leurs limites (017).",
+    "D-09": "Conservation des dossiers de validation (CL-10)."
+  },
+  "owner_questions": [
+    {
+      "id": "Q-D07-01",
+      "text": "Quelle est l'autorité compétente qui approuve durées et habilitations (DEC-07) : celle que désignera D-01b, une autorité juridique ou de conformité, ou une autre ?"
+    },
+    {
+      "id": "Q-D07-02",
+      "text": "Qui est « lecteur autorisé » au sens de 7.2 et du §15, et qui octroie ce droit ?"
+    },
+    {
+      "id": "Q-D07-03",
+      "text": "Quelle option retenir pour concilier l'effacement des données personnelles et le journal append-only (T-01) ?"
+    },
+    {
+      "id": "Q-D07-04",
+      "text": "Quelles exigences de confidentialité (chiffrement au repos et en transit, cloisonnement) s'appliquent aux classes protégées ? Aucune source n'en fixe."
+    },
+    {
+      "id": "Q-D07-05",
+      "text": "Une pièce citée hors dépôt doit-elle être copiée dans un stockage gouverné, avec son empreinte, avant toute décision qui s'y appuie (T-03) ?"
+    }
+  ],
+  "external_sources": {
+    "DIR": {
+      "title": "Directive PMO-REG-ARCH-DEC-2026-12-02, copie verbatim du dossier de pré-ratification",
+      "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "GEN": {
+      "title": "Directive PMO-TENIR-REG-2026-12-02 (directive générale du 2 décembre 2026), copie du dossier de pré-ratification",
+      "sha256": "a83cf8cdce3199e84694dfce5bbc39891644b91fda2f267d66817dddc0ca4ce3",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    }
+  }
+}

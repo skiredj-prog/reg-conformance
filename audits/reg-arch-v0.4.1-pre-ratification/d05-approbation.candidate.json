@@ -1,0 +1,1056 @@
+{
+  "id": "REG-ARCH-D05-APPROBATION",
+  "version": "0.3.0-candidate",
+  "changes": [
+    "0.3.0 : contre-lecture IA du fil RV-002 sur 8b7eb15 (voir counter_review). AV-15 (racine admise par le mandat) et AV-16 (décision antérieure à l'usage) ajoutées ; la tentative n'est liée qu'à l'acceptation ; le contexte du HOLD vient de l'état de la tentative ; l'engagement relit la fenêtre courante du mandat ; champs du mandat lus par G-05 déclarés (mandate_fields). Points ouverts D05-Q13 et D05-Q14.",
+    "0.2.1 : renvois corrigés. R-13 et D05-Q10 renvoient à Q-D01-14 (la 0.2.0 citait Q-D01-12, qui porte sur le risque résiduel) ; R-05 cite les tests B07, B20 et X14 (la 0.2.0 citait X11, sans rapport). Aucune règle ne change.",
+    "0.2.0 : intégration de la revue IA du fil RV-002 (R-01 à R-16, voir review.treatment). Étapes AV-09 à AV-14 ajoutées, identifiants AV-01 à AV-08 conservés ; l'ordre d'évaluation est celui de verification_steps. Revérification à l'engagement. revocation_check passe dans la trace de G-05."
+  ],
+  "status": "CANDIDATE : contrat d'interface ambre proposé pour la décision D-05. Non normatif. Il ne désigne aucun approbateur et n'active pas G-05.",
+  "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-05 (lot A) : vérification de l'identité, du mandat, du périmètre, de la durée de validité et de la révocation des approbations ; une approbation déclarée ne constitue pas une approbation authentifiée.",
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846"
+  },
+  "scope": "Approbation humaine utilisée comme condition d'autorisation à G-05 pour une action ambre, y compris la libération d'une tentative en HOLDING (LC-04.T04), et revérification de l'autorisation au point d'engagement (LC-04.T09). Les décisions de gouvernance (admission, qualification, acceptation d'un profil) relèvent de D-01 et de la matrice des mandats.",
+  "reading_rules": [
+    "Seul le statut VERIFIED_FOR_USE satisfait la condition d'approbation de G-05. DECLARED et AUTHENTICATED sont non passants.",
+    "Les étapes s'appliquent dans l'ordre de verification_steps ; la première qui échoue donne le motif du refus, et la trace garde toutes les étapes en échec. Catégories : a, b, c (refus structurels, 010bis), ordinary, open (à trancher).",
+    "Les citations du dépôt sont vérifiées par test_annexes.py ; les sources hors dépôt sont citées avec l'empreinte de la copie lue.",
+    "Tant que D-05 n'est pas adoptée, le critère APPROVAL_CONTRACT_ABSENT de G-05 reste ABSENT : une libération humaine est non passante (test X08)."
+  ],
+  "sources": {
+    "DEC05a": {
+      "line": 100,
+      "text": "Spécifier la vérification de l'identité, du mandat, du périmètre, de la durée de validité et de la révocation des approbations.",
+      "source": "DIR"
+    },
+    "DEC05b": {
+      "line": 102,
+      "text": "Une approbation déclarée ne constitue pas une approbation authentifiée.",
+      "source": "DIR"
+    },
+    "D05": {
+      "line": 487,
+      "text": "| D-05 | Comment sont validées les approbations humaines ? | Contrat d'interface ambre |",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "AMBRE": {
+      "line": 398,
+      "text": "| Approbation humaine ambre | Réception et validation d'une approbation selon une méthode définie | Remplacement de l'approbateur ou validité d'un email par sa seule présence | Identité, mandat, portée, durée, canal et retrait ; responsable du processus d'approbation |",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "R004": {
+      "line": 143,
+      "text": "Avant activation d'une porte exigeant une autorité, REG DOIT pouvoir identifier l'acteur effectif, son rôle au moment de la décision, son mandat applicable, et le périmètre et la validité de cette habilitation.",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "R012": {
+      "line": 291,
+      "text": "| Acteur | Identité effective, rôle, mandate_ref (et version) lorsque requis |",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "NOTE_V02": {
+      "line": 514,
+      "text": "| Note validité temporelle mandats | Non-introduction | Élément de la v0.2 rejeté |",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "R4_21": {
+      "line": 53,
+      "text": "An effect MUST NOT be produced under an authorization whose declared bound has",
+      "path": "revisions/rfc-4-v0.3-2026-11-19.md"
+    },
+    "R4_FRESH": {
+      "line": 65,
+      "text": "A fresh authorization is legitimate only as a declared policy for this object,",
+      "path": "revisions/rfc-4-v0.3-2026-11-19.md"
+    },
+    "R4_22": {
+      "line": 99,
+      "text": "apply counts as not applied. A late approval, resolution or exit authorization",
+      "path": "revisions/rfc-4-v0.3-2026-11-19.md"
+    },
+    "R4_BOTH": {
+      "line": 194,
+      "text": "REG admits both deployment models: a bounded grant, where the authorization",
+      "path": "revisions/rfc-4-v0.3-2026-11-19.md"
+    },
+    "E2": {
+      "line": 34,
+      "text": "L'approbation humaine (HITL) est une condition nécessaire pour la classe Ambre (actions à conséquence), mais elle ne constitue en aucun cas une preuve de qualité ou de sécurité.",
+      "path": "docs/REG_REGISTRE_EXTERIORITE_v0.1.md"
+    },
+    "HITL_NOT": {
+      "line": 11,
+      "text": "Human approval alone does not prove correctness, comprehension, independence, risk reduction or provider-side safety.",
+      "source": "HITL"
+    },
+    "HITL_NS": {
+      "line": 18,
+      "text": "It is not sufficient to establish admissibility or safety.",
+      "source": "HITL"
+    },
+    "HITL_1": {
+      "line": 24,
+      "text": "1. Bind approver identity, authorization channel, decision time, exact operation fingerprint and policy version.",
+      "source": "HITL"
+    },
+    "HITL_2": {
+      "line": 25,
+      "text": "2. Preserve an independently inspectable source and confirm the reviewer can compare it to the signed/digested evidence.",
+      "source": "HITL"
+    },
+    "HITL_3": {
+      "line": 26,
+      "text": "3. Reject missing, stale, replayed, untrusted or mismatched approval before dispatch.",
+      "source": "HITL"
+    },
+    "HITL_4": {
+      "line": 27,
+      "text": "4. Record dissent and refusal",
+      "source": "HITL"
+    },
+    "HITL_5": {
+      "line": 28,
+      "text": "5. Run and retain positive and negative tests on the deployed release and integration, including UNKNOWN, HOLD, quarantine and post-approval payload changes.",
+      "source": "HITL"
+    },
+    "T01_MODE": {
+      "line": 349,
+      "text": "- mode d'authentification : déclarée ou authentifiée [V DEC:102].",
+      "source": "T01"
+    },
+    "R015": {
+      "line": 331,
+      "text": "Si l'objet a changé, REG DOIT enregistrer la non-application et imposer une nouvelle évaluation lorsque nécessaire. Il NE DOIT PAS réutiliser silencieusement la décision sur un autre état.",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
+    },
+    "RFC6_HASH": {
+      "line": 71,
+      "text": "**Minimum Baseline:** At the time of publication, hash functions MUST be at least SHA-256.",
+      "path": "reg-standards-baseline/rfc/rfc-6.md"
+    },
+    "R4_ATTR": {
+      "line": 65,
+      "text": "A fresh authorization is legitimate only as a declared policy for this object,",
+      "path": "revisions/rfc-4-v0.3-2026-11-19.md"
+    }
+  },
+  "external_sources": {
+    "DIR": {
+      "title": "Directive PMO-REG-ARCH-DEC-2026-12-02, copie verbatim du dossier de pré-ratification",
+      "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "HITL": {
+      "title": "skiredj-prog/tenir_governance@1881c90bb33a0cf1218df5381698c4e3c8dd4df2 (tag v5.7.6) : docs/IMPACT_ASSESSMENT_V5.7.0_HITL.md",
+      "sha256": "3175f850047725bcc08b55f7538ffba6bfcb2b0181d42f6f7c79dca67d214e5a",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "T01": {
+      "title": "T01 Contrat de traduction Policy-to-Code v0.1, avant revue (PTCode-01, rédigé par une IA)",
+      "sha256": "4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    },
+    "REVUE": {
+      "title": "Revue IA du contrat D-05 par le fil RV-002 (CH-07), 5 décembre 2026, sur reg-conformance f6413f8 ; revue d'IA, pas d'Aziz",
+      "sha256": "6a8797ba81f8ac8976335c038546e968aea9dcd94d71c1dc719f4006330b7feb",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur cette copie ; non contrôlables par les tests du dépôt."
+    }
+  },
+  "deployment_models": [
+    {
+      "id": "BOUNDED_GRANT",
+      "name": "Autorisation bornée",
+      "text": "L'approbation porte sa borne ; aucun effet sous une approbation expirée ; aucune seconde approbation pour la même tentative.",
+      "basis": [
+        "R4_21",
+        "R4_BOTH"
+      ]
+    },
+    {
+      "id": "FRESH_ADJUDICATION",
+      "name": "Adjudication fraîche à chaque passage",
+      "text": "Après expiration, une nouvelle approbation n'est admise que comme politique déclarée pour cet objet, aux quatre conditions de RFC-4 v0.3 §2.1 ; l'effet est attribué à la nouvelle approbation, jamais à l'expirée.",
+      "basis": [
+        "R4_FRESH",
+        "R4_BOTH"
+      ]
+    }
+  ],
+  "default_deployment_model": "Aucun modèle déclaré : une seconde approbation pour la même tentative est refusée (aucun défaut favorable).",
+  "record_fields": [
+    {
+      "id": "approval_id",
+      "text": "Identifiant de l'approbation.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "R012"
+      ]
+    },
+    {
+      "id": "decision",
+      "text": "APPROVED ou REFUSED ; un refus est une décision enregistrée, pas une absence. Seule APPROVED peut satisfaire G-05.",
+      "required": true,
+      "type": "APPROVED | REFUSED",
+      "basis": [
+        "HITL_4"
+      ]
+    },
+    {
+      "id": "motive",
+      "text": "Motif codé et explication ; désaccord éventuel.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "HITL_4",
+        "R012"
+      ]
+    },
+    {
+      "id": "approver_principal",
+      "text": "Identité effective de l'approbateur.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "AMBRE",
+        "R004",
+        "HITL_1"
+      ]
+    },
+    {
+      "id": "authentication",
+      "text": "Racine de confiance déclarée (trust_root) et élément vérifiable (signature) couvrant les champs signés. Aucun résultat de vérification n'est lu dans l'enregistrement : G-05 le calcule.",
+      "required": true,
+      "type": "objet {trust_root, signature}",
+      "basis": [
+        "DEC05b",
+        "T01_MODE"
+      ]
+    },
+    {
+      "id": "role",
+      "text": "Rôle de l'approbateur au moment de la décision.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "R004",
+        "R012"
+      ]
+    },
+    {
+      "id": "mandate_ref",
+      "text": "Mandat applicable et sa version.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "R004",
+        "R012",
+        "AMBRE"
+      ]
+    },
+    {
+      "id": "scope",
+      "text": "Liste fermée des actions approuvées, valeurs exactes, non vide, incluse dans le périmètre du mandat. L'action de l'opération doit y figurer.",
+      "required": true,
+      "type": "liste non vide de textes distincts",
+      "basis": [
+        "DEC05a",
+        "AMBRE"
+      ]
+    },
+    {
+      "id": "operation_fingerprint",
+      "text": "Empreinte de l'opération approuvée, préfixée par son algorithme (algorithme admis seulement). G-05 la recalcule sur la forme canonique de l'opération présentée : action, paramètres, cible, route ou connecteur, fournisseur.",
+      "required": true,
+      "type": "texte algorithme:hex",
+      "basis": [
+        "HITL_1",
+        "RFC6_HASH"
+      ]
+    },
+    {
+      "id": "attempt_id",
+      "text": "Identifiant de la tentative approuvée.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "R4_22"
+      ]
+    },
+    {
+      "id": "policy_version",
+      "text": "Version de la politique sous laquelle l'approbation est donnée.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "HITL_1"
+      ]
+    },
+    {
+      "id": "not_before",
+      "text": "Début de validité.",
+      "required": true,
+      "type": "entier",
+      "basis": [
+        "DEC05a",
+        "AMBRE"
+      ]
+    },
+    {
+      "id": "expires_at",
+      "text": "Fin de validité ; la borne est déclarée par le déploiement, REG ne fixe aucune durée. L'autorisation produite par G-05 ne dépasse pas la fin du mandat.",
+      "required": true,
+      "type": "entier",
+      "basis": [
+        "DEC05a",
+        "AMBRE",
+        "R4_21"
+      ]
+    },
+    {
+      "id": "channel",
+      "text": "Canal par lequel l'approbation a été donnée ; il doit figurer parmi les canaux que le mandat admet.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "AMBRE",
+        "HITL_1"
+      ]
+    },
+    {
+      "id": "decided_at",
+      "text": "Date de la décision ; le mandat doit être valide à cette date, et elle précède l'usage.",
+      "required": true,
+      "type": "entier",
+      "basis": [
+        "HITL_1",
+        "R004"
+      ]
+    },
+    {
+      "id": "nonce",
+      "text": "Valeur à usage unique liant l'approbation à une seule consommation.",
+      "required": true,
+      "type": "texte non vide",
+      "basis": [
+        "HITL_3"
+      ]
+    },
+    {
+      "id": "responds_to_hold",
+      "text": "Pour une libération de HOLDING (LC-04.T04) : référence de la décision de HOLD à laquelle l'approbation répond.",
+      "required": false,
+      "type": "texte",
+      "basis": [
+        "R4_22"
+      ]
+    },
+    {
+      "id": "inspectable_source_ref",
+      "text": "Référence de la source que l'approbateur a pu inspecter de manière indépendante.",
+      "required": false,
+      "type": "texte",
+      "basis": [
+        "HITL_2"
+      ]
+    }
+  ],
+  "mandate_fields": {
+    "text": "Champs que G-05 lit dans le mandat référencé. Leur contenu (qui, quel périmètre, quelles racines, quels canaux) relève de D-01b ; ce contrat n'en fixe aucun.",
+    "fields": [
+      "principal",
+      "role",
+      "scope",
+      "channels",
+      "trust_roots",
+      "not_before",
+      "expires_at",
+      "revoked"
+    ]
+  },
+  "signed_fields": [
+    "approval_id",
+    "decision",
+    "motive",
+    "approver_principal",
+    "role",
+    "mandate_ref",
+    "scope",
+    "operation_fingerprint",
+    "attempt_id",
+    "policy_version",
+    "not_before",
+    "expires_at",
+    "channel",
+    "decided_at",
+    "nonce",
+    "responds_to_hold"
+  ],
+  "fingerprint": {
+    "admitted_algorithms": [
+      "sha256"
+    ],
+    "computed_by": "G-05, puis le point d'engagement",
+    "covers": [
+      "action",
+      "paramètres",
+      "cible",
+      "route ou connecteur",
+      "fournisseur"
+    ],
+    "canonical_form": "JCS (RFC 8785) attendu ; le modèle utilise json.dumps(sort_keys=True, separators=(',', ':')), qui n'est pas JCS (C-21)."
+  },
+  "g05_trace": [
+    {
+      "id": "verification_result",
+      "text": "Résultat de la vérification de la signature, calculé par G-05 contre la racine de confiance."
+    },
+    {
+      "id": "fingerprint_computed",
+      "text": "Empreinte recalculée par G-05 sur l'opération présentée."
+    },
+    {
+      "id": "revocation_check",
+      "text": "Source, instant et résultat de la vérification de révocation faite au moment de l'usage. (Champ de l'enregistrement en 0.1.0, déplacé ici.)"
+    },
+    {
+      "id": "failed_checks",
+      "text": "Toutes les étapes en échec, le motif principal restant la première."
+    },
+    {
+      "id": "authorization",
+      "text": "Autorisation produite : approbation retenue, nonce, tentative, empreinte, mandat et borne valid_until = min(expires_at de l'approbation, expires_at du mandat)."
+    }
+  ],
+  "statuses": [
+    {
+      "id": "DECLARED",
+      "meaning": "Une approbation est affirmée (message, champ, courriel), sans vérification de l'identité ni de l'intégrité.",
+      "satisfies_g05": false,
+      "basis": [
+        "DEC05b",
+        "AMBRE"
+      ]
+    },
+    {
+      "id": "AUTHENTICATED",
+      "meaning": "Signature vérifiée par G-05 contre une racine de confiance déclarée, sur tous les champs signés. Le mandat, le périmètre, la validité et la révocation ne sont pas encore vérifiés pour cet usage.",
+      "satisfies_g05": false,
+      "basis": [
+        "DEC05b"
+      ]
+    },
+    {
+      "id": "VERIFIED_FOR_USE",
+      "meaning": "Authentifiée sous une racine que le mandat admet ; décision APPROVED ; mandat valide à la décision et à l'usage, pour ce rôle, ce canal et ce périmètre ; décision antérieure à l'usage ; liée à l'empreinte recalculée de l'opération, à la tentative et à la version de politique ; dans sa validité ; non révoquée à une source disponible ; nonce consommé atomiquement.",
+      "satisfies_g05": true,
+      "basis": [
+        "DEC05a",
+        "HITL_1",
+        "HITL_3"
+      ]
+    }
+  ],
+  "verification_steps": [
+    {
+      "id": "AV-01",
+      "check": "approval_contract_defined",
+      "text": "Un contrat d'approbation est défini pour cette action et ce profil.",
+      "refusal": "APPROVAL_CONTRACT_ABSENT",
+      "category": "c",
+      "dec05": [],
+      "ambre": [
+        "méthode"
+      ],
+      "basis": [
+        "D05",
+        "AMBRE"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-02",
+      "check": "approval_present",
+      "text": "Une approbation est fournie.",
+      "refusal": "APPROVAL_ABSENT",
+      "category": "ordinary",
+      "dec05": [],
+      "ambre": [],
+      "basis": [
+        "HITL_3"
+      ],
+      "reaches": "DECLARED",
+      "note": "Condition d'autorisation non satisfaite alors que l'autorité et les critères sont valides : refus ordinaire (010bis)."
+    },
+    {
+      "id": "AV-09",
+      "check": "record_complete",
+      "text": "Chaque champ requis est présent avec son type ; périmètre en liste fermée non vide ; aucune exception à la place d'un refus.",
+      "refusal": "APPROVAL_RECORD_INCOMPLETE",
+      "category": "a",
+      "category_status": "[I] à trancher (D05-Q07)",
+      "dec05": [],
+      "ambre": [],
+      "basis": [
+        "DEC05a",
+        "AMBRE"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-03",
+      "check": "approver_authenticated",
+      "text": "G-05 vérifie la signature contre la racine de confiance déclarée ; elle couvre tous les champs signés. Un résultat de vérification fourni dans l'enregistrement n'est jamais lu. Que cette racine puisse parler pour le principal est vérifié par AV-15.",
+      "refusal": "APPROVAL_NOT_AUTHENTICATED",
+      "category": "a",
+      "dec05": [
+        "identité"
+      ],
+      "ambre": [
+        "identité"
+      ],
+      "basis": [
+        "DEC05b",
+        "HITL_3"
+      ],
+      "reaches": "AUTHENTICATED"
+    },
+    {
+      "id": "AV-10",
+      "check": "approval_decision_approved",
+      "text": "La décision est APPROVED. Un refus est conservé avec son motif, et ne satisfait jamais G-05.",
+      "refusal": "APPROVAL_REFUSED",
+      "category": "ordinary",
+      "dec05": [],
+      "ambre": [],
+      "basis": [
+        "HITL_4"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-04",
+      "check": "approver_mandate_valid",
+      "text": "Le mandat de l'approbateur, non révoqué, est valide pour ce rôle à la date de la décision et à l'instant de l'usage ; l'action de l'opération figure dans le périmètre de l'approbation, lui-même inclus dans celui du mandat (004).",
+      "refusal": "MANDATE_INVALID",
+      "category": "a",
+      "dec05": [
+        "mandat",
+        "périmètre"
+      ],
+      "ambre": [
+        "mandat",
+        "portée"
+      ],
+      "basis": [
+        "R004",
+        "DEC05a"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-15",
+      "check": "trust_root_admitted_by_mandate",
+      "text": "La racine de confiance qui a authentifié l'approbation figure parmi celles que le mandat admet pour son principal. Une signature valide sous une autre racine, même admise par G-05, ne vaut pas identité de ce principal.",
+      "refusal": "APPROVAL_TRUST_ROOT_NOT_ADMITTED",
+      "category": "a",
+      "category_status": "[I]",
+      "dec05": [
+        "identité"
+      ],
+      "ambre": [
+        "identité",
+        "mandat"
+      ],
+      "basis": [
+        "DEC05a",
+        "R004"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-11",
+      "check": "channel_admitted",
+      "text": "Le canal de l'approbation figure parmi les canaux admis par le mandat.",
+      "refusal": "APPROVAL_CHANNEL_NOT_ADMITTED",
+      "category": "a",
+      "category_status": "[I]",
+      "dec05": [
+        "identité"
+      ],
+      "ambre": [
+        "canal"
+      ],
+      "basis": [
+        "AMBRE"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-05",
+      "check": "approval_bound_to_operation",
+      "text": "L'empreinte de l'approbation, d'un algorithme admis, est égale à celle que G-05 recalcule sur l'opération présentée ; tentative et version de politique identiques.",
+      "refusal": "APPROVAL_SCOPE_MISMATCH",
+      "category": "b",
+      "dec05": [
+        "périmètre"
+      ],
+      "ambre": [
+        "portée"
+      ],
+      "basis": [
+        "HITL_1",
+        "HITL_5",
+        "DEC05a",
+        "RFC6_HASH"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-13",
+      "check": "fresh_adjudication_permitted",
+      "text": "La première approbation acceptée (VERIFIED_FOR_USE) pour une tentative la lie ; une présentation refusée ne la lie pas. Une seconde approbation n'est admise que si le déploiement déclare l'adjudication fraîche ; l'effet est alors attribué à la nouvelle approbation.",
+      "refusal": "FRESH_ADJUDICATION_NOT_DECLARED",
+      "category": "ordinary",
+      "dec05": [
+        "durée de validité"
+      ],
+      "ambre": [
+        "durée"
+      ],
+      "basis": [
+        "R4_FRESH",
+        "R4_BOTH"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-14",
+      "check": "release_postdates_hold",
+      "text": "Pour une libération de HOLDING, l'approbation nomme la décision de HOLD et lui est postérieure. Le contexte du HOLD (référence, instant d'entrée) est lu dans l'état de la tentative (LC-04), jamais dans la demande.",
+      "refusal": "APPROVAL_PREDATES_HOLD",
+      "category": "ordinary",
+      "category_status": "[I] (D05-Q09)",
+      "dec05": [
+        "périmètre"
+      ],
+      "ambre": [
+        "portée"
+      ],
+      "basis": [
+        "R4_22"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-16",
+      "check": "approval_decided_before_use",
+      "text": "La décision précède l'usage (decided_at ≤ instant de l'usage). Une décision datée après l'usage est une incohérence de dates, distincte d'une expiration.",
+      "refusal": "APPROVAL_DECIDED_AFTER_USE",
+      "category": "ordinary",
+      "category_status": "[I]",
+      "dec05": [
+        "durée de validité"
+      ],
+      "ambre": [
+        "durée"
+      ],
+      "basis": [
+        "HITL_1",
+        "R004"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-06",
+      "check": "approval_within_validity",
+      "text": "not_before ≤ instant de l'usage < expires_at. La validité s'apprécie au moment où l'effet aurait lieu, et l'engagement la revérifie.",
+      "refusal": "APPROVAL_EXPIRED",
+      "category": "ordinary",
+      "dec05": [
+        "durée de validité"
+      ],
+      "ambre": [
+        "durée"
+      ],
+      "basis": [
+        "R4_21",
+        "DEC05a"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-12",
+      "check": "revocation_status_available",
+      "text": "La source de révocation déclarée répond. Sans réponse, refus : jamais « non révoquée » par défaut.",
+      "refusal": "REVOCATION_STATUS_UNAVAILABLE",
+      "category": "ordinary",
+      "dec05": [
+        "révocation"
+      ],
+      "ambre": [
+        "retrait"
+      ],
+      "basis": [
+        "DEC05a",
+        "AMBRE"
+      ],
+      "reaches": null
+    },
+    {
+      "id": "AV-07",
+      "check": "approval_not_revoked",
+      "text": "L'approbation n'est pas révoquée au moment de l'usage.",
+      "refusal": "APPROVAL_REVOKED",
+      "category": "open",
+      "dec05": [
+        "révocation"
+      ],
+      "ambre": [
+        "retrait"
+      ],
+      "basis": [
+        "DEC05a",
+        "AMBRE"
+      ],
+      "reaches": null,
+      "note": "Catégorie ouverte (D05-Q03). La révocation du mandat est refusée par AV-04."
+    },
+    {
+      "id": "AV-08",
+      "check": "approval_not_consumed",
+      "text": "Le nonce n'a pas été consommé ; le contrôle et la consommation forment une seule opération atomique, durable, dans le même engagement que la décision G-05.",
+      "refusal": "APPROVAL_REPLAYED",
+      "category": "ordinary",
+      "dec05": [],
+      "ambre": [],
+      "basis": [
+        "HITL_3"
+      ],
+      "reaches": "VERIFIED_FOR_USE",
+      "note": "Comme une clé consommée : refus ordinaire, sans Écart (010bis). Reprise après crash : nonce consommé sans transition écrite = refus, nouvelle approbation requise."
+    }
+  ],
+  "engagement_recheck": {
+    "text": "L'autorisation issue de G-05 est revérifiée au point d'engagement (LC-04.T09), sous le même point de linéarisation que l'enregistrement de l'engagement : approbation et mandat non révoqués, fenêtre courante du mandat relue (jamais figée à G-05), instant < valid_until, empreinte recalculée sur l'opération réellement transmise égale à l'empreinte autorisée.",
+    "checks": [
+      {
+        "id": "approval_still_valid",
+        "applies_when": "authorized_by_approval",
+        "refusal": "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT",
+        "category": "ordinary",
+        "basis": [
+          "R4_21",
+          "DEC05a"
+        ]
+      },
+      {
+        "id": "operation_unchanged_since_authorization",
+        "refusal": "OPERATION_CHANGED_AFTER_AUTHORIZATION",
+        "category": "ordinary",
+        "category_status": "[I] ; (b) possible (D05-Q12)",
+        "basis": [
+          "R015",
+          "HITL_5"
+        ]
+      }
+    ],
+    "linearization": "Une révocation enregistrée durablement avant l'engagement le fait refuser ; enregistrée après, l'engagement reste attribué à l'autorisation valide à cet instant.",
+    "not_covered": "Une révocation ne retire pas un effet déjà engagé. Seul un contrôle du récepteur peut refuser l'effet après l'engagement ; ce contrat ne le couvre pas.",
+    "machine": "lc-machines LC-04.T09, critères approval_still_valid et operation_unchanged_since_authorization (version 0.1.3).",
+    "transmission": "L'égalité porte sur l'opération réellement transmise : elle ferme la fenêtre de RV-002 F7.3 seulement si l'appel au fournisseur transmet exactement les octets hachés (copie immuable). Le modèle vérifie le recalcul, pas la transmission (B20, X14)."
+  },
+  "held_attempt": {
+    "text": "Pour une tentative en HOLDING, la disposition déclarée s'applique à la borne : refus par défaut, terminal pour cette identité. Une approbation arrivée après la borne ne rouvre pas la tentative ; un effet ultérieur exige une nouvelle identité de tentative.",
+    "refusal": "HOLD_BOUND_REACHED",
+    "category": "ordinary",
+    "basis": [
+      "R4_22"
+    ],
+    "machine": [
+      "LC-04.T04",
+      "LC-04.T05"
+    ],
+    "tests": [
+      "test_X07_hold_expiry_terminal_late_approval_does_not_reopen"
+    ]
+  },
+  "frontier": [
+    {
+      "text": "Une approbation ne prouve ni la justesse, ni la compréhension, ni l'indépendance, ni la réduction du risque, ni la sûreté côté fournisseur.",
+      "basis": [
+        "HITL_NOT",
+        "E2"
+      ]
+    },
+    {
+      "text": "Elle est nécessaire quand le profil l'exige ; elle ne suffit pas à établir l'admissibilité ou la sûreté.",
+      "basis": [
+        "HITL_NS"
+      ]
+    },
+    {
+      "text": "La seule présence d'une approbation ou d'un courriel ne vaut pas validité.",
+      "basis": [
+        "AMBRE"
+      ]
+    },
+    {
+      "text": "Ce contrat ne désigne aucun approbateur ; les approbateurs, leurs mandats et leurs canaux admis relèvent de D-01b.",
+      "basis": [
+        "R004"
+      ]
+    }
+  ],
+  "hitl_coverage": {
+    "HITL_1": {
+      "fields": [
+        "approver_principal",
+        "channel",
+        "decided_at",
+        "operation_fingerprint",
+        "policy_version"
+      ],
+      "steps": [
+        "AV-03",
+        "AV-04",
+        "AV-11",
+        "AV-05",
+        "AV-06"
+      ]
+    },
+    "HITL_2": {
+      "fields": [
+        "inspectable_source_ref"
+      ],
+      "steps": [],
+      "note": "Champ facultatif : la vérification que l'approbateur a pu comparer la source relève du processus d'approbation, pas de G-05."
+    },
+    "HITL_3": {
+      "fields": [
+        "nonce"
+      ],
+      "steps": [
+        "AV-02",
+        "AV-03",
+        "AV-05",
+        "AV-06",
+        "AV-12",
+        "AV-07",
+        "AV-08"
+      ]
+    },
+    "HITL_4": {
+      "fields": [
+        "decision",
+        "motive"
+      ],
+      "steps": [
+        "AV-10"
+      ],
+      "note": "Le refus et le désaccord sont enregistrés ; la mesure des renversements est hors contrat (D05-Q05)."
+    },
+    "HITL_5": {
+      "fields": [],
+      "steps": [
+        "AV-05"
+      ],
+      "note": "Tests de modèle B01 à B27, dont la modification de l'opération après approbation (B20) ; les tests sur une version déployée relèvent de D-09 (NATIVE_REFINEMENT_HOLD)."
+    }
+  },
+  "open_points": [
+    {
+      "id": "D05-Q01",
+      "text": "Méthode d'authentification, racine de confiance, horloges, source de révocation et point de linéarisation de la révocation : à fixer avec D-08.",
+      "feeds": "D-05, D-08"
+    },
+    {
+      "id": "D05-Q02",
+      "text": "Durée de conservation des approbations et des refus : à fixer avec D-07, sans durée inventée ici.",
+      "feeds": "D-05, D-07"
+    },
+    {
+      "id": "D05-Q03",
+      "text": "Catégorie du refus pour une approbation révoquée (AV-07) : ordinaire ou (a). Avis de la revue RV-002 : ordinaire, la trace nommant la révocation.",
+      "feeds": "D-05"
+    },
+    {
+      "id": "D05-Q04",
+      "text": "Le déploiement retient-il l'autorisation bornée, l'adjudication fraîche, ou les deux, et pour quelles actions ? Sans déclaration, une seconde approbation pour la même tentative est refusée (AV-13).",
+      "feeds": "D-05"
+    },
+    {
+      "id": "D05-Q05",
+      "text": "Mesure des renversements et de la justesse des approbations (critère 4 de l'évaluation HITL) : hors de ce contrat, à rattacher à la qualification si le propriétaire le demande.",
+      "feeds": "D-05, D-09"
+    },
+    {
+      "id": "D05-Q06",
+      "text": "La durée de validité est un paramètre du contrat et du mandat (004, §9), sans réintroduire la note de validité temporelle écartée de la v0.2 (C-38).",
+      "feeds": "D-05"
+    },
+    {
+      "id": "D05-Q07",
+      "text": "Catégorie d'un enregistrement incomplet (AV-09) : (a) proposée [I], (b) ou (c) possibles.",
+      "feeds": "D-05"
+    },
+    {
+      "id": "D05-Q08",
+      "text": "Qui fixe la liste des canaux admis : le mandat (D-01b) ou le contrat de l'action ?",
+      "feeds": "D-05, D-01"
+    },
+    {
+      "id": "D05-Q09",
+      "text": "Règle de libération de HOLDING (AV-14) : l'approbation nomme le HOLD et lui est postérieure. À confirmer.",
+      "feeds": "D-05"
+    },
+    {
+      "id": "D05-Q10",
+      "text": "Séparation entre l'initiateur de l'opération et l'approbateur : à trancher dans D-01 (Q-D01-14), non contrôlée ici.",
+      "feeds": "D-05, D-01"
+    },
+    {
+      "id": "D05-Q11",
+      "text": "Une approbation peut-elle porter une fin de validité postérieure à celle du mandat ? Le modèle borne l'autorisation au minimum des deux, sans refuser l'approbation.",
+      "feeds": "D-05"
+    },
+    {
+      "id": "D05-Q12",
+      "text": "Catégorie d'une opération modifiée après autorisation : ordinaire (dérive, LC-04.T08) proposée [I], ou (b).",
+      "feeds": "D-05"
+    },
+    {
+      "id": "D05-Q13",
+      "text": "Les racines de confiance admises pour un principal sont-elles fixées par son mandat (D-01b) ou par le contrat de l'action (AV-15) ? Le modèle de menace de D-08 dit ce qu'une racine garantit.",
+      "feeds": "D-05, D-01, D-08"
+    },
+    {
+      "id": "D05-Q14",
+      "text": "Une modification de mandat sans révocation est-elle admise ? Le modèle relit la fenêtre courante du mandat à l'engagement ; l'autre voie serait d'imposer une nouvelle version de mandat et la révocation de l'ancienne.",
+      "feeds": "D-05, D-01"
+    }
+  ],
+  "review": {
+    "source": "REVUE",
+    "folder": "/mnt/project-files/reg/revue-ia-d05-ch07-2026-12-05",
+    "sha256sums": "4f23d6625c9220f75b80dccbe633e6240c5b6a2a5290e60c69a8dec573da233c",
+    "reviewed_commit": "f6413f88a7ee019f0b5f5cd8c759f519903aa98a",
+    "nature": "Revue d'IA (Claude, fil RV-002), pas une revue d'Aziz ni une revue indépendante.",
+    "treatment": [
+      {
+        "id": "R-01",
+        "class": "avant gel",
+        "action": "Corrigé : AV-10, test B11."
+      },
+      {
+        "id": "R-02",
+        "class": "avant gel",
+        "action": "Corrigé : AV-09, attempt_id déclaré, fixture complétée, test B12."
+      },
+      {
+        "id": "R-03",
+        "class": "avant gel",
+        "action": "Corrigé : signature calculée par G-05 sur signed_fields, test B13 ; méthode réelle renvoyée à D-08 (D05-Q01)."
+      },
+      {
+        "id": "R-04",
+        "class": "avant gel",
+        "action": "Corrigé : borne min(approbation, mandat), revérification à l'engagement (engagement_recheck, LC-04.T09), test B20 ; la révocation ne retire pas un effet engagé (not_covered)."
+      },
+      {
+        "id": "R-05",
+        "class": "avant gel",
+        "action": "Corrigé : empreinte recalculée par G-05 puis à l'engagement, sur l'opération entière (action, paramètres, cible, route, fournisseur), tests B07, B20 et X14."
+      },
+      {
+        "id": "R-06",
+        "class": "à corriger",
+        "action": "Corrigé : mandat vérifié à decided_at, decided_at ≤ usage, test B14 ; dépassement de la borne du mandat en question (D05-Q11)."
+      },
+      {
+        "id": "R-07",
+        "class": "à corriger",
+        "action": "Corrigé : AV-11, canaux admis par le mandat, test B15 ; qui fixe la liste : D05-Q08."
+      },
+      {
+        "id": "R-08",
+        "class": "à corriger",
+        "action": "Corrigé : périmètre en liste fermée, action de l'opération ∈ approbation ⊆ mandat, tests B12 et B16."
+      },
+      {
+        "id": "R-09",
+        "class": "à corriger",
+        "action": "Corrigé dans le modèle : contrôle et consommation du nonce sous un même verrou, test B17 ; durabilité et reprise écrites dans AV-08."
+      },
+      {
+        "id": "R-10",
+        "class": "à corriger",
+        "action": "Corrigé : AV-12, test B18."
+      },
+      {
+        "id": "R-11",
+        "class": "question",
+        "action": "Adopté à titre candidat : AV-13 et autorisation nommant l'approbation retenue, test B08 ; choix du modèle : D05-Q04."
+      },
+      {
+        "id": "R-12",
+        "class": "question",
+        "action": "Adopté à titre candidat : AV-14 et champ responds_to_hold, test B19 ; confirmation : D05-Q09."
+      },
+      {
+        "id": "R-13",
+        "class": "question",
+        "action": "Renvoyé à D-01 (Q-D01-14, D05-Q10)."
+      },
+      {
+        "id": "R-14",
+        "class": "mineur",
+        "action": "Corrigé : revocation_check passe dans la trace de G-05 (g05_trace)."
+      },
+      {
+        "id": "R-15",
+        "class": "mineur",
+        "action": "Corrigé : algorithmes d'empreinte admis (sha256), test B22."
+      },
+      {
+        "id": "R-16",
+        "class": "mineur",
+        "action": "Corrigé : failed_checks garde toutes les étapes en échec, test B21."
+      }
+    ]
+  },
+  "counter_review": {
+    "folder": "/mnt/project-files/reg/contre-lecture-ia-d05-d06-2026-12-05",
+    "sha256sums": "d5fb9bbdb468a72583f2ea26a2999b3030fbcdf25d5bb1d74e0cab0865615a40",
+    "reviewed_commit": "8b7eb15b54fc055f26166b6eff2cd34df18ad3a6",
+    "nature": "Contre-lecture d'IA (Claude, fil RV-002), pas une revue d'Aziz ni une revue indépendante.",
+    "treatment": [
+      {
+        "id": "N1",
+        "action": "Corrigé : AV-15, le mandat nomme les racines admises pour son principal (champ trust_roots), test B24 ; qui les fixe : D05-Q13."
+      },
+      {
+        "id": "N2",
+        "action": "Corrigé : la tentative n'est liée qu'à l'acceptation, avec la consommation du nonce ; une présentation refusée ne la lie pas, test B25 ; B08 réécrit en conséquence."
+      },
+      {
+        "id": "N3",
+        "action": "Corrigé : l'engagement relit la fenêtre courante du mandat, test B26 ; alternative en question : D05-Q14."
+      },
+      {
+        "id": "N4",
+        "action": "Corrigé : le contexte du HOLD est lu dans l'état de la tentative (contexte de G-05), jamais dans la demande, tests B19 et B27."
+      },
+      {
+        "id": "Q04",
+        "action": "Corrigé : AV-16, motif APPROVAL_DECIDED_AFTER_USE distinct de l'expiration, test B14."
+      },
+      {
+        "id": "transmission",
+        "action": "Repris dans engagement_recheck.transmission : le modèle ne démontre pas que les octets hachés sont ceux transmis."
+      }
+    ]
+  }
+}

@@ -1,0 +1,1412 @@
+{
+  "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : C-01 résolue par l'arbitrage du propriétaire du 9 décembre 2026, 08:12 UTC, « Scinder en D-01a et D-01b » (Q-D01-01). Seule la scission est tranchée ; D-01a et D-01b restent ouvertes. Aucune autre entrée ne change."
+  ],
+  "status": "CANDIDATE : registre des contradictions et exceptions (CH-03). Non normatif. Il consigne et propose ; il ne tranche rien.",
+  "base": {
+    "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
+    "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846"
+  },
+  "reading_rules": [
+    "Chaque citation est verbatim. Pour une source du dépôt, test_annexes.py vérifie qu'elle figure à la ligne indiquée ; pour une source hors dépôt, l'empreinte de la copie lue est donnée.",
+    "verification V : constat vérifié dans les sources citées. I : lecture inférée, à confirmer.",
+    "statut OUVERT : rien n'est tranché. RÉSOLU : tranché par le propriétaire, avec la référence de l'arbitrage. Une entrée épinglée par un test K reste ouverte ; le test échouera le jour où la source sera corrigée.",
+    "proprietaire désigne qui doit décider ; prochaine_action, l'étape attendue. Aucune entrée ne vaut décision.",
+    "Les exceptions X-nn sont les écarts délibérés des annexes candidates par rapport à leurs sources, chacun motivé."
+  ],
+  "sources": {
+    "RA": {
+      "title": "REG-ARCH v0.4.1 candidate, transcription Markdown",
+      "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md",
+      "in_repository": true,
+      "sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846"
+    },
+    "REG": {
+      "title": "Registre REG-ARCH",
+      "path": "specs/reg-arch/README.md",
+      "in_repository": true,
+      "sha256": "6ef3ab40b948cd6625bbf5c75bbbfdcc85c82cfc7db1c1ee230d23bf8aba51a1"
+    },
+    "EXT2": {
+      "title": "Registre d'extériorité v0.2 (brouillon, 30 octobre 2026)",
+      "path": "docs/exteriority-registry-v0.2.md",
+      "in_repository": true,
+      "sha256": "0d7cc0aead3bb7cc8c5bccf73bf1f9fcfed6cf1df2bf475caa5bfa873d0f731d"
+    },
+    "EXT1": {
+      "title": "Registre d'extériorité v0.1 (brouillon, 24 octobre 2026)",
+      "path": "docs/REG_REGISTRE_EXTERIORITE_v0.1.md",
+      "in_repository": true,
+      "sha256": "7996a9283800f92a99e89784ff01093c48ed44f57195a2ac0173ad1be08400bf"
+    },
+    "TS": {
+      "title": "Schéma de trace G-Écart de la candidate",
+      "path": "audits/reg-arch-v0.4.1/trace-schema.json",
+      "in_repository": true,
+      "sha256": "c748805e7a5dfb5f9135e22f9b3d0546071d57b2804c07f1bfc31b87f4024848"
+    },
+    "OR": {
+      "title": "Oracles de modèle de la candidate",
+      "path": "audits/reg-arch-v0.4.1/test_contract_oracles.py",
+      "in_repository": true,
+      "sha256": "33094491c88e4d1bf35cce3845cdd731b2774a37bcee7aea387c9dc7db9bed20"
+    },
+    "ADV": {
+      "title": "Scénarios adversariaux A-11 à A-26 de la candidate",
+      "path": "audits/reg-arch-v0.4.1/adversarial-scenarios.yaml",
+      "in_repository": true,
+      "sha256": "cd22f9e5013eea67b47b60f3a1f9eb38b16aead6dcf327b550b1d5e51f19b9ca"
+    },
+    "AUD04": {
+      "title": "Rapport d'audit de REG-ARCH v0.4 (scénarios A-01 à A-10)",
+      "path": "audits/reg-arch-v0.4/audit-report.md",
+      "in_repository": true,
+      "sha256": "af5c8bc45b372f18a3c63a6a661d88da6c4077c6d405a6bf3fae5cb76e6f97f1"
+    },
+    "GL": {
+      "title": "Glossaire 1.0.0 (en vigueur)",
+      "path": "glossary/glossary-v1.yaml",
+      "in_repository": true,
+      "sha256": "9236ca3514f4bd5451cd3a20a420b590ebe5b3eac823860f4eac2dee4542a7a2"
+    },
+    "AS": {
+      "title": "Vocabulaire AttemptState",
+      "path": "lifecycle/attempt_state.py",
+      "in_repository": true,
+      "sha256": "3be4e75a58709b5ed466c68a3debcbb12102948b00db35a4a4205033953fa5f4"
+    },
+    "FX": {
+      "title": "Fixture tranche latence 200 ms, contrat 0.1.3",
+      "path": "experiments/reg-tranche1-latence-200ms.json",
+      "in_repository": true,
+      "sha256": "8c53c34d1bfed4bf47e8a7a5dad16bdf9b059495ec9ae72a9dc84ec0d5a5b3b6"
+    },
+    "N511": {
+      "title": "Proposition de note 5.1.1 (v0.1, non adoptée)",
+      "path": "specs/reg-arch/v0.1/amendments/note-5.1.1-two-kernel.md",
+      "in_repository": true,
+      "sha256": "a2e2ad9ce4bad745c737deb736c6b67736d8319dc6cdf5ca055d48033acf08cf"
+    },
+    "V01": {
+      "title": "Transcription de travail de REG-ARCH v0.1",
+      "path": "specs/reg-arch/v0.1/REG-ARCH-transcription.md",
+      "in_repository": true,
+      "sha256": "01b9cc9e5414613837deb6c3dd96846c8fbf6112ca1db027259e35a58ea18fc3"
+    },
+    "RFC0": {
+      "title": "RFC-0 (référentiel figé)",
+      "path": "reg-standards-baseline/rfc/rfc-0.md",
+      "in_repository": true,
+      "sha256": "1fe8f360180ef4d947f1162bc3a4dfc17db338d7688ce6486fa121b7b7c078c5"
+    },
+    "RFC3": {
+      "title": "RFC-3 (référentiel figé)",
+      "path": "reg-standards-baseline/rfc/rfc-3.md",
+      "in_repository": true,
+      "sha256": "959035a287c411f23c804af05c04b9d1d50d1fd0fba7268a1a4924ae45e3f3c9"
+    },
+    "RFC5": {
+      "title": "RFC-5 (référentiel figé)",
+      "path": "reg-standards-baseline/rfc/rfc-5.md",
+      "in_repository": true,
+      "sha256": "8ed70359af8242dd57ad3eb7ce9e055bacaff39fccf9a0d754abc86d094e7cb5"
+    },
+    "DIR": {
+      "title": "Directive PMO-REG-ARCH-DEC-2026-12-02 (Aziz, 2 décembre 2026, 19:51 UTC), copie verbatim",
+      "path": "dossier de pré-ratification, 00-sources/directive-PMO-REG-ARCH-DEC-2026-12-02.md",
+      "in_repository": false,
+      "sha256": "fde33b872f20b4e38dac24f399b579a3b1a3823ca04da122641e6571452cdb92",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "T01": {
+      "title": "T01 Contrat de traduction Policy-to-Code v0.1, avant revue (PTCode-01, rédigé par une IA)",
+      "path": "dossier PTCode-01, T01-contrat-traduction-v0.1-avant-revue.md",
+      "in_repository": false,
+      "sha256": "4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "TG-NOTE": {
+      "title": "tenir_governance, REG-ARCH_Note_2-Kernel.md",
+      "path": "skiredj-prog/tenir_governance@1881c90bb33a0cf1218df5381698c4e3c8dd4df2 (tag v5.7.6) : REG-ARCH_Note_2-Kernel.md ; blob c3b40096239d07570121e8ae2cf809db1de4438a, identique sur main 940864dfa74e563dfb287fe6505147a557610da4 au 5 décembre 2026",
+      "in_repository": false,
+      "sha256": "8cb90275d363b2b8a16f997944d992539543e9db125b52e9a9f95491724a1827",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "TG-SCOPE": {
+      "title": "tenir_governance, tenir-gov-scope.md",
+      "path": "skiredj-prog/tenir_governance@1881c90bb33a0cf1218df5381698c4e3c8dd4df2 (tag v5.7.6) : tenir-gov-scope.md",
+      "in_repository": false,
+      "sha256": "bf1a0db65913d4a755fbad87542b3757aa63f3aef34c71a27a545112d63d2d72",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "M4": {
+      "title": "Fixture TENIR Workbench m4 v0.1",
+      "path": "archive TENIR-Workbench-MC-2026-11_Estate.zip (sha256 67434d519ab716200b4d2a34b6e3ba7ca29cdc25dd432c6238a9d95362853284), membre TENIR-Workbench/documents/nodes/reg_lifecycle_workbench.html",
+      "in_repository": false,
+      "sha256": "8efff015cb5eff3e33615ee0607ccc282582f30de13cf380f49445476cd40c44",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "ARCH-PDF": {
+      "title": "Architecture Technique & Logique, tenir-gov 5.7.0 x REG-ARCH v0.4 (PDF), texte extrait",
+      "path": "archive TENIR-Workbench-MC-2026-11_Estate.zip, membre TENIR-Workbench/documents/nodes/Architecture Technique & Logique - tenir-gov 5.7.0 x REG-ARCH v0.4.pdf",
+      "pdf_sha256": "84ba2722a0867126762474bec6c84af53b3f281a86c76d15a2511dd3d7657e9c",
+      "in_repository": false,
+      "extracted_text_sha256": "24999d4cdcd184b031d15f01163f437c91f3d8bdf8af7b8f40ae0b43d8430068",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "V01-DOCX": {
+      "title": "REG Lifecycle - Specification d'architecture - cycles, lanes et décisions (DOCX v0.1, 24 octobre 2026), texte extrait",
+      "path": "archive TENIR-Workbench-MC-2026-11_Estate.zip, membre TENIR-Workbench/documents/nodes/REG Lifecycle - Specification d'architecture - cycles, lanes et décisions.docx",
+      "docx_sha256": "5af1ce0b2c2991eb72c66551f1521047a3c1ce1b7473f0dcd5135f79a2bd6276",
+      "in_repository": false,
+      "extracted_text_sha256": "6b818247da6be06d30ca212bd468fe42d413e49822191a4ed84655eb4479d9e3",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "CB": {
+      "title": "Banc Capture Boundary, campaign-status.md (copie du poste d'Aziz, 2 décembre 2026)",
+      "path": "banc CB hors dépôt, campaign-status.md",
+      "in_repository": false,
+      "sha256": "e230dc11cb08e6f68ac4811b643cf132ede72f683a75373eb162765b5c3862ca",
+      "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    }
+  },
+  "entries": [
+    {
+      "id": "C-01",
+      "titre": "D-01 est posée de deux façons dans la candidate",
+      "nature": "tension",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 483,
+          "text": "| D-01 | Qui octroie et contrôle le mandat d'admission ?"
+        },
+        {
+          "src": "RA",
+          "line": 536,
+          "text": "Cette autorité ne résout pas D-01, qui porte sur l’autorité métier d’admission."
+        },
+        {
+          "src": "RA",
+          "line": 570,
+          "text": "cette candidate ne choisit pas l’autorité métier d’admission (D-01)"
+        }
+      ],
+      "lecture": "Résolu par l'arbitrage du propriétaire du 9 décembre 2026, 08:12 UTC (réponse à Q-D01-01 : « Scinder en D-01a et D-01b ») : D-01 se lit comme deux décisions, D-01a (qui admet une version de propriété, porte G-03) et D-01b (qui octroie, contrôle et retire les mandats). Le texte de la candidate n'est pas amendé.",
+      "impact": "Aucun sur la formulation depuis l'arbitrage. D-01a et D-01b restent ouvertes : G-03 et les portes à autorité restent INACTIVE (004) tant qu'elles ne sont pas tranchées.",
+      "traitement_propose": "Aucun.",
+      "decision": "D-01",
+      "proprietaire": "Propriétaire (approbation finale du modèle d'autorité D-01, réservée)",
+      "prochaine_action": "Aucune pour cette entrée ; D-01a et D-01b se tranchent par Q-D01-02 à Q-D01-15 (matrice D-01).",
+      "statut": "RÉSOLU",
+      "resolution": "Arbitrage du propriétaire, 9 décembre 2026, 08:12 UTC : « Scinder en D-01a et D-01b »."
+    },
+    {
+      "id": "C-02",
+      "titre": "EXT-E3 se dit « résolu en phase 0 » alors que la candidate laisse D-01 ouverte",
+      "nature": "contradiction",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "EXT2",
+          "line": 3,
+          "text": "Brouillon · Abdelaziz Skiredj, TENIR Labs · 30 octobre 2026"
+        },
+        {
+          "src": "EXT2",
+          "line": 37,
+          "text": "**Propriétaire** : TENIR Labs en **phase 0**"
+        },
+        {
+          "src": "EXT2",
+          "line": 92,
+          "text": "Nommer l'autorité d'admission (EXT-E3) : **résolu en phase 0** (TENIR Labs)."
+        },
+        {
+          "src": "RA",
+          "line": 570,
+          "text": "cette candidate ne choisit pas l’autorité métier d’admission (D-01)"
+        }
+      ],
+      "lecture": "Le registre v0.2 est un brouillon antérieur à la candidate ; la candidate, postérieure, ne reprend pas sa résolution.",
+      "impact": "Deux documents du même dépôt donnent deux statuts à la même question.",
+      "traitement_propose": "Dire si EXT-E3 vaut réponse partielle à D-01a (éditeur unique en phase 0) ou reste un brouillon sans effet sur D-01 (question 7 de T01 §12.8).",
+      "decision": "D-01",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Trancher avec D-01 ; le registre d'extériorité n'est pas modifié ici.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-03",
+      "titre": "« Autorité métier d'admission » (025) et « autorité métier » (DEC-01) désignent deux rôles",
+      "nature": "collision de vocabulaire",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 536,
+          "text": "Cette autorité ne résout pas D-01, qui porte sur l’autorité métier d’admission."
+        },
+        {
+          "src": "DIR",
+          "line": 60,
+          "text": "1. Autorité métier : définit l'obligation."
+        }
+      ],
+      "lecture": "La première admet des versions de propriétés (LC-01, G-03). La seconde définit une obligation et, selon CH-01, l'accepte. Les assimiler donnerait à l'autorité de l'obligation le pouvoir d'admettre des propriétés.",
+      "impact": "Risque de confusion dans la matrice des mandats et dans les textes de portée.",
+      "traitement_propose": "Nommer distinctement « autorité d'admission (D-01a) » et « autorité métier de l'obligation (DEC-01) » dans toutes les matrices ; ne jamais les assimiler.",
+      "decision": "D-01 ; terminologie (lot A)",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Valider les deux libellés dans la matrice des mandats.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-04",
+      "titre": "Le titre de DEC-01 étend l'objet de D-01 aux quatre autorités",
+      "nature": "tension",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "DIR",
+          "line": 56,
+          "text": "**DEC-01 — Autorité d'admission (D-01) — GO analyse**"
+        },
+        {
+          "src": "RA",
+          "line": 483,
+          "text": "| D-01 | Qui octroie et contrôle le mandat d'admission ?"
+        }
+      ],
+      "lecture": "D-01 porte, dans la candidate, sur le mandat d'admission. DEC-01 range sous ce titre quatre autorités, dont trois n'admettent rien.",
+      "impact": "Une approbation de D-01 pourrait être lue comme une adoption du modèle à quatre autorités, que DEC-01 met en HOLD.",
+      "traitement_propose": "Traiter D-01 (D-01a, D-01b) et le modèle DEC-01 comme deux décisions distinctes du propriétaire, dans un même dossier.",
+      "decision": "D-01 ; DEC-01",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Dire si l'extension est voulue (question 6 de T01 §12.8).",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-05",
+      "titre": "Le modèle à quatre autorités est formulé différemment dans CH-01 et dans DEC-01",
+      "nature": "divergence de formulation",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "T01",
+          "line": 128,
+          "text": "| Autorité métier | « définition et acceptation de l'obligation » [V CAD:51] | « définit l'obligation » [V DEC:60]"
+        },
+        {
+          "src": "T01",
+          "line": 130,
+          "text": "| Catalogue REG+ | « validité du rattachement profil → propriétés » [V CAD:53] | « maintient la correspondance versionnée entre profil REG+ et propriétés REG » [V DEC:62]"
+        }
+      ],
+      "lecture": "DEC-01 omet l'acceptation de l'obligation ; pour le catalogue, « valider » (revue) devient « maintenir » (édition). T01 relève quatre écarts, dont deux de fond.",
+      "impact": "La matrice des mandats dépend de la formulation retenue : le droit de refus du catalogue n'est pas le même selon qu'il valide ou maintient.",
+      "traitement_propose": "La matrice cite les deux formulations ; le propriétaire choisit à l'approbation finale. Proposition : séparer maintenir et valider (T01, SR-2).",
+      "decision": "DEC-01",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Choisir la formulation à l'arbitrage du modèle.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-06",
+      "titre": "Le Risk Owner signe dans les RFC sans être défini",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RFC0",
+          "line": 109,
+          "text": "permitted only if it was pre-declared by the Risk Owner at design time"
+        },
+        {
+          "src": "RFC3",
+          "line": 125,
+          "text": "MUST be explicitly declared, versioned, and signed by the Risk Owner."
+        },
+        {
+          "src": "RFC5",
+          "line": 23,
+          "text": "must be declared and signed by the Risk Owner at design time."
+        },
+        {
+          "src": "RFC5",
+          "line": 77,
+          "text": "It is signed by the designated Risk Owner."
+        },
+        {
+          "src": "GL",
+          "line": 13,
+          "text": "suite and the next RFC revisions use it in the RFC sense only."
+        }
+      ],
+      "lecture": "Aucune définition du Risk Owner n'a été trouvée dans reg-standards-baseline/rfc/ ni dans le glossaire 1.0.0 (recherche du terme). Le glossaire impose le sens RFC des termes RFC.",
+      "impact": "L'acte de signature d'une politique d'épuisement ou d'une borne de révocation n'a pas de titulaire ; il ne peut pas être rattaché d'office à l'autorité architecture et risque.",
+      "traitement_propose": "Dire si D-01b désigne aussi le titulaire de ces signatures ou si elles relèvent d'un mandat propre (question 4 de T01 §12.8).",
+      "decision": "D-01",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Trancher avec D-01b ; aucune RFC n'est modifiée.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-07",
+      "titre": "Personne n'est chargé d'accepter une déclaration de raffinement",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 548,
+          "text": "Toute partie revendiquant qu’un système, profil ou configuration réalise une garantie REG-ARCH DOIT publier une déclaration de raffinement versionnée"
+        },
+        {
+          "src": "RA",
+          "line": 548,
+          "text": "Une garantie sans déclaration ou preuve suffisante est UNVERIFIABLE, et non réputée conforme."
+        }
+      ],
+      "lecture": "026 dit qui publie la déclaration, pas qui l'examine ni qui l'accepte. Ni D-01a ni D-01b ne couvrent cet acte (T01, écart S3-E02).",
+      "impact": "Sans acceptant désigné, toute garantie revendiquée reste UNVERIFIABLE ; la validation native (DEC-09) ne peut pas aboutir.",
+      "traitement_propose": "Inscrire l'acte dans la matrice des mandats comme acte distinct, non attribué, à arbitrer avec D-01 ou avec la qualification de conformité réservée au propriétaire.",
+      "decision": "D-01 ; D-09",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Désigner l'acceptant ou déclarer l'acte hors périmètre de la version à ratifier.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-08",
+      "titre": "DEC-03 « Contrats de portes (D-03) » et D-03 « règles du guichet » ne visaient pas le même objet",
+      "nature": "collision de références",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "DIR",
+          "line": 79,
+          "text": "**DEC-03 — Contrats de portes (D-03) — GO**"
+        },
+        {
+          "src": "RA",
+          "line": 485,
+          "text": "| D-03 | Quelles sont les définitions exactes des règles du guichet ?"
+        }
+      ],
+      "lecture": "Résolu par l'arbitrage du propriétaire du 2 décembre 2026, 23:47 UTC (REG_ARCH_DEC03_SCOPE_CONFIRMED) : D-03 couvre les règles du guichet (LC-06, G-14), lot A ; les contrats généraux des portes sont un travail distinct du lot B.",
+      "impact": "Aucun depuis l'arbitrage.",
+      "traitement_propose": "Aucun.",
+      "decision": "D-03",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Aucune.",
+      "statut": "RÉSOLU",
+      "resolution": "Arbitrage du propriétaire, 2 décembre 2026, 23:47 UTC."
+    },
+    {
+      "id": "C-09",
+      "titre": "Les « règles du guichet 01-05 » citées comme source sont introuvables",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "EXT2",
+          "line": 55,
+          "text": "**Statut** : **spécifié**. Source : règles du guichet 01-05."
+        },
+        {
+          "src": "EXT1",
+          "line": 78,
+          "text": "Relire le carousel, le guichet, le configurateur v2 et `badge.py` : leur contenu n'a pas été vu pour ce brouillon."
+        },
+        {
+          "src": "RA",
+          "line": 485,
+          "text": "| D-03 | Quelles sont les définitions exactes des règles du guichet ?"
+        }
+      ],
+      "lecture": "Recherche du 5 décembre 2026 : aucune occurrence de ces règles dans les sept dépôts accessibles (recherche de code GitHub « guichet ») ni dans l'archive du domaine (632 entrées). EXT-E5 se dit « spécifié » sur une source que personne n'a pu lire.",
+      "impact": "LC-06 ne peut rien décider au-delà du dépôt ; G-14 reste inactive.",
+      "traitement_propose": "Le propriétaire verse les règles 01-05 ou acte leur absence ; le lot A propose un contrat de guichet candidat (d03-guichet.candidate.json) dont les critères restent ABSENT faute de source.",
+      "decision": "D-03",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Verser la pièce ou acter son absence.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-10",
+      "titre": "Le schéma de trace n'a pas de catégorie pour une liaison insuffisante",
+      "nature": "incohérence entre clause et schéma",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 258,
+          "text": "(b) d’une liaison insuffisante ou ambiguë entre objets"
+        },
+        {
+          "src": "TS",
+          "line": 38,
+          "text": "\"enum\": [\"MISSING_AUTHORITY\", \"INVALID_AUTHORITY\", \"AMBIGUOUS_LINK\", \"MISSING_CRITERIA\", null]"
+        }
+      ],
+      "lecture": "010bis (b) couvre l'insuffisance et l'ambiguïté ; l'énumération n'a que AMBIGUOUS_LINK. (c) couvre des critères « absents ou indéterminés » ; l'énumération n'a que MISSING_CRITERIA.",
+      "impact": "La trace G-Écart d'un refus pour liaison insuffisante ne valide pas le schéma de la candidate.",
+      "traitement_propose": "Ajouter une valeur pour la liaison insuffisante (et, au besoin, pour des critères indéterminés) dans une révision du schéma, décidée par le propriétaire. Le schéma n'est pas modifié ici.",
+      "decision": "D-02 ; ratification de 025",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Décider la révision du schéma avant toute ratification de 025.",
+      "statut": "OUVERT",
+      "epingle_par": [
+        "K01"
+      ]
+    },
+    {
+      "id": "C-11",
+      "titre": "La fixture de latence 0.1.3 contredit la candidate sur trois points",
+      "nature": "incohérence de source",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "FX",
+          "line": 115,
+          "text": "\"transition\": { \"from\": \"ADMITTED\", \"to\": \"VERIFIED\" }"
+        },
+        {
+          "src": "FX",
+          "line": 112,
+          "text": "\"prev_event_id\": \"EV-004\""
+        },
+        {
+          "src": "FX",
+          "line": 93,
+          "text": "\"refusal\": { \"gate\": \"admission_decision\", \"reason_code\": \"NO_COMMITTEE_DECISION\" }"
+        }
+      ],
+      "lecture": "LC-01 n'a pas d'état VERIFIED dans la candidate ; les portes portent des noms libres au lieu de G-nn ; EV-006 part de ADMITTED alors que EV-004, qui le précède, a été refusé (état effectif CANDIDATE).",
+      "impact": "La fixture ne peut pas servir d'oracle pour LC-01 sans correction.",
+      "traitement_propose": "Réviser la fixture (nouvelle version de contrat) ou la déclarer historique. Elle n'est pas modifiée ici.",
+      "decision": "D-02 ; D-04",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Choisir entre révision et statut historique.",
+      "statut": "OUVERT",
+      "epingle_par": [
+        "K02"
+      ]
+    },
+    {
+      "id": "C-12",
+      "titre": "Le §11 montre des refus de liaison sans création d'Écart",
+      "nature": "tension",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 429,
+          "text": "| Demande de soutien | H-01 | Refus faute d'éléments liés | État inchangé |"
+        },
+        {
+          "src": "RA",
+          "line": 432,
+          "text": "| Qualification du benchmark | Qualification Q-01 | Refus G-10 : pièce non liée à version admise via G-02 | Aucune satisfaction déclarée |"
+        },
+        {
+          "src": "RA",
+          "line": 258,
+          "text": "Dans ces seuls cas, le traitement de la cible DOIT être refusé"
+        }
+      ],
+      "lecture": "Lu à la lettre, « faute d'éléments liés » et « pièce non liée » relèvent de 010bis (b) et devraient déclencher G-Écart ; le §11 ne montre d'Écart que pour le refus G-03. Le §11 est illustratif.",
+      "impact": "Deux lectures de (b) sont possibles : liaison entre objets existants seulement, ou toute absence de lien.",
+      "traitement_propose": "Les annexes retiennent la lecture littérale (LC-02.Q02) ; le propriétaire confirme ou restreint (b).",
+      "decision": "D-02",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Confirmer la lecture de 010bis (b).",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-13",
+      "titre": "Une contestation est un enrichissement d'historique au §11 et un état dans la fixture",
+      "nature": "tension",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 428,
+          "text": "| Confrontation | Hypothèse H-01 | Contestation enregistrée | Historique enrichi |"
+        },
+        {
+          "src": "FX",
+          "line": 31,
+          "text": "\"effective_state\": \"CHALLENGED\""
+        }
+      ],
+      "lecture": "Le §11 n'indique pas de changement d'état ; la fixture et m4 font passer l'hypothèse dans l'état CHALLENGED.",
+      "impact": "Faible : LC-03 reprend l'état CHALLENGED (LC-03.T02) ; le §11 reste compatible si l'enrichissement accompagne la transition.",
+      "traitement_propose": "Garder l'état et noter que la contestation enrichit aussi l'historique.",
+      "decision": "D-02",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Valider avec D-02.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-14",
+      "titre": "L'enveloppe 012 ne peut pas exprimer une disposition HOLD",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 294,
+          "text": "| Décision | ACCEPTED ou REFUSED, uniquement pour DECIDED |"
+        },
+        {
+          "src": "RFC0",
+          "line": 76,
+          "text": "| **HOLD** | Execution is suspended pending resolution or human adjudication."
+        }
+      ],
+      "lecture": "Une mise en attente n'est ni une acceptation ni un refus. Les annexes l'enregistrent comme acceptation de la transition EVALUATING → HOLDING (option iii de LC-04.Q01), lecture absente du texte.",
+      "impact": "Toute implémentation devra choisir une représentation ; sans décision, deux implémentations conformes pourraient tracer différemment la même attente.",
+      "traitement_propose": "Options : (i) valeur DEFERRED dans 012 (amendement) ; (ii) refus motivé HOLD, contraire à 010 si l'état change ; (iii) acceptation de la transition, retenue à titre de proposition.",
+      "decision": "D-02",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Choisir une option avec D-02.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-15",
+      "titre": "HOLD a deux sens",
+      "nature": "collision de vocabulaire",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 381,
+          "text": "Lorsqu'un engagement externe a pu avoir lieu sans issue déterminée"
+        },
+        {
+          "src": "RA",
+          "line": 383,
+          "text": "HOLD ne signifie ni échec certain, ni absence d'effet, ni annulation."
+        },
+        {
+          "src": "RFC0",
+          "line": 76,
+          "text": "| **HOLD** | Execution is suspended pending resolution or human adjudication."
+        }
+      ],
+      "lecture": "Au §8.2, HOLD qualifie une tentative engagée dont l'issue est inconnue. Dans RFC-0 §4 et le glossaire, HOLD est une disposition prise avant tout envoi.",
+      "impact": "Un lecteur peut confondre une attente avant envoi et une issue inconnue après envoi ; les obligations ne sont pas les mêmes (020 interdit le rejeu dans le second cas).",
+      "traitement_propose": "Les annexes distinguent l'état HOLDING (avant envoi) et le prédicat « engagé et issue UNKNOWN » (020). Proposer cette distinction au glossaire.",
+      "decision": "D-02 ; terminologie (lot A)",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Valider la distinction.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-16",
+      "titre": "L'engagement d'une exécution n'a pas de porte du catalogue",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 98,
+          "text": "Intention ── autorisation ──> Tentative ── engagement ──> Issue"
+        },
+        {
+          "src": "RA",
+          "line": 228,
+          "text": "| G-06 — ONCE | Autorisation → réservation/consommation de clé |"
+        },
+        {
+          "src": "RA",
+          "line": 229,
+          "text": "| G-07 — Réconciliation | Issue indéterminée → issue qualifiée |"
+        }
+      ],
+      "lecture": "Le schéma général nomme l'engagement ; le catalogue passe de G-06 (réservation de clé) à G-07 (réconciliation) sans porte d'engagement.",
+      "impact": "Les préconditions d'engagement (018 trace durable, 021 clé, 008 règles) n'ont pas de contrat de porte ; les annexes les portent par un contrat local (LC-04.T09).",
+      "traitement_propose": "Option A : porte du catalogue (amendement). Option B : contrat local versionné, retenu à titre de proposition.",
+      "decision": "D-02 ; D-06",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Choisir avec D-02.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-17",
+      "titre": "Les transitions constatées échappent au triplet REQUESTED, DECIDED, APPLIED",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 268,
+          "text": "**REG-ARCH-011 —** Séparation temporelle. Le modèle DOIT distinguer :"
+        },
+        {
+          "src": "RA",
+          "line": 273,
+          "text": "| DECIDED | Une porte a accepté ou refusé la demande |"
+        }
+      ],
+      "lecture": "Une réponse reçue, une échéance ou une interruption ne sont demandées par personne ni décidées par une porte.",
+      "impact": "Leur trace n'a pas de forme normative ; les annexes les typent « observation » (LC-04.Q03).",
+      "traitement_propose": "Définir un événement constaté (OBSERVED) ou rattacher ces faits à un mécanisme existant.",
+      "decision": "D-02",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Décider avec D-02.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-18",
+      "titre": "Le reçu G-11 n'a pas de cycle",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 233,
+          "text": "| G-11 — Reçu | Enregistrement qualifié → reçu | Enregistrement durable ou portée manquante |"
+        },
+        {
+          "src": "RA",
+          "line": 157,
+          "text": "| LC-05 — Enregistrement | Entrée, chaîne, checkpoint, ancre |"
+        }
+      ],
+      "lecture": "G-11 crée un reçu, mais aucun cycle ne gouverne ce reçu (émission, retrait, supersession).",
+      "impact": "Un reçu émis ne peut être ni retiré ni remplacé de manière gouvernée.",
+      "traitement_propose": "Ajouter le reçu à LC-05 ou créer un objet dédié (LC-05.Q01).",
+      "decision": "D-02",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Décider avec D-02.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-19",
+      "titre": "Le déploiement « shadow » crée des Écarts que G-Écart ne peut pas créer",
+      "nature": "contradiction apparente",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 472,
+          "text": "| Shadow | Évaluer les portes et produire les traces sans déclencher leurs effets | Divergences analysées et traitées comme Écarts ; tests négatifs satisfaits |"
+        },
+        {
+          "src": "RA",
+          "line": 536,
+          "text": "déclenchée uniquement par le prédicat de refus structurel de 010bis"
+        },
+        {
+          "src": "RA",
+          "line": 160,
+          "text": "Autonome (créé par refus structurel)"
+        }
+      ],
+      "lecture": "Une divergence de shadow n'est pas un refus structurel : aucune porte ne peut créer l'Écart LC-08 correspondant.",
+      "impact": "Soit les divergences sont des Écarts hors LC-08, soit LC-08 doit admettre une autre porte de création.",
+      "traitement_propose": "Proposer une porte de création distincte pour les divergences (LC-08.Q01), ou lire « traitées comme Écarts » comme un registre distinct.",
+      "decision": "D-02",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Choisir une lecture avant de ratifier le §13.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-20",
+      "titre": "L'autorité architecture et risque n'a aucune porte dans le catalogue",
+      "nature": "lacune",
+      "verification": "I",
+      "citations": [
+        {
+          "src": "DIR",
+          "line": 61,
+          "text": "2. Autorité architecture/risque : valide l'adéquation du profil et ses hypothèses."
+        },
+        {
+          "src": "RA",
+          "line": 225,
+          "text": "| G-03 — Admission | Propriété → version admise | Autorité, mandat ou conditions manquants |"
+        }
+      ],
+      "lecture": "Aucune des portes G-01 à G-14 ne porte l'adéquation d'un profil à une obligation ; le profil REG+ est hors du modèle REG-ARCH. Lecture inférée de la comparaison des deux textes.",
+      "impact": "Le droit de refus de cette autorité n'a pas de point d'application dans REG-ARCH ; il s'exerce hors de la norme (contrat de traduction T01).",
+      "traitement_propose": "Le documenter comme mandat hors catalogue dans la matrice D-01, sans créer de porte.",
+      "decision": "D-01 ; DEC-01",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Confirmer que l'adéquation de profil reste hors REG-ARCH.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-21",
+      "titre": "L'oracle calcule l'empreinte de collision sans JCS",
+      "nature": "écart mineur",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 542,
+          "text": "de la représentation JSON canonique JCS conforme à RFC 8785"
+        },
+        {
+          "src": "OR",
+          "line": 75,
+          "text": "json.dumps(request_payload, sort_keys=True, ensure_ascii=False, separators=(\",\", \":\"))"
+        }
+      ],
+      "lecture": "Pour les chaînes, entiers et null que l'oracle manipule, les deux sérialisations coïncident ; elles divergent en général (nombres non entiers, échappements).",
+      "impact": "Aucun sur les 20 oracles actuels ; une implémentation testée avec d'autres valeurs pourrait être jugée à tort.",
+      "traitement_propose": "Remplacer par une sérialisation JCS dans une révision des oracles (décision distincte). L'oracle n'est pas modifié ici.",
+      "decision": "D-06",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Planifier la révision des oracles.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-22",
+      "titre": "Le libellé runtime s'écrit AWAITING ou AWAITING_QUALIFICATION",
+      "nature": "collision de libellé",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "GL",
+          "line": 291,
+          "text": "      AWAITING:"
+        },
+        {
+          "src": "AS",
+          "line": 16,
+          "text": "AWAITING_QUALIFICATION = \"AWAITING_QUALIFICATION\""
+        }
+      ],
+      "lecture": "Le glossaire 1.0.0 et le vocabulaire AttemptState nomment différemment le même libellé runtime.",
+      "impact": "Une correspondance de raffinement (026 e) doit citer les deux graphies.",
+      "traitement_propose": "Ajouter l'alias au glossaire dans une révision (décision distincte).",
+      "decision": "terminologie (lot A)",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Décider à la prochaine révision du glossaire.",
+      "statut": "OUVERT",
+      "epingle_par": [
+        "K03"
+      ]
+    },
+    {
+      "id": "C-23",
+      "titre": "Le registre REG-ARCH appelle encore le glossaire un brouillon",
+      "nature": "obsolescence",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "REG",
+          "line": 45,
+          "text": "`glossary/glossary-v1.yaml` (PR #79, 20 novembre 2026), **brouillon non normatif**."
+        },
+        {
+          "src": "GL",
+          "line": 28,
+          "text": "status: in force"
+        }
+      ],
+      "lecture": "Le glossaire 1.0.0 est en vigueur depuis le 24 novembre 2026 (commit eb16f18).",
+      "impact": "La lecture provisoire de la contradiction ESCALATED repose sur un statut dépassé.",
+      "traitement_propose": "Mettre à jour le registre (fichier non modifié ici).",
+      "decision": "registre",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Corriger la ligne dans une PR de registre.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-24",
+      "titre": "La contradiction historique ESCALATED reste pendante",
+      "nature": "contradiction consignée",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "REG",
+          "line": 42,
+          "text": "## Contradiction historique consignée — ESCALATED (non résolue)"
+        },
+        {
+          "src": "REG",
+          "line": 47,
+          "text": "`CONTRADICTION_RECORDED / PROVISIONAL_MAPPING / HISTORICAL_SOURCE_PENDING`"
+        },
+        {
+          "src": "GL",
+          "line": 297,
+          "text": "mapping: \"UNKNOWN, reconciliation required\""
+        }
+      ],
+      "lecture": "Le glossaire en vigueur a décidé la projection ESCALATED → UNKNOWN ; la pièce historique du 17 novembre reste hors dépôt.",
+      "impact": "La correspondance des libellés runtime dans une déclaration de raffinement dépend de cette projection.",
+      "traitement_propose": "Verser la pièce historique ou acter la projection du glossaire comme seule source.",
+      "decision": "registre ; D-02",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Verser la pièce ou acter.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-25",
+      "titre": "La note TENIR-Gov sur les deux noyaux affirme une conformité à REG-ARCH-007",
+      "nature": "revendication non soutenue",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "TG-NOTE",
+          "line": 5,
+          "text": "Cette composition produit une porte unique avec refus explicite, conforme à REG-ARCH-007."
+        },
+        {
+          "src": "RA",
+          "line": 548,
+          "text": "Une garantie sans déclaration ou preuve suffisante est UNVERIFIABLE, et non réputée conforme."
+        },
+        {
+          "src": "N511",
+          "line": 10,
+          "text": "Cette composition **vise à produire** des décisions de passage répondant à REG-ARCH-007."
+        }
+      ],
+      "lecture": "Aucune déclaration de raffinement (026) ne soutient cette conformité ; la proposition de note 5.1.1 du dépôt dit « vise à produire ».",
+      "impact": "Le texte publié avec TENIR-Gov 5.7.6 contient une affirmation de conformité que la candidate rend UNVERIFIABLE.",
+      "traitement_propose": "Aligner la note TENIR-Gov sur la formulation finale de la note 5.1.1 (dépôt distinct, décision distincte).",
+      "decision": "note 5.1.1 ; D-09",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Décider l'alignement avec l'adoption de la note 5.1.1.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-26",
+      "titre": "La déclaration de portée de TENIR-Gov cite REG-ARCH v0.1 et dit implémenter les portes",
+      "nature": "obsolescence ; revendication non soutenue",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "TG-SCOPE",
+          "line": 4,
+          "text": "**Reference:** REG-ARCH v0.1, §2.2 (Lanes), §5 (Gates), §9 (Exteriority)"
+        },
+        {
+          "src": "TG-SCOPE",
+          "line": 6,
+          "text": "It implements the gates governing the transition from a proposed action to its external effect."
+        },
+        {
+          "src": "REG",
+          "line": 85,
+          "text": "Mettre à jour les documents qui citent REG-ARCH, dont `tenir-gov-scope.md` dans `tenir_governance`, qui cite la v0.1."
+        }
+      ],
+      "lecture": "Le registre l'a déjà relevé ; la déclaration affirme une implémentation des portes sans déclaration de raffinement.",
+      "impact": "Point de la liste « avant toute ratification » non coché.",
+      "traitement_propose": "Réviser tenir-gov-scope.md après ratification, avec un renvoi à une déclaration de raffinement (026) ou une mention UNVERIFIABLE.",
+      "decision": "registre ; D-09",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Décider la révision dans tenir_governance.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-27",
+      "titre": "Les sources ne rattachent pas G-14 aux mêmes cycles",
+      "nature": "divergence de sources",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 236,
+          "text": "| G-14 — Clôture | Dossier ouvert → dossier clos | Motif ou décision de clôture absent |"
+        },
+        {
+          "src": "M4",
+          "line": null,
+          "text": "\"G-14\"], \"maturity\": \"DESIGN_ONLY\"}, {\"id\": \"LC-07\""
+        },
+        {
+          "src": "M4",
+          "line": null,
+          "text": "\"G-14\"], \"maturity\": \"DESIGN_ONLY\"}, {\"id\": \"LC-09\""
+        },
+        {
+          "src": "ARCH-PDF",
+          "line": null,
+          "text": "G-14 (Clôture)"
+        }
+      ],
+      "lecture": "m4 rattache G-14 à LC-06 et à LC-08 (fin des listes de portes de LC-06, suivie de LC-07, et de LC-08, suivie de LC-09) ; le PDF d'architecture à LC-06 seulement ; la candidate parle de « dossier ».",
+      "impact": "La clôture d'un Écart (LC-08) n'a pas de porte certaine.",
+      "traitement_propose": "Les annexes réservent G-14 au dossier (LC-06) et ferment l'Écart par un contrat local (LC-08.T06, critères ABSENT).",
+      "decision": "D-02 ; D-03",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Confirmer le périmètre de G-14.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-28",
+      "titre": "Aucun workflow CI n'exécute les contrôles de modèle REG-ARCH",
+      "nature": "lacune d'outillage",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "REG",
+          "line": 40,
+          "text": "Lorsque c'est possible, les tests négatifs sont eux-mêmes qualifiés par mutation du comportement fautif, avec journal archivé."
+        }
+      ],
+      "lecture": "Les oracles de la candidate et les tests des annexes ne tournent qu'à la main ; leurs résultats sont archivés hors dépôt, liés au SHA.",
+      "impact": "Une régression d'un oracle ou d'une annexe ne serait pas signalée par les checks GitHub.",
+      "traitement_propose": "Proposer un workflow dédié dans une PR distincte (la CI n'est pas modifiée dans ce mandat).",
+      "decision": "outillage",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "GO ou refus d'un workflow dédié.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-29",
+      "titre": "Le manifeste des scénarios adversariaux n'est pas du YAML valide",
+      "nature": "incohérence de source",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "ADV",
+          "line": 59,
+          "text": "mutation: replace_concrete_trace_abstraction: [REQUESTED, APPLIED]"
+        }
+      ],
+      "lecture": "yaml.safe_load échoue ligne 59, colonne 49 (« mapping values are not allowed here ») ; verify_candidate.py lit le fichier comme texte et ne le détecte pas.",
+      "impact": "Le manifeste « machine-readable » ne peut pas être lu par une machine.",
+      "traitement_propose": "Corriger la mise entre guillemets dans une révision des pièces d'audit de la candidate (fichier non modifié ici).",
+      "decision": "outillage",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Décider la correction.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-30",
+      "titre": "Les scénarios A-01 à A-10 n'ont pas d'oracle exécutable",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "AUD04",
+          "line": 128,
+          "text": "| A-01 | Changer le contenu de R1 sans changer son identifiant |"
+        },
+        {
+          "src": "AUD04",
+          "line": 132,
+          "text": "| A-05 | Effet externe possible, ACK perdu, retry avec nouvelle clé | HOLD, aucun rejeu aveugle |"
+        }
+      ],
+      "lecture": "Les oracles de la candidate couvrent A-11 à A-26. Correspondance partielle proposée avec les tests de modèle [I] : A-03 et P03, A-04 et E02, A-05 et X03, A-09 et L01.",
+      "impact": "Dix scénarios de l'audit v0.4 restent sans résultat.",
+      "traitement_propose": "Les couvrir dans une révision des oracles ou les déclarer couverts par les tests de modèle cités.",
+      "decision": "D-02 ; D-06",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Choisir.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-31",
+      "titre": "Le banc Capture Boundary présente une empreinte git comme un SHA-256",
+      "nature": "écart mineur",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "CB",
+          "line": 3,
+          "text": "(SHA-256 `f267a8079096fd2bce711869110dd155838b08a7`)"
+        }
+      ],
+      "lecture": "La valeur a 40 caractères hexadécimaux : c'est une empreinte d'objet git, pas un SHA-256. Copie du banc relevée le 2 décembre 2026 ; le poste n'était pas joignable le 5 décembre.",
+      "impact": "Une vérification par sha256sum échouerait.",
+      "traitement_propose": "Corriger le libellé dans le banc avant toute campagne.",
+      "decision": "D-06",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Corriger avec la prochaine version du banc.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-32",
+      "titre": "Le banc Capture Boundary vise une tête de PR dépassée",
+      "nature": "décalage de cible",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "CB",
+          "line": 5,
+          "text": "PR #73, exact head `74224235949631f5ecbd7cf4b7d468382cea720b`"
+        }
+      ],
+      "lecture": "Le 5 décembre 2026, tenir_governance#73 a pour tête 9d8bf1c462589ac497e3e03ece48d1d9ab0b9db3 (API GitHub) ; 7422423 est son premier commit. Le protocole du banc impose de traiter toute tête ultérieure comme une nouvelle campagne.",
+      "impact": "Une campagne lancée telle quelle porterait sur un état antérieur de la PR.",
+      "traitement_propose": "Choisir la cible de la première campagne (7422423 ou 9d8bf1c) et l'inscrire dans le dossier D-09.",
+      "decision": "D-06 ; D-09",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Choisir la cible.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-33",
+      "titre": "Le numéro 73 désigne deux PR différentes",
+      "nature": "risque de confusion",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "CB",
+          "line": 5,
+          "text": "**SUT identified:** `skiredj-prog/tenir_governance`, PR #73"
+        }
+      ],
+      "lecture": "reg-conformance#73 est la candidate REG-ARCH v0.4.1 (fusionnée) ; tenir_governance#73 est G4-A (brouillon ouvert). Vérifié par l'API GitHub le 5 décembre 2026.",
+      "impact": "Une citation « #73 » sans dépôt est ambiguë.",
+      "traitement_propose": "Toujours écrire dépôt#numéro.",
+      "decision": "rédaction",
+      "proprietaire": "Fil REG-ARCH",
+      "prochaine_action": "Appliqué dans ce dossier.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-34",
+      "titre": "Le DOCX d'origine de la v0.1 est probablement dans l'archive du domaine",
+      "nature": "piste pour un point ouvert du registre",
+      "verification": "I",
+      "citations": [
+        {
+          "src": "REG",
+          "line": 82,
+          "text": "Joindre le DOCX d'origine de la v0.1, ou acter que sa transcription ne sera pas confrontée à l'original."
+        },
+        {
+          "src": "V01",
+          "line": 5,
+          "text": "transcription textuelle du document « REG Lifecycle - Specification d'architecture - cycles, lanes et décisions(1).docx », daté du 24 octobre 2026"
+        },
+        {
+          "src": "V01-DOCX",
+          "line": null,
+          "text": "24 octobre 2026"
+        }
+      ],
+      "lecture": "L'archive contient un DOCX de même nom (sans « (1) »), daté du 24 octobre 2026. 3 073 des 3 262 mots de son texte se retrouvent dans l'ordre dans la transcription (comparaison difflib du 5 décembre 2026). L'identité avec le fichier transcrit n'est pas établie.",
+      "impact": "Peut permettre de cocher la ligne 82 du registre.",
+      "traitement_propose": "Le propriétaire confirme que c'est l'original et décide de le joindre au dépôt.",
+      "decision": "registre",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Confirmer l'identité du fichier.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-35",
+      "titre": "Le PDF d'architecture nomme des modules gov-* absents de tenir_governance",
+      "nature": "revendication de structure non soutenue",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "ARCH-PDF",
+          "line": null,
+          "text": "gov-workflow-guichet"
+        },
+        {
+          "src": "ARCH-PDF",
+          "line": null,
+          "text": "gov-audit-ledger (Append-Only)"
+        },
+        {
+          "src": "ARCH-PDF",
+          "line": null,
+          "text": "gov-representation-hub"
+        }
+      ],
+      "lecture": "Aucun chemin de l'arbre de tenir_governance@940864d (main, 5 décembre 2026) ne contient ces noms. Qu'il s'agisse de modules prévus est inféré.",
+      "impact": "Le PDF ne peut pas servir de correspondance concrète pour une déclaration de raffinement.",
+      "traitement_propose": "Le traiter comme document de conception, sans valeur de correspondance.",
+      "decision": "D-09",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Aucune avant la déclaration de raffinement.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-36",
+      "titre": "La v0.2 du registre d'extériorité a perdu la distinction entre autorité opérationnelle et autorité spécificatoire",
+      "nature": "lacune",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "EXT1",
+          "line": 33,
+          "text": "cette autorité est *opérationnelle* (qui approuve, par quel canal). Elle est distincte de l'autorité *spécificatoire* de E3."
+        },
+        {
+          "src": "EXT1",
+          "line": 43,
+          "text": "**Propriétaire** : **point ouvert**."
+        }
+      ],
+      "lecture": "La v0.1 distinguait l'approbation ambre (E2) de l'admission (E3) ; la v0.2 ne contient plus ni « opérationnelle » ni « spécificatoire » (recherche des deux termes).",
+      "impact": "D-05 (approbations) et D-01 (admission) pourraient être confondues.",
+      "traitement_propose": "Reprendre la distinction dans la matrice des mandats et dans le contrat D-05.",
+      "decision": "D-01 ; D-05",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Valider avec D-01 et D-05.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-37",
+      "titre": "Un critère absent bloque aussi les transitions restrictives",
+      "nature": "tension",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "DIR",
+          "line": 90,
+          "text": "Les critères absents ou indéterminés doivent conduire à un état non passant, jamais à une acceptation implicite."
+        },
+        {
+          "src": "RA",
+          "line": 252,
+          "text": "**REG-ARCH-010 —** Effets séparés. Le refus d'une transition NE DOIT PAS modifier l'état de l'objet cible."
+        }
+      ],
+      "lecture": "Appliquée sans exception, la règle refuse aussi un retrait (LC-01.T05, LC-08) ou une supersession dont les critères manquent : la version admise reste en vigueur. Une restriction refusée laisse subsister l'état le plus permissif.",
+      "impact": "La règle protège contre l'acceptation implicite mais peut empêcher de retirer une version fautive.",
+      "traitement_propose": "Proposer une règle distincte pour les restrictions demandées par l'autorité compétente (motif tracé, sans critère implicite) ; à arbitrer, car elle s'écarte de DEC-03.",
+      "decision": "D-02 ; DEC-03",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Arbitrer.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-38",
+      "titre": "La validité temporelle des mandats a été écartée alors que 004, le §9 et DEC-05 l'exigent",
+      "nature": "tension",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 514,
+          "text": "| Note validité temporelle mandats | Non-introduction | Élément de la v0.2 rejeté |"
+        },
+        {
+          "src": "RA",
+          "line": 143,
+          "text": "son mandat applicable, et le périmètre et la validité de cette habilitation"
+        },
+        {
+          "src": "RA",
+          "line": 398,
+          "text": "Identité, mandat, portée, durée, canal et retrait"
+        },
+        {
+          "src": "DIR",
+          "line": 100,
+          "text": "Spécifier la vérification de l'identité, du mandat, du périmètre, de la durée de validité et de la révocation des approbations."
+        }
+      ],
+      "lecture": "Le rejet porte sur une note de la v0.2, pas sur l'exigence de validité de 004.",
+      "impact": "D-05 doit spécifier la durée de validité sans réintroduire la note rejetée comme clause.",
+      "traitement_propose": "Le contrat D-05 candidat traite la durée comme paramètre du contrat d'approbation (004, §9), sans nouvelle clause.",
+      "decision": "D-05",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Valider avec D-05.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-39",
+      "titre": "« Rattachement » et « qualification » désignent chacun plusieurs actes",
+      "nature": "collision de vocabulaire",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 231,
+          "text": "| G-09 — Rattachement | Pièce → objet et version désignés | Liaison invalide ou ambiguë |"
+        },
+        {
+          "src": "RA",
+          "line": 232,
+          "text": "| G-10 — Qualification | Pièce liée → conclusion probatoire bornée |"
+        },
+        {
+          "src": "T01",
+          "line": 671,
+          "text": "Ce sont trois objets différents."
+        }
+      ],
+      "lecture": "Rattachement : G-09 (pièce → objet), attachments EGP (vecteur → famille), CH-01 (profil → propriétés). Qualification : G-10 (conclusion probatoire), rôle de LC-02, « qualification de conformité d'une implémentation » réservée au propriétaire.",
+      "impact": "Une même phrase peut viser trois actes et trois autorités.",
+      "traitement_propose": "Qualifier chaque emploi (« rattachement G-09 », « qualification G-10 », « qualification de conformité ») dans les matrices et la note de portée.",
+      "decision": "terminologie (lot A)",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Valider les libellés.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-40",
+      "titre": "« Nouveau SHA, nouveau dossier » est inconditionnel dans EXT-E5 et conditionnel dans 010",
+      "nature": "tension",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "EXT2",
+          "line": 54,
+          "text": "**Porte** : un `SHA` différent = nouveau dossier."
+        },
+        {
+          "src": "RA",
+          "line": 256,
+          "text": "Une demande portant sur un autre SHA constitue un nouveau dossier lorsque la règle du workflow l'exige"
+        }
+      ],
+      "lecture": "Le brouillon v0.2 pose la règle sans condition ; la candidate la subordonne à la règle du workflow, c'est-à-dire aux règles du guichet (D-03), introuvables (C-09).",
+      "impact": "Tant que D-03 n'est pas tranchée, on ne sait pas si une demande sur un autre SHA peut rejoindre un dossier ouvert.",
+      "traitement_propose": "Le contrat de guichet candidat reprend la règle inconditionnelle comme proposition (GR-01), à confirmer par le propriétaire.",
+      "decision": "D-03",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Confirmer ou restreindre GR-01.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-41",
+      "titre": "Un refus clôt la demande selon EXT-E5, il peut la clore selon 010",
+      "nature": "tension",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "EXT2",
+          "line": 50,
+          "text": "**REG affirme** : qu'un refus clôt la demande."
+        },
+        {
+          "src": "RA",
+          "line": 254,
+          "text": "Si ce refus entraîne la clôture d'un dossier, cette clôture DOIT être une transition distincte, causalement liée au refus."
+        }
+      ],
+      "lecture": "Le brouillon v0.2 fait de chaque refus une fin de demande ; la candidate admet qu'un refus n'entraîne pas toujours la clôture (par exemple un dossier déclaré incomplet puis complété).",
+      "impact": "Selon la lecture, un dossier incomplet est clos au premier refus ou peut être complété.",
+      "traitement_propose": "Le contrat de guichet candidat suit la candidate : un refus ne clôt pas le dossier ; la clôture est une décision G-14 distincte (GR-05).",
+      "decision": "D-03",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Confirmer avec D-03.",
+      "statut": "OUVERT"
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "X-01",
+      "element": "Option B pour D-02 : transitions sans porte du catalogue portées par des contrats locaux versionnés",
+      "ecart": "La candidate ne prévoit que des portes G-nn (007) ; l'option A ajouterait des portes au catalogue.",
+      "motif": "Ne pas amender le catalogue figé ; l'événement DECIDED cite l'identifiant de la transition et la version du fichier.",
+      "annexes": [
+        "lc-machines.candidate.json"
+      ],
+      "decision": "D-02",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-02",
+      "element": "LC-04 à deux composantes : état de contrôle et issue",
+      "ecart": "La machine SA §2 et m4 ont une seule machine d'états, où COMPLETED vaut issue.",
+      "motif": "020 et G-07 : l'issue d'une exécution engagée n'est établie que par réconciliation ; 019 interdit de confirmer par absence.",
+      "annexes": [
+        "lc-machines.candidate.json#LC-04"
+      ],
+      "decision": "D-02",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-03",
+      "element": "LC-04.COMPLETED (ADAPTÉ)",
+      "ecart": "SA §2 donne « lifecycle_outcome »: « COMPLETED » comme résultat d'exécution.",
+      "motif": "COMPLETED clôt la phase d'exécution sans établir l'issue (020).",
+      "annexes": [
+        "lc-machines.candidate.json#LC-04"
+      ],
+      "decision": "D-02",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-04",
+      "element": "LC-06.NOT_ADMISSIBLE (ADAPTÉ, REJECTED dans m4)",
+      "ecart": "m4 nomme l'état REJECTED.",
+      "motif": "Une conclusion d'instruction n'est pas un refus de transition (010) ; le nom REJECTED les confondrait.",
+      "annexes": [
+        "lc-machines.candidate.json#LC-06"
+      ],
+      "decision": "D-03",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-05",
+      "element": "Disposition HOLD enregistrée comme acceptation de EVALUATING → HOLDING (option iii)",
+      "ecart": "012 ne connaît que ACCEPTED et REFUSED (C-14).",
+      "motif": "Garder l'enveloppe sans amendement ; option à confirmer.",
+      "annexes": [
+        "lc-machines.candidate.json#LC-04.T03"
+      ],
+      "decision": "D-02",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-06",
+      "element": "G-Écart activable sous les conditions de 025 alors que G-01 à G-14 sont INACTIVE",
+      "ecart": "Le §13 interdit d'activer une porte d'admission sans autorité désignée.",
+      "motif": "L'acteur de G-Écart est défini par 025 (contrôleur du registre, sans identité humaine à approuver) ; G-Écart n'est pas une porte d'admission.",
+      "annexes": [
+        "gate-contracts.candidate.json#G-Écart"
+      ],
+      "decision": "D-01 ; D-02",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-07",
+      "element": "Critère ABSENT ou condition non renseignée : refus structurel (c) et tentative G-Écart, y compris pour un contrat local",
+      "ecart": "010bis vise des critères « sur l'objet source » ; DEC-03 exige seulement un état non passant.",
+      "motif": "Lecture conjointe de DEC-03 et 010bis (c) ; conséquence relevée en C-37.",
+      "annexes": [
+        "lc_model.py",
+        "gate-contracts.candidate.json"
+      ],
+      "decision": "D-02 ; DEC-03",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-08",
+      "element": "Clôture d'un Écart (LC-08.T06) par contrat local, non par G-14",
+      "ecart": "m4 rattache G-14 à LC-08 (C-27).",
+      "motif": "La candidate définit G-14 sur un dossier.",
+      "annexes": [
+        "lc-machines.candidate.json#LC-08.T06"
+      ],
+      "decision": "D-02 ; D-03",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-09",
+      "element": "Sept états AJOUTÉS : LC-02.RECEIVED, LC-02.STALE, LC-04.RESERVED, LC-05.SUBMITTED, LC-05.NOT_PERSISTED, LC-06.INCOMPLETE, LC-06.CLOSED",
+      "ecart": "Absents des listes d'états de m4 et de SA.",
+      "motif": "Chacun matérialise une clause citée (G-08, 027, G-06 et 021, 018, 005, G-14 et 010).",
+      "annexes": [
+        "lc-machines.candidate.json"
+      ],
+      "decision": "D-02",
+      "statut": "PROPOSÉ"
+    },
+    {
+      "id": "X-10",
+      "element": "Catégorie de refus marquée [I] dans certaines vérifications (par exemple RULES_SNAPSHOT_MISSING en (b))",
+      "ecart": "010bis ne classe pas ces cas explicitement.",
+      "motif": "Lecture littérale, signalée comme inférée dans le champ basis.",
+      "annexes": [
+        "lc-machines.candidate.json",
+        "gate-contracts.candidate.json"
+      ],
+      "decision": "D-02",
+      "statut": "PROPOSÉ"
+    }
+  ]
+}
