@@ -879,6 +879,28 @@ class V_Mandats(unittest.TestCase):
                 self.assertTrue(any("REG-ARCH-022" in q["text"] and row["id"] in q["text"]
                                     for q in MANDATES["questions_for_owner"]))
 
+    def test_V06_only_the_split_is_answered_and_nothing_is_assigned(self):
+        # Le propriétaire a tranché Q-D01-01 (scission) et rien d'autre : la réponse est consignée mot pour mot,
+        # C-01 est résolue par elle, aucune autre question n'a de réponse, aucune ligne n'est attribuée.
+        answered = {q["id"]: q["reponse_du_proprietaire"] for q in MANDATES["questions_for_owner"]
+                    if "reponse_du_proprietaire" in q}
+        self.assertEqual(list(answered), ["Q-D01-01"])
+        answer = answered["Q-D01-01"]
+        self.assertEqual((answer["texte"], answer["date"]), ("Scinder en D-01a et D-01b", "2026-12-09T08:12Z"))
+        self.assertIn("M-RA-25", answer["par"])
+        self.assertIn("D-01a et D-01b restent ouvertes", answer["portee"])
+        self.assertRegex(answer["trace"], r"sha256 [0-9a-f]{64}")
+        c01 = next(e for e in REGISTER["entries"] if e["id"] == "C-01")
+        self.assertEqual(c01["statut"], "RÉSOLU")
+        self.assertIn("« Scinder en D-01a et D-01b »", c01["resolution"])
+        for row in MANDATES["rows"]:
+            if row["id"] != "M-RA-25":
+                self.assertFalse(row["designation"].startswith("Désignée"), row["id"])
+        for gid in ("M-RA-03", "M-RA-24"):
+            self.assertEqual(next(r for r in MANDATES["rows"] if r["id"] == gid)["autorite_dec01"], "", gid)
+        self.assertEqual(GATE["G-03"]["activation"]["status"], "INACTIVE")
+        self.assertEqual(next(r for r in SYN["matrice"] if r["id"] == "D-01")["statut"]["decision"], "OUVERTE")
+
 
 class Q_ReglesGuichet(unittest.TestCase):
     """Contrat de guichet candidat D-03 : rien ne passe au-delà du dépôt tant que ses règles manquent."""

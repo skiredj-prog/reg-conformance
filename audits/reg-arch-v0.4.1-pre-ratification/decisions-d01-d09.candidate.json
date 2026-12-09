@@ -1,7 +1,12 @@
 {
   "id": "REG-ARCH-SYNTHESE-D01-D09",
-  "version": "0.1.1-candidate",
+  "version": "0.1.2-candidate",
   "changes": [
+    {
+      "version": "0.1.2-candidate",
+      "date": "2026-12-09",
+      "text": "Q-D01-01 tranchée par le propriétaire le 9 décembre 2026, 08:12 UTC (« Scinder en D-01a et D-01b ») : matrice D-01 0.1.5 et registre 0.1.1 (C-01 résolue, retirée du registre de D-01, des suivis du §14, de 025 et du §18 et de ce qui reste ouvert après L-01). La décision D-01 reste ouverte (D-01a, D-01b) et L-02 reste à différer. Les mesures liées à d00405a sont ajoutées aux résultats liés à un SHA. Aucune disposition ne change."
+    },
     {
       "version": "0.1.1-candidate",
       "date": "2026-12-06",
@@ -35,10 +40,10 @@
       "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
     },
     "annexes": {
-      "d01-mandats.candidate.json": "0.1.4-candidate",
+      "d01-mandats.candidate.json": "0.1.5-candidate",
       "d03-guichet.candidate.json": "0.1.1-candidate",
       "d05-approbation.candidate.json": "0.3.0-candidate",
-      "contradictions.candidate.json": "0.1.0-candidate",
+      "contradictions.candidate.json": "0.1.1-candidate",
       "lc-machines.candidate.json": "0.1.3-candidate",
       "gate-contracts.candidate.json": "0.1.3-candidate",
       "d04-mesure.candidate.json": "0.1.0-candidate",
@@ -71,12 +76,12 @@
   "matrice": [
     {
       "id": "D-01",
-      "proposition": "[I] Scinder D-01 en D-01a (qui admet une version de propriété, porte G-03) et D-01b (qui octroie, contrôle et retire les mandats), et traiter le modèle à quatre autorités de DEC-01 comme une décision distincte, dans le dossier D-01 commun avec PTCode-01. Pièce : matrice M-RA-01 à M-RA-31 (côté REG-ARCH), complétée par M-TR-01 à M-TR-30 (côté traduction, hors dépôt).",
+      "proposition": "[I] D-01 étant scindée par le propriétaire (Q-D01-01, 9 décembre 2026, 08:12 UTC) en D-01a (qui admet une version de propriété, porte G-03) et D-01b (qui octroie, contrôle et retire les mandats), trancher D-01a et D-01b par Q-D01-02 à Q-D01-15, en commençant par l'autorité de catalogue (Q-D01-02), et traiter le modèle à quatre autorités de DEC-01 comme une décision distincte, dans le dossier D-01 commun avec PTCode-01. Pièce : matrice M-RA-01 à M-RA-31 (côté REG-ARCH), complétée par M-TR-01 à M-TR-30 (côté traduction, hors dépôt).",
       "pieces": [
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.4-candidate"
+          "version": "0.1.5-candidate"
         }
       ],
       "fondement": [
@@ -107,7 +112,7 @@
         }
       ],
       "proprietaire": {
-        "decide": "Propriétaire : approbation finale du modèle d'autorité réservée, sur une carte D-01 unique commune à REG-ARCH et PTCode-01.",
+        "decide": "Propriétaire : approbation finale du modèle d'autorité réservée, question par question sur le dossier D-01 commun à REG-ARCH et PTCode-01 ; Q-D01-01 tranchée le 9 décembre 2026, 08:12 UTC.",
         "fondement": [
           {
             "line": 535,
@@ -134,9 +139,10 @@
           "line": 69,
           "text": "**HOLD :** adoption définitive du modèle avant arbitrage du propriétaire.",
           "source": "DIR"
-        }
+        },
+        "arbitrage": "Q-D01-01 tranchée par le propriétaire le 9 décembre 2026, 08:12 UTC, « Scinder en D-01a et D-01b » ; D-01a et D-01b restent ouvertes, la décision D-01 aussi."
       },
-      "justification": "Les deux formulations de D-01 dans la candidate visent deux actes distincts (C-01). Tant qu'aucune autorité n'est désignée, aucune porte à autorité ne peut être activée (004, §13) ; l'adoption définitive est en HOLD et réservée au propriétaire. Différer est donc la seule disposition compatible avec les directives.",
+      "justification": "Les deux formulations de D-01 dans la candidate visent deux actes distincts (C-01) ; le propriétaire a retenu la scission en D-01a et D-01b sans trancher ni l'une ni l'autre. Tant qu'aucune autorité n'est désignée, aucune porte à autorité ne peut être activée (004, §13) ; l'adoption définitive est en HOLD et réservée au propriétaire. Différer est donc la seule disposition compatible avec les directives.",
       "questions": [
         "Q-D01-01",
         "Q-D01-02",
@@ -160,7 +166,6 @@
         "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
       },
       "registre": [
-        "C-01",
         "C-02",
         "C-03",
         "C-04",
@@ -800,7 +805,6 @@
         "DP-06"
       ],
       "reste_ouvert": [
-        "C-01",
         "C-02",
         "C-03",
         "C-04",
@@ -842,7 +846,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.4-candidate"
+          "version": "0.1.5-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -859,7 +863,7 @@
           "source": "GEN"
         }
       ],
-      "condition_de_reprise": "Arbitrage du propriétaire sur la carte D-01 unique (Q-D01-01 à Q-D01-15), commune à REG-ARCH et PTCode-01.",
+      "condition_de_reprise": "Arbitrage du propriétaire sur D-01a et D-01b (Q-D01-02 à Q-D01-15), dans le dossier D-01 commun à REG-ARCH et PTCode-01 ; Q-D01-01 (scission) est tranchée depuis le 9 décembre 2026, 08:12 UTC.",
       "consequence": "Restent ouverts avec elle : le responsable du guichet (D-03), les approbateurs et leurs canaux (D-05), l'autorité compétente de D-07 (Q-D07-01), l'acceptant d'une déclaration de raffinement (M-RA-27) et la désignation d'un contrôle indépendant (M-RA-28).",
       "statut": "PROPOSITION [I], non décidée"
     },
@@ -1322,7 +1326,7 @@
         {
           "fichier": "contradictions.candidate.json",
           "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "disposition": "EXCLURE DU PÉRIMÈTRE",
@@ -2192,13 +2196,12 @@
       "disposition": "RATIFIER",
       "prealables": [],
       "suivis": [
-        "C-01",
         "C-04",
         "C-09"
       ],
       "restrictions": [
         "Ratifier le §14 ne tranche aucune des décisions D-01 à D-09.",
-        "§14 et §18 posent D-01 de deux façons (C-01) ; la scission proposée (Q-D01-01) y répond sans amender le texte [I]."
+        "§14 et §18 posent D-01 de deux façons (C-01) ; la scission retenue par le propriétaire le 9 décembre 2026, 08:12 UTC (Q-D01-01) y répond sans amender le texte."
       ]
     },
     {
@@ -2292,7 +2295,6 @@
         "DP-01"
       ],
       "suivis": [
-        "C-01",
         "C-03",
         "C-19",
         "C-21"
@@ -2365,7 +2367,6 @@
       "disposition": "RATIFIER",
       "prealables": [],
       "suivis": [
-        "C-01",
         "C-02"
       ],
       "restrictions": [
@@ -2597,7 +2598,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.4-candidate"
+          "version": "0.1.5-candidate"
         },
         {
           "fichier": "d03-guichet.candidate.json",
@@ -2615,7 +2616,7 @@
         {
           "fichier": "contradictions.candidate.json",
           "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         },
         {
           "fichier": "approval_model.py"
@@ -2633,7 +2634,7 @@
       },
       "sha_et_perimetre": "Tête de la PR #96 à la livraison (dossier hors dépôt), base ccfd817, candidate figée. Périmètre testé : fidélité des citations, cohérence des pièces, modèle d'approbation D-05 ; aucun runtime.",
       "modifications_proposees": "Aucune modification de la candidate, des RFC ni des catalogues ; propositions [I] dans les annexes, une à une décidables.",
-      "ecarts_et_hypotheses": "Registre C-01 à C-41 (40 entrées ouvertes, C-08 résolue), exceptions X-01 à X-10 proposées ; D-01 en HOLD ; GR-03, GR-04 et GR-08 ABSENT ; C-36 et C-38 rattachées à D-05.",
+      "ecarts_et_hypotheses": "Registre C-01 à C-41 (39 entrées ouvertes, C-01 et C-08 résolues), exceptions X-01 à X-10 proposées ; D-01 en HOLD ; GR-03, GR-04 et GR-08 ABSENT ; C-36 et C-38 rattachées à D-05.",
       "etablit": "Les citations du dépôt figurent à leur ligne ; les sources hors dépôt sont épinglées par empreinte. Le modèle d'approbation refuse, dans les cas testés, une approbation déclarée, expirée, révoquée, hors mandat ou hors périmètre.",
       "n_etablit_pas": "Aucune autorité n'est désignée ; aucune règle absente du guichet n'est comblée ; la note 5.1.1 n'est pas adoptée ; aucune revue indépendante.",
       "decisions_attendues": [
@@ -2811,6 +2812,12 @@
       "portee": "Annexes des lots A, B et C, synthèse 0.1.0 et revue (RC-01 à RC-12), à la livraison du dossier",
       "resultat": "Tests de modèle 142/142 PASS, oracles de la candidate 20/20 PASS, mutants 27/27 détectés ; défauts injectés 32/32 (synthèse, revue, README) et 20/20 (ébauche LC-04) détectés ; au niveau modèle 26 clauses PASS et 2 NOT_APPLICABLE justifiées ; oracles 5 PASS et 23 CANNOT_EVALUATE ; tests T-xx, Capture Boundary et natif 28 CANNOT_EVALUATE",
       "mesure": "report.py --require-clean, arbre propre, 6 décembre 2026 de 05:13 à 05:16 UTC"
+    },
+    {
+      "commit": "d00405ab074fb4c8604c84ecaed7e26c3f7d2a9b",
+      "portee": "Matrice D-01 0.1.4 (M-RA-31, Q-D01-15), synthèse 0.1.1 et revue (RC-01 à RC-13), tête de la PR #96 depuis le 9 décembre 2026",
+      "resultat": "Tests de modèle 143/143 PASS, oracles de la candidate 20/20 PASS, mutants 27/27 détectés ; défauts injectés 32/32 (synthèse, revue, README) et 20/20 (ébauche LC-04) détectés ; au niveau modèle 26 clauses PASS et 2 NOT_APPLICABLE justifiées ; oracles 5 PASS et 23 CANNOT_EVALUATE ; tests T-xx, Capture Boundary et natif 28 CANNOT_EVALUATE ; vérifications GitHub 9/9 au vert",
+      "mesure": "report.py --require-clean, arbre propre, 6 décembre 2026 de 10:14 à 10:20 UTC ; vérifications GitHub lues le 9 décembre 2026 à 08:08 UTC"
     }
   ],
   "risques": [
@@ -2832,7 +2839,7 @@
     {
       "id": "RK-04",
       "text": "Sans D-01, aucune porte à autorité ne peut être activée : une ratification ne rend pas l'architecture exerçable.",
-      "parade": "L-01, restrictions ; carte D-01 unique."
+      "parade": "L-01, restrictions ; dossier D-01 commun, une décision du propriétaire par question."
     },
     {
       "id": "RK-05",
@@ -2922,7 +2929,7 @@
     "Revoir le dossier complet (CG-01). Aucune ratification n'est demandée par ce fichier.",
     "Choisir, pour chaque entrée L-01 à L-19, de ratifier, différer ou exclure ; la proposition n'engage rien.",
     "Trancher DP-01 à DP-06 avant de ratifier les unités qu'elles conditionnent.",
-    "Arbitrer D-01 sur la carte unique commune avec PTCode-01.",
+    "Arbitrer D-01a et D-01b (Q-D01-02 à Q-D01-15) dans le dossier commun avec PTCode-01 ; Q-D01-01 est tranchée.",
     "Dire si une revue contradictoire indépendante doit précéder toute ratification (CG-02)."
   ],
   "external_sources": {

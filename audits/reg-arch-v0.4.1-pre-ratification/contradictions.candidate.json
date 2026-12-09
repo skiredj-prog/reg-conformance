@@ -1,6 +1,9 @@
 {
   "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : C-01 résolue par l'arbitrage du propriétaire du 9 décembre 2026, 08:12 UTC, « Scinder en D-01a et D-01b » (Q-D01-01). Seule la scission est tranchée ; D-01a et D-01b restent ouvertes. Aucune autre entrée ne change."
+  ],
   "status": "CANDIDATE : registre des contradictions et exceptions (CH-03). Non normatif. Il consigne et propose ; il ne tranche rien.",
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
@@ -192,13 +195,14 @@
           "text": "cette candidate ne choisit pas l’autorité métier d’admission (D-01)"
         }
       ],
-      "lecture": "Le §14 demande qui octroie et contrôle le mandat ; 025 et le §18 demandent qui admet. Une réponse à l'une des deux questions laisserait l'autre ouverte.",
-      "impact": "G-03 et toutes les portes à autorité restent INACTIVE (004) tant que les deux volets ne sont pas tranchés.",
-      "traitement_propose": "Scinder D-01 en D-01a (qui admet une version de propriété, porte G-03) et D-01b (qui octroie, contrôle et retire ce mandat). Proposition portée par le dossier D-01 commun.",
+      "lecture": "Résolu par l'arbitrage du propriétaire du 9 décembre 2026, 08:12 UTC (réponse à Q-D01-01 : « Scinder en D-01a et D-01b ») : D-01 se lit comme deux décisions, D-01a (qui admet une version de propriété, porte G-03) et D-01b (qui octroie, contrôle et retire les mandats). Le texte de la candidate n'est pas amendé.",
+      "impact": "Aucun sur la formulation depuis l'arbitrage. D-01a et D-01b restent ouvertes : G-03 et les portes à autorité restent INACTIVE (004) tant qu'elles ne sont pas tranchées.",
+      "traitement_propose": "Aucun.",
       "decision": "D-01",
       "proprietaire": "Propriétaire (approbation finale du modèle d'autorité D-01, réservée)",
-      "prochaine_action": "Arbitrer la scission D-01a / D-01b sur le dossier D-01 commun.",
-      "statut": "OUVERT"
+      "prochaine_action": "Aucune pour cette entrée ; D-01a et D-01b se tranchent par Q-D01-02 à Q-D01-15 (matrice D-01).",
+      "statut": "RÉSOLU",
+      "resolution": "Arbitrage du propriétaire, 9 décembre 2026, 08:12 UTC : « Scinder en D-01a et D-01b »."
     },
     {
       "id": "C-02",

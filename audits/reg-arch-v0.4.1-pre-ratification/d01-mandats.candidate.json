@@ -1,13 +1,14 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.4-candidate",
+  "version": "0.1.5-candidate",
   "changes": [
+    "0.1.5 : Q-D01-01 porte la réponse du propriétaire du 9 décembre 2026, 08:12 UTC, verbatim « Scinder en D-01a et D-01b » ; C-01 est résolue (registre 0.1.1) et M-RA-24 cite la scission retenue. Seule Q-D01-01 est tranchée : D-01a et D-01b restent ouvertes, aucune ligne n'est attribuée ni désignée, le modèle à quatre autorités reste en HOLD, Q-D01-02 à Q-D01-15 restent ouvertes.",
     "0.1.4 : ligne M-RA-31 et question Q-D01-15 sur les responsables que REG-ARCH-022 propose pour chaque interface externe, qu'aucune ligne ne couvrait (signalé par PTCode-01, T04 §15 ; RC-13 de la revue). L'acte n'est pas une admission (hors D-01a) ; son titulaire et son mandat relèvent de D-01b [I]. Côté traduction v0.2 (sha256 062653b6…) : seule M-TR-30 s'ajoute ; M-TR-01 à M-TR-29 sont identiques à la v0.1, vérifié par ce fil.",
     "0.1.3 : Q-D01-14 cite la règle voisine SR-1 et le contrôle CT-05 de T01 révisée (signalés par PTCode-01) ; la base déclare les machines et contrats de portes 0.1.3, contre lesquels la matrice est testée (la 0.1.2 déclarait encore 0.1.1) ; en conséquence, M-RA-19 (engagement) liste les deux refus que les machines 0.1.2 ont ajoutés à LC-04.T09.",
     "0.1.2 : côté traduction livré par PTCode-01 (MATRICE-MANDATS-cote-traduction.md, sha256 380ee537…), tiré de T01 v0.1 révisée (sha256 bd551728…). Q-D01-12 et Q-D01-13 reprennent les questions 8 et 9 de T01 §12.8 ; Q-D01-14 vient de la revue IA de D-05 (R-13). M-RA-29 ajoute le τ_K de composition (RFC-3 l.195) ; M-RA-26 dépend de M-RA-27.",
     "0.1.1 : Q-D01-02, 03, 04 et 08 reprennent le texte des questions 1 à 3 et 7 de T01 §12.8. La 0.1.0 avait réécrit les questions 1 et 2 et placé la question 1 en §12.4. La question propre à REG-ARCH sur les rôles M-RA-04 à M-RA-23 devient Q-D01-11. La note de l'intersection catalogue suit T01 §12.4 : sous O-2, la délégation porte sur la validation des rattachements, pas sur la décision G-03."
   ],
-  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004) ni décision du propriétaire.",
+  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004) ni décision du propriétaire. La seule réponse du propriétaire consignée ici est celle de Q-D01-01 (scission de D-01) ; elle n'attribue aucune ligne.",
   "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-01 : matrice des mandats, droits de refus, preuves requises et responsabilités ; HOLD sur l'adoption définitive du modèle. Directive PMO-TENIR-REG-2026-12-02, §5 : approbation finale du modèle d'autorité D-01 réservée au propriétaire.",
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
@@ -716,7 +717,7 @@
       "ancrage": [
         "[V] RA l.483 (D-01)",
         "[V] RA l.143 (004)",
-        "[I] scission D-01a / D-01b proposée (C-01)"
+        "[V] scission D-01a / D-01b retenue par le propriétaire le 9 décembre 2026, 08:12 UTC (Q-D01-01 ; C-01 résolue)"
       ]
     },
     {
@@ -916,7 +917,16 @@
   "questions_for_owner": [
     {
       "id": "Q-D01-01",
-      "text": "D-01 se scinde-t-elle en D-01a (qui admet une version de propriété, G-03) et D-01b (qui octroie, contrôle et retire les mandats) ? (C-01)"
+      "text": "D-01 se scinde-t-elle en D-01a (qui admet une version de propriété, G-03) et D-01b (qui octroie, contrôle et retire les mandats) ? (C-01)",
+      "reponse_du_proprietaire": {
+        "texte": "Scinder en D-01a et D-01b",
+        "date": "2026-12-09T08:12Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision D-01 : option « Scinder en D-01a et D-01b ».",
+        "portee": "Q-D01-01 seule. D-01a et D-01b restent ouvertes et personne n'est désigné ; G-03 et les portes à autorité restent INACTIVE ; le modèle à quatre autorités de DEC-01 reste en HOLD ; Q-D01-02 à Q-D01-15 restent ouvertes.",
+        "conseil": "[V] Le propriétaire a demandé un avis (« advise », 08:11 UTC) ; l'avis de scinder venait de Claude, une IA : ce n'est ni une revue indépendante ni une décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-01-2026-12-09.md, sha256 470b3bed3dcc2b675af6f77b065016672b788b996da342719592cfbcf365bd9a."
+      }
     },
     {
       "id": "Q-D01-02",

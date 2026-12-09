@@ -53,7 +53,7 @@ aucune trace dans l'historique.
 | RC-10 | D-09 0.1.0 datait du 5 décembre le contrôle de ses citations hors dépôt, produites le 6 décembre UTC. | relecture | `db82f20` (D-09 0.1.1) |
 | RC-11 | Le README annonçait 81 tests, 14 mutants, les machines 0.1.1 et les étapes AV-01 à AV-08 de D-05. | relecture | commit de cette revue |
 | RC-12 | La traçabilité 0.1.0 plaçait hors dépôt les déclarations de raffinement candidates (ligne 026) ; une ébauche, sans revendication, y est versionnée depuis `db82f20`. La synthèse reprenait la formule. Aucun statut ne change. | relecture | commit de cette revue (traçabilité 0.1.1) |
-| RC-13 | La matrice D-01 ne couvrait pas les responsables que REG-ARCH-022 propose pour chaque interface externe (intégration, processus d'approbation, aval) : aucune ligne ne citait 022. | fil PTCode-01 (révision de T04, §15), vérifié par ce fil | commit de cette révision (d01-mandats 0.1.4 : M-RA-31, Q-D01-15 ; test V05, qui échoue sur 0.1.3 ; traçabilité 0.1.2 ; synthèse 0.1.1) |
+| RC-13 | La matrice D-01 ne couvrait pas les responsables que REG-ARCH-022 propose pour chaque interface externe (intégration, processus d'approbation, aval) : aucune ligne ne citait 022. | fil PTCode-01 (révision de T04, §15), vérifié par ce fil | `d00405a` (d01-mandats 0.1.4 : M-RA-31, Q-D01-15 ; test V05, qui échoue sur 0.1.3 ; traçabilité 0.1.2 ; synthèse 0.1.1) |
 
 ## 3. Objections ouvertes
 
@@ -65,7 +65,7 @@ cette revue. Une erreur commune traverse toutes les relectures sans être vue. R
 dossier : CG-02 (revue indépendante recommandée), RK-01. À trancher par une revue humaine ou
 par une IA d'une autre famille, sur la tête livrée.
 
-**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 143 tests vérifient que
+**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 144 tests vérifient que
 les annexes suivent leurs sources et se comportent comme leurs tests l'attendent. Ils ne
 disent pas que les machines sont les bonnes. Les mutants ne couvrent que des défauts connus :
 la lacune RG-10 de LC-04 (pas de refus explicite depuis HOLDING) est apparue à la lecture du
