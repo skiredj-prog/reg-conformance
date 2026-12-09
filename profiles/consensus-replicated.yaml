@@ -14,6 +14,19 @@
 
 profile_id: "consensus-replicated"
 profile_version: "1.1.0"
+
+# COH-P08, option A (author's decision, 9 December 2026, 12:42 UTC). The
+# attestations below are kept as they were sealed; none is edited. They are
+# bound to earlier releases, not to the declared target, and are read as
+# historical. Nothing here is demonstrated on the target.
+evidence_scope:
+  declared_target: "tenir-governance 5.7.0 (47ef67e3efc5f3008896a7d88bebf929fa0a98f0)"
+  evidence_bound_to: "5.6.0 (334109f); 5.4.3 (0df9a96) for unknown-outcome"
+  status: "NOT_ESTABLISHED_ON_TARGET"
+  reading: "historical"
+  diagnostic_replay: >
+    The attested files do not run unchanged on the target: tests/test_raft_backend.py of 334109f stops on the FM-20 declaration, then on peer_auth_key (29 errors); tests/test_fault_injection.py of 0df9a96 fails (mark_unknown). The target's own test files pass, but that is new evidence, not a replay.
+  closing: "COH-P08 stays FAIL, documented. Closing it needs new attestations on an identified target distribution (option B), decided profile by profile."
 description: >
   Consensus distribué répliqué via Raft (pysyncobj) sur cluster loopback mono-hôte.
   Déduplication par registre répliqué, réservations atomiques par consensus,
