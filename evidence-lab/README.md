@@ -31,7 +31,7 @@ authority rests on H-A as well.
 | 02 Experiment | REG vectors, effect probes and property checks, run through the neutral harness after its instrument check | [`lab/index.html`](../lab/index.html) (REG Vector Lab), [`vectors/`](../vectors/), [`harness/scenarios.py`](../harness/scenarios.py), `python -m harness --port harness.ports.reference:ReferencePort --probes --checks` |
 | 03 Evidence | The report, bound to a harness revision with a clean worktree, in a bundle with digests, with two verdicts kept apart | [`tools/make_evidence_bundle.py`](../tools/make_evidence_bundle.py), [`tools/evidence_status.py`](../tools/evidence_status.py), workflow `REG Conformance - Run` |
 | 04 Publication | An evidence-bounded claim: each statement with a status, a basis, a scope, a refuter and a limit; every FAIL listed as a counterexample; what is not established, listed | [`schema/`](schema/evidence-bounded-claim-v1.schema.json), [`claims/`](claims/), [`tools/check_claims.py`](../tools/check_claims.py) |
-| 05 Challenge | Mechanical replays at the claim's revision, reports of independent reproduction, challenges and the decisions on them | [`tools/replay_claim.py`](../tools/replay_claim.py), workflow `REG Evidence Lab - Claims`, the two issue forms |
+| 05 Challenge | Mechanical replays at the claim's revision, reports of independent reproduction, challenges and the decisions on them | [`tools/replay_claim.py`](../tools/replay_claim.py), workflow `REG Evidence Lab - Claims`; the two issue forms come with the publication |
 
 ## Two verdicts of one run
 
@@ -255,7 +255,12 @@ green.
 
 ### Report or contest
 
-Open an issue with the form **Reproduce or challenge a registered claim**.
+The two issue forms of this step, **Reproduce or challenge a registered
+claim** and **Propose an evidence-bounded claim**, are not active on this
+repository: the project owner keeps the lab's publication on hold, and the
+forms come with it. Their text is kept at `cdcb781`, the revision of pull
+request #92 on which this phase was reviewed.
+
 A challenge contests the method, the scope or the evidence of a statement,
 or brings a counterexample. It is recorded in the claim's `challenge` block
 with its state (`OPEN`, then `UPHELD`, `REJECTED` or `WITHDRAWN`) and the
@@ -266,9 +271,9 @@ such; it is not an independent review.
 
 ### Propose a claim
 
-Open an issue with the form **Propose an evidence-bounded claim**. A
-maintainer turns an accepted proposal into a file of `claims/`, and the
-checker must pass on it before it is registered.
+A maintainer turns an accepted proposal into a file of `claims/`, and the
+checker must pass on it before it is registered. The proposal form comes
+with the publication, as above.
 
 Everything in an issue is public. Leave out confidential material, personal
 data, credentials and code that is not public.
