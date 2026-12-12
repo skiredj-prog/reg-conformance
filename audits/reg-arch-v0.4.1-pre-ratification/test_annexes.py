@@ -847,7 +847,8 @@ class V_Mandats(unittest.TestCase):
     def test_V03_no_designation_is_invented(self):
         designated_rows = [r["id"] for r in MANDATES["rows"] if r["designation"].startswith("Désignée")]
         self.assertEqual(designated_rows, [r["id"] for r in MANDATES["rows"] if "GOV-01" in r["acteur_role"]])
-        self.assertEqual(len(designated_rows), 1)
+        # M-RA-25 (approbation de REG-ARCH) et, depuis le 10 décembre 2026, M-RA-24 (titulaire de D-01b, le propriétaire).
+        self.assertEqual(designated_rows, ["M-RA-24", "M-RA-25"])
 
     def test_V04_admission_stays_unassigned_until_d01(self):
         row = next(r for r in MANDATES["rows"] if r["porte_cycle"].startswith("G-03 ;"))
@@ -879,28 +880,60 @@ class V_Mandats(unittest.TestCase):
                 self.assertTrue(any("REG-ARCH-022" in q["text"] and row["id"] in q["text"]
                                     for q in MANDATES["questions_for_owner"]))
 
-    def test_V06_only_the_split_is_answered_and_nothing_is_assigned(self):
-        # Le propriétaire a tranché Q-D01-01 (scission) et rien d'autre : la réponse est consignée mot pour mot,
-        # C-01 est résolue par elle, aucune autre question n'a de réponse, aucune ligne n'est attribuée.
+    def test_V06_owner_answers_are_verbatim_and_only_d01b_holder_is_designated(self):
+        # Réponses du propriétaire des 9 et 10 décembre 2026, mot pour mot et datées ; Q-D01-12 n'a qu'un rôle,
+        # sans titulaire ; seule M-RA-24 est désignée en plus de M-RA-25 et aucun mandat n'est octroyé.
+        expected = {
+            "Q-D01-01": ("Scinder en D-01a et D-01b", "2026-12-09T08:12Z"),
+            "Q-D01-02": ("O-3", "2026-12-10T02:11Z"),
+            "Q-D01-03": ("Tous les mandats", "2026-12-10T01:00Z"),
+            "Q-D01-04": ("La qualification", "2026-12-10T01:02Z"),
+            "Q-D01-11": ("Tous les mandats", "2026-12-10T01:00Z"),
+            "Q-D01-15": ("Tous les mandats", "2026-12-10T01:00Z"),
+        }
+        for qid in ("Q-D01-05", "Q-D01-06", "Q-D01-07", "Q-D01-08", "Q-D01-09", "Q-D01-10", "Q-D01-13", "Q-D01-14"):
+            expected[qid] = ("Confirmer G1 à G13", "2026-12-10T01:19Z")
         answered = {q["id"]: q["reponse_du_proprietaire"] for q in MANDATES["questions_for_owner"]
                     if "reponse_du_proprietaire" in q}
-        self.assertEqual(list(answered), ["Q-D01-01"])
-        answer = answered["Q-D01-01"]
-        self.assertEqual((answer["texte"], answer["date"]), ("Scinder en D-01a et D-01b", "2026-12-09T08:12Z"))
-        self.assertIn("M-RA-25", answer["par"])
-        self.assertIn("D-01a et D-01b restent ouvertes", answer["portee"])
-        self.assertRegex(answer["trace"], r"sha256 [0-9a-f]{64}")
-        c01 = next(e for e in REGISTER["entries"] if e["id"] == "C-01")
-        self.assertEqual(c01["statut"], "RÉSOLU")
-        self.assertIn("« Scinder en D-01a et D-01b »", c01["resolution"])
+        self.assertEqual(sorted(answered), sorted(expected))
+        for qid, answer in answered.items():
+            with self.subTest(question=qid):
+                self.assertEqual((answer["texte"], answer["date"]), expected[qid])
+                self.assertIn("M-RA-25", answer["par"])
+                self.assertRegex(answer["trace"], r"sha256 [0-9a-f]{64}")
+                self.assertIn("IA", answer["conseil"])
+        questions = {q["id"]: q for q in MANDATES["questions_for_owner"]}
+        self.assertEqual(questions["Q-D01-03"]["titulaire_d01b"]["texte"], "Le propriétaire (GOV-01)")
+        self.assertIn("G9", questions["Q-D01-15"]["reponse_second_volet"]["portee"])
+        self.assertNotIn("reponse_du_proprietaire", questions["Q-D01-12"])
+        self.assertIn("titulaire", questions["Q-D01-12"]["role_fixe_sans_titulaire"]["portee"])
+        rows = {r["id"]: r for r in MANDATES["rows"]}
+        self.assertIn("non écrite", rows["M-RA-24"]["mandat"]["source"])
         for row in MANDATES["rows"]:
-            if row["id"] != "M-RA-25":
+            if row["id"] not in ("M-RA-24", "M-RA-25"):
                 self.assertFalse(row["designation"].startswith("Désignée"), row["id"])
-        for gid in ("M-RA-03", "M-RA-24"):
-            self.assertEqual(next(r for r in MANDATES["rows"] if r["id"] == gid)["autorite_dec01"], "", gid)
+        for gid in ("M-RA-03", "M-RA-16", "M-RA-31"):
+            self.assertEqual(rows[gid]["autorite_dec01"], "", gid)
         self.assertEqual(GATE["G-03"]["activation"]["status"], "INACTIVE")
         self.assertEqual(next(r for r in SYN["matrice"] if r["id"] == "D-01")["statut"]["decision"], "OUVERTE")
 
+    def test_V07_resolved_entries_cite_the_owner_and_c42_stays_open(self):
+        # Le registre ne résout que ce que le propriétaire a tranché ; C-03 (D-01a) et C-06 (Risk Owner non défini
+        # par les RFC) restent ouvertes, comme C-42 (homonymie avec le Workbench).
+        entries = {e["id"]: e for e in REGISTER["entries"]}
+        for cid, words in (("C-01", "Scinder en D-01a et D-01b"), ("C-02", "G4"), ("C-04", "G3"),
+                           ("C-07", "La qualification"), ("C-38", "G6")):
+            with self.subTest(entry=cid):
+                self.assertEqual(entries[cid]["statut"], "RÉSOLU")
+                self.assertIn(words, entries[cid]["resolution"])
+        resolved = {cid for cid, e in entries.items() if e["statut"] == "RÉSOLU"}
+        self.assertEqual(resolved, {"C-01", "C-02", "C-04", "C-07", "C-08", "C-38"})
+        for cid in ("C-03", "C-06", "C-42"):
+            self.assertEqual(entries[cid]["statut"], "OUVERT", cid)
+        self.assertIn("C-42", next(r for r in SYN["matrice"] if r["id"] == "D-01")["registre"])
+        self.assertFalse(REGISTER["sources"]["NSW"]["in_repository"])
+        side = MANDATES["translation_side"]
+        self.assertEqual((side["version"], side["sha256"][:8]), ("v0.6", "51e59d88"))
 
 class Q_ReglesGuichet(unittest.TestCase):
     """Contrat de guichet candidat D-03 : rien ne passe au-delà du dépôt tant que ses règles manquent."""

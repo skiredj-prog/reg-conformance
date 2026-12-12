@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
-  "version": "0.1.1-candidate",
+  "version": "0.1.2-candidate",
   "changes": [
+    "0.1.2 : C-02, C-04, C-07 et C-38 résolues par les réponses du propriétaire du 10 décembre 2026 (G4, G3 et G6 confirmées à 01:19 UTC ; Q-D01-04 à 01:02 UTC) ; le texte de la candidate et les brouillons cités ne sont pas amendés. C-42 ajoutée (homonymie « autorité de qualification » entre DEC-01 et le Workbench). C-03 et C-06 restent ouvertes : D-01a n'est pas tranchée, les RFC ne définissent toujours pas le Risk Owner.",
     "0.1.1 : C-01 résolue par l'arbitrage du propriétaire du 9 décembre 2026, 08:12 UTC, « Scinder en D-01a et D-01b » (Q-D01-01). Seule la scission est tranchée ; D-01a et D-01b restent ouvertes. Aucune autre entrée ne change."
   ],
   "status": "CANDIDATE : registre des contradictions et exceptions (CH-03). Non normatif. Il consigne et propose ; il ne tranche rien.",
@@ -170,6 +171,13 @@
       "in_repository": false,
       "sha256": "e230dc11cb08e6f68ac4811b643cf132ede72f683a75373eb162765b5c3862ca",
       "verified": "Citations contrôlées le 5 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "NSW": {
+      "title": "Note de séparation des mandats de traduction et des habilitations du Workbench (fil Policy-to-Code, M05, rédigée par une IA)",
+      "path": "d01-dossier-commun/NOTE-SEPARATION-TRADUCTION-WORKBENCH-2026-12-10.md",
+      "in_repository": false,
+      "sha256": "26eb20cc8967fec76f56e69f0c6796ff02d41094ea909b0133fc62624f03607e",
+      "verified": "Citations contrôlées le 12 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
     }
   },
   "entries": [
@@ -231,13 +239,14 @@
           "text": "cette candidate ne choisit pas l’autorité métier d’admission (D-01)"
         }
       ],
-      "lecture": "Le registre v0.2 est un brouillon antérieur à la candidate ; la candidate, postérieure, ne reprend pas sa résolution.",
-      "impact": "Deux documents du même dépôt donnent deux statuts à la même question.",
-      "traitement_propose": "Dire si EXT-E3 vaut réponse partielle à D-01a (éditeur unique en phase 0) ou reste un brouillon sans effet sur D-01 (question 7 de T01 §12.8).",
+      "lecture": "Résolu par la réponse du propriétaire du 10 décembre 2026, 01:19 UTC (Q-D01-08, G4 confirmée) : EXT-E3 « résolu en phase 0 » reste un brouillon sans effet sur D-01. Le registre d'extériorité n'est pas modifié.",
+      "impact": "Aucun sur la formulation depuis la réponse du propriétaire ; aucun texte source n'est amendé, aucune personne n'est désignée.",
+      "traitement_propose": "Aucun.",
       "decision": "D-01",
       "proprietaire": "Propriétaire",
-      "prochaine_action": "Trancher avec D-01 ; le registre d'extériorité n'est pas modifié ici.",
-      "statut": "OUVERT"
+      "prochaine_action": "Aucune pour cette entrée.",
+      "statut": "RÉSOLU",
+      "resolution": "Confirmation du propriétaire, 10 décembre 2026, 01:19 UTC : « Confirmer G1 à G13 » ; G4 : « Brouillon sans effet sur D-01 (004 ; C-02). »"
     },
     {
       "id": "C-03",
@@ -281,13 +290,14 @@
           "text": "| D-01 | Qui octroie et contrôle le mandat d'admission ?"
         }
       ],
-      "lecture": "D-01 porte, dans la candidate, sur le mandat d'admission. DEC-01 range sous ce titre quatre autorités, dont trois n'admettent rien.",
-      "impact": "Une approbation de D-01 pourrait être lue comme une adoption du modèle à quatre autorités, que DEC-01 met en HOLD.",
-      "traitement_propose": "Traiter D-01 (D-01a, D-01b) et le modèle DEC-01 comme deux décisions distinctes du propriétaire, dans un même dossier.",
+      "lecture": "Résolu par la réponse du propriétaire du 10 décembre 2026, 01:19 UTC (Q-D01-07, G3 confirmée) : l'extension n'est pas voulue ; D-01 (D-01a, D-01b) et le modèle à quatre autorités de DEC-01 restent deux décisions. Le texte de la directive n'est pas amendé.",
+      "impact": "Aucun sur la formulation depuis la réponse du propriétaire ; aucun texte source n'est amendé, aucune personne n'est désignée.",
+      "traitement_propose": "Aucun.",
       "decision": "D-01 ; DEC-01",
       "proprietaire": "Propriétaire",
-      "prochaine_action": "Dire si l'extension est voulue (question 6 de T01 §12.8).",
-      "statut": "OUVERT"
+      "prochaine_action": "Aucune pour cette entrée.",
+      "statut": "RÉSOLU",
+      "resolution": "Confirmation du propriétaire, 10 décembre 2026, 01:19 UTC : « Confirmer G1 à G13 » ; G3 : « Non voulue : D-01 (D-01a, D-01b) et le modèle à quatre autorités de DEC-01 restent deux décisions. »"
     },
     {
       "id": "C-05",
@@ -371,13 +381,14 @@
           "text": "Une garantie sans déclaration ou preuve suffisante est UNVERIFIABLE, et non réputée conforme."
         }
       ],
-      "lecture": "026 dit qui publie la déclaration, pas qui l'examine ni qui l'accepte. Ni D-01a ni D-01b ne couvrent cet acte (T01, écart S3-E02).",
-      "impact": "Sans acceptant désigné, toute garantie revendiquée reste UNVERIFIABLE ; la validation native (DEC-09) ne peut pas aboutir.",
-      "traitement_propose": "Inscrire l'acte dans la matrice des mandats comme acte distinct, non attribué, à arbitrer avec D-01 ou avec la qualification de conformité réservée au propriétaire.",
+      "lecture": "Résolu par la réponse du propriétaire du 10 décembre 2026, 01:02 UTC (Q-D01-04) : l'autorité de qualification de DEC-01 examine et accepte la déclaration de raffinement (M-RA-27) ; la qualification de conformité reste réservée au propriétaire (M-RA-26). Personne n'est désigné : toute garantie revendiquée reste UNVERIFIABLE tant qu'aucun titulaire n'a examiné sa déclaration.",
+      "impact": "Aucun sur la formulation depuis la réponse du propriétaire ; aucun texte source n'est amendé, aucune personne n'est désignée.",
+      "traitement_propose": "Aucun.",
       "decision": "D-01 ; D-09",
       "proprietaire": "Propriétaire",
-      "prochaine_action": "Désigner l'acceptant ou déclarer l'acte hors périmètre de la version à ratifier.",
-      "statut": "OUVERT"
+      "prochaine_action": "Aucune pour cette entrée.",
+      "statut": "RÉSOLU",
+      "resolution": "Arbitrage du propriétaire, 10 décembre 2026, 01:02 UTC : « La qualification »."
     },
     {
       "id": "C-08",
@@ -1206,13 +1217,14 @@
           "text": "Spécifier la vérification de l'identité, du mandat, du périmètre, de la durée de validité et de la révocation des approbations."
         }
       ],
-      "lecture": "Le rejet porte sur une note de la v0.2, pas sur l'exigence de validité de 004.",
-      "impact": "D-05 doit spécifier la durée de validité sans réintroduire la note rejetée comme clause.",
-      "traitement_propose": "Le contrat D-05 candidat traite la durée comme paramètre du contrat d'approbation (004, §9), sans nouvelle clause.",
+      "lecture": "Résolu par la réponse du propriétaire du 10 décembre 2026, 01:19 UTC (Q-D01-10, G6 confirmée) : la validité temporelle est un paramètre de chaque mandat (004), sans réintroduire la note écartée de la v0.2.",
+      "impact": "Aucun sur la formulation depuis la réponse du propriétaire ; aucun texte source n'est amendé, aucune personne n'est désignée.",
+      "traitement_propose": "Aucun.",
       "decision": "D-05",
       "proprietaire": "Propriétaire",
-      "prochaine_action": "Valider avec D-05.",
-      "statut": "OUVERT"
+      "prochaine_action": "Aucune pour cette entrée.",
+      "statut": "RÉSOLU",
+      "resolution": "Confirmation du propriétaire, 10 décembre 2026, 01:19 UTC : « Confirmer G1 à G13 » ; G6 : « Paramètre de chaque mandat, sans réintroduire la note de la v0.2 (004 ; C-38). »"
     },
     {
       "id": "C-39",
@@ -1292,6 +1304,36 @@
       "decision": "D-03",
       "proprietaire": "Propriétaire",
       "prochaine_action": "Confirmer avec D-03.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-42",
+      "titre": "« Autorité de qualification » nomme à la fois une autorité de DEC-01 et un rôle du Workbench",
+      "nature": "collision de vocabulaire",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "NSW",
+          "line": 13,
+          "text": "Il faudra distinguer « Habilitation de consultation. Autorité de décision. Autorité d'exécution. Autorité de qualification. Habilitation d'export des preuves. »"
+        },
+        {
+          "src": "NSW",
+          "line": 13,
+          "text": "sans assimiler les rôles d'opération du Workbench aux quatre autorités de traduction."
+        },
+        {
+          "src": "NSW",
+          "line": 73,
+          "text": "Jusqu'au traitement de C-42, le rôle du Workbench se cite « autorité de qualification (Workbench, P3-F03) »."
+        }
+      ],
+      "lecture": "Le constat P3-F03 du propriétaire nomme « autorité de qualification » un rôle d'opération du Workbench, et demande de ne pas l'assimiler aux quatre autorités ; DEC-01 nomme ainsi l'une d'elles, à qui le propriétaire a confié l'acceptation des déclarations de raffinement (Q-D01-04). Le même nom désigne deux rôles sans lien établi.",
+      "impact": "Un mandat de qualification (D-01b) pourrait être lu comme une habilitation du Workbench, ou l'inverse ; un mandat n'est pas une habilitation.",
+      "traitement_propose": "[I] Renommer le rôle côté Workbench (par exemple « contrôle des preuves »), le nom DEC-01 restant inchangé ; à défaut, rattacher explicitement l'un à l'autre. Proposition commune des fils REG-ARCH et Policy-to-Code.",
+      "decision": "DEC-01",
+      "proprietaire": "Propriétaire (il a nommé le rôle dans P3-F03)",
+      "prochaine_action": "Choisir le renommage ou le rattachement ; le Workbench n'est pas modifié ici.",
       "statut": "OUVERT"
     }
   ],

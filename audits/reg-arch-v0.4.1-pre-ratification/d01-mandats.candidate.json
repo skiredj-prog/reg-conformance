@@ -1,14 +1,15 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.5-candidate",
+  "version": "0.1.6-candidate",
   "changes": [
+    "0.1.6 : réponses du propriétaire du 10 décembre 2026 consignées mot pour mot : Q-D01-03, Q-D01-11 et le premier volet de Q-D01-15 (« Tous les mandats », 01:00 UTC) ; titulaire de D-01b (« Le propriétaire (GOV-01) », 01:01 UTC) ; Q-D01-04 (« La qualification », 01:02 UTC) ; Q-D01-05 à Q-D01-10, Q-D01-13, Q-D01-14 et le second volet de Q-D01-15 (« Confirmer G1 à G13 », 01:19 UTC) ; Q-D01-02 (« O-3 », écrit à 02:11 UTC). Rôle de Q-D01-12 fixé par T01 Q3 (9 décembre), sans titulaire. M-RA-24 désignée (le propriétaire), M-RA-27 attribuée à la qualification, M-RA-28 au titulaire de D-01b, M-RA-29 à l'architecture et au risque ; M-RA-31 garde une autorité DEC-01 vide (seule la zone du fournisseur de paiement est rattachée). Registre 0.1.2 : C-02, C-04, C-07 et C-38 résolues, C-42 ajoutée. Côté traduction v0.6. D-01a reste ouverte (M-RA-03, M-RA-16) ; aucun mandat n'est octroyé, aucune porte n'est activée.",
     "0.1.5 : Q-D01-01 porte la réponse du propriétaire du 9 décembre 2026, 08:12 UTC, verbatim « Scinder en D-01a et D-01b » ; C-01 est résolue (registre 0.1.1) et M-RA-24 cite la scission retenue. Seule Q-D01-01 est tranchée : D-01a et D-01b restent ouvertes, aucune ligne n'est attribuée ni désignée, le modèle à quatre autorités reste en HOLD, Q-D01-02 à Q-D01-15 restent ouvertes.",
     "0.1.4 : ligne M-RA-31 et question Q-D01-15 sur les responsables que REG-ARCH-022 propose pour chaque interface externe, qu'aucune ligne ne couvrait (signalé par PTCode-01, T04 §15 ; RC-13 de la revue). L'acte n'est pas une admission (hors D-01a) ; son titulaire et son mandat relèvent de D-01b [I]. Côté traduction v0.2 (sha256 062653b6…) : seule M-TR-30 s'ajoute ; M-TR-01 à M-TR-29 sont identiques à la v0.1, vérifié par ce fil.",
     "0.1.3 : Q-D01-14 cite la règle voisine SR-1 et le contrôle CT-05 de T01 révisée (signalés par PTCode-01) ; la base déclare les machines et contrats de portes 0.1.3, contre lesquels la matrice est testée (la 0.1.2 déclarait encore 0.1.1) ; en conséquence, M-RA-19 (engagement) liste les deux refus que les machines 0.1.2 ont ajoutés à LC-04.T09.",
     "0.1.2 : côté traduction livré par PTCode-01 (MATRICE-MANDATS-cote-traduction.md, sha256 380ee537…), tiré de T01 v0.1 révisée (sha256 bd551728…). Q-D01-12 et Q-D01-13 reprennent les questions 8 et 9 de T01 §12.8 ; Q-D01-14 vient de la revue IA de D-05 (R-13). M-RA-29 ajoute le τ_K de composition (RFC-3 l.195) ; M-RA-26 dépend de M-RA-27.",
     "0.1.1 : Q-D01-02, 03, 04 et 08 reprennent le texte des questions 1 à 3 et 7 de T01 §12.8. La 0.1.0 avait réécrit les questions 1 et 2 et placé la question 1 en §12.4. La question propre à REG-ARCH sur les rôles M-RA-04 à M-RA-23 devient Q-D01-11. La note de l'intersection catalogue suit T01 §12.4 : sous O-2, la délégation porte sur la validation des rattachements, pas sur la décision G-03."
   ],
-  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004) ni décision du propriétaire. La seule réponse du propriétaire consignée ici est celle de Q-D01-01 (scission de D-01) ; elle n'attribue aucune ligne.",
+  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004). Les réponses du propriétaire consignées ici (Q-D01-01 le 9 décembre 2026 ; Q-D01-02 à Q-D01-11 et Q-D01-13 à Q-D01-15 le 10 décembre 2026) sont citées mot pour mot avec leur trace. Seule M-RA-24 (titulaire de D-01b, le propriétaire) est désignée en plus de M-RA-25 ; elle n'octroie aucun mandat tant que la politique d'autorité versionnée n'est pas écrite. D-01a reste ouverte. Un mandat n'est pas une habilitation du Workbench.",
   "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-01 : matrice des mandats, droits de refus, preuves requises et responsabilités ; HOLD sur l'adoption définitive du modèle. Directive PMO-TENIR-REG-2026-12-02, §5 : approbation finale du modèle d'autorité D-01 réservée au propriétaire.",
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
@@ -50,14 +51,15 @@
   "translation_side": {
     "status": "LIVRÉ",
     "file": "MATRICE-MANDATS-cote-traduction.md",
-    "version": "v0.2",
-    "sha256": "062653b6007312d1b0711af7c7308e44d5d80ae3e043bddcd01c09db5fc300d3",
+    "version": "v0.6",
+    "sha256": "51e59d884f822279d61c2da871705a5a8067d230dc301633beb79674798ace29",
     "rows": "M-TR-01 à M-TR-30",
-    "delivered": "PTCode-01 : v0.1 le 5 décembre 2026 à 18:51 UTC ; v0.2 le 6 décembre 2026, avec la seule ligne M-TR-30 (travail d'IA, non revu par Aziz)",
-    "previous": "v0.1, sha256 380ee537dfed54fbf82d9c03ce28b1282eacf079991575f204735cbb871fc1d9, conservée dans le dossier du sprint PTCode-01",
+    "delivered": "PTCode-01 : v0.1 le 5 décembre 2026 à 18:51 UTC ; v0.2 le 6 décembre 2026 (M-TR-30) ; v0.3 le 9 décembre 2026 (décisions T01 Q1, Q3, Q4, Q5) ; v0.4 le 10 décembre 2026 vers 01:22 UTC (décisions de 01:00 à 01:19 UTC) ; v0.5 vers 02:14 UTC (Q-D01-02) ; v0.6 vers 05:05 UTC (volet « maintenir » de T01 Q2, rôles personnalisables). Travail d'IA, non revu par Aziz ; intégrations vérifiées par ce fil.",
+    "previous": "v0.5 sha256 7208bcdac3013ac7c89017ad01fcb757db906b003e503bbd502d750023d28775 ; v0.4 f2451a016692d6b81969470f9cb1f1a2ee105414225f4833761758b1bbf96939 ; v0.3 66ce58480b90e2a342eba5dc6bc7ed2a6d10e2f83a6cc4f878e691903c7dd171 ; v0.2 062653b6007312d1b0711af7c7308e44d5d80ae3e043bddcd01c09db5fc300d3 ; v0.1 380ee537dfed54fbf82d9c03ce28b1282eacf079991575f204735cbb871fc1d9",
     "source": "T01-contrat-traduction-v0.1.md (révisée après revue contradictoire), sha256 bd551728f79b45c039c03ca732af23242cc228dfe57d95c09b15eaa33b9ef829 ; T04-cas-pilote-v0.1.md §15, sha256 ab2e9337f401192a4898f0d3306d2c9590d1f70b8e07f5d5852007dde51edc2e ; SHA256SUMS du dossier PTCode-01 87ad6f7aa2b5d89f051a1fd95814d2ee968b1d88d99ac337695eeac222e74d2a",
     "contribution": "ptcode-01-contribution.md, sha256 f8d5d14b53c9544ccd6da34ec767510b82f6b6291685a779682772975d27690e",
-    "earlier_reference": "T01-contrat-traduction-v0.1-avant-revue.md §5, sha256 4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c"
+    "earlier_reference": "T01-contrat-traduction-v0.1-avant-revue.md §5, sha256 4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c",
+    "sealed_copy": "m05-separation-mandats-2026-12-10/v0.6/ (SHA256SUMS cc82ff05…), hors dépôt"
   },
   "rows": [
     {
@@ -120,7 +122,7 @@
       "acte": "G-03 — Admission : Propriété → version admise",
       "porte_cycle": "G-03 ; LC-01",
       "autorite_dec01": "",
-      "autorite_dec01_note": "Non attribuée : question centrale de D-01a (catalogue, métier au sens de 025, ou décision conjointe).",
+      "autorite_dec01_note": "Non attribuée : question centrale de D-01a, encore ouverte. Le catalogue REG+ en est exclu depuis Q-D01-02 (O-3) ; restent possibles une autorité d'admission propre, l'autorité métier au sens de 025 (C-03) ou le propriétaire.",
       "acteur_role": "Autorité d'admission (LC-01)",
       "mandat": {
         "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
@@ -700,24 +702,26 @@
       "id": "M-RA-24",
       "acte": "Octroyer, contrôler et retirer les mandats des rôles des lignes M-RA-01 à M-RA-23 (D-01b)",
       "porte_cycle": "aucune",
-      "autorite_dec01": "",
-      "autorite_dec01_note": "Non attribuée : c'est l'objet littéral de D-01 au §14.",
-      "acteur_role": "Non désigné",
+      "autorite_dec01": "hors modèle (propriétaire)",
+      "autorite_dec01_note": "Titulaire de D-01b désigné par le propriétaire le 10 décembre 2026 à 01:01 UTC ; D-01b octroie les mandats de l'admission, des quatre autorités, de M-RA-04 à M-RA-23 et des responsables de 022 (01:00 UTC).",
+      "acteur_role": "Titulaire de D-01b : le propriétaire, Abdelaziz Skiredj (GOV-01)",
       "mandat": {
-        "source": "Politique d'autorité approuvée (artefact attendu de D-01, §14).",
-        "perimetre": "Tous les mandats de cette matrice.",
-        "validite": "À définir."
+        "source": "Décision du propriétaire du 10 décembre 2026, 01:01 UTC ; exercée par une politique d'autorité versionnée, non écrite à ce jour (artefact attendu de D-01, §14).",
+        "perimetre": "Mandats de l'admission, des autorités métier, architecture-risque, catalogue REG+ et qualification, des rôles M-RA-04 à M-RA-23 et des responsables de 022 (Q-D01-03, Q-D01-11, Q-D01-15).",
+        "validite": "Sans terme déclaré ; la validité de chaque mandat octroyé est un paramètre de ce mandat (Q-D01-10, G6)."
       },
       "droit_de_refus": [
         "Refuser, suspendre ou retirer un mandat"
       ],
       "preuves_requises": "Politique d'autorité versionnée ; registre des mandats octroyés et retirés.",
       "responsabilite": "Répond de l'existence, du périmètre et de la validité de chaque mandat au moment de chaque décision (004).",
-      "designation": "Non désignée.",
+      "designation": "Désignée (GOV-01) par décision du propriétaire du 10 décembre 2026, 01:01 UTC. Aucun mandat n'est octroyé tant que la politique d'autorité versionnée n'est pas écrite ; les cumuls avec M-RA-25 et M-RA-26 sont enregistrés, indépendance non établie.",
       "ancrage": [
         "[V] RA l.483 (D-01)",
         "[V] RA l.143 (004)",
-        "[V] scission D-01a / D-01b retenue par le propriétaire le 9 décembre 2026, 08:12 UTC (Q-D01-01 ; C-01 résolue)"
+        "[V] scission D-01a / D-01b retenue par le propriétaire le 9 décembre 2026, 08:12 UTC (Q-D01-01 ; C-01 résolue)",
+        "[V] titulaire désigné par le propriétaire le 10 décembre 2026, 01:01 UTC (Hors dépôt : d01-dossier-commun/DECISION-TITULAIRE-D01B-2026-12-10.md, sha256 6c849ebde8897bd8d3af999ef756bb3b29e84e388e963476305ba5152987d5b0.)",
+        "[V] périmètre « Tous les mandats », 10 décembre 2026, 01:00 UTC (Hors dépôt : d01-dossier-commun/DECISION-Q-D01-03-11-15-2026-12-10.md, sha256 a4b0504743cba03375a32940c5b1de75c3c4990ce2fa56f0d7e4a9bb2ce75d5b.)"
       ]
     },
     {
@@ -771,11 +775,11 @@
       "id": "M-RA-27",
       "acte": "Accepter une déclaration de raffinement (026)",
       "porte_cycle": "aucune",
-      "autorite_dec01": "",
-      "autorite_dec01_note": "Non attribuée (C-07) : ni D-01a ni D-01b ne couvrent cet acte.",
-      "acteur_role": "Non désigné",
+      "autorite_dec01": "qualification",
+      "autorite_dec01_note": "Attribuée par le propriétaire le 10 décembre 2026, 01:02 UTC (Q-D01-04, « La qualification ») : l'autorité de qualification de DEC-01 examine et accepte la déclaration ; la qualification de conformité reste réservée au propriétaire (M-RA-26).",
+      "acteur_role": "Autorité de qualification (DEC-01), non désignée",
       "mandat": {
-        "source": "Aucune.",
+        "source": "À octroyer et contrôler par le titulaire de D-01b ; aucun mandat n'existe à ce jour.",
         "perimetre": "Garanties revendiquées par une partie.",
         "validite": "Liée aux versions déclarées (026 c)."
       },
@@ -787,16 +791,17 @@
       "designation": "Non désignée.",
       "ancrage": [
         "[V] RA l.548 (026)",
-        "[V] T01 §12.5 (écart S3-E02)"
+        "[V] T01 §12.5 (écart S3-E02)",
+        "[V] Q-D01-04 tranchée par le propriétaire le 10 décembre 2026, 01:02 UTC (Hors dépôt : d01-dossier-commun/DECISION-Q-D01-04-2026-12-10.md, sha256 98b2e7f415fd844371f00aa916df43ecd90b8885f69d813696199bc32b60f411.)"
       ]
     },
     {
       "id": "M-RA-28",
       "acte": "Désigner un témoin ou un vérificateur indépendant (D-08, D-09)",
       "porte_cycle": "aucune",
-      "autorite_dec01": "",
-      "autorite_dec01_note": "Non attribuée.",
-      "acteur_role": "Non désigné",
+      "autorite_dec01": "hors modèle (propriétaire)",
+      "autorite_dec01_note": "Attribuée par le propriétaire le 10 décembre 2026, 01:19 UTC (G10) : le titulaire de D-01b désigne le témoin ou le vérificateur, jamais le producteur de la preuve.",
+      "acteur_role": "Titulaire de D-01b (le propriétaire), qui désigne ; témoin ou vérificateur non désigné",
       "mandat": {
         "source": "Aucune.",
         "perimetre": "Une campagne ou un dossier de validation donné.",
@@ -807,21 +812,22 @@
       ],
       "preuves_requises": "Identité, absence d'affiliation au porteur et à l'exécutant, moyens propres, rapport signé.",
       "responsabilite": "Répond de l'indépendance déclarée du témoin désigné.",
-      "designation": "Non désignée. Le modèle de témoin du rejeu D0BC désigne un témoin IA choisi par le porteur, qui n'est pas indépendant.",
+      "designation": "Non désignée (aucun témoin ni vérificateur nommé). Le modèle de témoin du rejeu D0BC désigne un témoin IA choisi par le porteur, qui n'est pas indépendant.",
       "ancrage": [
         "[V] directive PMO-REG-ARCH-DEC-2026-12-02, DEC-08 (« témoins indépendants ») et DEC-09 (« contrôles indépendants »)",
-        "[V] MANDAT-TEMOIN.md l.21 du rejeu D0BC (sha256 5e4c514489d5aaed…) : « témoin IA désigné par le porteur, jamais comme une qualification indépendante »"
+        "[V] MANDAT-TEMOIN.md l.21 du rejeu D0BC (sha256 5e4c514489d5aaed…) : « témoin IA désigné par le porteur, jamais comme une qualification indépendante »",
+        "[V] G10 confirmée par le propriétaire le 10 décembre 2026, 01:19 UTC (Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6.)"
       ]
     },
     {
       "id": "M-RA-29",
       "acte": "Signer une politique d'épuisement, une borne de révocation, une politique dégradée ou le τ_K de composition et sa méthode de dérivation (Risk Owner des RFC)",
       "porte_cycle": "aucune (RFC-0, RFC-3, RFC-5)",
-      "autorite_dec01": "",
-      "autorite_dec01_note": "Non attribuée (C-06) ; côté traduction : T01 X-07.",
-      "acteur_role": "Risk Owner, non défini",
+      "autorite_dec01": "architecture-risque",
+      "autorite_dec01_note": "Attribuée par le propriétaire : T01 Q1 (9 décembre 2026, 12:20 UTC, acte distinct signé par le titulaire de l'architecture et du risque sous mandat explicite de Risk Owner, RFC non réinterprétées) et G1 (10 décembre 2026, 01:19 UTC, mandat octroyé par le titulaire de D-01b). C-06 reste ouverte : les RFC ne définissent toujours pas le rôle.",
+      "acteur_role": "Risk Owner : titulaire de l'architecture et du risque sous mandat explicite, non désigné",
       "mandat": {
-        "source": "RFC-0 l.109 ; RFC-3 l.125 et l.195 ; RFC-5 l.23 et l.77.",
+        "source": "RFC-0 l.109 ; RFC-3 l.125 et l.195 ; RFC-5 l.23 et l.77 ; mandat explicite de Risk Owner à octroyer par le titulaire de D-01b (G1).",
         "perimetre": "Politiques déclarées à la conception, y compris la fenêtre τ_K de composition.",
         "validite": "Versionnée (RFC-3 l.125)."
       },
@@ -835,7 +841,9 @@
         "[V] reg-standards-baseline/rfc/rfc-0.md l.109",
         "[V] reg-standards-baseline/rfc/rfc-3.md l.125",
         "[V] reg-standards-baseline/rfc/rfc-3.md l.195 (Composition Risk Owner ; oubli signalé par PTCode-01, T01 X-07, CT-10)",
-        "[V] reg-standards-baseline/rfc/rfc-5.md l.23 et l.77"
+        "[V] reg-standards-baseline/rfc/rfc-5.md l.23 et l.77",
+        "[V] T01 Q1 tranchée par le propriétaire le 9 décembre 2026, 12:20 UTC (hors dépôt : ptcode-01-2026-12-02/decisions/DECISION-Q1-2026-12-09.md, sha256 3be27623870fbe5a7ff8b207e3cdf11f3dff4cfa9b7d6d6c3c538be0e9a66bca)",
+        "[V] G1 confirmée par le propriétaire le 10 décembre 2026, 01:19 UTC (Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6.)"
       ]
     },
     {
@@ -866,10 +874,10 @@
       "acte": "Établir et tenir l'entrée de frontière de chaque interface externe pertinente (022) : responsabilités, éléments attendus et conclusions exclues",
       "porte_cycle": "aucune (§9, registre d'extériorité)",
       "autorite_dec01": "",
-      "autorite_dec01_note": "Non attribuée : l'acte n'est pas une admission (hors D-01a) ; son titulaire et son mandat relèvent de D-01b, sous réserve de Q-D01-15 [I]. Côté traduction : M-TR-30 (contrat de l'adaptateur réel et qualification d'intégration), voisine et non assimilée.",
+      "autorite_dec01_note": "Non attribuée pour l'ensemble des zones : l'acte n'est pas une admission (hors D-01a). Les responsables de 022 reçoivent leur mandat de D-01b (Q-D01-15, premier volet, 10 décembre 2026, 01:00 UTC) ; l'entrée du fournisseur de paiement est établie par l'architecture et le risque sous ce mandat (G9, 01:19 UTC). Zones approbation et aval : autorité DEC-01 non attribuée. Côté traduction : M-TR-30, case « autorité » vide, lacune déclarée.",
       "acteur_role": "Rôles que la candidate propose pour chaque zone : responsable intégration (fournisseur de paiement), responsable du processus d'approbation (approbation humaine ambre), responsable aval (consommateurs aval du reçu)",
       "mandat": {
-        "source": "Aucune ; à octroyer et contrôler par D-01b si Q-D01-15 le confirme [I].",
+        "source": "À octroyer et contrôler par le titulaire de D-01b (Q-D01-15) ; aucun mandat n'existe à ce jour.",
         "perimetre": "Une interface externe et son entrée (022).",
         "validite": "À définir (004)."
       },
@@ -883,7 +891,8 @@
         "[V] RA l.393 (022)",
         "[V] RA l.397, l.398 et l.399 (tableau du §9)",
         "[V] RA l.401 (modèle initial)",
-        "[I] point proposé par PTCode-01 (T04 §15, sha256 ab2e9337…) et arbitré par ce fil le 6 décembre 2026 ; côté traduction : M-TR-30 (MATRICE-MANDATS-cote-traduction.md v0.2, sha256 062653b6…)"
+        "[I] point proposé par PTCode-01 (T04 §15, sha256 ab2e9337…) et arbitré par ce fil le 6 décembre 2026 ; côté traduction : M-TR-30 (MATRICE-MANDATS-cote-traduction.md v0.6, sha256 51e59d88…)",
+        "[V] Q-D01-15 tranchée en deux volets par le propriétaire le 10 décembre 2026, 01:00 UTC et 01:19 UTC (G9) (Hors dépôt : d01-dossier-commun/DECISION-Q-D01-03-11-15-2026-12-10.md, sha256 a4b0504743cba03375a32940c5b1de75c3c4990ce2fa56f0d7e4a9bb2ce75d5b. ; Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6.)"
       ]
     }
   ],
@@ -893,14 +902,14 @@
       "note": "Aucune porte REG-ARCH ne décide de l'obligation. L'« autorité métier d'admission » de 025 est l'autorité de G-03, pas l'autorité métier de DEC-01 (C-03). Côté traduction : T01 X-01, X-05, X-06."
     },
     "architecture-risque": {
-      "lignes": [],
-      "note": "Aucune porte du catalogue (C-20). Côté traduction : T01 X-04 à X-07. La signature Risk Owner (M-RA-29) ne lui revient pas d'office (C-06)."
+      "lignes": [
+        "M-RA-29"
+      ],
+      "note": "Aucune porte du catalogue (C-20). Côté traduction : T01 X-04 à X-07. Risk Owner (M-RA-29) attribué par T01 Q1 et G1, sans titulaire ; entrée du fournisseur de paiement de M-RA-31 (G9)."
     },
     "catalogue": {
-      "lignes": [
-        "M-RA-03"
-      ],
-      "note": "T01 §12.4 : sous O-1, l'autorité d'admission de G-03 valide aussi les rattachements profil → propriétés ; sous O-2, elle en délègue la validation dans un périmètre borné ; sous O-3, une autorité distincte les valide. Dans les trois cas, la décision G-03 reste à l'autorité d'admission. Côté traduction : T01 X-08."
+      "lignes": [],
+      "note": "Q-D01-02 tranchée par le propriétaire le 10 décembre 2026, 02:11 UTC (« O-3 ») : une autorité de catalogue REG+ distincte valide les rattachements profil → propriétés, liée à REG par contrat versionné, mandatée par D-01b ; la décision G-03 reste à D-01a. Aucune porte REG-ARCH ne lui revient. Le volet « maintenir la correspondance » de T01 Q2 n'est pas tranché explicitement (lecture (a) proposée [I]). Côté traduction : T01 X-08, X-08b ; M-TR-09, M-TR-10."
     },
     "qualification": {
       "lignes": [
@@ -909,9 +918,14 @@
         "M-RA-08",
         "M-RA-09",
         "M-RA-10",
-        "M-RA-17"
+        "M-RA-17",
+        "M-RA-27"
       ],
-      "note": "Rattachements inférés aux portes de preuve. Distincte de la qualification de conformité réservée au propriétaire (M-RA-26). Côté traduction : T01 X-09 à X-12."
+      "note": "Rattachements inférés aux portes de preuve ; M-RA-27 attribuée par le propriétaire (Q-D01-04). Distincte de la qualification de conformité réservée au propriétaire (M-RA-26). Homonyme du rôle « autorité de qualification » du Workbench, sans lien établi (C-42). Côté traduction : T01 X-09 à X-12."
+    },
+    "personnalisation": {
+      "lignes": [],
+      "note": "Message du propriétaire du 10 décembre 2026, 04:09 UTC, dans le fil Policy-to-Code, verbatim : « je dis oui pour le moment .. mais ces roles vont devoir etre customizable ... not every organization works similarly ». Cette matrice décrit un modèle de référence ; le mécanisme de personnalisation n'est pas conçu ; sa place proposée est la politique d'autorité versionnée de D-01b, avec des invariants non personnalisables (SR-1, étendue à l'initiateur par G8, et SR-2 ; refus sans mandat ; acceptation jamais présentée comme démonstration (Q3) et statut de preuve jamais promu sans validation (Q5) ; aucun moteur ni IA titulaire ; actes réservés au propriétaire ; cumuls enregistrés, indépendance non établie) [I, proposition du fil Policy-to-Code, hors dépôt : m05-separation-mandats-2026-12-10/decisions/DECISION-Q2-MAINTENANCE-ET-ROLES-PERSONNALISABLES-2026-12-10.md, sha256 d957ec5d3575b175acee0690e8fbfa0e8c533654407fa0e82290894bf4bc2abd]."
     }
   },
   "questions_for_owner": [
@@ -930,59 +944,202 @@
     },
     {
       "id": "Q-D01-02",
-      "text": "L'autorité de catalogue REG+ relève-t-elle de D-01a (O-1), d'une délégation de D-01a (O-2) ou d'une autorité distincte (O-3) ? (T01 §12.8, question 1 ; options en T01 §12.4)"
+      "text": "L'autorité de catalogue REG+ relève-t-elle de D-01a (O-1), d'une délégation de D-01a (O-2) ou d'une autorité distincte (O-3) ? (T01 §12.8, question 1 ; options en T01 §12.4)",
+      "reponse_du_proprietaire": {
+        "texte": "O-3",
+        "date": "2026-12-10T02:11Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Message écrit dans le fil « Préparer la pré-ratification REG-ARCH », en réponse à la carte Q-D01-02 ouverte le 9 décembre 2026 (option « O-3 Autorité de catalogue distincte »).",
+        "portee": "Autorité de catalogue REG+ distincte, liée à REG par contrat versionné, mandatée par D-01b ; G-03 reste à D-01a. Tranche le volet « valider le rattachement » de T01 Q2 ; le volet « maintenir la correspondance » n'est pas tranché explicitement. Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Le propriétaire a demandé un avis (« advise », 02:05 UTC) ; l'avis O-3 venait de Claude, une IA ; les revues IA hors Claude collées le 9 décembre recommandaient aussi O-3. Ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-02-2026-12-10.md, sha256 c3bc262927b10266e4c11be03e8ccc416ecf75390007845ca91251629ed8808a (version corrigée le 10 décembre 2026 à 02:15 UTC ; première version, sha256 0e1f88bc8ef71259f45eeafe5281646203ced494496b77e08f5bf4a4e27f436d)."
+      }
     },
     {
       "id": "Q-D01-03",
-      "text": "D-01b fixe-t-il aussi les mandats de l'autorité métier, de l'architecture et du risque, et de la qualification, ou seulement celui de l'admission ? (T01 §12.8, question 2)"
+      "text": "D-01b fixe-t-il aussi les mandats de l'autorité métier, de l'architecture et du risque, et de la qualification, ou seulement celui de l'admission ? (T01 §12.8, question 2)",
+      "reponse_du_proprietaire": {
+        "texte": "Tous les mandats",
+        "date": "2026-12-10T01:00Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Fixer quels mandats D-01b octroie (Q-D01-03, 11, 15) ».",
+        "portee": "D-01b fixe les mandats de l'admission et des quatre autorités de DEC-01. Vaut aussi pour Q-D01-11 et le premier volet de Q-D01-15.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-03-11-15-2026-12-10.md, sha256 a4b0504743cba03375a32940c5b1de75c3c4990ce2fa56f0d7e4a9bb2ce75d5b."
+      },
+      "titulaire_d01b": {
+        "texte": "Le propriétaire (GOV-01)",
+        "date": "2026-12-10T01:01Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Désigner qui tient D-01b (octroi et retrait des mandats) ».",
+        "portee": "Le propriétaire octroie, contrôle et retire tous ces mandats par une politique d'autorité versionnée ; les cumuls sont enregistrés. La politique n'est pas écrite : aucun mandat n'est octroyé (M-RA-24).",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-TITULAIRE-D01B-2026-12-10.md, sha256 6c849ebde8897bd8d3af999ef756bb3b29e84e388e963476305ba5152987d5b0."
+      }
     },
     {
       "id": "Q-D01-04",
-      "text": "Qui accepte une déclaration de raffinement au sens de REG-ARCH-026 ? (C-07 ; T01 §12.8, question 3)"
+      "text": "Qui accepte une déclaration de raffinement au sens de REG-ARCH-026 ? (C-07 ; T01 §12.8, question 3)",
+      "reponse_du_proprietaire": {
+        "texte": "La qualification",
+        "date": "2026-12-10T01:02Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Choisir qui accepte une déclaration de raffinement (Q-D01-04) ».",
+        "portee": "L'autorité de qualification de DEC-01 examine et accepte la déclaration (026, M-RA-27) ; le propriétaire garde seul la qualification de conformité (M-RA-26). Titulaire non désigné ; NATIVE_REFINEMENT_HOLD maintenu ; C-07 résolue.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-04-2026-12-10.md, sha256 98b2e7f415fd844371f00aa916df43ecd90b8885f69d813696199bc32b60f411."
+      }
     },
     {
       "id": "Q-D01-05",
-      "text": "Le titulaire des signatures Risk Owner est-il désigné par D-01b ? (C-06 ; T01 §12.8, question 4)"
+      "text": "Le titulaire des signatures Risk Owner est-il désigné par D-01b ? (C-06 ; T01 §12.8, question 4)",
+      "reponse_du_proprietaire": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G1 : « Le titulaire de D-01b (le propriétaire) octroie le mandat de Risk Owner au titulaire de l'architecture et du risque (T01 Q1). » Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6.",
+        "rattachement_anterieur": "T01 Q1 tranchée le 9 décembre 2026, 12:20 UTC, option (a) : la signature Risk Owner (RO-1) reste un acte distinct, signé par le titulaire de l'architecture et du risque quand un mandat explicite le désigne ; les RFC ne sont pas réinterprétées (hors dépôt : ptcode-01-2026-12-02/decisions/DECISION-Q1-2026-12-09.md, sha256 3be27623870fbe5a7ff8b207e3cdf11f3dff4cfa9b7d6d6c3c538be0e9a66bca)."
+      }
     },
     {
       "id": "Q-D01-06",
-      "text": "Quelle règle de conflit d'intérêts s'applique en phase 0, avant la règle d'abstention de phase 1 ? (T01 §12.8, question 5)"
+      "text": "Quelle règle de conflit d'intérêts s'applique en phase 0, avant la règle d'abstention de phase 1 ? (T01 §12.8, question 5)",
+      "reponse_du_proprietaire": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G2 : « Appliquer aux actes REG-ARCH la règle T01 Q4 : interdits SR-1 (proposer et décider le même acte) et SR-2 (valider son propre rattachement) ; les autres cumuls sont enregistrés, indépendance « non établie ». » Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6."
+      }
     },
     {
       "id": "Q-D01-07",
-      "text": "L'extension de l'objet de D-01 par le titre de DEC-01 est-elle voulue ? (C-04 ; T01 §12.8, question 6)"
+      "text": "L'extension de l'objet de D-01 par le titre de DEC-01 est-elle voulue ? (C-04 ; T01 §12.8, question 6)",
+      "reponse_du_proprietaire": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G3 : « Non voulue : D-01 (D-01a, D-01b) et le modèle à quatre autorités de DEC-01 restent deux décisions. » C-04 résolue. Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6."
+      }
     },
     {
       "id": "Q-D01-08",
-      "text": "EXT-E3 « résolu en phase 0 » vaut-il réponse partielle à D-01a, ou reste-t-il un brouillon sans effet sur D-01 ? (C-02 ; T01 §12.8, question 7)"
+      "text": "EXT-E3 « résolu en phase 0 » vaut-il réponse partielle à D-01a, ou reste-t-il un brouillon sans effet sur D-01 ? (C-02 ; T01 §12.8, question 7)",
+      "reponse_du_proprietaire": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G4 : « Brouillon sans effet sur D-01 (004 ; C-02). » C-02 résolue. Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6."
+      }
     },
     {
       "id": "Q-D01-09",
-      "text": "Qui émet l'assertion de capacité et la liaison de confiance du contrôleur G-Écart (025) ? 025 dit que cette autorité ne résout pas D-01, mais l'émission de l'assertion est un acte d'autorité."
+      "text": "Qui émet l'assertion de capacité et la liaison de confiance du contrôleur G-Écart (025) ? 025 dit que cette autorité ne résout pas D-01, mais l'émission de l'assertion est un acte d'autorité.",
+      "reponse_du_proprietaire": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G5 : « Émise par le titulaire de D-01b. » Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6."
+      }
     },
     {
       "id": "Q-D01-10",
-      "text": "La validité temporelle d'un mandat est-elle un paramètre de chaque mandat (004), sans réintroduire la note écartée de la v0.2 ? (C-38)"
+      "text": "La validité temporelle d'un mandat est-elle un paramètre de chaque mandat (004), sans réintroduire la note écartée de la v0.2 ? (C-38)",
+      "reponse_du_proprietaire": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G6 : « Paramètre de chaque mandat, sans réintroduire la note de la v0.2 (004 ; C-38). » C-38 résolue. Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6."
+      }
     },
     {
       "id": "Q-D01-11",
-      "text": "Si D-01b fixe d'autres mandats que celui de l'admission, couvre-t-il aussi les rôles d'exécution, de preuve, de journal, de guichet, de publication et d'audit de la matrice (M-RA-04 à M-RA-23) ? (question propre à REG-ARCH, qui complète Q-D01-03)"
+      "text": "Si D-01b fixe d'autres mandats que celui de l'admission, couvre-t-il aussi les rôles d'exécution, de preuve, de journal, de guichet, de publication et d'audit de la matrice (M-RA-04 à M-RA-23) ? (question propre à REG-ARCH, qui complète Q-D01-03)",
+      "reponse_du_proprietaire": {
+        "texte": "Tous les mandats",
+        "date": "2026-12-10T01:00Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Fixer quels mandats D-01b octroie (Q-D01-03, 11, 15) ».",
+        "portee": "D-01b couvre aussi les rôles M-RA-04 à M-RA-23. Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-03-11-15-2026-12-10.md, sha256 a4b0504743cba03375a32940c5b1de75c3c4990ce2fa56f0d7e4a9bb2ce75d5b."
+      }
     },
     {
       "id": "Q-D01-12",
-      "text": "Qui accepte un risque résiduel (T03:F09, non attribuée ; X-06, Q3) ? (T01 §12.8, question 8 ; M-TR-18)"
+      "text": "Qui accepte un risque résiduel (T03:F09, non attribuée ; X-06, Q3) ? (T01 §12.8, question 8 ; M-TR-18)",
+      "role_fixe_sans_titulaire": {
+        "texte": "T01 Q3, option (a)",
+        "date": "2026-12-09T11:58Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "portee": "L'autorité métier accepte l'usage (X-05) et le risque résiduel (X-06), sur avis possiblement bloquant de l'architecture et du risque, jamais présenté comme une satisfaction. Q-D01-12 reste ouverte pour le titulaire et son mandat (D-01b).",
+        "trace": "Hors dépôt : ptcode-01-2026-12-02/decisions/DECISION-Q3-2026-12-09.md, sha256 c2861f70aa1dfeff95c6a27c2df27d3960e78f33f4d31e9309206f5dea4ab309."
+      }
     },
     {
       "id": "Q-D01-13",
-      "text": "Quelle autorité tranche un désaccord persistant, quand un avis bloquant conféré par mandat s'oppose à l'acceptation métier (§5) ? (T01 §12.8, question 9 ; M-TR-29)"
+      "text": "Quelle autorité tranche un désaccord persistant, quand un avis bloquant conféré par mandat s'oppose à l'acceptation métier (§5) ? (T01 §12.8, question 9 ; M-TR-29)",
+      "reponse_du_proprietaire": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G7 : « Escalade enregistrée au titulaire de D-01b ; l'acte reste refusé tant qu'il n'a pas tranché (T01 §5 l.297). » Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6."
+      }
     },
     {
       "id": "Q-D01-14",
-      "text": "L'initiateur d'une opération, ou l'agent qui la porte, peut-il en être l'approbateur ? (revue IA de D-05 par le fil RV-002, R-13 ; D05-Q10) Règle voisine, qui ne la tranche pas : T01 révisée, SR-1 (l.331) « Une même personne ne peut pas proposer et décider sur le même acte » et le contrôle CT-05 (l.418) visent le proposant d'une traduction, pas l'initiateur d'une opération."
+      "text": "L'initiateur d'une opération, ou l'agent qui la porte, peut-il en être l'approbateur ? (revue IA de D-05 par le fil RV-002, R-13 ; D05-Q10) Règle voisine, qui ne la tranche pas : T01 révisée, SR-1 (l.331) « Une même personne ne peut pas proposer et décider sur le même acte » et le contrôle CT-05 (l.418) visent le proposant d'une traduction, pas l'initiateur d'une opération.",
+      "reponse_du_proprietaire": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G8 : « Non : SR-1 s'étend à l'initiateur d'une opération et à l'agent qui la porte. » Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6."
+      }
     },
     {
       "id": "Q-D01-15",
-      "text": "Les responsables que REG-ARCH-022 propose pour chaque interface externe (intégration, processus d'approbation, aval) reçoivent-ils leur mandat de D-01b, et qui établit l'entrée du fournisseur de paiement ? (M-RA-31 ; point proposé par PTCode-01, T04 §15 ; côté traduction M-TR-30)"
+      "text": "Les responsables que REG-ARCH-022 propose pour chaque interface externe (intégration, processus d'approbation, aval) reçoivent-ils leur mandat de D-01b, et qui établit l'entrée du fournisseur de paiement ? (M-RA-31 ; point proposé par PTCode-01, T04 §15 ; côté traduction M-TR-30)",
+      "reponse_du_proprietaire": {
+        "texte": "Tous les mandats",
+        "date": "2026-12-10T01:00Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Fixer quels mandats D-01b octroie (Q-D01-03, 11, 15) ».",
+        "portee": "Premier volet : les responsables que 022 propose reçoivent leur mandat de D-01b. Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-03-11-15-2026-12-10.md, sha256 a4b0504743cba03375a32940c5b1de75c3c4990ce2fa56f0d7e4a9bb2ce75d5b."
+      },
+      "reponse_second_volet": {
+        "texte": "Confirmer G1 à G13",
+        "date": "2026-12-10T01:19Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Confirmer en bloc les réponses G1 à G13 du lot D-01 ».",
+        "portee": "Réponse confirmée G9 : « L'entrée de frontière du fournisseur de paiement est établie par l'architecture et le risque, sous mandat de D-01b (T01 l.552). » Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
+        "conseil": "[V] Les options et la recommandation de la carte venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-G1-G13-2026-12-10.md, sha256 7081ecb4ca99208f1c9c06cb9f839024440fc1d9d7b98a62aa65115a34317ecb ; réponses confirmées dans CONFIRMATIONS-GROUPEES-D01-2026-12-10.md, sha256 0474edbac2622bc32909f1f9df790ff3c5650ed63bfe06ab1d430cabba3143c6."
+      }
     }
   ]
 }

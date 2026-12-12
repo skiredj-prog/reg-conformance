@@ -63,9 +63,14 @@ la trancherait. Aucune n'est levée par cette revue.
 **OB-01. Circularité.** La même famille d'IA a écrit la candidate, les annexes, les tests et
 cette revue. Une erreur commune traverse toutes les relectures sans être vue. Réponse du
 dossier : CG-02 (revue indépendante recommandée), RK-01. À trancher par une revue humaine ou
-par une IA d'une autre famille, sur la tête livrée.
+par une IA d'une autre famille, sur la tête livrée. Le 9 décembre 2026, le propriétaire a
+transmis des revues d'IA d'autres familles : elles reproduisent à `d00405a` les tests de modèle (143/143), les
+27 mutants et les 20 oracles, et ne relèvent aucun défaut que le registre n'avait pas déjà. Ce
+sont des revues d'IA : elles ne valent ni revue humaine indépendante ni levée de CG-02. Deux de
+leurs constats restent des décisions du propriétaire (C-25, C-28). Elles observent aussi que le
+DOCX de la candidate se régénère identique en texte, pas en octets ; ce fil ne l'a pas vérifié [I].
 
-**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 144 tests vérifient que
+**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 145 tests vérifient que
 les annexes suivent leurs sources et se comportent comme leurs tests l'attendent. Ils ne
 disent pas que les machines sont les bonnes. Les mutants ne couvrent que des défauts connus :
 la lacune RG-10 de LC-04 (pas de refus explicite depuis HOLDING) est apparue à la lecture du
