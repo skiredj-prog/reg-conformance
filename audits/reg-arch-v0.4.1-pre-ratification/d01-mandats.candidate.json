@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.6-candidate",
+  "version": "0.1.7-candidate",
   "changes": [
+    "0.1.7 : réponse du propriétaire du 14 décembre 2026 à D-01a consignée mot pour mot (« Toi directement », 21:31:28 UTC), précisée à 21:32:31 UTC (« les approvers doivent rester custumazable ... j'avais deja dis ca ») : le propriétaire tient l'admission (M-RA-03) et le remplacement ou retrait (M-RA-16) comme réglage par défaut de ce projet, paramétrable par organisation ; aucun mandat n'est octroyé ; G-03 reste INACTIVE. C-03 reste ouverte.",
     "0.1.6 : réponses du propriétaire du 10 décembre 2026 consignées mot pour mot : Q-D01-03, Q-D01-11 et le premier volet de Q-D01-15 (« Tous les mandats », 01:00 UTC) ; titulaire de D-01b (« Le propriétaire (GOV-01) », 01:01 UTC) ; Q-D01-04 (« La qualification », 01:02 UTC) ; Q-D01-05 à Q-D01-10, Q-D01-13, Q-D01-14 et le second volet de Q-D01-15 (« Confirmer G1 à G13 », 01:19 UTC) ; Q-D01-02 (« O-3 », écrit à 02:11 UTC). Rôle de Q-D01-12 fixé par T01 Q3 (9 décembre), sans titulaire. M-RA-24 désignée (le propriétaire), M-RA-27 attribuée à la qualification, M-RA-28 au titulaire de D-01b, M-RA-29 à l'architecture et au risque ; M-RA-31 garde une autorité DEC-01 vide (seule la zone du fournisseur de paiement est rattachée). Registre 0.1.2 : C-02, C-04, C-07 et C-38 résolues, C-42 ajoutée. Côté traduction v0.6. D-01a reste ouverte (M-RA-03, M-RA-16) ; aucun mandat n'est octroyé, aucune porte n'est activée.",
     "0.1.5 : Q-D01-01 porte la réponse du propriétaire du 9 décembre 2026, 08:12 UTC, verbatim « Scinder en D-01a et D-01b » ; C-01 est résolue (registre 0.1.1) et M-RA-24 cite la scission retenue. Seule Q-D01-01 est tranchée : D-01a et D-01b restent ouvertes, aucune ligne n'est attribuée ni désignée, le modèle à quatre autorités reste en HOLD, Q-D01-02 à Q-D01-15 restent ouvertes.",
     "0.1.4 : ligne M-RA-31 et question Q-D01-15 sur les responsables que REG-ARCH-022 propose pour chaque interface externe, qu'aucune ligne ne couvrait (signalé par PTCode-01, T04 §15 ; RC-13 de la revue). L'acte n'est pas une admission (hors D-01a) ; son titulaire et son mandat relèvent de D-01b [I]. Côté traduction v0.2 (sha256 062653b6…) : seule M-TR-30 s'ajoute ; M-TR-01 à M-TR-29 sont identiques à la v0.1, vérifié par ce fil.",
@@ -14,7 +15,7 @@
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
     "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
-    "gate_contracts_version": "0.1.3-candidate",
+    "gate_contracts_version": "0.1.4-candidate",
     "lc_machines_version": "0.1.3-candidate"
   },
   "columns": [
@@ -121,13 +122,13 @@
       "id": "M-RA-03",
       "acte": "G-03 — Admission : Propriété → version admise",
       "porte_cycle": "G-03 ; LC-01",
-      "autorite_dec01": "",
-      "autorite_dec01_note": "Non attribuée : question centrale de D-01a, encore ouverte. Le catalogue REG+ en est exclu depuis Q-D01-02 (O-3) ; restent possibles une autorité d'admission propre, l'autorité métier au sens de 025 (C-03) ou le propriétaire.",
-      "acteur_role": "Autorité d'admission (LC-01)",
+      "autorite_dec01": "hors modèle (propriétaire)",
+      "autorite_dec01_note": "Tenue par le propriétaire par décision du 14 décembre 2026, 21:31 UTC (D-01a, « Toi directement »), comme réglage par défaut de ce projet ; paramétrable par organisation (précision du propriétaire, 21:32 UTC). Le catalogue REG+ en reste exclu (Q-D01-02, O-3).",
+      "acteur_role": "Autorité d'admission (LC-01) : le propriétaire, Abdelaziz Skiredj (GOV-01), par défaut et jusqu'à nouvel ordre",
       "mandat": {
-        "source": "À octroyer et contrôler (D-01b) ; aucun mandat n'existe à ce jour.",
+        "source": "Décision du propriétaire du 14 décembre 2026, 21:31 UTC : il agit lui-même ; aucun mandat à octroyer. Une autre organisation fixerait ce rôle par sa politique d'autorité (D-01b).",
         "perimetre": "Propriété → version admise (LC-01).",
-        "validite": "À définir (004 l.143 exige périmètre et validité ; la note de validité temporelle de la v0.2 n'a pas été introduite, l.514)."
+        "validite": "Jusqu'à nouvel ordre du propriétaire."
       },
       "droit_de_refus": [
         "MANDATE_INVALID (a)",
@@ -138,11 +139,12 @@
       ],
       "preuves_requises": "Identité effective, rôle au moment de la décision, mandate_ref et sa version, périmètre et validité (004) ; Version de propriété en TESTABLE ; décision d'admission (decision_ref) ; mandat de l'acteur avec sa version.",
       "responsabilite": "Répond de la décision DECIDED, de ses motifs stables et de son application sur la version attendue (011, 012, 015). Frontière : N'établit ni la satisfaction de la propriété ni l'effet d'une exécution. Ne règle pas qui accepte une déclaration de satisfaction ou de raffinement (hors D-01 tel que rédigé).",
-      "designation": "INACTIVE : D-01 ouverte ; aucune autorité d'admission désignée (004, §13 : aucune porte d'admission activée sans autorité désignée).",
+      "designation": "Désignée (GOV-01) par décision du propriétaire du 14 décembre 2026, 21:31 UTC (« Toi directement »), réglage par défaut paramétrable par organisation. La porte G-03 reste INACTIVE : activation non décidée, politique d'admission non écrite, RATIFICATION_HOLD. Cumuls avec M-RA-24, M-RA-25 et M-RA-26 enregistrés, indépendance non établie.",
       "ancrage": [
         "[V] RA l.225 (catalogue)",
         "[V] RA l.143 (004)",
-        "[V] gate-contracts.candidate.json#G-03"
+        "[V] gate-contracts.candidate.json#G-03",
+        "[V] D-01a tranchée par le propriétaire le 14 décembre 2026, 21:31 UTC (Hors dépôt : d01-dossier-commun/DECISION-D01A-2026-12-14.md, sha256 7fcd72a8049927599ad895d6c765f02198cc3c2da2333de0aaab435ca7736a35.)"
       ]
     },
     {
@@ -485,13 +487,13 @@
       "id": "M-RA-16",
       "acte": "Remplacer ou retirer une version admise",
       "porte_cycle": "aucune porte du catalogue ; contrats locaux LC-01.T04, LC-01.T05 (LC-01)",
-      "autorite_dec01": "",
-      "autorite_dec01_note": "Suit D-01a : même autorité que l'admission [I].",
-      "acteur_role": "Autorité d'admission",
+      "autorite_dec01": "hors modèle (propriétaire)",
+      "autorite_dec01_note": "Tenue par le propriétaire par décision du 14 décembre 2026, 21:31 UTC (D-01a, « Toi directement »), comme réglage par défaut de ce projet ; paramétrable par organisation (précision du propriétaire, 21:32 UTC). Le catalogue REG+ en reste exclu (Q-D01-02, O-3). Suit D-01a.",
+      "acteur_role": "Autorité d'admission : le propriétaire, Abdelaziz Skiredj (GOV-01), par défaut et jusqu'à nouvel ordre",
       "mandat": {
-        "source": "À octroyer et contrôler (D-01b).",
+        "source": "Décision du propriétaire du 14 décembre 2026, 21:31 UTC : il agit lui-même ; aucun mandat à octroyer. Une autre organisation fixerait ce rôle par sa politique d'autorité (D-01b).",
         "perimetre": "Transitions LC-01.T04, LC-01.T05 de LC-01.",
-        "validite": "À définir (004)."
+        "validite": "Jusqu'à nouvel ordre du propriétaire."
       },
       "droit_de_refus": [
         "Refus non passant tant que les critères sont ABSENT (DEC-03, catégorie c)",
@@ -499,11 +501,12 @@
       ],
       "preuves_requises": "Identité effective, rôle, mandate_ref et version (004, 012) ; motif de la transition ; version attendue de l'objet (015).",
       "responsabilite": "Répond de la décision du contrat local, citée par identifiant de transition et version du fichier (option B, D-02).",
-      "designation": "Non désignée. Critères : LC-01.T04 ABSENT ; LC-01.T05 ABSENT.",
+      "designation": "Désignée (GOV-01) par décision du propriétaire du 14 décembre 2026, 21:31 UTC (« Toi directement »), réglage par défaut paramétrable par organisation. La porte G-03 reste INACTIVE : activation non décidée, politique d'admission non écrite, RATIFICATION_HOLD. Cumuls avec M-RA-24, M-RA-25 et M-RA-26 enregistrés, indépendance non établie. Critères : LC-01.T04 ABSENT ; LC-01.T05 ABSENT.",
       "ancrage": [
         "[V] lc-machines.candidate.json#LC-01.T04",
         "[V] lc-machines.candidate.json#LC-01.T05",
-        "[V] RA l.143 (004)"
+        "[V] RA l.143 (004)",
+        "[V] D-01a tranchée par le propriétaire le 14 décembre 2026, 21:31 UTC (Hors dépôt : d01-dossier-commun/DECISION-D01A-2026-12-14.md, sha256 7fcd72a8049927599ad895d6c765f02198cc3c2da2333de0aaab435ca7736a35.)"
       ]
     },
     {
@@ -940,6 +943,20 @@
         "portee": "Q-D01-01 seule. D-01a et D-01b restent ouvertes et personne n'est désigné ; G-03 et les portes à autorité restent INACTIVE ; le modèle à quatre autorités de DEC-01 reste en HOLD ; Q-D01-02 à Q-D01-15 restent ouvertes.",
         "conseil": "[V] Le propriétaire a demandé un avis (« advise », 08:11 UTC) ; l'avis de scinder venait de Claude, une IA : ce n'est ni une revue indépendante ni une décision.",
         "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-01-2026-12-09.md, sha256 470b3bed3dcc2b675af6f77b065016672b788b996da342719592cfbcf365bd9a."
+      },
+      "titulaire_d01a": {
+        "texte": "Toi directement",
+        "date": "2026-12-14T21:31:28Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision « Qui admet une version de propriété (G-03, D-01a) ? » ; conséquence affichée : « Tu admets chaque version toi-même jusqu'à nouvel ordre ; aucun mandat à octroyer. »",
+        "precision": {
+          "texte": "les approvers doivent rester custumazable ... j'avais deja dis ca",
+          "date": "2026-12-14T21:32:31Z",
+          "renvoi": "Principe du 10 décembre 2026, 04:09 UTC (fil PTCode) : « je dis oui pour le moment .. mais ces roles vont devoir etre customizable ... not every organization works similarly »."
+        },
+        "portee": "[I] Réglage par défaut de ce projet, pas un rôle figé du modèle : le propriétaire admet, remplace et retire les versions de propriété jusqu'à nouvel ordre ; une organisation peut désigner une autre autorité d'admission par sa politique d'autorité (D-01b). Aucun mandat n'est octroyé ; G-03 reste INACTIVE (activation non décidée, politique d'admission non écrite, RATIFICATION_HOLD). Ne tranche ni C-03, ni le périmètre de D-01a, ni les déclencheurs de retrait.",
+        "conseil": "[V] Les options et la recommandation de la carte (« Autorité d'admission propre », non retenue) venaient de Claude, une IA : ni revue indépendante ni décision.",
+        "trace": "Hors dépôt : d01-dossier-commun/DECISION-D01A-2026-12-14.md, sha256 7fcd72a8049927599ad895d6c765f02198cc3c2da2333de0aaab435ca7736a35."
       }
     },
     {

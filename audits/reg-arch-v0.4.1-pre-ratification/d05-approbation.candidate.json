@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D05-APPROBATION",
-  "version": "0.4.0-candidate",
+  "version": "0.4.1-candidate",
   "changes": [
+    "0.4.1 : réponses du propriétaire du 14 décembre 2026 consignées mot pour mot : D05-Q15 « Signaler sans refuser » (21:29:27 UTC), D05-Q16 « Mandat, délégation, personne » (21:30:10 UTC) et « Tout le non consommé tombe » (21:30:39 UTC), D05-Q17 « Oui, lien parent obligatoire » (21:30:50 UTC). Le modèle d'approbation et les champs lus par G-05 ne changent pas dans cette version : écart déclaré (alignment_gap). T-CO04 conservé ; sa requalification reste un acte du fil RV-002.",
     "0.4.0 : décisions du propriétaire du 13 décembre 2026 prises dans le fil RV-002, citées mot pour mot (mandate_requirements, revocation_scopes) : plafond, portée et expiration d'un mandat sont des exigences (08:55:50 UTC) ; une révocation vise la personne représentée et tous ses mandats (08:56:43 UTC), confirmé comme exigence D-05 et RV-002 sur le FAIL T-CO04 (11:50:28 UTC). Le résultat expérimental T-CO04 sur TENIR-Gov 674c860 est conservé tel quel ; sa qualification normative est suspendue jusqu'à D-05 (revue PMO du propriétaire du 14 décembre 2026, 12:50 UTC, fil RV-002), et la portée exacte de la règle du 13 décembre relève de D-05. Cinq périmètres de révocation proposés à instruire [I] (directive PMO du 14 décembre 2026, P06). Points ouverts D05-Q15 à D05-Q17. Aucun champ lu par G-05 ne change ; le modèle d'approbation n'est pas modifié : la résolution normative n'est pas anticipée.",
     "0.3.0 : contre-lecture IA du fil RV-002 sur 8b7eb15 (voir counter_review). AV-15 (racine admise par le mandat) et AV-16 (décision antérieure à l'usage) ajoutées ; la tentative n'est liée qu'à l'acceptation ; le contexte du HOLD vient de l'état de la tentative ; l'engagement relit la fenêtre courante du mandat ; champs du mandat lus par G-05 déclarés (mandate_fields). Points ouverts D05-Q13 et D05-Q14.",
     "0.2.1 : renvois corrigés. R-13 et D05-Q10 renvoient à Q-D01-14 (la 0.2.0 citait Q-D01-12, qui porte sur le risque résiduel) ; R-05 cite les tests B07, B20 et X14 (la 0.2.0 citait X11, sans rapport). Aucune règle ne change.",
@@ -935,17 +936,63 @@
     {
       "id": "D05-Q15",
       "text": "Un mandat auquel manque le plafond, la portée ou l'expiration est-il refusé à G-05 (MANDATE_INVALID), et le plafond devient-il un champ lu par G-05 ?",
-      "feeds": "D-05, D-01b, RV-002"
+      "feeds": "D-05, D-01b, RV-002",
+      "reponse_du_proprietaire": [
+        {
+          "texte": "Signaler sans refuser",
+          "date": "2026-12-14T21:29:27Z",
+          "par": "Propriétaire (GOV-01, M-RA-25)",
+          "question": "D05-Q15 : un mandat sans plafond, portée ou expiration est-il refusé à G-05 ?",
+          "consequence_affichee": "Un mandat incomplet passe avec un FLAG ; la tentative continue.",
+          "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+          "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : « Refus, plafond lu par G-05 » (non retenue).",
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+        }
+      ]
     },
     {
       "id": "D05-Q16",
       "text": "Parmi les périmètres RS-P1 à RS-P5, lesquels sont exigés en plus de la révocation par personne ; une suspension se distingue-t-elle d'une révocation ; quel est l'effet sur les approbations accordées, les tentatives en HOLD et les autorisations déjà émises hors de REG ?",
-      "feeds": "D-05, D-01b, D-06, RV-002"
+      "feeds": "D-05, D-01b, D-06, RV-002",
+      "reponse_du_proprietaire": [
+        {
+          "texte": "Mandat, délégation, personne",
+          "date": "2026-12-14T21:30:10Z",
+          "par": "Propriétaire (GOV-01, M-RA-25)",
+          "question": "D05-Q16 : quels périmètres de révocation exiger en plus de la personne ?",
+          "consequence_affichee": "RS-P1, RS-P2 et RS-P3 exigés ; autorité (RS-P4) et périmètre institutionnel (RS-P5) restent des propositions pour D-01b.",
+          "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+          "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : même option.",
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+        },
+        {
+          "texte": "Tout le non consommé tombe",
+          "date": "2026-12-14T21:30:39Z",
+          "par": "Propriétaire (GOV-01, M-RA-25)",
+          "question": "D05-Q16 suite : que devient ce qui est en cours quand un mandat est révoqué ?",
+          "consequence_affichee": "Approbations non consommées invalidées, tentatives en HOLD refusées à la libération, autorisations déjà émises hors REG déclarées UNKNOWN.",
+          "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+          "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : même option.",
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+        }
+      ]
     },
     {
       "id": "D05-Q17",
       "text": "Un mandat porte-t-il un parent (délégation), condition de la révocation d'une délégation et de ses descendants (RS-P2) ?",
-      "feeds": "D-05, D-01b, RV-002"
+      "feeds": "D-05, D-01b, RV-002",
+      "reponse_du_proprietaire": [
+        {
+          "texte": "Oui, lien parent obligatoire",
+          "date": "2026-12-14T21:30:50Z",
+          "par": "Propriétaire (GOV-01, M-RA-25)",
+          "question": "D05-Q17 : un mandat porte-t-il un lien vers son mandat parent ?",
+          "consequence_affichee": "Tout mandat délégué cite son parent ; révoquer le parent révoque ses descendants (RS-P2).",
+          "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+          "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : même option.",
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+        }
+      ]
     }
   ],
   "review": {
@@ -1104,10 +1151,10 @@
         "constat_674c860": "Absente (même constat)."
       }
     ],
-    "traitement_propose": "[I] Un mandat sans l'une de ces trois propriétés est refusé à G-05 (MANDATE_INVALID, catégorie a) ; à confirmer (D05-Q15). Une campagne sur une implémentation qui ne les porte pas les rapporte en N/A motivé, jamais en PASS."
+    "traitement": "Décidé par le propriétaire le 14 décembre 2026, 21:29:27 UTC (D05-Q15, « Signaler sans refuser ») : un mandat auquel manque le plafond, la portée ou l'expiration passe avec un FLAG et la tentative continue ; il n'est pas refusé MANDATE_INVALID. Une campagne sur une implémentation qui ne porte pas ces propriétés les rapporte en N/A motivé, jamais en PASS."
   },
   "revocation_scopes": {
-    "text": "Périmètres de révocation. Le choix du propriétaire du 13 décembre 2026 (« La personne (tous ses mandats) ») reste en vigueur ; sa portée exacte relève de D-05 (revue PMO du 14 décembre 2026). Les cinq périmètres de la directive PMO du 14 décembre 2026 (P06) sont des distinctions proposées à instruire, pas des règles. Le résultat expérimental T-CO04 est conservé tel quel ; sa qualification normative est suspendue et sa résolution normative n'est pas anticipée.",
+    "text": "Périmètres de révocation. Le propriétaire a exigé le 14 décembre 2026 (D05-Q16, 21:30:10 UTC) le mandat désigné, la délégation et ses descendants, et la personne (choix du 13 décembre 2026 maintenu) ; RS-P4 et RS-P5 restent des propositions pour D-01b. Ce qui n'est pas consommé tombe (21:30:39 UTC) ; un mandat délégué cite son parent (D05-Q17, 21:30:50 UTC). Le résultat expérimental T-CO04 est conservé tel quel ; sa requalification relève du fil RV-002.",
     "decision": [
       {
         "texte": "La personne (tous ses mandats)",
@@ -1125,6 +1172,30 @@
         "question": "Que faire du FAIL T-CO04 (révocation par personne) ?",
         "canal": "Carte de décision du fil « Tester la sécurité des mandats RV-002 », campagne RV-002-CE.",
         "trace": "Hors dépôt : m08-rv002-ap2-rv003-2026-12-10/campagne-ce-2026-12-13/DECISIONS-CE-r2-2026-12-13.md, sha256 2d4b9c888807d76f741cb034d22198dff2fc1d4d44e770acc84f98d20b14f79d."
+      },
+      {
+        "texte": "Mandat, délégation, personne",
+        "date": "2026-12-14T21:30:10Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "D05-Q16 : quels périmètres de révocation exiger en plus de la personne ?",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+      },
+      {
+        "texte": "Tout le non consommé tombe",
+        "date": "2026-12-14T21:30:39Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "D05-Q16 suite : que devient ce qui est en cours quand un mandat est révoqué ?",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+      },
+      {
+        "texte": "Oui, lien parent obligatoire",
+        "date": "2026-12-14T21:30:50Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "D05-Q17 : un mandat porte-t-il un lien vers son mandat parent ?",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
       }
     ],
     "experimental_result": {
@@ -1136,7 +1207,7 @@
       "constat": "La personne P a deux mandats, M1 pour l'agent X et M2 pour l'agent Y. Après l'acquittement de revoke_mandate(M1), M2 reste actif et claim_fence sur l'opération liée à M2 donne ALLOW_CLAIM ; le contrôle M1 donne DENY_REVOKED. Le mutant « révocation par personne » donne PASS.",
       "portee": "Mesure une décision d'autorité (claim_fence), pas un appel fournisseur. Résultat lié à 674c860 seulement ; #137 ne revendique pas cette règle. Ce n'est pas un test de modèle de cette annexe.",
       "trace": "Hors dépôt : m08-rv002-ap2-rv003-2026-12-10/campagne-ce-2026-12-13/RAPPORT-CE-r2.md, sha256 67775b1c01c8159aea849565eff166612cda620668b133f4f098ffecf2eafdb6 (rapport privé, en attente de la relecture du propriétaire).",
-      "qualification_normative": "Suspendue jusqu'à D-05 (revue PMO du propriétaire, 14 décembre 2026, 12:50 UTC, fil RV-002). T-CO04 a révoqué M1, seul mandat désigné, avec la seule fonction de révocation de 674c860 (revoke_mandate) : pour le périmètre « mandat désigné » (RS-P1), le maintien de M2 est conforme ; pour le périmètre « principal » (RS-P3), 674c860 n'offre aucune opération et la propriété est absente. Le FAIL expérimental est conservé tel quel ; aucune correction de TENIR-Gov (IMPLEMENTATION_HOLD).",
+      "qualification_normative": "Suspendue jusqu'à D-05 (revue PMO du 14 décembre 2026). Les réponses du 14 décembre 2026 fixent les périmètres exigés et l'effet sur l'en-cours ; requalifier T-CO04 sur ces bases reste un acte distinct du fil RV-002, non fait ici.",
       "trace_addendum": "Hors dépôt : m08-rv002-ap2-rv003-2026-12-10/campagne-ce-2026-12-13/ADDENDUM-CE-r2-2026-12-14.md, sha256 4cc13fd40cb4f17febe6006e61dbd8882eba85bbd794cd5020ecb49e6855b77e."
     },
     "perimeters": [
@@ -1144,19 +1215,19 @@
         "id": "RS-P1",
         "perimetre": "Mandat désigné",
         "cible": "Un mandat identifié.",
-        "effet_propose": "[I] Le mandat désigné est refusé à G-05 et à l'engagement ; les autres mandats de la même personne ne changent pas. C'est le seul périmètre qu'offre 674c860 (revoke_mandate)."
+        "effet_propose": "Exigé (D05-Q16, 14 décembre 2026, 21:30:10 UTC) : le mandat désigné est refusé à G-05 et à l'engagement ; les autres mandats de la même personne ne changent pas. C'est le seul périmètre qu'offre 674c860 (revoke_mandate)."
       },
       {
         "id": "RS-P2",
         "perimetre": "Délégation et ses descendants",
         "cible": "Un mandat et les mandats dérivés de lui.",
-        "effet_propose": "[I] Suppose un lien parent ; ni ce contrat ni 674c860 n'en portent (D05-Q17)."
+        "effet_propose": "Exigé (D05-Q16, 21:30:10 UTC) : révoquer un mandat révoque ses descendants ; tout mandat délégué cite son parent (D05-Q17, 21:30:50 UTC). Ni mandate_fields ni 674c860 ne portent ce lien."
       },
       {
         "id": "RS-P3",
         "perimetre": "Principal (suspension)",
         "cible": "Les mandats d'une personne représentée, dans un périmètre défini.",
-        "effet_propose": "Choix du propriétaire du 13 décembre 2026, 08:56:43 UTC, en vigueur : une révocation vise la personne et tous ses mandats ; T-CO04 l'a testé comme suspension du principal. Sa portée exacte (révocation ou suspension, périmètre défini) relève de D-05 (D05-Q16)."
+        "effet_propose": "Choix du propriétaire du 13 décembre 2026, 08:56:43 UTC, maintenu et exigé le 14 décembre 2026 (D05-Q16) : une révocation vise la personne et tous ses mandats ; T-CO04 l'a testé comme suspension du principal. La distinction entre suspension et révocation n'est pas tranchée."
       },
       {
         "id": "RS-P4",
@@ -1171,6 +1242,20 @@
         "effet_propose": "[I] Suspension de tous les mandats rattachés ; dépend de la personnalisation des rôles par organisation (matrice D-01, note « personnalisation »)."
       }
     ],
-    "external_note": "[I] Les autorisations déjà émises hors de REG (par exemple par la passerelle Magertron) ne sont pas couvertes par ces périmètres ; leur révocation relève des travaux d'intégration (D05-Q16)."
+    "external_note": "[I] Les autorisations déjà émises hors de REG (par exemple par la passerelle Magertron) ne sont pas couvertes par ces périmètres ; leur révocation relève des travaux d'intégration (D05-Q16).",
+    "effet_sur_l_en_cours": {
+      "texte": "Tout le non consommé tombe",
+      "date": "2026-12-14T21:30:39Z",
+      "effet": "Approbations non consommées invalidées, tentatives en HOLD refusées à la libération, autorisations déjà émises hors REG déclarées UNKNOWN.",
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+    }
+  },
+  "alignment_gap": {
+    "text": "[V] Écart déclaré entre les réponses du 14 décembre 2026 et le contenu exécutable de cette annexe, non comblé dans la 0.4.1 : mandate_fields ne contient ni plafond ni parent ; approval_model.py lit encore portée et fenêtre du mandat comme obligatoires (AV-04), alors que D05-Q15 demande un FLAG sans refus ; aucune invalidation des approbations non consommées ni refus de HOLD à la libération n'est modélisé après révocation par personne. L'alignement demande une nouvelle version du modèle et de ses tests, sur décision distincte.",
+    "points": [
+      "D05-Q15",
+      "D05-Q16",
+      "D05-Q17"
+    ]
   }
 }

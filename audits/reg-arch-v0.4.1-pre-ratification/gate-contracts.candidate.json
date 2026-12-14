@@ -1,7 +1,7 @@
 {
   "id": "REG-ARCH-GATE-CONTRACTS",
-  "version": "0.1.3-candidate",
-  "changes": [{"version": "0.1.3-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.3-candidate (fenêtre du mandat relue à l'engagement, LC-04.T09). Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}, {"version": "0.1.2-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.2-candidate (revérification à l'engagement, LC-04.T09). Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}, {"version": "0.1.1-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.1-candidate. Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}],
+  "version": "0.1.4-candidate",
+  "changes": [{"version": "0.1.4-candidate", "date": "2026-12-14", "text": "G-03 0.1.1-candidate : autorité désignée par D-01a (le propriétaire, réglage par défaut paramétrable par organisation, 14 décembre 2026) ; la porte reste INACTIVE. Autres portes inchangées."}, {"version": "0.1.3-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.3-candidate (fenêtre du mandat relue à l'engagement, LC-04.T09). Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}, {"version": "0.1.2-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.2-candidate (revérification à l'engagement, LC-04.T09). Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}, {"version": "0.1.1-candidate", "date": "2026-12-05", "text": "Référence aux machines 0.1.1-candidate. Contrats des portes inchangés : chaque porte garde sa version 0.1.0-candidate."}],
   "status": "CANDIDATE : contrats de portes proposés (lot B, arbitrage du 2 décembre 2026 : distincts de D-03, qui couvre les règles du guichet). Non normatifs, non ratifiés. N'amendent pas REG-ARCH v0.4.1 candidate.",
   "base": {
     "reg_arch": "v0.4.1 candidate (non ratifiée)",
@@ -75,13 +75,13 @@
       }
     },
     {
-      "id": "G-03", "name": "Admission", "version": "0.1.0-candidate",
+      "id": "G-03", "name": "Admission", "version": "0.1.1-candidate",
       "candidate_row": {"passage": "Propriété → version admise", "main_refusal": "Autorité, mandat ou conditions manquants"},
       "cycles": "LC-01",
-      "activation": {"status": "INACTIVE", "basis": "D-01 ouverte ; aucune autorité d'admission désignée (004, §13 : aucune porte d'admission activée sans autorité désignée)."},
+      "activation": {"status": "INACTIVE", "basis": "Autorité désignée (D-01a, propriétaire, 14 décembre 2026, 21:31 UTC) ; activation non décidée : politique d'admission non écrite, RATIFICATION_HOLD (004, §13)."},
       "fields": {
         "identite": {"status": "PROPOSED", "text": "G-03, version de contrat."},
-        "autorite": {"status": "OPEN", "proposed_role": "Autorité d'admission (LC-01)", "dec01": "question centrale de D-01 : autorité de catalogue (registre d'extériorité v0.2, EXT-E3), autorité métier (formulation de REG-ARCH-025 : « autorité métier d'admission »), ou décision conjointe", "designated": false},
+        "autorite": {"status": "OPEN", "proposed_role": "Autorité d'admission (LC-01)", "dec01": "D-01a tranchée le 14 décembre 2026, 21:31 UTC : le propriétaire (GOV-01), réglage par défaut paramétrable par organisation ; le catalogue REG+ en est exclu (O-3). Hypothèses antérieures : autorité de catalogue (registre d'extériorité v0.2, EXT-E3), autorité métier (formulation de REG-ARCH-025 : « autorité métier d'admission »), ou décision conjointe", "designated": true},
         "entrees": {"status": "PROPOSED", "text": "Version de propriété en TESTABLE ; décision d'admission (decision_ref) ; mandat de l'acteur avec sa version."},
         "demande": {"status": "CANDIDATE", "text": "Propriété → version admise"},
         "conditions": {"status": "PROPOSED", "checks": [

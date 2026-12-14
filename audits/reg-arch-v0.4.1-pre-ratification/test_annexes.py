@@ -847,13 +847,24 @@ class V_Mandats(unittest.TestCase):
     def test_V03_no_designation_is_invented(self):
         designated_rows = [r["id"] for r in MANDATES["rows"] if r["designation"].startswith("Désignée")]
         self.assertEqual(designated_rows, [r["id"] for r in MANDATES["rows"] if "GOV-01" in r["acteur_role"]])
-        # M-RA-25 (approbation de REG-ARCH) et, depuis le 10 décembre 2026, M-RA-24 (titulaire de D-01b, le propriétaire).
-        self.assertEqual(designated_rows, ["M-RA-24", "M-RA-25"])
+        # M-RA-25 (approbation de REG-ARCH), M-RA-24 (titulaire de D-01b, 10 décembre 2026) et, depuis le
+        # 14 décembre 2026, M-RA-03 et M-RA-16 (D-01a : le propriétaire, réglage par défaut paramétrable).
+        self.assertEqual(designated_rows, ["M-RA-03", "M-RA-16", "M-RA-24", "M-RA-25"])
 
-    def test_V04_admission_stays_unassigned_until_d01(self):
+    def test_V04_admission_is_the_owner_by_default_and_g03_stays_inactive(self):
+        # D-01a, 14 décembre 2026 : « Toi directement », précisé « les approvers doivent rester custumazable » :
+        # réglage par défaut, aucun mandat octroyé, porte toujours INACTIVE.
         row = next(r for r in MANDATES["rows"] if r["porte_cycle"].startswith("G-03 ;"))
-        self.assertEqual(row["autorite_dec01"], "")
+        self.assertEqual(row["autorite_dec01"], "hors modèle (propriétaire)")
+        self.assertIn("paramétrable par organisation", row["designation"])
+        self.assertIn("aucun mandat à octroyer", row["mandat"]["source"])
         self.assertEqual(GATE["G-03"]["activation"]["status"], "INACTIVE")
+        self.assertIs(GATE["G-03"]["fields"]["autorite"]["designated"], True)
+        holder = next(q for q in MANDATES["questions_for_owner"] if q["id"] == "Q-D01-01")["titulaire_d01a"]
+        self.assertEqual((holder["texte"], holder["date"]), ("Toi directement", "2026-12-14T21:31:28Z"))
+        self.assertEqual(holder["precision"]["texte"], "les approvers doivent rester custumazable ... j'avais deja dis ca")
+        self.assertRegex(holder["trace"], r"sha256 [0-9a-f]{64}")
+        self.assertTrue(holder["portee"].startswith("[I] Réglage par défaut"))
         side = MANDATES["translation_side"]
         self.assertEqual(side["status"], "LIVRÉ")
         self.assertRegex(side["sha256"], r"^[0-9a-f]{64}$")
@@ -910,10 +921,9 @@ class V_Mandats(unittest.TestCase):
         rows = {r["id"]: r for r in MANDATES["rows"]}
         self.assertIn("non écrite", rows["M-RA-24"]["mandat"]["source"])
         for row in MANDATES["rows"]:
-            if row["id"] not in ("M-RA-24", "M-RA-25"):
+            if row["id"] not in ("M-RA-03", "M-RA-16", "M-RA-24", "M-RA-25"):
                 self.assertFalse(row["designation"].startswith("Désignée"), row["id"])
-        for gid in ("M-RA-03", "M-RA-16", "M-RA-31"):
-            self.assertEqual(rows[gid]["autorite_dec01"], "", gid)
+        self.assertEqual(rows["M-RA-31"]["autorite_dec01"], "")
         self.assertEqual(GATE["G-03"]["activation"]["status"], "INACTIVE")
         self.assertEqual(next(r for r in SYN["matrice"] if r["id"] == "D-01")["statut"]["decision"], "OUVERTE")
 
@@ -1246,9 +1256,15 @@ class B_Approbation(unittest.TestCase):
         self.assertRegex(decision["trace"], r"sha256 [0-9a-f]{64}")
         self.assertEqual([(r["id"], r["propriete"]) for r in req["requirements"]],
                          [("MR-01", "plafond"), ("MR-02", "portée"), ("MR-03", "expiration")])
-        self.assertTrue(req["traitement_propose"].startswith("[I] "))
+        # D05-Q15, 14 décembre 2026 : « Signaler sans refuser » ; le modèle n'est pas aligné (écart déclaré).
+        self.assertIn("Signaler sans refuser", req["traitement"])
+        self.assertIn("FLAG", req["traitement"])
+        self.assertNotIn("traitement_propose", req)
         self.assertNotIn("ceiling", APPROVAL["mandate_fields"]["fields"])
-        self.assertIn("D05-Q15", {p["id"] for p in APPROVAL["open_points"]})
+        q15 = next(p for p in APPROVAL["open_points"] if p["id"] == "D05-Q15")
+        self.assertEqual([(a["texte"], a["date"]) for a in q15["reponse_du_proprietaire"]],
+                         [("Signaler sans refuser", "2026-12-14T21:29:27Z")])
+        self.assertIn("D05-Q15", APPROVAL["alignment_gap"]["points"])
 
     def test_B29_revocation_by_person_is_decided_and_the_other_perimeters_stay_proposals(self):
         # Choix du 13 décembre (08:56:43 et 11:50:28 UTC) en vigueur, portée à fixer par D-05 ; T-CO04 conservé tel quel,
@@ -1256,7 +1272,10 @@ class B_Approbation(unittest.TestCase):
         scopes = APPROVAL["revocation_scopes"]
         self.assertEqual([(d["texte"], d["date"]) for d in scopes["decision"]],
                          [("La personne (tous ses mandats)", "2026-12-13T08:56:43Z"),
-                          ("Exigence D-05 et RV-002", "2026-12-13T11:50:28Z")])
+                          ("Exigence D-05 et RV-002", "2026-12-13T11:50:28Z"),
+                          ("Mandat, délégation, personne", "2026-12-14T21:30:10Z"),
+                          ("Tout le non consommé tombe", "2026-12-14T21:30:39Z"),
+                          ("Oui, lien parent obligatoire", "2026-12-14T21:30:50Z")])
         result = scopes["experimental_result"]
         self.assertEqual((result["id"], result["verdict"], result["repetitions"]), ("T-CO04", "FAIL", "5/5"))
         self.assertIn("674c8606089251ea2f74890bd47bce3a717c3b91", result["sujet"])
@@ -1264,14 +1283,25 @@ class B_Approbation(unittest.TestCase):
         self.assertTrue(result["qualification_normative"].startswith("Suspendue jusqu'à D-05"))
         perimeters = {p["id"]: p for p in scopes["perimeters"]}
         self.assertEqual(list(perimeters), [f"RS-P{n}" for n in range(1, 6)])
+        # 14 décembre 2026 : RS-P1 à RS-P3 exigés (D05-Q16), RS-P4 et RS-P5 restent proposés [I] ; lien parent (D05-Q17).
         for pid, perimeter in perimeters.items():
             with self.subTest(perimeter=pid):
                 if pid == "RS-P3":
                     self.assertIn("Choix du propriétaire du 13 décembre 2026", perimeter["effet_propose"])
                     self.assertIn("D05-Q16", perimeter["effet_propose"])
+                elif pid in ("RS-P1", "RS-P2"):
+                    self.assertTrue(perimeter["effet_propose"].startswith("Exigé (D05-Q16"))
                 else:
                     self.assertTrue(perimeter["effet_propose"].startswith("[I] "))
-        self.assertLessEqual({"D05-Q16", "D05-Q17"}, {p["id"] for p in APPROVAL["open_points"]})
+        self.assertIn("D05-Q17", perimeters["RS-P2"]["effet_propose"])
+        answers = {p["id"]: [(a["texte"], a["date"]) for a in p.get("reponse_du_proprietaire", [])]
+                   for p in APPROVAL["open_points"]}
+        self.assertEqual(answers["D05-Q16"], [("Mandat, délégation, personne", "2026-12-14T21:30:10Z"),
+                                              ("Tout le non consommé tombe", "2026-12-14T21:30:39Z")])
+        self.assertEqual(answers["D05-Q17"], [("Oui, lien parent obligatoire", "2026-12-14T21:30:50Z")])
+        self.assertEqual([p for p, a in answers.items() if a], ["D05-Q15", "D05-Q16", "D05-Q17"])
+        self.assertEqual(scopes["effet_sur_l_en_cours"]["texte"], "Tout le non consommé tombe")
+        self.assertNotIn("parent", APPROVAL["mandate_fields"]["fields"])
 
     def test_B23_cross_references_resolve(self):
         questions = {q["id"]: q["text"] for q in MANDATES["questions_for_owner"]}
