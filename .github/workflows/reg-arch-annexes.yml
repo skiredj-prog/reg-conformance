@@ -1,0 +1,41 @@
+name: reg-arch-annexes
+# Runs the REG-ARCH pre-ratification annex checks on every push and pull
+# request: the annex tests, the known-mutant qualification of the negative
+# tests and the SHA-bound report (model oracles included). A green run says
+# that these checks pass on the tested commit; it is not a ratification, a
+# qualification or a certification of anything.
+on: { push: {}, pull_request: {} }
+permissions:
+  contents: read
+jobs:
+  annexes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: audits/reg-arch-v0.4.1-pre-ratification
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        working-directory: .
+        run: pip install pyyaml
+      - name: Annex tests
+        run: python -m unittest test_annexes
+      - name: Known mutants (exit 1 if one survives)
+        run: python mutants.py
+      - name: SHA-bound report (exit 1 on a failure, 2 on an unclean tree)
+        run: python report.py --out "$RUNNER_TEMP/reg-arch-annexes-report" --require-clean
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/reg-arch-annexes-report/REPORT.md" ]; then
+            cat "$RUNNER_TEMP/reg-arch-annexes-report/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reg-arch-annexes-report
+          path: ${{ runner.temp }}/reg-arch-annexes-report
+          if-no-files-found: warn
