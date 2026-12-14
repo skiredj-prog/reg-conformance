@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
-  "version": "0.1.2-candidate",
+  "version": "0.1.3-candidate",
   "changes": [
+    "0.1.3 : C-43 ajoutée comme proposition, à la demande du propriétaire (PMO « Réception du jalon P01 », 14 décembre 2026, 21:39 UTC) : le mot « admissible » nomme une configuration structurelle du démonstrateur, un dossier du guichet LC-06 et, par « admise », une version de propriété passée par G-03. Rien n'est renommé. Aucune autre entrée ne change.",
     "0.1.2 : C-02, C-04, C-07 et C-38 résolues par les réponses du propriétaire du 10 décembre 2026 (G4, G3 et G6 confirmées à 01:19 UTC ; Q-D01-04 à 01:02 UTC) ; le texte de la candidate et les brouillons cités ne sont pas amendés. C-42 ajoutée (homonymie « autorité de qualification » entre DEC-01 et le Workbench). C-03 et C-06 restent ouvertes : D-01a n'est pas tranchée, les RFC ne définissent toujours pas le Risk Owner.",
     "0.1.1 : C-01 résolue par l'arbitrage du propriétaire du 9 décembre 2026, 08:12 UTC, « Scinder en D-01a et D-01b » (Q-D01-01). Seule la scission est tranchée ; D-01a et D-01b restent ouvertes. Aucune autre entrée ne change."
   ],
@@ -178,6 +179,13 @@
       "in_repository": false,
       "sha256": "26eb20cc8967fec76f56e69f0c6796ff02d41094ea909b0133fc62624f03607e",
       "verified": "Citations contrôlées le 12 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
+    },
+    "DEMO": {
+      "title": "tenir-reg-demo, README.md (démonstrateur, vitrine)",
+      "path": "skiredj-prog/tenir-reg-demo@ed9d9aa0dc11057cd925c0b1ac95bbf854473625 (main au 14 décembre 2026) : README.md",
+      "in_repository": false,
+      "sha256": "b914d7b504fca2d70f775b4a76c8860a49eccce3aa5183fdb3ebe547a0a0e659",
+      "verified": "Citations contrôlées le 14 décembre 2026 sur une copie dont l'empreinte est indiquée ; non contrôlables par les tests du dépôt."
     }
   },
   "entries": [
@@ -1334,6 +1342,46 @@
       "decision": "DEC-01",
       "proprietaire": "Propriétaire (il a nommé le rôle dans P3-F03)",
       "prochaine_action": "Choisir le renommage ou le rattachement ; le Workbench n'est pas modifié ici.",
+      "statut": "OUVERT"
+    },
+    {
+      "id": "C-43",
+      "titre": "« Admissible » nomme une configuration structurelle, un dossier du guichet et, par « admise », une version de propriété",
+      "nature": "collision de vocabulaire",
+      "verification": "V",
+      "citations": [
+        {
+          "src": "RA",
+          "line": 122,
+          "text": "L'admission d'une propriété qualifie une version déterminée."
+        },
+        {
+          "src": "RA",
+          "line": 188,
+          "text": "| Configuration admissible | Capacité démontrée |"
+        },
+        {
+          "src": "RA",
+          "line": 225,
+          "text": "| G-03 — Admission | Propriété → version admise | Autorité, mandat ou conditions manquants |"
+        },
+        {
+          "src": "DEMO",
+          "line": 72,
+          "text": "**144 configurations, 42 admissibles, 102 rejetées**"
+        },
+        {
+          "src": "DEMO",
+          "line": 84,
+          "text": "Trois états restent distincts : admissibilité structurelle, prise en charge par le runtime et garanties démontrées."
+        }
+      ],
+      "lecture": "La candidate réserve « admise » à une version de propriété passée par G-03 sous l'autorité de D-01a, et dit qu'une configuration admissible ne vaut pas capacité démontrée (006). Le démonstrateur appelle « admissible » une configuration qui passe sept clauses structurelles, calculée par un évaluateur ; la machine LC-06 des annexes appelle ADMISSIBLE un dossier instruit au guichet (D-03). Le README du démonstrateur distingue admissibilité structurelle, prise en charge et garanties, mais pas l'admission au sens de G-03.",
+      "impact": "Un lecteur peut prendre une configuration « admissible » du démonstrateur, ou un dossier ADMISSIBLE du guichet, pour une propriété admise par l'autorité d'admission ; ce serait une promotion implicite (006).",
+      "traitement_propose": "[I] Proposition (dossier P05 du 14 décembre 2026, avis du fil Policy-to-Code) : inscrire la collision sans rien renommer ; là où une interface affiche les deux, dire « admissibilité structurelle » ou « dossier admissible » et réserver « admise » à G-03. Tout changement d'identifiant, de libellé public ou d'URL est une décision séparée du propriétaire.",
+      "decision": "DEC-01",
+      "proprietaire": "Propriétaire",
+      "prochaine_action": "Décider si et où distinguer les termes ; ni le démonstrateur ni les annexes ne sont modifiés ici.",
       "statut": "OUVERT"
     }
   ],

@@ -927,9 +927,10 @@ class V_Mandats(unittest.TestCase):
         self.assertEqual(GATE["G-03"]["activation"]["status"], "INACTIVE")
         self.assertEqual(next(r for r in SYN["matrice"] if r["id"] == "D-01")["statut"]["decision"], "OUVERTE")
 
-    def test_V07_resolved_entries_cite_the_owner_and_c42_stays_open(self):
+    def test_V07_resolved_entries_cite_the_owner_and_c42_c43_stay_open(self):
         # Le registre ne résout que ce que le propriétaire a tranché ; C-03 (D-01a) et C-06 (Risk Owner non défini
-        # par les RFC) restent ouvertes, comme C-42 (homonymie avec le Workbench).
+        # par les RFC) restent ouvertes, comme C-42 (homonymie avec le Workbench) et C-43 (« admissible »,
+        # inscrite comme proposition le 14 décembre 2026, rien n'est renommé).
         entries = {e["id"]: e for e in REGISTER["entries"]}
         for cid, words in (("C-01", "Scinder en D-01a et D-01b"), ("C-02", "G4"), ("C-04", "G3"),
                            ("C-07", "La qualification"), ("C-38", "G6")):
@@ -938,12 +939,15 @@ class V_Mandats(unittest.TestCase):
                 self.assertIn(words, entries[cid]["resolution"])
         resolved = {cid for cid, e in entries.items() if e["statut"] == "RÉSOLU"}
         self.assertEqual(resolved, {"C-01", "C-02", "C-04", "C-07", "C-08", "C-38"})
-        for cid in ("C-03", "C-06", "C-42"):
+        for cid in ("C-03", "C-06", "C-42", "C-43"):
             self.assertEqual(entries[cid]["statut"], "OUVERT", cid)
-        self.assertIn("C-42", next(r for r in SYN["matrice"] if r["id"] == "D-01")["registre"])
+        for cid in ("C-42", "C-43"):
+            self.assertIn(cid, next(r for r in SYN["matrice"] if r["id"] == "D-01")["registre"])
         self.assertFalse(REGISTER["sources"]["NSW"]["in_repository"])
+        self.assertFalse(REGISTER["sources"]["DEMO"]["in_repository"])
+        self.assertTrue(entries["C-43"]["traitement_propose"].startswith("[I] Proposition"))
         side = MANDATES["translation_side"]
-        self.assertEqual((side["version"], side["sha256"][:8]), ("v0.6", "51e59d88"))
+        self.assertEqual((side["version"], side["sha256"][:8]), ("v0.7", "25650369"))
 
 class Q_ReglesGuichet(unittest.TestCase):
     """Contrat de guichet candidat D-03 : rien ne passe au-delà du dépôt tant que ses règles manquent."""
@@ -2218,6 +2222,21 @@ class J_SyntheseD01D09(unittest.TestCase):
         self.assertEqual(base["transcription_sha256"], hashlib.sha256((ROOT / "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md").read_bytes()).hexdigest())
         for name, version in base["annexes"].items():
             self.assertEqual(json.loads((HERE / name).read_text(encoding="utf-8"))["version"], version)
+
+    def test_J11_version_labels_in_prose_match_the_pieces(self):
+        # Relevé après la poussée de 1ad51ca : la ligne D-05 de la matrice annonçait la pièce en 0.3.0 et
+        # l'objet de L-04 annonçait les contrats des portes en 0.1.3, alors que les pièces citées étaient plus récentes.
+        label = re.compile(r"\b(\d+\.\d+\.\d+-candidate)\b")
+        for row in SYN["matrice"]:
+            versions = {p["version"] for p in row["pieces"] if "version" in p}
+            for found in label.findall(row["statut"].get("pieces", "")):
+                with self.subTest(decision=row["id"], label=found):
+                    self.assertIn(found, versions)
+        for item in SYN["liste_decisions"]:
+            versions = {p["version"] for p in item.get("pieces", []) if isinstance(p, dict) and "version" in p}
+            for found in label.findall(item["objet"]):
+                with self.subTest(item=item["id"], label=found):
+                    self.assertIn(found, versions)
 
 
 def ids_of(items):

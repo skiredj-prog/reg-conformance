@@ -1,7 +1,12 @@
 {
   "id": "REG-ARCH-SYNTHESE-D01-D09",
-  "version": "0.1.5-candidate",
+  "version": "0.1.6-candidate",
   "changes": [
+    {
+      "version": "0.1.6-candidate",
+      "date": "2026-12-14",
+      "text": "Registre 0.1.3 : C-43 (collision « admissible ») proposée, rattachée à D-01 et suivie par les unités REG-ARCH-003, REG-ARCH-006 et §5.2, qu'elle cite ; leur disposition ne change pas ; L-01 la compte parmi ce qui reste ouvert. D-01 0.1.8 : côté traduction v0.7. Deux étiquettes périmées corrigées, relevées après la poussée de 1ad51ca : la ligne D-05 de la matrice annonçait la pièce en 0.3.0, l'objet de L-04 annonçait les contrats des portes en 0.1.3. Aucune disposition ne change."
+    },
     {
       "version": "0.1.5-candidate",
       "date": "2026-12-14",
@@ -55,10 +60,10 @@
       "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
     },
     "annexes": {
-      "d01-mandats.candidate.json": "0.1.7-candidate",
+      "d01-mandats.candidate.json": "0.1.8-candidate",
       "d03-guichet.candidate.json": "0.1.1-candidate",
       "d05-approbation.candidate.json": "0.4.1-candidate",
-      "contradictions.candidate.json": "0.1.2-candidate",
+      "contradictions.candidate.json": "0.1.3-candidate",
       "lc-machines.candidate.json": "0.1.3-candidate",
       "gate-contracts.candidate.json": "0.1.4-candidate",
       "d04-mesure.candidate.json": "0.1.0-candidate",
@@ -96,7 +101,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.7-candidate"
+          "version": "0.1.8-candidate"
         }
       ],
       "fondement": [
@@ -186,7 +191,8 @@
         "C-06",
         "C-20",
         "C-36",
-        "C-42"
+        "C-42",
+        "C-43"
       ],
       "exceptions": [
         "X-06"
@@ -463,7 +469,7 @@
       },
       "statut": {
         "decision": "OUVERTE",
-        "pieces": "CANDIDATE 0.3.0-candidate, G-05 INACTIVE",
+        "pieces": "CANDIDATE 0.4.1-candidate, G-05 INACTIVE",
         "pmo": {
           "line": 98,
           "text": "**DEC-05 — Approbations humaines (D-05) — GO contrat**",
@@ -833,7 +839,8 @@
         "C-37",
         "C-39",
         "C-40",
-        "C-41"
+        "C-41",
+        "C-43"
       ],
       "exclus": [
         "TITRE",
@@ -856,7 +863,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.7-candidate"
+          "version": "0.1.8-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -941,7 +948,7 @@
     },
     {
       "id": "L-04",
-      "objet": "Contrats des portes G-01 à G-14 et G-Écart (0.1.3-candidate)",
+      "objet": "Contrats des portes G-01 à G-14 et G-Écart (0.1.4-candidate)",
       "decision": "DEC-03 (lot B)",
       "pieces": [
         {
@@ -1336,7 +1343,7 @@
         {
           "fichier": "contradictions.candidate.json",
           "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
-          "version": "0.1.2-candidate"
+          "version": "0.1.3-candidate"
         }
       ],
       "disposition": "EXCLURE DU PÉRIMÈTRE",
@@ -1615,7 +1622,9 @@
       },
       "disposition": "RATIFIER",
       "prealables": [],
-      "suivis": [],
+      "suivis": [
+        "C-43"
+      ],
       "restrictions": []
     },
     {
@@ -1686,7 +1695,9 @@
       },
       "disposition": "RATIFIER",
       "prealables": [],
-      "suivis": [],
+      "suivis": [
+        "C-43"
+      ],
       "restrictions": []
     },
     {
@@ -1743,7 +1754,8 @@
         "C-18",
         "C-20",
         "C-27",
-        "C-39"
+        "C-39",
+        "C-43"
       ],
       "restrictions": []
     },
@@ -2598,7 +2610,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.7-candidate"
+          "version": "0.1.8-candidate"
         },
         {
           "fichier": "d03-guichet.candidate.json",
@@ -2616,7 +2628,7 @@
         {
           "fichier": "contradictions.candidate.json",
           "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
-          "version": "0.1.2-candidate"
+          "version": "0.1.3-candidate"
         },
         {
           "fichier": "approval_model.py"
@@ -2634,7 +2646,7 @@
       },
       "sha_et_perimetre": "Tête de la PR #96 à la livraison (dossier hors dépôt), base ccfd817, candidate figée. Périmètre testé : fidélité des citations, cohérence des pièces, modèle d'approbation D-05 ; aucun runtime.",
       "modifications_proposees": "Aucune modification de la candidate, des RFC ni des catalogues ; propositions [I] dans les annexes, une à une décidables.",
-      "ecarts_et_hypotheses": "Registre C-01 à C-42 (36 entrées ouvertes ; C-01, C-02, C-04, C-07, C-08 et C-38 résolues), exceptions X-01 à X-10 proposées ; D-01 en HOLD ; GR-03, GR-04 et GR-08 ABSENT ; C-36 et C-38 rattachées à D-05.",
+      "ecarts_et_hypotheses": "Registre C-01 à C-43 (37 entrées ouvertes ; C-01, C-02, C-04, C-07, C-08 et C-38 résolues ; C-43 proposée le 14 décembre 2026), exceptions X-01 à X-10 proposées ; D-01 en HOLD ; GR-03, GR-04 et GR-08 ABSENT ; C-36 et C-38 rattachées à D-05.",
       "etablit": "Les citations du dépôt figurent à leur ligne ; les sources hors dépôt sont épinglées par empreinte. Le modèle d'approbation refuse, dans les cas testés, une approbation déclarée, expirée, révoquée, hors mandat ou hors périmètre.",
       "n_etablit_pas": "Aucune autorité n'est désignée ; aucune règle absente du guichet n'est comblée ; la note 5.1.1 n'est pas adoptée ; aucune revue indépendante.",
       "decisions_attendues": [

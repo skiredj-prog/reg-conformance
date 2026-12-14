@@ -70,7 +70,7 @@ sont des revues d'IA : elles ne valent ni revue humaine indépendante ni levée 
 leurs constats restent des décisions du propriétaire (C-25, C-28). Elles observent aussi que le
 DOCX de la candidate se régénère identique en texte, pas en octets ; ce fil ne l'a pas vérifié [I].
 
-**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 147 tests vérifient que
+**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 148 tests vérifient que
 les annexes suivent leurs sources et se comportent comme leurs tests l'attendent. Ils ne
 disent pas que les machines sont les bonnes. Les mutants ne couvrent que des défauts connus :
 la lacune RG-10 de LC-04 (pas de refus explicite depuis HOLDING) est apparue à la lecture du
