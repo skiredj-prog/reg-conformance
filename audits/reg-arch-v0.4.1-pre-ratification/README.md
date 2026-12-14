@@ -34,7 +34,7 @@ jusqu'à la décision D-03.
 |---|---|
 | `d01-mandats.candidate.json` | Côté REG-ARCH de la matrice des mandats D-01 (0.1.6) : 31 lignes M-RA-01 à M-RA-31 dans l'en-tête commun convenu avec PTCode-01, questions Q-D01-01 à Q-D01-15. M-RA-31 couvre les responsables que REG-ARCH-022 propose (intégration, processus d'approbation, aval). Les réponses du propriétaire y sont citées mot pour mot : Q-D01-01 le 9 décembre 2026 (« Scinder en D-01a et D-01b ») ; le 10 décembre 2026, le périmètre et le titulaire de D-01b (le propriétaire), Q-D01-02 (« O-3 »), Q-D01-04 et les treize confirmations groupées de 01:19 UTC. D-01a et le titulaire de Q-D01-12 restent ouverts. Seule M-RA-24 est désignée en plus de M-RA-25, et aucun mandat n'est octroyé tant que la politique d'autorité versionnée n'est pas écrite. Côté traduction : v0.6, hors dépôt. |
 | `d03-guichet.candidate.json` | Règles de guichet candidates GR-01 à GR-08 (D-03, 0.1.1) ; complétude (GR-03), instruction et admissibilité (GR-04) et délais (GR-08) ABSENT faute de source ; questions Q-D03-01 à Q-D03-07. |
-| `d05-approbation.candidate.json` | Contrat d'approbation ambre candidat (D-05, 0.3.0) : champs, statuts DECLARED, AUTHENTICATED et VERIFIED_FOR_USE, étapes AV-01 à AV-16, points ouverts D05-Q01 à D05-Q14. Intègre deux revues d'IA du fil RV-002 (R-01 à R-16 sur `f6413f8`, N1 à N4 sur `8b7eb15`). |
+| `d05-approbation.candidate.json` | Contrat d'approbation ambre candidat (D-05, 0.4.0) : champs, statuts DECLARED, AUTHENTICATED et VERIFIED_FOR_USE, étapes AV-01 à AV-16, points ouverts D05-Q01 à D05-Q17. Depuis la 0.4.0 : exigences de mandat (plafond, portée, expiration) et révocation par personne décidées par le propriétaire le 13 décembre 2026, résultat expérimental T-CO04 (TENIR-Gov `674c860`, FAIL) conservé, cinq périmètres de révocation proposés ; le modèle d'approbation n'est pas modifié. Intègre deux revues d'IA du fil RV-002 (R-01 à R-16 sur `f6413f8`, N1 à N4 sur `8b7eb15`). |
 | `approval_model.py` | Évaluateur du contrat d'approbation candidat. |
 | `note-5.1.1.candidate.md` | Formulation finale proposée de la note 5.1.1 (DEC-10) et ses écarts motivés, à soumettre pour adoption distincte. |
 | `contradictions.candidate.json` | Registre des contradictions C-01 à C-42 (0.1.2 ; C-01, C-02, C-04, C-07, C-08 et C-38 résolues par arbitrage du propriétaire) et des exceptions des annexes X-01 à X-10, citations vérifiées dans leurs sources. |
@@ -48,7 +48,7 @@ jusqu'à la décision D-03.
 | `d04-mesure.candidate.json` | Gabarit de spécification d'une propriété mesurée (D-04) et une instance : la latence du §11 (D04-LAT-01), verdict INCOMPLETE. |
 | `traceability.candidate.json` | 28 lignes (001 à 027 et 010bis) : clause → éléments des machines et des portes → tests de modèle, tests T-xx du §12, oracles A-xx, tests Capture Boundary. |
 | `lc_model.py` | Interpréteur des machines et des contrats. La création d'Écart appelle l'oracle `g_ecart` de la candidate (`audits/reg-arch-v0.4.1/test_contract_oracles.py`), sans le modifier. |
-| `test_annexes.py` | 145 tests de modèle, positifs et négatifs, des trois lots et de la synthèse. |
+| `test_annexes.py` | 147 tests de modèle, positifs et négatifs, des trois lots et de la synthèse. |
 | `mutants.py` | Qualification des tests négatifs par 27 mutants connus (règle R-E du registre). |
 | `report.py` | Rapport lié au SHA : statut PASS, FAIL, CANNOT_EVALUATE ou NOT_APPLICABLE par clause et par niveau. |
 
@@ -95,7 +95,7 @@ jusqu'à la décision D-03.
 Testé avec Python 3.13 et PyYAML 6.0.4 (PyYAML figure déjà dans `requirements.txt`). Depuis ce répertoire :
 
 ```
-python -m unittest test_annexes      # 145 tests
+python -m unittest test_annexes      # 147 tests
 python mutants.py                    # 27 mutants, code 1 si l'un survit
 python report.py --out /tmp/reg-arch-annexes-report --require-clean
 ```

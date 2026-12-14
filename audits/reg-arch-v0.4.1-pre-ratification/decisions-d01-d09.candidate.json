@@ -1,7 +1,12 @@
 {
   "id": "REG-ARCH-SYNTHESE-D01-D09",
-  "version": "0.1.3-candidate",
+  "version": "0.1.4-candidate",
   "changes": [
+    {
+      "version": "0.1.4-candidate",
+      "date": "2026-12-14",
+      "text": "D-05 0.4.0 : exigences de mandat (plafond, portée, expiration) et révocation par personne décidées par le propriétaire le 13 décembre 2026 dans le fil RV-002 ; résultat T-CO04 conservé ; cinq périmètres de révocation proposés ; points ouverts D05-Q15 à D05-Q17 ajoutés aux questions de D-05. La décision D-05 reste ouverte ; aucune disposition ne change."
+    },
     {
       "version": "0.1.3-candidate",
       "date": "2026-12-12",
@@ -47,7 +52,7 @@
     "annexes": {
       "d01-mandats.candidate.json": "0.1.6-candidate",
       "d03-guichet.candidate.json": "0.1.1-candidate",
-      "d05-approbation.candidate.json": "0.3.0-candidate",
+      "d05-approbation.candidate.json": "0.4.0-candidate",
       "contradictions.candidate.json": "0.1.2-candidate",
       "lc-machines.candidate.json": "0.1.3-candidate",
       "gate-contracts.candidate.json": "0.1.3-candidate",
@@ -422,7 +427,7 @@
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.3.0-candidate"
+          "version": "0.4.0-candidate"
         },
         {
           "fichier": "approval_model.py"
@@ -475,7 +480,10 @@
         "D05-Q11",
         "D05-Q12",
         "D05-Q13",
-        "D05-Q14"
+        "D05-Q14",
+        "D05-Q15",
+        "D05-Q16",
+        "D05-Q17"
       ],
       "question": {
         "line": 487,
@@ -1038,7 +1046,7 @@
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.3.0-candidate"
+          "version": "0.4.0-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -2595,7 +2603,7 @@
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.3.0-candidate"
+          "version": "0.4.0-candidate"
         },
         {
           "fichier": "note-5.1.1.candidate.md"

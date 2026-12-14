@@ -1236,6 +1236,43 @@ class B_Approbation(unittest.TestCase):
         step = next(s for s in APPROVAL["verification_steps"] if s["id"] == "AV-14")
         self.assertIn("jamais dans la demande", step["text"])
 
+    def test_B28_mandate_requirements_are_the_owner_decision_and_the_model_does_not_anticipate_them(self):
+        # Décision du 13 décembre 2026 (fil RV-002) : plafond, portée et expiration sont des exigences ; le plafond
+        # n'est pas encore un champ lu par G-05 (D05-Q15), le modèle n'est pas modifié.
+        req = APPROVAL["mandate_requirements"]
+        decision = req["decision"]
+        self.assertEqual((decision["texte"], decision["date"]), ("Exigences pour D-05 et RV-002", "2026-12-13T08:55:50Z"))
+        self.assertIn("M-RA-25", decision["par"])
+        self.assertRegex(decision["trace"], r"sha256 [0-9a-f]{64}")
+        self.assertEqual([(r["id"], r["propriete"]) for r in req["requirements"]],
+                         [("MR-01", "plafond"), ("MR-02", "portée"), ("MR-03", "expiration")])
+        self.assertTrue(req["traitement_propose"].startswith("[I] "))
+        self.assertNotIn("ceiling", APPROVAL["mandate_fields"]["fields"])
+        self.assertIn("D05-Q15", {p["id"] for p in APPROVAL["open_points"]})
+
+    def test_B29_revocation_by_person_is_decided_and_the_other_perimeters_stay_proposals(self):
+        # Choix du 13 décembre (08:56:43 et 11:50:28 UTC) en vigueur, portée à fixer par D-05 ; T-CO04 conservé tel quel,
+        # lié à 674c860, qualification normative suspendue (revue PMO du 14 décembre) ; autres périmètres proposés [I].
+        scopes = APPROVAL["revocation_scopes"]
+        self.assertEqual([(d["texte"], d["date"]) for d in scopes["decision"]],
+                         [("La personne (tous ses mandats)", "2026-12-13T08:56:43Z"),
+                          ("Exigence D-05 et RV-002", "2026-12-13T11:50:28Z")])
+        result = scopes["experimental_result"]
+        self.assertEqual((result["id"], result["verdict"], result["repetitions"]), ("T-CO04", "FAIL", "5/5"))
+        self.assertIn("674c8606089251ea2f74890bd47bce3a717c3b91", result["sujet"])
+        self.assertRegex(result["trace"], r"sha256 [0-9a-f]{64}")
+        self.assertTrue(result["qualification_normative"].startswith("Suspendue jusqu'à D-05"))
+        perimeters = {p["id"]: p for p in scopes["perimeters"]}
+        self.assertEqual(list(perimeters), [f"RS-P{n}" for n in range(1, 6)])
+        for pid, perimeter in perimeters.items():
+            with self.subTest(perimeter=pid):
+                if pid == "RS-P3":
+                    self.assertIn("Choix du propriétaire du 13 décembre 2026", perimeter["effet_propose"])
+                    self.assertIn("D05-Q16", perimeter["effet_propose"])
+                else:
+                    self.assertTrue(perimeter["effet_propose"].startswith("[I] "))
+        self.assertLessEqual({"D05-Q16", "D05-Q17"}, {p["id"] for p in APPROVAL["open_points"]})
+
     def test_B23_cross_references_resolve(self):
         questions = {q["id"]: q["text"] for q in MANDATES["questions_for_owner"]}
         for ref in set(re.findall(r"Q-D01-\d\d", json.dumps(APPROVAL, ensure_ascii=False))):
