@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.8-candidate",
+  "version": "0.1.9-candidate",
   "changes": [
+    "0.1.9 : le statut général disait encore « D-01a reste ouverte » et ne citait pas les réponses du 14 décembre 2026, relevé par la PMO d'Aziz du 14 décembre 2026, 21:56 UTC ; il les cite et décompose l'état de D-01a (champ etat_d01a). La portée de la réponse à Q-D01-01 est datée. Aucune ligne ni décision ne change.",
     "0.1.8 : côté traduction passé à la v0.7 de PTCode-01 (14 décembre 2026, 21:42 UTC ; seules M-TR-09 et M-TR-22 changent après la décision D-01a). Registre 0.1.3 (C-43 proposée) rattaché à D-01. Aucune ligne M-RA ne change.",
     "0.1.7 : réponse du propriétaire du 14 décembre 2026 à D-01a consignée mot pour mot (« Toi directement », 21:31:28 UTC), précisée à 21:32:31 UTC (« les approvers doivent rester custumazable ... j'avais deja dis ca ») : le propriétaire tient l'admission (M-RA-03) et le remplacement ou retrait (M-RA-16) comme réglage par défaut de ce projet, paramétrable par organisation ; aucun mandat n'est octroyé ; G-03 reste INACTIVE. C-03 reste ouverte.",
     "0.1.6 : réponses du propriétaire du 10 décembre 2026 consignées mot pour mot : Q-D01-03, Q-D01-11 et le premier volet de Q-D01-15 (« Tous les mandats », 01:00 UTC) ; titulaire de D-01b (« Le propriétaire (GOV-01) », 01:01 UTC) ; Q-D01-04 (« La qualification », 01:02 UTC) ; Q-D01-05 à Q-D01-10, Q-D01-13, Q-D01-14 et le second volet de Q-D01-15 (« Confirmer G1 à G13 », 01:19 UTC) ; Q-D01-02 (« O-3 », écrit à 02:11 UTC). Rôle de Q-D01-12 fixé par T01 Q3 (9 décembre), sans titulaire. M-RA-24 désignée (le propriétaire), M-RA-27 attribuée à la qualification, M-RA-28 au titulaire de D-01b, M-RA-29 à l'architecture et au risque ; M-RA-31 garde une autorité DEC-01 vide (seule la zone du fournisseur de paiement est rattachée). Registre 0.1.2 : C-02, C-04, C-07 et C-38 résolues, C-42 ajoutée. Côté traduction v0.6. D-01a reste ouverte (M-RA-03, M-RA-16) ; aucun mandat n'est octroyé, aucune porte n'est activée.",
@@ -11,7 +12,37 @@
     "0.1.2 : côté traduction livré par PTCode-01 (MATRICE-MANDATS-cote-traduction.md, sha256 380ee537…), tiré de T01 v0.1 révisée (sha256 bd551728…). Q-D01-12 et Q-D01-13 reprennent les questions 8 et 9 de T01 §12.8 ; Q-D01-14 vient de la revue IA de D-05 (R-13). M-RA-29 ajoute le τ_K de composition (RFC-3 l.195) ; M-RA-26 dépend de M-RA-27.",
     "0.1.1 : Q-D01-02, 03, 04 et 08 reprennent le texte des questions 1 à 3 et 7 de T01 §12.8. La 0.1.0 avait réécrit les questions 1 et 2 et placé la question 1 en §12.4. La question propre à REG-ARCH sur les rôles M-RA-04 à M-RA-23 devient Q-D01-11. La note de l'intersection catalogue suit T01 §12.4 : sous O-2, la délégation porte sur la validation des rattachements, pas sur la décision G-03."
   ],
-  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004). Les réponses du propriétaire consignées ici (Q-D01-01 le 9 décembre 2026 ; Q-D01-02 à Q-D01-11 et Q-D01-13 à Q-D01-15 le 10 décembre 2026) sont citées mot pour mot avec leur trace. Seule M-RA-24 (titulaire de D-01b, le propriétaire) est désignée en plus de M-RA-25 ; elle n'octroie aucun mandat tant que la politique d'autorité versionnée n'est pas écrite. D-01a reste ouverte. Un mandat n'est pas une habilitation du Workbench.",
+  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004). Les réponses du propriétaire consignées ici (Q-D01-01 le 9 décembre 2026 ; Q-D01-02 à Q-D01-11 et Q-D01-13 à Q-D01-15 le 10 décembre 2026 ; D-01a le 14 décembre 2026) sont citées mot pour mot avec leur trace. M-RA-24 (titulaire de D-01b) et, depuis le 14 décembre 2026, M-RA-03 et M-RA-16 (D-01a, admission par le propriétaire comme réglage par défaut paramétrable par organisation) sont désignées en plus de M-RA-25 ; aucun mandat n'est octroyé tant que la politique d'autorité versionnée n'est pas écrite. La désignation par défaut de D-01a est décidée ; sa politique d'admission reste ouverte et G-03 reste INACTIVE (voir etat_d01a). Le titulaire de Q-D01-12 reste ouvert. Un mandat n'est pas une habilitation du Workbench.",
+  "etat_d01a": {
+    "text": "État de D-01a au 14 décembre 2026, par élément (décomposition demandée par la PMO d'Aziz du 14 décembre 2026, 21:56 UTC).",
+    "elements": [
+      {
+        "element": "Désignation par défaut",
+        "etat": "DECIDED",
+        "fondement": "« Toi directement », 2026-12-14T21:31:28Z, précisé à 21:32:31Z (Q-D01-01.titulaire_d01a)."
+      },
+      {
+        "element": "Politique d'admission",
+        "etat": "OPEN",
+        "fondement": "Critères d'admission et de retrait non écrits (LC-01.T03 à T05) ; squelette PA-1 à PA-9 proposé hors dépôt (dossier P05), non décidé."
+      },
+      {
+        "element": "Paramétrage par organisation",
+        "etat": "REQUIRED",
+        "fondement": "« les approvers doivent rester custumazable ... j'avais deja dis ca » (2026-12-14T21:32:31Z) ; mécanisme non conçu, place naturelle : la politique d'autorité versionnée de D-01b [I]."
+      },
+      {
+        "element": "Activation de G-03",
+        "etat": "INACTIVE",
+        "fondement": "Contrats des portes 0.1.4 : G-03 désignée, activation non décidée (004)."
+      },
+      {
+        "element": "Ratification",
+        "etat": "HOLD",
+        "fondement": "RATIFICATION_HOLD de la directive PMO-REG-ARCH-DEC-2026-12-02 ; D-01 reste OUVERTE dans la synthèse."
+      }
+    ]
+  },
   "mandate": "Directive PMO-REG-ARCH-DEC-2026-12-02, DEC-01 : matrice des mandats, droits de refus, preuves requises et responsabilités ; HOLD sur l'adoption définitive du modèle. Directive PMO-TENIR-REG-2026-12-02, §5 : approbation finale du modèle d'autorité D-01 réservée au propriétaire.",
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
@@ -941,7 +972,7 @@
         "date": "2026-12-09T08:12Z",
         "par": "Propriétaire (GOV-01, M-RA-25)",
         "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision D-01 : option « Scinder en D-01a et D-01b ».",
-        "portee": "Q-D01-01 seule. D-01a et D-01b restent ouvertes et personne n'est désigné ; G-03 et les portes à autorité restent INACTIVE ; le modèle à quatre autorités de DEC-01 reste en HOLD ; Q-D01-02 à Q-D01-15 restent ouvertes.",
+        "portee": "Q-D01-01 seule. À la date de cette réponse (9 décembre 2026), D-01a et D-01b restaient ouvertes et personne n'est désigné ; G-03 et les portes à autorité restent INACTIVE ; le modèle à quatre autorités de DEC-01 reste en HOLD ; Q-D01-02 à Q-D01-15 restent ouvertes. D-01b et D-01a ont été tranchées depuis, les 10 et 14 décembre 2026.",
         "conseil": "[V] Le propriétaire a demandé un avis (« advise », 08:11 UTC) ; l'avis de scinder venait de Claude, une IA : ce n'est ni une revue indépendante ni une décision.",
         "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-01-2026-12-09.md, sha256 470b3bed3dcc2b675af6f77b065016672b788b996da342719592cfbcf365bd9a."
       },

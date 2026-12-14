@@ -865,6 +865,12 @@ class V_Mandats(unittest.TestCase):
         self.assertEqual(holder["precision"]["texte"], "les approvers doivent rester custumazable ... j'avais deja dis ca")
         self.assertRegex(holder["trace"], r"sha256 [0-9a-f]{64}")
         self.assertTrue(holder["portee"].startswith("[I] Réglage par défaut"))
+        # Le statut général ne contredit pas la décision (relevé de la PMO du 14 décembre 2026, 21:56 UTC).
+        self.assertNotIn("D-01a reste ouverte", MANDATES["status"])
+        self.assertEqual([(e["element"], e["etat"]) for e in MANDATES["etat_d01a"]["elements"]],
+                         [("Désignation par défaut", "DECIDED"), ("Politique d'admission", "OPEN"),
+                          ("Paramétrage par organisation", "REQUIRED"), ("Activation de G-03", "INACTIVE"),
+                          ("Ratification", "HOLD")])
         side = MANDATES["translation_side"]
         self.assertEqual(side["status"], "LIVRÉ")
         self.assertRegex(side["sha256"], r"^[0-9a-f]{64}$")
