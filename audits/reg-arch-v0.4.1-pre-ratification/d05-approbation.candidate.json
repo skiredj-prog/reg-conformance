@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D05-APPROBATION",
-  "version": "0.4.1-candidate",
+  "version": "0.4.2-candidate",
   "changes": [
+    "0.4.2 : le modèle d'approbation et les champs lus par G-05 suivent les réponses du propriétaire des 13, 14 et 15 décembre 2026 ; l'écart déclaré en 0.4.1 est comblé sur le modèle. Champs du mandat ajoutés : represented, origin, parent, ceiling. Étapes AV-17 (chaîne de délégation, D05-Q17 et RS-P2), AV-18 (suspension de la personne représentée, RS-P3) et AV-19 (plafond, MR-01). AV-04 laisse passer un plafond, une portée ou une expiration absents avec un FLAG à condition explicite (D05-Q15, borné le 15 décembre 2026 à 15:08:58 UTC) ; toute preuve d'autorité manquante reste un refus. Une approbation n'est consommée qu'à l'engagement de l'effet (15:03:31 UTC) ; avant, une révocation ou une suspension la fait tomber, sans retour à la levée (15:05:03 UTC). T-CO04 reste FAIL, non requalifié (15:06:13 UTC). Les identifiants AV-01 à AV-16 sont conservés.",
     "0.4.1 : réponses du propriétaire du 14 décembre 2026 consignées mot pour mot : D05-Q15 « Signaler sans refuser » (21:29:27 UTC), D05-Q16 « Mandat, délégation, personne » (21:30:10 UTC) et « Tout le non consommé tombe » (21:30:39 UTC), D05-Q17 « Oui, lien parent obligatoire » (21:30:50 UTC). Le modèle d'approbation et les champs lus par G-05 ne changent pas dans cette version : écart déclaré (alignment_gap). T-CO04 conservé ; sa requalification reste un acte du fil RV-002.",
     "0.4.0 : décisions du propriétaire du 13 décembre 2026 prises dans le fil RV-002, citées mot pour mot (mandate_requirements, revocation_scopes) : plafond, portée et expiration d'un mandat sont des exigences (08:55:50 UTC) ; une révocation vise la personne représentée et tous ses mandats (08:56:43 UTC), confirmé comme exigence D-05 et RV-002 sur le FAIL T-CO04 (11:50:28 UTC). Le résultat expérimental T-CO04 sur TENIR-Gov 674c860 est conservé tel quel ; sa qualification normative est suspendue jusqu'à D-05 (revue PMO du propriétaire du 14 décembre 2026, 12:50 UTC, fil RV-002), et la portée exacte de la règle du 13 décembre relève de D-05. Cinq périmètres de révocation proposés à instruire [I] (directive PMO du 14 décembre 2026, P06). Points ouverts D05-Q15 à D05-Q17. Aucun champ lu par G-05 ne change ; le modèle d'approbation n'est pas modifié : la résolution normative n'est pas anticipée.",
     "0.3.0 : contre-lecture IA du fil RV-002 sur 8b7eb15 (voir counter_review). AV-15 (racine admise par le mandat) et AV-16 (décision antérieure à l'usage) ajoutées ; la tentative n'est liée qu'à l'acceptation ; le contexte du HOLD vient de l'état de la tentative ; l'engagement relit la fenêtre courante du mandat ; champs du mandat lus par G-05 déclarés (mandate_fields). Points ouverts D05-Q13 et D05-Q14.",
@@ -360,17 +361,41 @@
     }
   ],
   "mandate_fields": {
-    "text": "Champs que G-05 lit dans le mandat référencé. Leur contenu (qui, quel périmètre, quelles racines, quels canaux) relève de D-01b ; ce contrat n'en fixe aucun.",
+    "text": "Champs que G-05 lit dans le mandat référencé et dans ses ancêtres. Leur contenu (qui, pour qui, quel périmètre, quel plafond, quelles racines, quels canaux) relève de D-01b ; ce contrat n'en fixe aucun. Depuis la 0.4.2 : personne représentée, origine, parent et plafond.",
     "fields": [
       "principal",
       "role",
+      "represented",
+      "origin",
+      "parent",
       "scope",
       "channels",
       "trust_roots",
       "not_before",
       "expires_at",
+      "ceiling",
       "revoked"
-    ]
+    ],
+    "preuve_d_autorite": {
+      "text": "Champs dont l'absence ou l'illisibilité est une preuve d'autorité manquante : refus, jamais un FLAG (D05-Q15 borné).",
+      "fields": [
+        "principal",
+        "role",
+        "represented",
+        "origin",
+        "parent",
+        "not_before"
+      ],
+      "note": "[I] not_before (début de validité) est tenu pour une preuve d'autorité ; seule l'expiration est couverte par D05-Q15. parent est requis pour un mandat délégué et interdit pour un mandat octroyé (mandate_chain)."
+    },
+    "absents_signales": {
+      "text": "Attributs dont l'absence, à tous les niveaux de la chaîne, passe avec un FLAG (mandate_flags). Présents, ils bornent l'usage ; présents mais illisibles ou vides, ils donnent un refus.",
+      "fields": [
+        "ceiling",
+        "scope",
+        "expires_at"
+      ]
+    }
   },
   "signed_fields": [
     "approval_id",
@@ -423,7 +448,11 @@
     },
     {
       "id": "authorization",
-      "text": "Autorisation produite : approbation retenue, nonce, tentative, empreinte, mandat et borne valid_until = min(expires_at de l'approbation, expires_at du mandat)."
+      "text": "Autorisation produite : approbation retenue, nonce, tentative, empreinte, mandat et borne valid_until = minimum de l'expires_at de l'approbation et de chaque expires_at défini dans la chaîne ; instant de l'usage ; FLAG du mandat (mandate_flags)."
+    },
+    {
+      "id": "flags",
+      "text": "FLAG à condition explicite levés par un plafond, une portée ou une expiration absents à tous les niveaux de la chaîne (D05-Q15 borné)."
     }
   ],
   "statuses": [
@@ -446,7 +475,7 @@
     },
     {
       "id": "VERIFIED_FOR_USE",
-      "meaning": "Authentifiée sous une racine que le mandat admet ; décision APPROVED ; mandat valide à la décision et à l'usage, pour ce rôle, ce canal et ce périmètre ; décision antérieure à l'usage ; liée à l'empreinte recalculée de l'opération, à la tentative et à la version de politique ; dans sa validité ; non révoquée à une source disponible ; nonce consommé atomiquement.",
+      "meaning": "Authentifiée sous une racine que le mandat admet ; décision APPROVED ; mandat valide à la décision et à l'usage, pour ce rôle, ce canal et ce périmètre, par une chaîne de délégation valide, sans suspension de la personne représentée et dans chaque plafond défini ; décision antérieure à l'usage ; liée à l'empreinte recalculée de l'opération, à la tentative et à la version de politique ; dans sa validité ; non révoquée à une source disponible ; nonce consommé atomiquement.",
       "satisfies_g05": true,
       "basis": [
         "DEC05a",
@@ -535,7 +564,7 @@
     {
       "id": "AV-04",
       "check": "approver_mandate_valid",
-      "text": "Le mandat de l'approbateur, non révoqué, est valide pour ce rôle à la date de la décision et à l'instant de l'usage ; l'action de l'opération figure dans le périmètre de l'approbation, lui-même inclus dans celui du mandat (004).",
+      "text": "Le mandat de l'approbateur existe, n'est pas révoqué et porte principal, rôle et personne représentée ; il est valide pour ce rôle à la date de la décision et à l'instant de l'usage ; l'action de l'opération figure dans le périmètre de l'approbation, lui-même inclus dans celui du mandat quand il est défini (004). Plafond, portée ou expiration absents passent avec un FLAG (mandate_flags) ; présents, ils bornent ; illisibles, ils refusent.",
       "refusal": "MANDATE_INVALID",
       "category": "a",
       "dec05": [
@@ -550,7 +579,50 @@
         "R004",
         "DEC05a"
       ],
-      "reaches": null
+      "reaches": null,
+      "note": "D05-Q15 borné (14 et 15 décembre 2026) : un attribut absent n'est pas une preuve d'autorité manquante."
+    },
+    {
+      "id": "AV-17",
+      "check": "mandate_chain_valid",
+      "text": "La chaîne de délégation remonte jusqu'à un mandat octroyé par le titulaire de D-01b ; aucun ancêtre n'est révoqué, expiré ou plus étroit que son délégué (mandate_chain).",
+      "refusal": "MANDATE_CHAIN_INVALID",
+      "category": "a",
+      "dec05": [
+        "mandat",
+        "révocation"
+      ],
+      "ambre": [
+        "mandat",
+        "retrait"
+      ],
+      "basis": [
+        "R004",
+        "DEC05a"
+      ],
+      "reaches": null,
+      "note": "D05-Q17 « Oui, lien parent obligatoire » et RS-P2 (D05-Q16), 14 décembre 2026."
+    },
+    {
+      "id": "AV-19",
+      "check": "operation_within_ceiling",
+      "text": "Le montant de l'opération ne dépasse aucun plafond défini dans la chaîne ; un plafond défini et un montant ou une devise illisibles donnent un refus.",
+      "refusal": "MANDATE_CEILING_EXCEEDED",
+      "category": "a",
+      "dec05": [
+        "mandat",
+        "périmètre"
+      ],
+      "ambre": [
+        "mandat",
+        "portée"
+      ],
+      "basis": [
+        "R004",
+        "DEC05a"
+      ],
+      "reaches": null,
+      "note": "MR-01, exigence du 13 décembre 2026 (08:55:50 UTC). Plafond en montant par opération seulement ; un plafond en volume ou cumulé n'est pas modélisé [I]."
     },
     {
       "id": "AV-15",
@@ -686,7 +758,7 @@
     {
       "id": "AV-12",
       "check": "revocation_status_available",
-      "text": "La source de révocation déclarée répond. Sans réponse, refus : jamais « non révoquée » par défaut.",
+      "text": "Les sources déclarées de révocation des approbations et de suspension des personnes répondent. Sans réponse de l'une d'elles, refus : jamais « non révoquée » ni « non suspendue » par défaut.",
       "refusal": "REVOCATION_STATUS_UNAVAILABLE",
       "category": "ordinary",
       "dec05": [
@@ -721,6 +793,25 @@
       "note": "Catégorie ouverte (D05-Q03). La révocation du mandat est refusée par AV-04."
     },
     {
+      "id": "AV-18",
+      "check": "mandate_not_suspended",
+      "text": "Aucune suspension de la personne représentée ne recoupe l'intervalle entre la décision et l'usage (suspension).",
+      "refusal": "MANDATE_SUSPENDED",
+      "category": "a",
+      "dec05": [
+        "révocation"
+      ],
+      "ambre": [
+        "retrait"
+      ],
+      "basis": [
+        "DEC05a",
+        "AMBRE"
+      ],
+      "reaches": null,
+      "note": "RS-P3, « Suspension réversible seulement » (15 décembre 2026, 15:05:03 UTC) ; une approbation non consommée ne revit pas à la levée."
+    },
+    {
       "id": "AV-08",
       "check": "approval_not_consumed",
       "text": "Le nonce n'a pas été consommé ; le contrôle et la consommation forment une seule opération atomique, durable, dans le même engagement que la décision G-05.",
@@ -736,7 +827,7 @@
     }
   ],
   "engagement_recheck": {
-    "text": "L'autorisation issue de G-05 est revérifiée au point d'engagement (LC-04.T09), sous le même point de linéarisation que l'enregistrement de l'engagement : approbation et mandat non révoqués, fenêtre courante du mandat relue (jamais figée à G-05), instant < valid_until, empreinte recalculée sur l'opération réellement transmise égale à l'empreinte autorisée.",
+    "text": "L'autorisation issue de G-05 est revérifiée au point d'engagement (LC-04.T09), sous le même point de linéarisation que l'enregistrement de l'engagement : approbation, mandat et ancêtres non révoqués, fenêtres courantes de la chaîne relues (jamais figées à G-05), aucune suspension de la personne représentée depuis l'usage à G-05, plafonds courants relus, instant < valid_until, empreinte recalculée sur l'opération réellement transmise égale à l'empreinte autorisée. Si elle passe, l'approbation est consommée (consumption).",
     "checks": [
       {
         "id": "approval_still_valid",
@@ -859,7 +950,7 @@
       "steps": [
         "AV-05"
       ],
-      "note": "Tests de modèle B01 à B27, dont la modification de l'opération après approbation (B20) ; les tests sur une version déployée relèvent de D-09 (NATIVE_REFINEMENT_HOLD)."
+      "note": "Tests de modèle B01 à B34, dont la modification de l'opération après approbation (B20) ; les tests sur une version déployée relèvent de D-09 (NATIVE_REFINEMENT_HOLD)."
     }
   },
   "open_points": [
@@ -947,6 +1038,17 @@
           "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
           "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : « Refus, plafond lu par G-05 » (non retenue).",
           "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+        },
+        {
+          "texte": "Oui, FLAG borné",
+          "date": "2026-12-15T15:08:58Z",
+          "par": "Propriétaire (GOV-01, M-RA-25)",
+          "question": "D05-Q15 : le FLAG est-il borné aux attributs absents, toute preuve d'autorité manquante restant un refus ?",
+          "consequence_affichee": "Plafond, portée ou expiration absents = FLAG avec condition explicite ; toute preuve d'autorité manquante (mandat, identité, révocation, parent) reste un refus.",
+          "canal": "Chat du projet, réponse écrite « #1 » à la relance de la carte par le coordinateur ; carte fermée sur cette option.",
+          "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : même option.",
+          "verification": "[D] Correspondance « #1 » = « Oui, FLAG borné » rapportée par le coordinateur.",
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
         }
       ]
     },
@@ -974,6 +1076,26 @@
           "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
           "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : même option.",
           "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+        },
+        {
+          "texte": "Quand l'effet est engagé",
+          "date": "2026-12-15T15:03:31Z",
+          "par": "Propriétaire (GOV-01, M-RA-25)",
+          "question": "D05-Q16 suite : quand une approbation est-elle « consommée » ?",
+          "consequence_affichee": "Consommée seulement une fois l'engagement passé ; émise, acceptée par G-05 ou en HOLD = non consommée, donc invalidée par une révocation.",
+          "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+          "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : même option.",
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+        },
+        {
+          "texte": "Suspension réversible seulement",
+          "date": "2026-12-15T15:05:03Z",
+          "par": "Propriétaire (GOV-01, M-RA-25)",
+          "question": "D05-Q16 suite : RS-P3 est-il une suspension, une révocation, ou deux actes distincts ?",
+          "consequence_affichee": "Les mandats de la personne sont suspendus et peuvent être rétablis ; aucune révocation définitive par personne.",
+          "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+          "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : « Deux actes distincts » (non retenue).",
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
         }
       ]
     },
@@ -1117,7 +1239,7 @@
     ]
   },
   "mandate_requirements": {
-    "text": "Exigences sur le contenu d'un mandat, décidées par le propriétaire. Elles s'ajoutent aux champs que G-05 lit (mandate_fields) sans les modifier : le modèle d'approbation de cette annexe ne vérifie pas encore le plafond, et aucune implémentation citée ne porte ces trois propriétés.",
+    "text": "Exigences sur le contenu d'un mandat, décidées par le propriétaire. Depuis la 0.4.2, le modèle d'approbation de cette annexe lit le plafond (AV-19) et signale l'absence de chacune des trois propriétés (mandate_flags) ; aucune implémentation citée ne les porte.",
     "decision": {
       "texte": "Exigences pour D-05 et RV-002",
       "date": "2026-12-13T08:55:50Z",
@@ -1133,28 +1255,28 @@
         "id": "MR-01",
         "propriete": "plafond",
         "texte": "Montant ou volume maximal que le mandat autorise.",
-        "dans_ce_contrat": "Absent de mandate_fields ; aucune vérification modélisée [I].",
+        "dans_ce_contrat": "Champ ceiling de mandate_fields, lu par G-05 (AV-19) et relu à l'engagement ; absent à tous les niveaux : FLAG MANDATE_CEILING_ABSENT.",
         "constat_674c860": "[V, fil RV-002] La table mandates de tenir_governance 674c860 (mandate_authority.py) ne porte ni plafond, ni portée, ni expiration, ni parent."
       },
       {
         "id": "MR-02",
         "propriete": "portée",
         "texte": "Actions, contreparties ou objets que le mandat couvre.",
-        "dans_ce_contrat": "Lu par G-05 (champ scope, contrôle AV-04 : la portée de l'approbation est incluse dans celle du mandat).",
+        "dans_ce_contrat": "Lue par G-05 (champ scope, AV-04 et AV-17 : la portée de l'approbation est incluse dans chaque portée définie de la chaîne) ; absente partout : FLAG MANDATE_SCOPE_ABSENT.",
         "constat_674c860": "Absente (même constat)."
       },
       {
         "id": "MR-03",
         "propriete": "expiration",
         "texte": "Fin de validité du mandat.",
-        "dans_ce_contrat": "Lue par G-05 (AV-04) et relue à l'engagement (champs not_before, expires_at).",
+        "dans_ce_contrat": "Lue par G-05 (AV-04, AV-17) et relue à l'engagement (champs not_before, expires_at) ; expiration absente partout : FLAG MANDATE_EXPIRY_ABSENT.",
         "constat_674c860": "Absente (même constat)."
       }
     ],
-    "traitement": "Décidé par le propriétaire le 14 décembre 2026, 21:29:27 UTC (D05-Q15, « Signaler sans refuser ») : un mandat auquel manque le plafond, la portée ou l'expiration passe avec un FLAG et la tentative continue ; il n'est pas refusé MANDATE_INVALID. Une campagne sur une implémentation qui ne porte pas ces propriétés les rapporte en N/A motivé, jamais en PASS."
+    "traitement": "Décidé par le propriétaire le 14 décembre 2026, 21:29:27 UTC (D05-Q15, « Signaler sans refuser ») : un mandat auquel manque le plafond, la portée ou l'expiration passe avec un FLAG et la tentative continue ; il n'est pas refusé MANDATE_INVALID. Une campagne sur une implémentation qui ne porte pas ces propriétés les rapporte en N/A motivé, jamais en PASS. Borné le 15 décembre 2026 (15:08:58 UTC, « Oui, FLAG borné ») : le FLAG porte une condition explicite et toute preuve d'autorité manquante reste un refus (mandate_flags)."
   },
   "revocation_scopes": {
-    "text": "Périmètres de révocation. Le propriétaire a exigé le 14 décembre 2026 (D05-Q16, 21:30:10 UTC) le mandat désigné, la délégation et ses descendants, et la personne (choix du 13 décembre 2026 maintenu) ; RS-P4 et RS-P5 restent des propositions pour D-01b. Ce qui n'est pas consommé tombe (21:30:39 UTC) ; un mandat délégué cite son parent (D05-Q17, 21:30:50 UTC). Le résultat expérimental T-CO04 est conservé tel quel ; sa requalification relève du fil RV-002.",
+    "text": "Périmètres de révocation. Le propriétaire a exigé le 14 décembre 2026 (D05-Q16, 21:30:10 UTC) le mandat désigné, la délégation et ses descendants, et la personne ; le 15 décembre (15:05:03 UTC), l'acte sur la personne est une suspension réversible seulement. RS-P4 et RS-P5 restent des propositions pour D-01b. Ce qui n'est pas consommé tombe (21:30:39 UTC), consommé voulant dire effet engagé (15 décembre, 15:03:31 UTC) ; un mandat délégué cite son parent (D05-Q17, 21:30:50 UTC). Le modèle de la 0.4.2 applique RS-P1 à RS-P3. Le résultat expérimental T-CO04 est conservé tel quel, FAIL non requalifié (15 décembre, 15:06:13 UTC).",
     "decision": [
       {
         "texte": "La personne (tous ses mandats)",
@@ -1196,6 +1318,30 @@
         "question": "D05-Q17 : un mandat porte-t-il un lien vers son mandat parent ?",
         "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
         "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+      },
+      {
+        "texte": "Quand l'effet est engagé",
+        "date": "2026-12-15T15:03:31Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "Quand une approbation est-elle « consommée » ?",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+      },
+      {
+        "texte": "Suspension réversible seulement",
+        "date": "2026-12-15T15:05:03Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "RS-P3 : la personne est-elle suspendue, révoquée, ou les deux ?",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+      },
+      {
+        "texte": "Oui, FAIL non requalifié",
+        "date": "2026-12-15T15:06:13Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "T-CO04 reste-t-il FAIL, non requalifié ?",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
       }
     ],
     "experimental_result": {
@@ -1208,26 +1354,27 @@
       "portee": "Mesure une décision d'autorité (claim_fence), pas un appel fournisseur. Résultat lié à 674c860 seulement ; #137 ne revendique pas cette règle. Ce n'est pas un test de modèle de cette annexe.",
       "trace": "Hors dépôt : m08-rv002-ap2-rv003-2026-12-10/campagne-ce-2026-12-13/RAPPORT-CE-r2.md, sha256 67775b1c01c8159aea849565eff166612cda620668b133f4f098ffecf2eafdb6 (rapport privé, en attente de la relecture du propriétaire).",
       "qualification_normative": "Suspendue jusqu'à D-05 (revue PMO du 14 décembre 2026). Les réponses du 14 décembre 2026 fixent les périmètres exigés et l'effet sur l'en-cours ; requalifier T-CO04 sur ces bases reste un acte distinct du fil RV-002, non fait ici.",
-      "trace_addendum": "Hors dépôt : m08-rv002-ap2-rv003-2026-12-10/campagne-ce-2026-12-13/ADDENDUM-CE-r2-2026-12-14.md, sha256 4cc13fd40cb4f17febe6006e61dbd8882eba85bbd794cd5020ecb49e6855b77e."
+      "trace_addendum": "Hors dépôt : m08-rv002-ap2-rv003-2026-12-10/campagne-ce-2026-12-13/ADDENDUM-CE-r2-2026-12-14.md, sha256 4cc13fd40cb4f17febe6006e61dbd8882eba85bbd794cd5020ecb49e6855b77e.",
+      "confirmation": "Le 15 décembre 2026 (15:06:13 UTC, « Oui, FAIL non requalifié ») : le FAIL 5/5 sur 674c860 reste tel quel ; la requalification attend D-05 et une suspension par personne dans TENIR-Gov. L'addendum 2 du fil RV-002 reste une lecture d'IA, non adoptée. Le modèle de cette annexe n'est pas TENIR-Gov et ne le requalifie pas."
     },
     "perimeters": [
       {
         "id": "RS-P1",
         "perimetre": "Mandat désigné",
         "cible": "Un mandat identifié.",
-        "effet_propose": "Exigé (D05-Q16, 14 décembre 2026, 21:30:10 UTC) : le mandat désigné est refusé à G-05 et à l'engagement ; les autres mandats de la même personne ne changent pas. C'est le seul périmètre qu'offre 674c860 (revoke_mandate)."
+        "effet_propose": "Exigé (D05-Q16, 14 décembre 2026, 21:30:10 UTC) : le mandat désigné est refusé à G-05 et à l'engagement ; les autres mandats de la même personne ne changent pas. C'est le seul périmètre qu'offre 674c860 (revoke_mandate). Modèle 0.4.2 : champ revoked du mandat référencé (AV-04), relu à l'engagement."
       },
       {
         "id": "RS-P2",
         "perimetre": "Délégation et ses descendants",
         "cible": "Un mandat et les mandats dérivés de lui.",
-        "effet_propose": "Exigé (D05-Q16, 21:30:10 UTC) : révoquer un mandat révoque ses descendants ; tout mandat délégué cite son parent (D05-Q17, 21:30:50 UTC). Ni mandate_fields ni 674c860 ne portent ce lien."
+        "effet_propose": "Exigé (D05-Q16, 21:30:10 UTC) : révoquer un mandat révoque ses descendants ; tout mandat délégué cite son parent (D05-Q17, 21:30:50 UTC). Modèle 0.4.2 : champs origin et parent, AV-17 remonte la chaîne, relue à l'engagement. 674c860 ne porte pas ce lien."
       },
       {
         "id": "RS-P3",
         "perimetre": "Principal (suspension)",
         "cible": "Les mandats d'une personne représentée, dans un périmètre défini.",
-        "effet_propose": "Choix du propriétaire du 13 décembre 2026, 08:56:43 UTC, maintenu et exigé le 14 décembre 2026 (D05-Q16) : une révocation vise la personne et tous ses mandats ; T-CO04 l'a testé comme suspension du principal. La distinction entre suspension et révocation n'est pas tranchée."
+        "effet_propose": "Choix du propriétaire du 13 décembre 2026, 08:56:43 UTC, maintenu et exigé le 14 décembre 2026 (D05-Q16), précisé le 15 décembre 2026 (15:05:03 UTC, « Suspension réversible seulement ») : l'acte sur la personne suspend tous ses mandats et peut être levé ; aucune révocation définitive par personne. Modèle 0.4.2 : champ represented et suspensions du contexte (AV-18, suspension), relues à l'engagement ; une approbation non consommée ne revit pas à la levée."
       },
       {
         "id": "RS-P4",
@@ -1251,11 +1398,107 @@
     }
   },
   "alignment_gap": {
-    "text": "[V] Écart déclaré entre les réponses du 14 décembre 2026 et le contenu exécutable de cette annexe, non comblé dans la 0.4.1 : mandate_fields ne contient ni plafond ni parent ; approval_model.py lit encore portée et fenêtre du mandat comme obligatoires (AV-04), alors que D05-Q15 demande un FLAG sans refus ; aucune invalidation des approbations non consommées ni refus de HOLD à la libération n'est modélisé après révocation par personne. L'alignement demande une nouvelle version du modèle et de ses tests, sur décision distincte.",
-    "points": [
+    "text": "[V] L'écart déclaré en 0.4.1 est comblé sur le modèle d'approbation de cette annexe en 0.4.2 : plafond lu (AV-19), FLAG borné (AV-04, mandate_flags), lien parent et révocation par délégation (AV-17), suspension par personne (AV-18), non consommé invalidé jusqu'à l'engagement (engagement_recheck, consumption). Tests B28 à B34, mutants M28 à M38. Le modèle n'est pas une implémentation : aucun code TENIR-Gov ne porte ces champs.",
+    "points": [],
+    "comble": [
       "D05-Q15",
       "D05-Q16",
       "D05-Q17"
+    ],
+    "reste": [
+      "Autorisations déjà émises hors de REG (par exemple par la passerelle Magertron) : déclarées UNKNOWN par la décision du 14 décembre 2026, non modélisées.",
+      "RS-P4 (autorité) et RS-P5 (périmètre institutionnel) : propositions pour D-01b.",
+      "Qui suspend et lève une suspension, sous quel mandat : D-01b.",
+      "Plafond en volume ou cumulé sur plusieurs opérations : non modélisé [I].",
+      "Lectures [I] du modèle : la personne est le champ represented du mandat ; un délégué représente la même personne que son parent ; not_before est une preuve d'autorité ; profondeur de chaîne bornée à 16.",
+      "T-CO04 : FAIL sur 674c860 conservé, non requalifié (15 décembre 2026) ; aucune campagne sur TENIR-Gov n'est faite ici."
     ]
+  },
+  "mandate_chain": {
+    "text": "Un mandat est octroyé par le titulaire de D-01b (origin D-01b, sans parent) ou délégué (origin delegation, parent obligatoire). G-05 remonte la chaîne jusqu'au mandat octroyé. Révoquer un mandat révoque ses descendants (RS-P2).",
+    "origins": [
+      "D-01b",
+      "delegation"
+    ],
+    "max_depth": 16,
+    "max_depth_status": "[I] Borne du modèle contre les chaînes sans fin, sans fondement normatif ; à fixer par D-01b.",
+    "refus_MANDATE_CHAIN_INVALID": [
+      "mandat délégué sans parent, ou parent introuvable",
+      "mandat octroyé qui cite un parent, ou origine absente ou inconnue",
+      "cycle, ou profondeur au-delà de max_depth",
+      "ancêtre révoqué (RS-P2), ou dont la fenêtre ne couvre pas la décision et l'usage",
+      "ancêtre dont la portée définie ne couvre pas celle de l'approbation, ou dont le plafond est illisible",
+      "ancêtre représentant une autre personne que le délégué [I]",
+      "délégué plus large que son parent sur une borne définie des deux côtés : portée, début, fin ou plafond (devise différente comprise)"
+    ],
+    "heritage": "Chaque borne définie à un niveau de la chaîne s'applique à l'usage : un délégué sans plafond est borné par le plafond de son parent. valid_until est le minimum de l'expiration de l'approbation et de chaque expiration définie dans la chaîne.",
+    "decision": {
+      "texte": "Oui, lien parent obligatoire",
+      "date": "2026-12-14T21:30:50Z",
+      "par": "Propriétaire (GOV-01, M-RA-25)",
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+    }
+  },
+  "mandate_flags": {
+    "text": "Un plafond, une portée ou une expiration absents à tous les niveaux de la chaîne ne refusent pas l'approbation : elle passe avec un FLAG qui porte une condition explicite (règle D3 de novembre). Le FLAG figure dans la trace de G-05 et dans l'autorisation ; il n'élargit jamais rien : l'approbation reste liée à une opération, une tentative et une fenêtre (AV-05, AV-06).",
+    "decision": [
+      {
+        "texte": "Signaler sans refuser",
+        "date": "2026-12-14T21:29:27Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
+      },
+      {
+        "texte": "Oui, FLAG borné",
+        "date": "2026-12-15T15:08:58Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "canal": "Chat du projet, réponse écrite « #1 » à la relance de la carte Q15 par le coordinateur ; carte Q15 fermée sur cette option.",
+        "verification": "[D] Correspondance « #1 » = « Oui, FLAG borné » rapportée par le coordinateur ; la relance n'a pas été relue.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+      }
+    ],
+    "flags": [
+      {
+        "code": "MANDATE_CEILING_ABSENT",
+        "attribute": "ceiling",
+        "condition": "Montant non borné par le mandat ; l'approbation porte sur cette opération seulement (AV-05)."
+      },
+      {
+        "code": "MANDATE_SCOPE_ABSENT",
+        "attribute": "scope",
+        "condition": "L'action n'est bornée que par l'approbation ; aucune réutilisation pour une autre action."
+      },
+      {
+        "code": "MANDATE_EXPIRY_ABSENT",
+        "attribute": "expires_at",
+        "condition": "Validité du mandat non bornée dans le temps ; seules la révocation, la suspension et la fenêtre de l'approbation la limitent."
+      }
+    ],
+    "refus_maintenus": "Mandat introuvable ; principal, rôle, personne représentée, origine ou début absents ; approbateur non authentifié (AV-03) ; racine non admise (AV-15) ; mandat révoqué, ancêtre révoqué ou personne suspendue ; chaîne invalide (AV-17) ; fenêtre, portée ou plafond présents et dépassés ou illisibles ; approbation non liée à l'opération (AV-05) ou expirée (AV-06)."
+  },
+  "suspension": {
+    "text": "RS-P3 est une suspension réversible de la personne représentée : elle coupe tous les mandats dont represented la nomme, à chaque niveau de la chaîne. Une approbation décidée avant ou pendant une suspension, et non consommée, tombe et n'est pas rétablie à la levée ; une approbation décidée après la levée peut passer. La fin définitive d'un mandat reste mandat par mandat (RS-P1) ou par délégation (RS-P2).",
+    "source": "Contexte de G-05 : suspensions par personne, chacune [début, fin) avec fin absente tant qu'elle dure ; source indisponible : refus REVOCATION_STATUS_UNAVAILABLE (AV-12).",
+    "decision": {
+      "texte": "Suspension réversible seulement",
+      "date": "2026-12-15T15:05:03Z",
+      "par": "Propriétaire (GOV-01, M-RA-25)",
+      "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+      "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : « Deux actes distincts » (non retenue).",
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+    },
+    "lecture": "[I] Lecture consignée le 15 décembre 2026 avec la décision : le choix du 13 décembre (08:56:43 UTC) reste vrai sous forme de suspension ; un mandat encore actif pour la personne après la suspension compte comme FAIL."
+  },
+  "consumption": {
+    "text": "Une approbation est consommée quand l'effet est engagé (revérification passée au point d'engagement, LC-04.T09). Émise, acceptée par G-05 ou retenue en HOLD, elle n'est pas consommée : une révocation ou une suspension la fait tomber. Le nonce marqué à G-05 (AV-08) empêche seulement une seconde présentation ; il ne vaut pas consommation.",
+    "decision": {
+      "texte": "Quand l'effet est engagé",
+      "date": "2026-12-15T15:03:31Z",
+      "par": "Propriétaire (GOV-01, M-RA-25)",
+      "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+    },
+    "not_covered": "Un effet engagé n'est pas retiré par une révocation ou une suspension ultérieure (engagement_recheck.not_covered)."
   }
 }

@@ -1005,8 +1005,10 @@ def approval(sign=True, **overrides):
 
 
 def mandate(**overrides):
-    values = {"principal": "p:approver", "role": "approbateur ambre", "scope": ["virement"], "channels": ["console"],
-              "trust_roots": ["root-test"], "not_before": 0, "expires_at": 1000}
+    """Mandat octroyé par le titulaire de D-01b (hypothèse de test), portée, fenêtre et plafond définis."""
+    values = {"principal": "p:approver", "role": "approbateur ambre", "represented": "p:represente", "origin": "D-01b",
+              "scope": ["virement"], "channels": ["console"], "trust_roots": ["root-test"], "not_before": 0,
+              "expires_at": 1000, "ceiling": {"amount": 1000}}
     values.update(overrides)
     return values
 
@@ -1260,9 +1262,9 @@ class B_Approbation(unittest.TestCase):
         step = next(s for s in APPROVAL["verification_steps"] if s["id"] == "AV-14")
         self.assertIn("jamais dans la demande", step["text"])
 
-    def test_B28_mandate_requirements_are_the_owner_decision_and_the_model_does_not_anticipate_them(self):
-        # Décision du 13 décembre 2026 (fil RV-002) : plafond, portée et expiration sont des exigences ; le plafond
-        # n'est pas encore un champ lu par G-05 (D05-Q15), le modèle n'est pas modifié.
+    def test_B28_mandate_requirements_are_read_by_the_model_and_absence_is_a_bounded_flag(self):
+        # Décision du 13 décembre 2026 (fil RV-002) : plafond, portée et expiration sont des exigences. D05-Q15 :
+        # « Signaler sans refuser » (14 décembre), borné le 15 décembre (« Oui, FLAG borné ») ; 0.4.2 : le modèle les lit.
         req = APPROVAL["mandate_requirements"]
         decision = req["decision"]
         self.assertEqual((decision["texte"], decision["date"]), ("Exigences pour D-05 et RV-002", "2026-12-13T08:55:50Z"))
@@ -1270,52 +1272,251 @@ class B_Approbation(unittest.TestCase):
         self.assertRegex(decision["trace"], r"sha256 [0-9a-f]{64}")
         self.assertEqual([(r["id"], r["propriete"]) for r in req["requirements"]],
                          [("MR-01", "plafond"), ("MR-02", "portée"), ("MR-03", "expiration")])
-        # D05-Q15, 14 décembre 2026 : « Signaler sans refuser » ; le modèle n'est pas aligné (écart déclaré).
         self.assertIn("Signaler sans refuser", req["traitement"])
-        self.assertIn("FLAG", req["traitement"])
-        self.assertNotIn("traitement_propose", req)
-        self.assertNotIn("ceiling", APPROVAL["mandate_fields"]["fields"])
+        self.assertIn("Oui, FLAG borné", req["traitement"])
+        fields = APPROVAL["mandate_fields"]
+        self.assertLessEqual({"ceiling", "parent", "origin", "represented"}, set(fields["fields"]))
+        self.assertEqual(fields["absents_signales"]["fields"], [f["attribute"] for f in APPROVAL["mandate_flags"]["flags"]])
+        self.assertEqual(set(fields["preuve_d_autorite"]["fields"]) & set(fields["absents_signales"]["fields"]), set())
+        self.assertLessEqual(set(fields["preuve_d_autorite"]["fields"]) | set(fields["absents_signales"]["fields"]),
+                             set(fields["fields"]))
+        flags = APPROVAL["mandate_flags"]
+        self.assertEqual([(d["texte"], d["date"]) for d in flags["decision"]],
+                         [("Signaler sans refuser", "2026-12-14T21:29:27Z"), ("Oui, FLAG borné", "2026-12-15T15:08:58Z")])
+        self.assertEqual([f["code"] for f in flags["flags"]],
+                         ["MANDATE_CEILING_ABSENT", "MANDATE_SCOPE_ABSENT", "MANDATE_EXPIRY_ABSENT"])
+        for flag in flags["flags"]:
+            self.assertTrue(flag["condition"].strip(), flag["code"])           # règle D3 : condition explicite
         q15 = next(p for p in APPROVAL["open_points"] if p["id"] == "D05-Q15")
         self.assertEqual([(a["texte"], a["date"]) for a in q15["reponse_du_proprietaire"]],
-                         [("Signaler sans refuser", "2026-12-14T21:29:27Z")])
-        self.assertIn("D05-Q15", APPROVAL["alignment_gap"]["points"])
+                         [("Signaler sans refuser", "2026-12-14T21:29:27Z"), ("Oui, FLAG borné", "2026-12-15T15:08:58Z")])
+        self.assertEqual(APPROVAL["alignment_gap"]["points"], [])
+        self.assertEqual(APPROVAL["alignment_gap"]["comble"], ["D05-Q15", "D05-Q16", "D05-Q17"])
+        steps = {s["id"]: s for s in APPROVAL["verification_steps"]}
+        self.assertEqual([(steps[i]["check"], steps[i]["refusal"], steps[i]["category"]) for i in ("AV-17", "AV-18", "AV-19")],
+                         [("mandate_chain_valid", "MANDATE_CHAIN_INVALID", "a"), ("mandate_not_suspended", "MANDATE_SUSPENDED", "a"),
+                          ("operation_within_ceiling", "MANDATE_CEILING_EXCEEDED", "a")])
+        order = [s["id"] for s in APPROVAL["verification_steps"]]
+        self.assertEqual(order[order.index("AV-04") + 1:order.index("AV-04") + 3], ["AV-17", "AV-19"])
+        self.assertLess(order.index("AV-12"), order.index("AV-18"))           # source disponible avant la lecture
 
-    def test_B29_revocation_by_person_is_decided_and_the_other_perimeters_stay_proposals(self):
-        # Choix du 13 décembre (08:56:43 et 11:50:28 UTC) en vigueur, portée à fixer par D-05 ; T-CO04 conservé tel quel,
-        # lié à 674c860, qualification normative suspendue (revue PMO du 14 décembre) ; autres périmètres proposés [I].
+    def test_B29_revocation_perimeters_and_answers_of_14_and_15_december(self):
+        # 13 décembre : la personne ; 14 décembre : mandat, délégation, personne, non consommé, parent ; 15 décembre :
+        # consommé = effet engagé, suspension réversible seulement, T-CO04 FAIL non requalifié. RS-P4 et RS-P5 proposés [I].
         scopes = APPROVAL["revocation_scopes"]
         self.assertEqual([(d["texte"], d["date"]) for d in scopes["decision"]],
                          [("La personne (tous ses mandats)", "2026-12-13T08:56:43Z"),
                           ("Exigence D-05 et RV-002", "2026-12-13T11:50:28Z"),
                           ("Mandat, délégation, personne", "2026-12-14T21:30:10Z"),
                           ("Tout le non consommé tombe", "2026-12-14T21:30:39Z"),
-                          ("Oui, lien parent obligatoire", "2026-12-14T21:30:50Z")])
+                          ("Oui, lien parent obligatoire", "2026-12-14T21:30:50Z"),
+                          ("Quand l'effet est engagé", "2026-12-15T15:03:31Z"),
+                          ("Suspension réversible seulement", "2026-12-15T15:05:03Z"),
+                          ("Oui, FAIL non requalifié", "2026-12-15T15:06:13Z")])
+        for d in scopes["decision"]:
+            self.assertRegex(d["trace"], r"sha256 [0-9a-f]{64}")
         result = scopes["experimental_result"]
         self.assertEqual((result["id"], result["verdict"], result["repetitions"]), ("T-CO04", "FAIL", "5/5"))
         self.assertIn("674c8606089251ea2f74890bd47bce3a717c3b91", result["sujet"])
-        self.assertRegex(result["trace"], r"sha256 [0-9a-f]{64}")
         self.assertTrue(result["qualification_normative"].startswith("Suspendue jusqu'à D-05"))
+        self.assertIn("Oui, FAIL non requalifié", result["confirmation"])
+        self.assertIn("ne le requalifie pas", result["confirmation"])
         perimeters = {p["id"]: p for p in scopes["perimeters"]}
         self.assertEqual(list(perimeters), [f"RS-P{n}" for n in range(1, 6)])
-        # 14 décembre 2026 : RS-P1 à RS-P3 exigés (D05-Q16), RS-P4 et RS-P5 restent proposés [I] ; lien parent (D05-Q17).
         for pid, perimeter in perimeters.items():
             with self.subTest(perimeter=pid):
-                if pid == "RS-P3":
-                    self.assertIn("Choix du propriétaire du 13 décembre 2026", perimeter["effet_propose"])
-                    self.assertIn("D05-Q16", perimeter["effet_propose"])
-                elif pid in ("RS-P1", "RS-P2"):
+                if pid in ("RS-P1", "RS-P2"):
                     self.assertTrue(perimeter["effet_propose"].startswith("Exigé (D05-Q16"))
+                    self.assertIn("Modèle 0.4.2", perimeter["effet_propose"])
+                elif pid == "RS-P3":
+                    self.assertIn("Choix du propriétaire du 13 décembre 2026", perimeter["effet_propose"])
+                    self.assertIn("Suspension réversible seulement", perimeter["effet_propose"])
                 else:
                     self.assertTrue(perimeter["effet_propose"].startswith("[I] "))
-        self.assertIn("D05-Q17", perimeters["RS-P2"]["effet_propose"])
         answers = {p["id"]: [(a["texte"], a["date"]) for a in p.get("reponse_du_proprietaire", [])]
                    for p in APPROVAL["open_points"]}
         self.assertEqual(answers["D05-Q16"], [("Mandat, délégation, personne", "2026-12-14T21:30:10Z"),
-                                              ("Tout le non consommé tombe", "2026-12-14T21:30:39Z")])
+                                              ("Tout le non consommé tombe", "2026-12-14T21:30:39Z"),
+                                              ("Quand l'effet est engagé", "2026-12-15T15:03:31Z"),
+                                              ("Suspension réversible seulement", "2026-12-15T15:05:03Z")])
         self.assertEqual(answers["D05-Q17"], [("Oui, lien parent obligatoire", "2026-12-14T21:30:50Z")])
         self.assertEqual([p for p, a in answers.items() if a], ["D05-Q15", "D05-Q16", "D05-Q17"])
         self.assertEqual(scopes["effet_sur_l_en_cours"]["texte"], "Tout le non consommé tombe")
-        self.assertNotIn("parent", APPROVAL["mandate_fields"]["fields"])
+        self.assertEqual((APPROVAL["consumption"]["decision"]["texte"], APPROVAL["suspension"]["decision"]["texte"]),
+                         ("Quand l'effet est engagé", "Suspension réversible seulement"))
+        self.assertEqual(APPROVAL["mandate_chain"]["decision"]["date"], "2026-12-14T21:30:50Z")
+
+    def test_B30_operation_amount_is_bounded_by_every_ceiling_of_the_chain(self):
+        big = dict(OPERATION, parameters={"amount": 1500})
+        result = approval_model.evaluate(approval(operation_fingerprint=approval_model.fingerprint(big)), use(operation=big),
+                                         approval_ctx())
+        self.assertEqual((result.status, result.step, result.refusal, result.category),
+                         ("AUTHENTICATED", "AV-19", "MANDATE_CEILING_EXCEEDED", "a"))
+        self.assertEqual(lc_model.schema_category("a", result.refusal), "INVALID_AUTHORITY")
+        self.assertTrue(approval_model.evaluate(approval(), USE, approval_ctx()).accepted)     # 100 ≤ 1000
+        exact = approval_ctx(mandates={"M-1": mandate(ceiling={"amount": 100})})
+        self.assertTrue(approval_model.evaluate(approval(), USE, exact).accepted)
+        euros = approval_ctx(mandates={"M-1": mandate(ceiling={"amount": 1000, "currency": "EUR"})})
+        self.assertEqual(approval_model.evaluate(approval(), USE, euros).refusal, "MANDATE_CEILING_EXCEEDED")  # devise absente
+        for currency, accepted in (("EUR", True), ("USD", False)):
+            with self.subTest(currency=currency):
+                op = dict(OPERATION, parameters={"amount": 100, "currency": currency})
+                record = approval(operation_fingerprint=approval_model.fingerprint(op))
+                ctx = approval_ctx(mandates={"M-1": mandate(ceiling={"amount": 1000, "currency": "EUR"})})
+                self.assertEqual(approval_model.evaluate(record, use(operation=op), ctx).accepted, accepted)
+        no_amount = dict(OPERATION, parameters={"motif": "sans montant"})
+        record = approval(operation_fingerprint=approval_model.fingerprint(no_amount))
+        self.assertEqual(approval_model.evaluate(record, use(operation=no_amount), approval_ctx()).refusal,
+                         "MANDATE_CEILING_EXCEEDED")
+        for ceiling in ({"amount": "1000"}, {"amount": -1}, {"amount": True}, {"montant": 1000}, 1000):
+            with self.subTest(ceiling=ceiling):
+                ctx = approval_ctx(mandates={"M-1": mandate(ceiling=ceiling)})
+                self.assertEqual(approval_model.evaluate(approval(), USE, ctx).refusal, "MANDATE_INVALID")
+        # Un délégué sans plafond reste borné par le plafond de son parent.
+        ctx = approval_ctx(mandates={"M-0": mandate(principal="p:delegant", ceiling={"amount": 50}),
+                                     "M-1": mandate(origin="delegation", parent="M-0", ceiling=None)})
+        self.assertEqual(approval_model.evaluate(approval(), USE, ctx).refusal, "MANDATE_CEILING_EXCEEDED")
+
+    def test_B31_absent_ceiling_scope_or_expiry_passes_with_an_explicit_flag_and_nothing_else_does(self):
+        codes = {f["attribute"]: f["code"] for f in APPROVAL["mandate_flags"]["flags"]}
+        conditions = {f["code"]: f["condition"] for f in APPROVAL["mandate_flags"]["flags"]}
+        full = approval_model.evaluate(approval(), USE, approval_ctx())
+        self.assertEqual((full.accepted, full.flags, full.authorization.flags), (True, [], ()))
+        for attribute in ("ceiling", "scope", "expires_at"):
+            with self.subTest(absent=attribute):
+                result = approval_model.evaluate(approval(), USE, approval_ctx(mandates={"M-1": mandate(**{attribute: None})}))
+                self.assertTrue(result.accepted)
+                self.assertEqual(result.flags, [{"code": codes[attribute], "condition": conditions[codes[attribute]]}])
+                self.assertEqual(result.authorization.flags, (codes[attribute],))
+        bare = mandate()
+        for attribute in ("ceiling", "scope", "expires_at"):
+            del bare[attribute]
+        result = approval_model.evaluate(approval(), USE, approval_ctx(mandates={"M-1": bare}))
+        self.assertEqual([f["code"] for f in result.flags], list(codes.values()))
+        self.assertEqual(result.authorization.valid_until, 100)                 # borne de l'approbation seule
+        # Le FLAG n'élargit rien : l'action reste bornée par l'approbation, l'approbation par l'opération.
+        other = dict(OPERATION, action="prélèvement")
+        record = approval(operation_fingerprint=approval_model.fingerprint(other))
+        unscoped = approval_ctx(mandates={"M-1": mandate(scope=None)})
+        self.assertEqual(approval_model.evaluate(record, use(operation=other), unscoped).refusal, "MANDATE_INVALID")
+        changed = use(operation=dict(OPERATION, parameters={"amount": 900}))
+        self.assertEqual(approval_model.evaluate(approval(), changed, approval_ctx(mandates={"M-1": bare})).refusal,
+                         "APPROVAL_SCOPE_MISMATCH")
+        self.assertEqual(approval_model.evaluate(approval(), use(at=100), approval_ctx(mandates={"M-1": bare})).refusal,
+                         "APPROVAL_EXPIRED")
+        # Présent mais vide ou illisible : refus. Preuve d'autorité absente : refus, jamais un FLAG.
+        for overrides in ({"scope": []}, {"scope": "virement"}, {"expires_at": "jamais"}):
+            with self.subTest(**overrides):
+                self.assertEqual(approval_model.evaluate(approval(), USE, approval_ctx(mandates={"M-1": mandate(**overrides)})).refusal,
+                                 "MANDATE_INVALID")
+        for name in APPROVAL["mandate_fields"]["preuve_d_autorite"]["fields"]:
+            with self.subTest(missing=name):
+                incomplete = mandate()
+                incomplete[name] = "M-absent" if name == "parent" else None     # parent cité par un mandat octroyé
+                result = approval_model.evaluate(approval(), USE, approval_ctx(mandates={"M-1": incomplete}))
+                self.assertFalse(result.accepted)
+                self.assertIn(result.refusal, {"MANDATE_INVALID", "MANDATE_CHAIN_INVALID"})
+                self.assertEqual((result.category, result.flags), ("a", []))
+
+    def test_B32_delegation_cites_its_parent_and_never_widens_it(self):
+        def chain(**child):
+            return {"M-0": mandate(principal="p:delegant"), "M-1": mandate(origin="delegation", parent="M-0", **child)}
+        good = approval_model.evaluate(approval(), USE, approval_ctx(mandates=chain(expires_at=None)))
+        self.assertTrue(good.accepted)
+        self.assertEqual((good.flags, good.authorization.valid_until), ([], 100))   # expiration héritée du parent
+        short_parent = dict(chain(expires_at=None), **{"M-0": mandate(principal="p:delegant", expires_at=80)})
+        self.assertEqual(approval_model.evaluate(approval(), USE, approval_ctx(mandates=short_parent)).authorization.valid_until, 80)
+        cases = {
+            "délégué sans parent": {"M-1": mandate(origin="delegation")},
+            "parent introuvable": {"M-1": mandate(origin="delegation", parent="M-absent")},
+            "octroyé citant un parent": {"M-0": mandate(), "M-1": mandate(parent="M-0")},
+            "origine inconnue": {"M-1": mandate(origin="autre")},
+            "cycle": {"M-1": mandate(origin="delegation", parent="M-2"), "M-2": mandate(origin="delegation", parent="M-1")},
+            "parent révoqué (RS-P2)": dict(chain(), **{"M-0": mandate(principal="p:delegant", revoked=True)}),
+            "parent expiré à l'usage": dict(chain(expires_at=None), **{"M-0": mandate(principal="p:delegant", expires_at=40)}),
+            "autre personne représentée": dict(chain(), **{"M-0": mandate(principal="p:delegant", represented="p:autre")}),
+            "portée plus large": dict(chain(scope=["virement", "prélèvement"]),
+                                      **{"M-0": mandate(principal="p:delegant", scope=["virement"])}),
+            "plafond plus haut": dict(chain(ceiling={"amount": 2000})),
+            "plafond en autre devise": dict(chain(ceiling={"amount": 10, "currency": "USD"}),
+                                            **{"M-0": mandate(principal="p:delegant", ceiling={"amount": 1000, "currency": "EUR"})}),
+            "fin postérieure au parent": dict(chain(expires_at=2000)),
+            "début antérieur au parent": dict(chain(not_before=0), **{"M-0": mandate(principal="p:delegant", not_before=1)}),
+        }
+        for label, mandates in cases.items():
+            with self.subTest(cas=label):
+                result = approval_model.evaluate(approval(decided_at=2), USE, approval_ctx(mandates=mandates))
+                self.assertEqual((result.refusal, result.category), ("MANDATE_CHAIN_INVALID", "a"))
+        deep = {f"M-{n}": mandate(origin="delegation", parent=f"M-{n + 1}") for n in range(1, 20)}
+        deep["M-20"] = mandate()
+        self.assertEqual(approval_model.evaluate(approval(), USE, approval_ctx(mandates=deep)).refusal, "MANDATE_CHAIN_INVALID")
+        # Grand-parent révoqué : toute la descendance tombe (RS-P2).
+        three = {"M-00": mandate(principal="p:racine", revoked=True), "M-0": mandate(principal="p:delegant", origin="delegation", parent="M-00"),
+                 "M-1": mandate(origin="delegation", parent="M-0")}
+        self.assertEqual(approval_model.evaluate(approval(), USE, approval_ctx(mandates=three)).refusal, "MANDATE_CHAIN_INVALID")
+        three["M-00"]["revoked"] = False
+        self.assertTrue(approval_model.evaluate(approval(), USE, approval_ctx(mandates=three)).accepted)
+
+    def test_B33_suspension_of_the_represented_person_cuts_all_mandates_and_does_not_revive_approvals(self):
+        # Scénario de T-CO04, rejoué sur le modèle (pas sur TENIR-Gov) : deux mandats pour la même personne.
+        two = {"M-1": mandate(), "M-2": mandate(principal="p:agent-y", role="approbateur ambre")}
+        second = approval(approval_id="AP-2", nonce="n-2", approver_principal="p:agent-y", mandate_ref="M-2")
+        suspended = approval_ctx(mandates=two, suspensions={"p:represente": [(40, None)]})
+        for record in (approval(), second):
+            with self.subTest(mandat=record["mandate_ref"]):
+                result = approval_model.evaluate(record, USE, suspended)
+                self.assertEqual((result.step, result.refusal, result.category), ("AV-18", "MANDATE_SUSPENDED", "a"))
+        other_person = approval_ctx(mandates={"M-1": mandate(represented="p:autre")},
+                                    suspensions={"p:represente": [(40, None)]})
+        self.assertTrue(approval_model.evaluate(approval(), USE, other_person).accepted)
+        # Réversible : levée à 45. Décidée avant ou pendant : ne revit pas. Décidée après la levée : passe.
+        lifted = {"p:represente": [(40, 45)]}
+        self.assertEqual(approval_model.evaluate(approval(decided_at=1), USE, approval_ctx(suspensions=lifted)).refusal,
+                         "MANDATE_SUSPENDED")
+        self.assertEqual(approval_model.evaluate(approval(decided_at=42), USE, approval_ctx(suspensions=lifted)).refusal,
+                         "MANDATE_SUSPENDED")
+        self.assertTrue(approval_model.evaluate(approval(decided_at=45), USE, approval_ctx(suspensions=lifted)).accepted)
+        later = approval_ctx(suspensions={"p:represente": [(60, None)]})
+        self.assertTrue(approval_model.evaluate(approval(), USE, later).accepted)
+        unavailable = approval_model.evaluate(approval(), USE, approval_ctx(suspensions=None))
+        self.assertEqual((unavailable.refusal, unavailable.category), ("REVOCATION_STATUS_UNAVAILABLE", "ordinary"))
+        held = approval_ctx(holds={"A1": {"ref": "H-1", "entered_at": 20}}, suspensions={"p:represente": [(25, None)]})
+        self.assertEqual(approval_model.evaluate(approval(decided_at=30, responds_to_hold="H-1"), USE, held).refusal,
+                         "MANDATE_SUSPENDED")                                    # libération d'un HOLD refusée
+
+    def test_B34_unconsumed_approval_falls_until_the_effect_is_engaged(self):
+        stale = ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary")
+
+        def authorized(**ctx_overrides):
+            ctx = approval_ctx(**ctx_overrides)
+            result = approval_model.evaluate(approval(), USE, ctx)
+            self.assertTrue(result.accepted)
+            self.assertFalse(approval_model.consumed("AP-1", ctx))              # acceptée par G-05 : non consommée
+            return ctx, result.authorization
+        ctx, auth = authorized()
+        ctx.suspensions["p:represente"] = [(55, 58)]                            # suspendue puis levée avant l'engagement
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60), stale)
+        self.assertFalse(approval_model.consumed("AP-1", ctx))
+        ctx, auth = authorized(mandates={"M-0": mandate(principal="p:delegant"), "M-1": mandate(origin="delegation", parent="M-0")})
+        ctx.mandates["M-0"] = dict(ctx.mandates["M-0"], revoked=True)          # RS-P2 après G-05
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60), stale)
+        ctx, auth = authorized()
+        ctx.mandates["M-1"] = mandate(ceiling={"amount": 50})                   # plafond relu
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60), stale)
+        ctx, auth = authorized()
+        ctx.suspensions = None
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60), stale)
+        ctx, auth = authorized()
+        ctx.mandates["M-1"] = mandate(origin="delegation")                      # chaîne devenue invalide
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60), stale)
+        # Engagée : consommée ; une suspension ultérieure ne la fait plus tomber (l'effet n'est pas retiré, not_covered).
+        ctx, auth = authorized()
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60))
+        self.assertEqual(ctx.engaged, {"AP-1": 60})
+        ctx.suspensions["p:represente"] = [(61, None)]
+        self.assertTrue(approval_model.consumed("AP-1", ctx))
+        self.assertEqual(ctx.engaged, {"AP-1": 60})
+        self.assertIn("effet est engagé", APPROVAL["consumption"]["text"])
 
     def test_B23_cross_references_resolve(self):
         questions = {q["id"]: q["text"] for q in MANDATES["questions_for_owner"]}

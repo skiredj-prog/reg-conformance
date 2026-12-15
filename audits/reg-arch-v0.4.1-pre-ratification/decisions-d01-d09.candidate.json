@@ -1,7 +1,12 @@
 {
   "id": "REG-ARCH-SYNTHESE-D01-D09",
-  "version": "0.1.8-candidate",
+  "version": "0.1.9-candidate",
   "changes": [
+    {
+      "version": "0.1.9-candidate",
+      "date": "2026-12-15",
+      "text": "D-05 0.4.2 : modèle d'approbation aligné sur les réponses du propriétaire des 13, 14 et 15 décembre 2026 (plafond, chaîne de délégation, suspension réversible de la personne, FLAG borné, non consommé invalidé jusqu'à l'engagement) ; étapes AV-17 à AV-19. D-05 reste ouverte, G-05 INACTIVE ; aucune disposition ne change."
+    },
     {
       "version": "0.1.8-candidate",
       "date": "2026-12-15",
@@ -72,7 +77,7 @@
     "annexes": {
       "d01-mandats.candidate.json": "0.1.10-candidate",
       "d03-guichet.candidate.json": "0.1.1-candidate",
-      "d05-approbation.candidate.json": "0.4.1-candidate",
+      "d05-approbation.candidate.json": "0.4.2-candidate",
       "contradictions.candidate.json": "0.1.4-candidate",
       "lc-machines.candidate.json": "0.1.3-candidate",
       "gate-contracts.candidate.json": "0.1.4-candidate",
@@ -443,12 +448,12 @@
     },
     {
       "id": "D-05",
-      "proposition": "[I] Contrat d'interface ambre AV-01 à AV-16 : une approbation DECLARED ne satisfait jamais G-05 ; identité, mandat, périmètre, validité et révocation sont vérifiés à l'usage et revérifiés au point d'engagement.",
+      "proposition": "[I] Contrat d'interface ambre AV-01 à AV-19 : une approbation DECLARED ne satisfait jamais G-05 ; identité, mandat, périmètre, validité et révocation sont vérifiés à l'usage et revérifiés au point d'engagement.",
       "pieces": [
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.4.1-candidate"
+          "version": "0.4.2-candidate"
         },
         {
           "fichier": "approval_model.py"
@@ -479,7 +484,7 @@
       },
       "statut": {
         "decision": "OUVERTE",
-        "pieces": "CANDIDATE 0.4.1-candidate, G-05 INACTIVE",
+        "pieces": "CANDIDATE 0.4.2-candidate, G-05 INACTIVE",
         "pmo": {
           "line": 98,
           "text": "**DEC-05 — Approbations humaines (D-05) — GO contrat**",
@@ -1062,13 +1067,13 @@
     },
     {
       "id": "L-08",
-      "objet": "D-05 : contrat d'interface ambre AV-01 à AV-16",
+      "objet": "D-05 : contrat d'interface ambre AV-01 à AV-19",
       "decision": "D-05",
       "pieces": [
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.4.1-candidate"
+          "version": "0.4.2-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -2630,7 +2635,7 @@
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.4.1-candidate"
+          "version": "0.4.2-candidate"
         },
         {
           "fichier": "note-5.1.1.candidate.md"

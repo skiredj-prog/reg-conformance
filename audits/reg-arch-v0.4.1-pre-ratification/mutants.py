@@ -163,6 +163,60 @@ def mandate_window_frozen_at_g05(authorization, operation, ctx, at):
     return ORIGINAL_RECHECK(authorization, operation, ctx, at)
 
 
+def suspension_read_at_use_only(record, use, ctx):
+    """Ne lit que la suspension en cours à l'usage : une approbation décidée avant une suspension levée revit."""
+    person = approval_model._mandate(record, ctx)["represented"]
+    return not approval_model._suspended_between(person, use.at, use.at, ctx)
+
+
+def delegation_without_parent_accepted(record, use, ctx):
+    mandate = approval_model._mandate(record, ctx)
+    if mandate and mandate.get("origin") == "delegation" and mandate.get("parent") is None:
+        return True
+    return ORIGINAL_CHECKS["mandate_chain_valid"](record, use, ctx)
+
+
+def absent_attribute_refused(record, use, ctx):
+    """Lecture de la 0.4.1 : portée, fenêtre et plafond du mandat obligatoires, absence = MANDATE_INVALID."""
+    mandate = approval_model._mandate(record, ctx)
+    if mandate and any(mandate.get(name) is None for name in ("scope", "expires_at", "ceiling")):
+        return False
+    return ORIGINAL_CHECKS["approver_mandate_valid"](record, use, ctx)
+
+
+def recheck_ignores_suspension(authorization, operation, ctx, at):
+    return ORIGINAL_RECHECK(authorization, operation, approval_model.ApprovalContext(**{**ctx.__dict__, "suspensions": {}}), at)
+
+
+def recheck_ignores_ancestors(authorization, operation, ctx, at):
+    """Revérification limitée au mandat référencé, comme en 0.4.1 : ancêtres non relus."""
+    own = ctx.mandates.get(authorization.mandate_ref)
+    if own is not None and own.get("origin") == "delegation":
+        flat = dict(ctx.mandates)
+        flat[authorization.mandate_ref] = {k: v for k, v in own.items() if k != "parent"} | {"origin": "D-01b"}
+        ctx = approval_model.ApprovalContext(**{**ctx.__dict__, "mandates": flat})
+    return ORIGINAL_RECHECK(authorization, operation, ctx, at)
+
+
+def no_flags(chain):
+    return []
+
+
+def delegate_wider_than_parent(child, parent):
+    return True
+
+
+ORIGINAL_EVALUATE_FOR_VALIDITY = approval_model.evaluate
+
+
+def valid_until_ignores_ancestors(record, use, ctx, steps=None):
+    result = ORIGINAL_EVALUATE_FOR_VALIDITY(record, use, ctx, steps)
+    if result.accepted:
+        own = ctx.mandates[record["mandate_ref"]].get("expires_at")
+        result.authorization.valid_until = min(x for x in (record["expires_at"], own) if x is not None)
+    return result
+
+
 def journal_ignored(self, lc, obj_id, to=None, **kw):
     saved = self.ctx
     self.ctx = lc_model.Context(saved.designations, True, saved.active_manifest)
@@ -204,6 +258,17 @@ MUTANTS = {
     "M25 fenêtre du mandat figée à G-05": (approval_model, "recheck_at_engagement", mandate_window_frozen_at_g05),
     "M26 libération sans contrôle du HOLD": (CHECKS, "release_postdates_hold", always_true),
     "M27 décision postérieure à l'usage tolérée": (CHECKS, "approval_decided_before_use", always_true),
+    "M28 plafond du mandat ignoré": (CHECKS, "operation_within_ceiling", always_true),
+    "M29 chaîne de délégation non remontée": (CHECKS, "mandate_chain_valid", always_true),
+    "M30 suspension de la personne ignorée": (CHECKS, "mandate_not_suspended", always_true),
+    "M31 approbation rétablie à la levée d'une suspension": (CHECKS, "mandate_not_suspended", suspension_read_at_use_only),
+    "M32 mandat délégué sans parent accepté": (CHECKS, "mandate_chain_valid", delegation_without_parent_accepted),
+    "M33 délégué plus large que son parent accepté": (approval_model, "_included", delegate_wider_than_parent),
+    "M34 attribut absent signalé sans FLAG": (approval_model, "mandate_flags", no_flags),
+    "M35 attribut absent refusé comme en 0.4.1": (CHECKS, "approver_mandate_valid", absent_attribute_refused),
+    "M36 engagement sans relire la suspension": (approval_model, "recheck_at_engagement", recheck_ignores_suspension),
+    "M37 engagement sans relire les ancêtres": (approval_model, "recheck_at_engagement", recheck_ignores_ancestors),
+    "M38 borne de l'autorisation sans l'expiration des ancêtres": (approval_model, "evaluate", valid_until_ignores_ancestors),
 }
 
 
