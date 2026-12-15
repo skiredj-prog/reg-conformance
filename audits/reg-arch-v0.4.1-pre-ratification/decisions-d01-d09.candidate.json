@@ -1,7 +1,12 @@
 {
   "id": "REG-ARCH-SYNTHESE-D01-D09",
-  "version": "0.1.7-candidate",
+  "version": "0.1.8-candidate",
   "changes": [
+    {
+      "version": "0.1.8-candidate",
+      "date": "2026-12-15",
+      "text": "D-01 0.1.10 : cumul de l'admission et de la validation des rattachements REG+ permis par le propriétaire le 15 décembre 2026 (12:25 UTC). D-01 reste ouverte ; aucune disposition ne change."
+    },
     {
       "version": "0.1.7-candidate",
       "date": "2026-12-14",
@@ -65,7 +70,7 @@
       "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
     },
     "annexes": {
-      "d01-mandats.candidate.json": "0.1.9-candidate",
+      "d01-mandats.candidate.json": "0.1.10-candidate",
       "d03-guichet.candidate.json": "0.1.1-candidate",
       "d05-approbation.candidate.json": "0.4.1-candidate",
       "contradictions.candidate.json": "0.1.4-candidate",
@@ -106,7 +111,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.9-candidate"
+          "version": "0.1.10-candidate"
         }
       ],
       "fondement": [
@@ -165,7 +170,7 @@
           "text": "**HOLD :** adoption définitive du modèle avant arbitrage du propriétaire.",
           "source": "DIR"
         },
-        "arbitrage": "Q-D01-01 tranchée le 9 décembre 2026, 08:12 UTC (scission) ; le 10 décembre 2026 : périmètre de D-01b (01:00 UTC), titulaire de D-01b le propriétaire (01:01 UTC), Q-D01-04 (01:02 UTC), G1 à G13 (01:19 UTC), Q-D01-02 « O-3 » (02:11 UTC). Le 14 décembre 2026 : D-01a « Toi directement » (21:31 UTC, précisée à 21:32 UTC : rôles paramétrables). Le titulaire de Q-D01-12, les désignations nominatives et la politique d'autorité restent ouverts ; la décision D-01 aussi."
+        "arbitrage": "Q-D01-01 tranchée le 9 décembre 2026, 08:12 UTC (scission) ; le 10 décembre 2026 : périmètre de D-01b (01:00 UTC), titulaire de D-01b le propriétaire (01:01 UTC), Q-D01-04 (01:02 UTC), G1 à G13 (01:19 UTC), Q-D01-02 « O-3 » (02:11 UTC). Le 14 décembre 2026 : D-01a « Toi directement » (21:31 UTC, précisée à 21:32 UTC : rôles paramétrables). Le 15 décembre 2026 : cumul de l'admission et de la validation des rattachements REG+ permis (12:25 UTC). Le titulaire de Q-D01-12, les désignations nominatives et la politique d'autorité restent ouverts ; la décision D-01 aussi."
       },
       "justification": "Les deux formulations de D-01 dans la candidate visent deux actes distincts (C-01) ; le propriétaire a retenu la scission, fixé D-01b et répondu aux questions de rattachement, sans trancher D-01a ni désigner de titulaire hors D-01b. Tant qu'aucune autorité n'est désignée et qu'aucun mandat n'est octroyé, aucune porte à autorité ne peut être activée (004, §13) ; l'adoption définitive est en HOLD et réservée au propriétaire. Différer est donc la seule disposition compatible avec les directives.",
       "questions": [
@@ -868,7 +873,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.9-candidate"
+          "version": "0.1.10-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -2615,7 +2620,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.9-candidate"
+          "version": "0.1.10-candidate"
         },
         {
           "fichier": "d03-guichet.candidate.json",

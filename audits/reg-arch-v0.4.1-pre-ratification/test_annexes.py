@@ -867,6 +867,10 @@ class V_Mandats(unittest.TestCase):
         self.assertTrue(holder["portee"].startswith("[I] Réglage par défaut"))
         # Le statut général ne contredit pas la décision (relevé de la PMO du 14 décembre 2026, 21:56 UTC).
         self.assertNotIn("D-01a reste ouverte", MANDATES["status"])
+        # 15 décembre 2026 : cumul permis de l'admission et de la validation des rattachements, rôles distincts.
+        cumul = next(q for q in MANDATES["questions_for_owner"] if q["id"] == "Q-D01-02")["cumul_avec_d01a"]
+        self.assertEqual((cumul["texte"], cumul["date"]), ("Non, je peux cumuler", "2026-12-15T12:25:10Z"))
+        self.assertIn("SR-2", cumul["portee"])
         self.assertEqual([(e["element"], e["etat"]) for e in MANDATES["etat_d01a"]["elements"]],
                          [("Désignation par défaut", "DECIDED"), ("Politique d'admission", "OPEN"),
                           ("Paramétrage par organisation", "REQUIRED"), ("Activation de G-03", "INACTIVE"),
@@ -953,7 +957,7 @@ class V_Mandats(unittest.TestCase):
         self.assertFalse(REGISTER["sources"]["DEMO"]["in_repository"])
         self.assertTrue(entries["C-43"]["traitement_propose"].startswith("[I] Proposition"))
         side = MANDATES["translation_side"]
-        self.assertEqual((side["version"], side["sha256"][:8]), ("v0.7", "25650369"))
+        self.assertEqual((side["version"], side["sha256"][:8]), ("v0.8", "77aaf11e"))
 
 class Q_ReglesGuichet(unittest.TestCase):
     """Contrat de guichet candidat D-03 : rien ne passe au-delà du dépôt tant que ses règles manquent."""

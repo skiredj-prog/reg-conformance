@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D01-MANDATS",
-  "version": "0.1.9-candidate",
+  "version": "0.1.10-candidate",
   "changes": [
+    "0.1.10 : réponse du propriétaire du 15 décembre 2026 (12:25:10 UTC, « Non, je peux cumuler ») consignée sous Q-D01-02 : le titulaire par défaut de l'admission (D-01a) peut aussi tenir la validation des rattachements REG+ ; les rôles restent distincts, le cumul est permis et enregistré. Côté traduction passé à la v0.8 (15 décembre 2026, 12:29 UTC ; seule M-TR-09 change). Aucune ligne M-RA ne change.",
     "0.1.9 : le statut général disait encore « D-01a reste ouverte » et ne citait pas les réponses du 14 décembre 2026, relevé par la PMO d'Aziz du 14 décembre 2026, 21:56 UTC ; il les cite et décompose l'état de D-01a (champ etat_d01a). La portée de la réponse à Q-D01-01 est datée. Aucune ligne ni décision ne change.",
     "0.1.8 : côté traduction passé à la v0.7 de PTCode-01 (14 décembre 2026, 21:42 UTC ; seules M-TR-09 et M-TR-22 changent après la décision D-01a). Registre 0.1.3 (C-43 proposée) rattaché à D-01. Aucune ligne M-RA ne change.",
     "0.1.7 : réponse du propriétaire du 14 décembre 2026 à D-01a consignée mot pour mot (« Toi directement », 21:31:28 UTC), précisée à 21:32:31 UTC (« les approvers doivent rester custumazable ... j'avais deja dis ca ») : le propriétaire tient l'admission (M-RA-03) et le remplacement ou retrait (M-RA-16) comme réglage par défaut de ce projet, paramétrable par organisation ; aucun mandat n'est octroyé ; G-03 reste INACTIVE. C-03 reste ouverte.",
@@ -12,7 +13,7 @@
     "0.1.2 : côté traduction livré par PTCode-01 (MATRICE-MANDATS-cote-traduction.md, sha256 380ee537…), tiré de T01 v0.1 révisée (sha256 bd551728…). Q-D01-12 et Q-D01-13 reprennent les questions 8 et 9 de T01 §12.8 ; Q-D01-14 vient de la revue IA de D-05 (R-13). M-RA-29 ajoute le τ_K de composition (RFC-3 l.195) ; M-RA-26 dépend de M-RA-27.",
     "0.1.1 : Q-D01-02, 03, 04 et 08 reprennent le texte des questions 1 à 3 et 7 de T01 §12.8. La 0.1.0 avait réécrit les questions 1 et 2 et placé la question 1 en §12.4. La question propre à REG-ARCH sur les rôles M-RA-04 à M-RA-23 devient Q-D01-11. La note de l'intersection catalogue suit T01 §12.4 : sous O-2, la délégation porte sur la validation des rattachements, pas sur la décision G-03."
   ],
-  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004). Les réponses du propriétaire consignées ici (Q-D01-01 le 9 décembre 2026 ; Q-D01-02 à Q-D01-11 et Q-D01-13 à Q-D01-15 le 10 décembre 2026 ; D-01a le 14 décembre 2026) sont citées mot pour mot avec leur trace. M-RA-24 (titulaire de D-01b) et, depuis le 14 décembre 2026, M-RA-03 et M-RA-16 (D-01a, admission par le propriétaire comme réglage par défaut paramétrable par organisation) sont désignées en plus de M-RA-25 ; aucun mandat n'est octroyé tant que la politique d'autorité versionnée n'est pas écrite. La désignation par défaut de D-01a est décidée ; sa politique d'admission reste ouverte et G-03 reste INACTIVE (voir etat_d01a). Le titulaire de Q-D01-12 reste ouvert. Un mandat n'est pas une habilitation du Workbench.",
+  "status": "CANDIDATE : côté REG-ARCH de la matrice des mandats du dossier D-01 commun (lot A). Non normatif. Aucune ligne ne vaut nomination (004). Les réponses du propriétaire consignées ici (Q-D01-01 le 9 décembre 2026 ; Q-D01-02 à Q-D01-11 et Q-D01-13 à Q-D01-15 le 10 décembre 2026 ; D-01a le 14 décembre 2026) sont citées mot pour mot avec leur trace. M-RA-24 (titulaire de D-01b) et, depuis le 14 décembre 2026, M-RA-03 et M-RA-16 (D-01a, admission par le propriétaire comme réglage par défaut paramétrable par organisation) sont désignées en plus de M-RA-25 ; aucun mandat n'est octroyé tant que la politique d'autorité versionnée n'est pas écrite. La désignation par défaut de D-01a est décidée, et son titulaire peut aussi valider les rattachements REG+ (cumul permis le 15 décembre 2026, rôles distincts) ; sa politique d'admission reste ouverte et G-03 reste INACTIVE (voir etat_d01a). Le titulaire de Q-D01-12 reste ouvert. Un mandat n'est pas une habilitation du Workbench.",
   "etat_d01a": {
     "text": "État de D-01a au 14 décembre 2026, par élément (décomposition demandée par la PMO d'Aziz du 14 décembre 2026, 21:56 UTC).",
     "elements": [
@@ -84,15 +85,15 @@
   "translation_side": {
     "status": "LIVRÉ",
     "file": "MATRICE-MANDATS-cote-traduction.md",
-    "version": "v0.7",
-    "sha256": "2565036961f9c7857eba7c60beb69eddd8e87de9d7707a807cc06ed312266473",
+    "version": "v0.8",
+    "sha256": "77aaf11e4f2aa93c11948b589218b521d0d689ff1b655d672d6c139649611ee7",
     "rows": "M-TR-01 à M-TR-30",
-    "delivered": "PTCode-01 : v0.1 le 5 décembre 2026 à 18:51 UTC ; v0.2 le 6 décembre 2026 (M-TR-30) ; v0.3 le 9 décembre 2026 (décisions T01 Q1, Q3, Q4, Q5) ; v0.4 le 10 décembre 2026 vers 01:22 UTC (décisions de 01:00 à 01:19 UTC) ; v0.5 vers 02:14 UTC (Q-D01-02) ; v0.6 vers 05:05 UTC (volet « maintenir » de T01 Q2, rôles personnalisables) ; v0.7 le 14 décembre 2026 à 21:42 UTC (D-01a : M-TR-09 et M-TR-22). Travail d'IA, non revu par Aziz ; intégrations vérifiées par ce fil.",
-    "previous": "v0.6 sha256 51e59d884f822279d61c2da871705a5a8067d230dc301633beb79674798ace29 ; v0.5 sha256 7208bcdac3013ac7c89017ad01fcb757db906b003e503bbd502d750023d28775 ; v0.4 f2451a016692d6b81969470f9cb1f1a2ee105414225f4833761758b1bbf96939 ; v0.3 66ce58480b90e2a342eba5dc6bc7ed2a6d10e2f83a6cc4f878e691903c7dd171 ; v0.2 062653b6007312d1b0711af7c7308e44d5d80ae3e043bddcd01c09db5fc300d3 ; v0.1 380ee537dfed54fbf82d9c03ce28b1282eacf079991575f204735cbb871fc1d9",
+    "delivered": "PTCode-01 : v0.1 le 5 décembre 2026 à 18:51 UTC ; v0.2 le 6 décembre 2026 (M-TR-30) ; v0.3 le 9 décembre 2026 (décisions T01 Q1, Q3, Q4, Q5) ; v0.4 le 10 décembre 2026 vers 01:22 UTC (décisions de 01:00 à 01:19 UTC) ; v0.5 vers 02:14 UTC (Q-D01-02) ; v0.6 vers 05:05 UTC (volet « maintenir » de T01 Q2, rôles personnalisables) ; v0.7 le 14 décembre 2026 à 21:42 UTC (D-01a : M-TR-09 et M-TR-22) ; v0.8 le 15 décembre 2026 à 12:29 UTC (cumul : M-TR-09). Travail d'IA, non revu par Aziz ; intégrations vérifiées par ce fil.",
+    "previous": "v0.7 sha256 2565036961f9c7857eba7c60beb69eddd8e87de9d7707a807cc06ed312266473 ; v0.6 sha256 51e59d884f822279d61c2da871705a5a8067d230dc301633beb79674798ace29 ; v0.5 sha256 7208bcdac3013ac7c89017ad01fcb757db906b003e503bbd502d750023d28775 ; v0.4 f2451a016692d6b81969470f9cb1f1a2ee105414225f4833761758b1bbf96939 ; v0.3 66ce58480b90e2a342eba5dc6bc7ed2a6d10e2f83a6cc4f878e691903c7dd171 ; v0.2 062653b6007312d1b0711af7c7308e44d5d80ae3e043bddcd01c09db5fc300d3 ; v0.1 380ee537dfed54fbf82d9c03ce28b1282eacf079991575f204735cbb871fc1d9",
     "source": "T01-contrat-traduction-v0.1.md (révisée après revue contradictoire), sha256 bd551728f79b45c039c03ca732af23242cc228dfe57d95c09b15eaa33b9ef829 ; T04-cas-pilote-v0.1.md §15, sha256 ab2e9337f401192a4898f0d3306d2c9590d1f70b8e07f5d5852007dde51edc2e ; SHA256SUMS du dossier PTCode-01 87ad6f7aa2b5d89f051a1fd95814d2ee968b1d88d99ac337695eeac222e74d2a",
     "contribution": "ptcode-01-contribution.md, sha256 f8d5d14b53c9544ccd6da34ec767510b82f6b6291685a779682772975d27690e",
     "earlier_reference": "T01-contrat-traduction-v0.1-avant-revue.md §5, sha256 4fd8fab9b800cb844b9a321884090a62bd21af6fa11020630034a755e4328c7c",
-    "sealed_copy": "m05-separation-mandats-2026-12-10/v0.7/ (SHA256SUMS 712f74a5…), hors dépôt"
+    "sealed_copy": "m05-separation-mandats-2026-12-10/v0.8/ (SHA256SUMS 112fb7fb…), hors dépôt"
   },
   "rows": [
     {
@@ -1002,6 +1003,17 @@
         "portee": "Autorité de catalogue REG+ distincte, liée à REG par contrat versionné, mandatée par D-01b ; G-03 reste à D-01a. Tranche le volet « valider le rattachement » de T01 Q2 ; le volet « maintenir la correspondance » n'est pas tranché explicitement. Personne n'est désigné hors le titulaire de D-01b ; la politique d'autorité versionnée n'est pas écrite, aucun mandat n'est octroyé ; aucune porte n'est activée ; le modèle à quatre autorités de DEC-01 reste en HOLD.",
         "conseil": "[V] Le propriétaire a demandé un avis (« advise », 02:05 UTC) ; l'avis O-3 venait de Claude, une IA ; les revues IA hors Claude collées le 9 décembre recommandaient aussi O-3. Ni revue indépendante ni décision.",
         "trace": "Hors dépôt : d01-dossier-commun/DECISION-Q-D01-02-2026-12-10.md, sha256 c3bc262927b10266e4c11be03e8ccc416ecf75390007845ca91251629ed8808a (version corrigée le 10 décembre 2026 à 02:15 UTC ; première version, sha256 0e1f88bc8ef71259f45eeafe5281646203ced494496b77e08f5bf4a4e27f436d)."
+      },
+      "cumul_avec_d01a": {
+        "texte": "Non, je peux cumuler",
+        "date": "2026-12-15T12:25:10Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "Confirmes-tu que toi, qui admets les versions (G-03), ne valides pas les rattachements du catalogue REG+ ?",
+        "option": "Le cumul est permis et enregistré ; la trace O-3 du 10 décembre est corrigée sur ce point.",
+        "canal": "Carte de décision du fil « Préparer la pré-ratification REG-ARCH ».",
+        "conseil": "[V] La carte recommandait « Oui, deux titulaires distincts » (recommandation de Claude, une IA, après une inférence du fil Policy-to-Code) ; le propriétaire ne l'a pas suivie.",
+        "portee": "[I] Les rôles d'admission (G-03) et de validation des rattachements (DC-1) restent distincts ; seul l'interdit de cumul par un même titulaire est levé. SR-2 (l'auteur d'une ligne ne la valide pas) et Q4 (a) du 9 décembre 2026 s'appliquent toujours au titulaire qui cumule. Personne n'est désigné comme autorité de catalogue ; aucun mandat n'est octroyé.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISION-CUMUL-G03-DC1-2026-12-15.md, sha256 53d2af41db7b42dac1595a0adc7ec67253dec3b69a41ec2a35a308da95854633 ; trace O-3 corrigée le 15 décembre 2026 (d01-dossier-commun/DECISION-Q-D01-02-2026-12-10.md, sha256 f9913eb9248045027148c2e66e29c189413f229b6112cdc75bdb0c0c44516830)."
       }
     },
     {
