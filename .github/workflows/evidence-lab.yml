@@ -18,13 +18,13 @@ name: REG Evidence Lab - Claims
 on:
   pull_request:
     paths: ["evidence-lab/**", "tools/check_claims.py", "tools/replay_claim.py",
-            "tools/evidence_status.py", "tests/test_evidence_claims.py",
-            ".github/workflows/evidence-lab.yml"]
+            "tools/evidence_status.py", "tools/make_evidence_bundle.py", "requirements.txt",
+            "tests/test_evidence_claims.py", ".github/workflows/evidence-lab.yml"]
   push:
     branches: [main]
     paths: ["evidence-lab/**", "tools/check_claims.py", "tools/replay_claim.py",
-            "tools/evidence_status.py", "tests/test_evidence_claims.py",
-            ".github/workflows/evidence-lab.yml"]
+            "tools/evidence_status.py", "tools/make_evidence_bundle.py", "requirements.txt",
+            "tests/test_evidence_claims.py", ".github/workflows/evidence-lab.yml"]
   workflow_dispatch:
     inputs:
       claim:

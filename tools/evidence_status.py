@@ -24,13 +24,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 SCHEMA = "reg-evidence-experiment/1"
 OBSERVED = ("PASS", "FAIL", "INCONCLUSIVE")
 HARNESS_CODES = (0, 1, 2, 3)      # harness/__main__.py: 0 none, 1 FAIL, 2 gaps, 3 INCONCLUSIVE
 SETS = ("vectors", "probes", "checks")
+# Every status the harness can write (runner.ReportingState; a test keeps the
+# two lists equal). Any other status is a report this module cannot classify.
+STATUSES = ("PASS", "FAIL", "INCONCLUSIVE", "NOT_APPLICABLE", "ADAPTER_REQUIRED",
+            "IMPLEMENTATION_GAP", "NOT_IN_PERIMETER", "NOT_SPECIFIED", "EXERCISED_BY_CHECK")
 SET_NAMES = {"vectors": "REG vectors", "probes": "effect probes", "checks": "property checks"}
 FAIL_ON = {
     "experiment": "the research gate fails only when the experiment is not COMPLETED",
@@ -58,6 +66,72 @@ def _set_results(report: dict, name: str):
         return report.get("results")
     block = report.get("harness_probes" if name == "probes" else "property_checks")
     return None if block is None else block.get("results")
+
+
+_EXPECTED = {}
+_LIST_IDS = ("import json, runner; from harness import scenarios as s; "
+             "print(json.dumps({'vectors': sorted(runner.VECTORS), 'probes': sorted(s.PROBES), "
+             "'checks': sorted(s.CHECKS)}))")
+
+
+def expected_ids(root: Path = ROOT, python: str = sys.executable):
+    """set name -> the ids the harness of the checkout at `root` runs, or None.
+
+    The harness runs every registered vector (runner.VECTORS), every effect
+    probe (harness.scenarios.PROBES) and every property check
+    (harness.scenarios.CHECKS), whatever the port. These lists are read from
+    the harness's code, not from the report, so that a report that leaves a
+    result out cannot also lower the count it is compared with (cubic review of
+    pull request #92, 15 December 2026). They are read in a child process run
+    in `root`, so that a replay reads the harness of the claim's revision and
+    not the one this module was imported with. None when they cannot be read.
+    """
+    key = (str(Path(root).resolve()), python)
+    if key not in _EXPECTED:
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"}
+        try:
+            p = subprocess.run([python, "-c", _LIST_IDS], cwd=key[0], env=env, capture_output=True,
+                               text=True, encoding="utf-8", timeout=120)
+            ids = json.loads(p.stdout) if p.returncode == 0 else None
+            _EXPECTED[key] = {k: set(ids[k]) for k in SETS} if ids else None
+        except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+            _EXPECTED[key] = None
+    value = _EXPECTED[key]
+    return None if value is None else {k: set(v) for k, v in value.items()}
+
+
+def _set_problems(report: dict, present, expected) -> list:
+    """(code, text) for every way a set of the report is not the harness's own.
+
+    A status the harness never writes, an id given twice, an id missing or one
+    the harness does not run. A missing or empty set is reported as SET_MISSING
+    by the caller, not here.
+    """
+    def listed(name):
+        value = _set_results(report, name)
+        return value if isinstance(value, list) else []
+
+    out, seen = [], {}
+    for name in SETS:
+        for r in listed(name):
+            if r["status"] not in STATUSES:
+                out.append(("STATUS_UNKNOWN", f"{SET_NAMES[name]}: {r['vector_id']} has the status "
+                                              f"{r['status']!r}, which the harness never writes"))
+            if r["vector_id"] in seen:
+                out.append(("DUPLICATE_ID", f"{r['vector_id']} is given twice, in the "
+                                            f"{SET_NAMES[seen[r['vector_id']]]} and the {SET_NAMES[name]}"))
+            seen.setdefault(r["vector_id"], name)
+    for name in present:
+        ids = {r["vector_id"] for r in listed(name)}
+        if not ids or expected is None:
+            continue
+        missing, extra = sorted(expected[name] - ids), sorted(ids - expected[name])
+        if missing:
+            out.append(("SET_INCOMPLETE", f"{SET_NAMES[name]}: {len(missing)} of {len(expected[name])} "
+                                          f"that the harness runs are absent ({_ids(missing)})"))
+        if extra:
+            out.append(("SET_INCOMPLETE", f"{SET_NAMES[name]}: {_ids(extra)} not run by this harness"))
+    return out
 
 
 def _expected_exit_code(summary: dict) -> int:
@@ -213,7 +287,8 @@ def _scientific(report: dict, present) -> dict:
 
 
 def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
-                     harness_exit_code=None, expect_sets=("vectors",), fail_on="experiment") -> dict:
+                     harness_exit_code=None, expect_sets=("vectors",), fail_on="experiment",
+                     expected="auto") -> dict:
     """The two verdicts of one run.
 
     report: the parsed report.json, or None. report_problem: why it is None
@@ -221,6 +296,9 @@ def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
     instrument check run before the harness in the same job, None if it was
     not run. harness_exit_code: exit code of `python -m harness`, None if the
     harness was not run. expect_sets: the sets the command asked for.
+    expected: set name -> ids the harness runs; "auto" reads them from the
+    harness of this checkout (expected_ids()); None, or a harness that cannot
+    be read, leaves completeness unchecked, which is a reserve.
     """
     if fail_on not in FAIL_ON:
         raise ValueError(f"fail_on must be one of {sorted(FAIL_ON)}")
@@ -277,6 +355,13 @@ def build_experiment(report, report_problem=None, *, instrument_exit_code=None,
                     fail("SET_MISSING", f"{SET_NAMES[s]} were asked for and are absent from the report")
                 elif not _set_results(report, s):
                     fail("SET_MISSING", f"{SET_NAMES[s]} were asked for and the report lists none")
+            if expected == "auto":
+                expected = expected_ids()
+            if expected is None:
+                reserves.append("the ids the harness runs could not be read: no set was checked "
+                                "for completeness")
+            for code, text in _set_problems(report, present, expected):
+                fail(code, text)
 
     if failures:
         status = "FAILED"

@@ -427,3 +427,158 @@ def test_the_replay_checks_out_the_claims_revision_as_stored_whatever_core_autoc
     assert got["specification_sha256"] == want["specification_sha256"]
     assert got["harness"]["revision"] == want["harness"]["revision"]
     assert got["harness"]["source_tree_sha256"] == _source_tree_sha256(REVISION, Path)
+
+
+# --- cubic review of pull request #92, 15 December 2026 (P1 and P2 on 3e9f561) -------------
+# Each test below reproduces one demonstration of the qualification file of that review
+# (D1 to D6): the checker at 3e9f561 accepted every one of these claims.
+
+CASE = "evidence-lab/cases/EBC-0001"
+BUNDLE = f"{CASE}/run-e44c7d5-py312/bundle"
+
+
+def _resum(directory: Path, nested: bool = False):
+    """Rewrite a SHA256SUMS as the author of a claim could: what is tested is the rule, not the digest."""
+    files = sorted(p for p in (directory.rglob("*") if nested else directory.iterdir())
+                   if p.is_file() and p != directory / "SHA256SUMS" and "__pycache__" not in p.parts)
+    (directory / "SHA256SUMS").write_text(
+        "".join(f"{CC.sha256(p)}  {p.relative_to(directory).as_posix()}\n" for p in files), encoding="utf-8")
+
+
+def test_d1a_replays_cited_by_a_comparison_file_do_not_establish_a_statement(lab):
+    def traces_only(c):
+        c["challenge"]["mechanical_replays"] = [r for r in c["challenge"]["mechanical_replays"]
+                                                if not r["record"].endswith("replay.json")]
+    _has(lab(traces_only), "an established statement needs at least one reproduced mechanical replay")
+
+
+def test_d1b_any_existing_file_declared_reproduced_is_a_trace_not_a_replay(lab):
+    def readme(c):
+        c["challenge"]["mechanical_replays"] = [
+            {"by": "anyone", "at": "2026-12-15T00:00:00Z", "revision": REVISION, "environment": "none",
+             "result": "REPRODUCED", "independent": False, "record": f"{CASE}/README.md"}]
+    _has(lab(readme), "an established statement needs at least one reproduced mechanical replay")
+
+
+def _replay_json(root: Path) -> Path:
+    return root / CASE / "replay-e44c7d5-py312" / "replay.json"
+
+
+def test_a_replay_record_of_an_experiment_that_did_not_complete_is_not_verified(lab):
+    rec = _replay_json(lab.root)
+    data = json.loads(rec.read_text(encoding="utf-8"))
+    data["experiment"]["status"] = "FAILED"
+    rec.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _resum(lab.root / CASE, nested=True)
+    errors = lab()
+    _has(errors, "its experiment is FAILED, not COMPLETED")
+    _has(errors, "an established statement needs at least one reproduced mechanical replay")
+
+
+def test_a_replay_record_is_read_against_its_own_bundle(lab):
+    rec = _replay_json(lab.root)
+    data = json.loads(rec.read_text(encoding="utf-8"))
+    data["comparisons"] = data["comparisons"][:1]
+    rec.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _resum(lab.root / CASE, nested=True)
+    _has(lab(), "its comparisons are not the claim's stated results")
+
+    report = lab.root / CASE / "replay-e44c7d5-py312" / "bundle" / "report.json"
+    report.write_bytes(report.read_bytes().replace(b'"FAIL"', b'"PASS"'))
+    _has(lab(), "report.json does not match its SHA256SUMS digest")
+
+
+def test_d2_a_bundle_outside_the_repository_is_refused(lab, tmp_path_factory):
+    outside = tmp_path_factory.mktemp("outside") / "bundle"
+    shutil.copytree(lab.root / BUNDLE, outside)
+
+    def absolute(c):
+        c["evidence"]["bundle"]["path"] = str(outside)
+    _has(lab(absolute), "is not a relative path inside the repository")
+
+    def up(c):
+        c["evidence"]["bundle"]["path"] = "../" + outside.parent.name + "/bundle"
+    _has(lab(up), "is not a relative path inside the repository")
+
+    def cited(c):
+        c["evidence"]["files"][0]["path"] = str(outside / "report.json")
+    _has(lab(cited), "cited file")
+
+
+def test_d2_a_link_that_leads_out_is_refused(lab, tmp_path_factory):
+    outside = tmp_path_factory.mktemp("outside")
+    (outside / "x.txt").write_text("x", encoding="utf-8")
+    link = lab.root / CASE / "link.txt"
+    try:
+        link.symlink_to(outside / "x.txt")
+    except (OSError, NotImplementedError):
+        pytest.skip("this platform cannot create a symbolic link")
+    _has(lab(), "case file link.txt is a link")
+
+    def cited(c):
+        c["evidence"]["files"].append({"path": f"{CASE}/link.txt", "sha256": CC.sha256(outside / "x.txt"),
+                                        "what": "a file reached through a link"})
+    _has(lab(cited), "leads out of the repository through a link")
+
+
+def test_d3_a_bundle_whose_experiment_failed_is_refused(lab):
+    bundle = lab.root / BUNDLE
+    (bundle / "experiment.json").write_text(json.dumps(
+        {"schema": "reg-evidence-experiment/1", "certifying": False,
+         "experiment": {"status": "FAILED", "failures": [{"code": "INSTRUMENT_FAILED", "text": "x"}]},
+         "scientific_result": {"status": "NO_RESULT"}}), encoding="utf-8")
+    _resum(bundle)
+    _resum(lab.root / CASE, nested=True)
+    _has(lab(), "the bundle records the experiment FAILED")
+
+
+def test_a_bundle_without_experiment_json_needs_a_verified_replay_of_a_completed_experiment(lab):
+    def traces_only(c):
+        c["challenge"]["mechanical_replays"] = [r for r in c["challenge"]["mechanical_replays"]
+                                                if not r["record"].endswith("replay.json")]
+    _has(lab(traces_only), "the bundle has no experiment.json and no verified replay record")
+
+
+def test_d6_a_result_id_given_twice_is_refused():
+    report = {"results": [{"vector_id": "C1", "status": "PASS"}],
+              "property_checks": {"results": [{"vector_id": "PX-1", "status": "FAIL"},
+                                              {"vector_id": "PX-1", "status": "PASS"}]}}
+    errors = []
+    assert CC.report_results(report, errors)["PX-1"] == ("checks", "FAIL")
+    assert errors == ["the report gives result PX-1 twice"]
+
+
+def test_the_case_directory_is_required(lab):
+    def other(c):
+        c["id"] = "EBC-0002"
+    _has(lab(other), "case directory evidence-lab/cases/EBC-0002 does not exist")
+
+
+def test_independence_needs_the_third_partys_bundle_in_the_case_directory(lab):
+    def accepted_elsewhere(c):
+        c["challenge"]["independent_reproduction"]["reports"].append(
+            {"by": "a third party", "relation": "third_party", "at": "2026-12-15T00:00:00Z",
+             "result": "REPRODUCED", "bundle_sha256": "1" * 64, "link": "x", "accepted_by": "a maintainer"})
+        c["challenge"]["independent_reproduction"]["status"] = "ESTABLISHED"
+    _has(lab(accepted_elsewhere), "no accepted third-party report has its bundle in the case directory")
+
+
+def test_a_time_that_does_not_exist_is_refused(lab):
+    def impossible(c):
+        c["challenge"]["mechanical_replays"][0]["at"] = "2026-13-45T25:61:61Z"
+    _has(lab(impossible), "2026-13-45T25:61:61Z is not a real time")
+
+
+@pytest.mark.parametrize("text", ["Its pass count is a score of 15.", "The kernel satisfies EGP-01.",
+                                  "The kernel violates RFC-4."])
+def test_wordings_of_claims_md_a_pattern_can_catch_are_refused(lab, text):
+    def say(c):
+        c["claim"]["statements"][0]["text"] += " " + text
+    _has(lab(say), "S1: wording forbidden by CLAIMS.md")
+
+
+def test_the_replay_tool_refuses_an_output_path_that_is_a_file(tmp_path, capsys):
+    target = tmp_path / "a-file"
+    target.write_text("x", encoding="utf-8")
+    assert RC.main([str(CLAIM), "--out", str(target)]) == 2
+    assert "is not an empty directory" in capsys.readouterr().out

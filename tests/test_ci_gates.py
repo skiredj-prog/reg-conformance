@@ -79,6 +79,20 @@ def test_both_gates_report_on_every_pull_request():
     assert not narrowed, f"a required check must report on every pull request, not only {sorted(narrowed)}"
 
 
+def test_the_other_triggers_stay_as_described():
+    """The CHANGELOG says this file protects the triggers: until the cubic review of pull request #92
+    (15 December 2026) only `pull_request` was read."""
+    on = WF.get("on", WF.get(True))
+    assert set(on) == {"pull_request", "push", "workflow_dispatch", "workflow_call"}, sorted(on)
+    assert on["push"] == {"branches": ["feat/neutral-harness"]}, "push runs only on the branch it names"
+    assert set(on["workflow_dispatch"]["inputs"]) == {"target", "fail_on"}
+    assert set(on["workflow_call"]["inputs"]) == {"target", "harness_ref", "fail_on"}
+    assert on["workflow_call"]["inputs"]["harness_ref"].get("required") is True, \
+        "a caller names the commit it runs"
+    for event in ("workflow_dispatch", "workflow_call"):
+        assert on[event]["inputs"]["fail_on"].get("default", "experiment") == "experiment"
+
+
 def test_the_instrument_check_leaves_out_the_subjects_results_and_the_gates():
     assert WF["env"] == {"BASELINE": " ".join(BASELINE)}, \
         "the baseline is the reference kernel's known results, nothing else"
@@ -143,14 +157,20 @@ def test_the_conformance_gate_judges_the_published_bundle_whatever_fail_on_says(
 
 
 def test_the_two_rules_on_every_kind_of_bundle():
+    """Every set the gate reads, each with no result, a FAIL or an INCONCLUSIVE (the probes and
+    the inconclusive checks were missing until the cubic review of pull request #92, 15 December 2026)."""
+    kinds = ({"FAIL": [], "INCONCLUSIVE": []}, {"FAIL": ["X-1"], "INCONCLUSIVE": []},
+             {"FAIL": [], "INCONCLUSIVE": ["X-2"]})
     for status in ("COMPLETED", "UNQUALIFIED", "FAILED"):
-        for vectors in ({"FAIL": [], "INCONCLUSIVE": []}, {"FAIL": ["V-1"], "INCONCLUSIVE": []},
-                        {"FAIL": [], "INCONCLUSIVE": ["V-2"]}):
-            for checks in ({"FAIL": [], "INCONCLUSIVE": []}, {"FAIL": ["PX-1"], "INCONCLUSIVE": []}):
-                doc = {"experiment": {"status": status},
-                       "scientific_result": {"sets": {"vectors": vectors, "checks": checks}}}
-                failed = status != "COMPLETED"
-                assert ES.gate(doc, "experiment")[0] is failed
-                assert ES.gate(doc, "vectors")[0] is (failed or bool(vectors["FAIL"] or vectors["INCONCLUSIVE"]))
-                assert ES.gate(doc, "all")[0] is (failed or bool(vectors["FAIL"] or vectors["INCONCLUSIVE"]
-                                                                   or checks["FAIL"]))
+        for vectors in kinds:
+            for probes in kinds:
+                for checks in kinds:
+                    doc = {"experiment": {"status": status},
+                           "scientific_result": {"sets": {"vectors": vectors, "probes": probes,
+                                                          "checks": checks}}}
+                    failed = status != "COMPLETED"
+                    hit = {name: bool(s["FAIL"] or s["INCONCLUSIVE"])
+                           for name, s in (("vectors", vectors), ("probes", probes), ("checks", checks))}
+                    assert ES.gate(doc, "experiment")[0] is failed
+                    assert ES.gate(doc, "vectors")[0] is (failed or hit["vectors"])
+                    assert ES.gate(doc, "all")[0] is (failed or any(hit.values()))

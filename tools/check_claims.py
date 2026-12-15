@@ -6,13 +6,20 @@
 A claim passes only if all of the following hold. Each rule is mechanical: it
 reads files and git objects, and never takes the claim's word for anything.
 
- 1. It validates against evidence-lab/schema/evidence-bounded-claim-v1.schema.json.
- 2. Its bundle is intact: SHA256SUMS verifies, and lists every file of the bundle.
-    So does the SHA256SUMS of its case directory, evidence-lab/cases/<id>/, over
-    every file under it, raw runs and replays included.
+ 1. It validates against evidence-lab/schema/evidence-bounded-claim-v1.schema.json,
+    and every time it gives is a real UTC time.
+ 2. Every path it names is relative and stays inside the repository: no absolute
+    path, no `..`, no link that leads out. Its case directory,
+    evidence-lab/cases/<id>/, exists. Its bundle is intact: SHA256SUMS verifies,
+    and lists every file of the bundle. So does the SHA256SUMS of the case
+    directory, over every file under it, raw runs and replays included. Neither
+    holds a link.
  3. The bundle is bound to what the claim names: harness revision with a clean
-    worktree, subject revision, evidence level, port.
- 4. Every result the claim states is the one the bundle's report gives.
+    worktree, subject revision, evidence level, port. Its experiment.json says
+    the experiment is COMPLETED. A bundle older than experiment.json is accepted
+    only with a verified replay record (rule 8) of a completed experiment.
+ 4. Every result the claim states is the one the bundle's report gives, and the
+    report gives no result id twice.
  5. Negative results are complete: every FAIL in the report is one of the
     claim's counterexamples, and every INCONCLUSIVE is listed.
  6. Every file it cites has the digest it states, and every code basis quotes
@@ -20,14 +27,21 @@ reads files and git objects, and never takes the claim's word for anything.
  7. A prediction said to be written before the run was frozen before the
     report's own timestamp, and has the digest stated.
  8. A statement other than `not_established` has a basis; an `established`
-    statement needs at least one reproduced mechanical replay of the claim. A
-    replay recorded by tools/replay_claim.py (replay.json) must be of this
-    claim's experiment and stated results as they stand, give the result the
-    claim records, and not have been declared independent.
+    statement needs at least one verified replay record of the claim that
+    reproduced it. A replay record is a replay.json written by
+    tools/replay_claim.py; it is verified when it is of this claim's experiment
+    and stated results as they stand, gives the result the claim records, was
+    not declared independent, ran a completed experiment, compares every stated
+    result with what its own bundle's report gives, and that bundle is intact.
+    A replay cited by another file (a comparison, a note) is kept as a trace and
+    counts for nothing: its result is only what the claim says.
  9. Independence is never inferred: ESTABLISHED needs an accepted report from a
-    third party, and nothing the claim's author ran counts as one.
-10. No title or statement uses a wording CLAIMS.md forbids, and a statement
-    that an upheld challenge names cannot stay `established` or `supported`.
+    third party whose bundle is a file of the case directory with the digest
+    the report states, and nothing the claim's author ran counts as one.
+10. No title or statement uses a wording of CLAIMS.md that a pattern can catch
+    (certification, a score, a subject that satisfies or violates), and a
+    statement that an upheld challenge names cannot stay `established` or
+    `supported`. The other wordings CLAIMS.md forbids are a reader's to catch.
 
 Exit 0 when every claim passes, 1 otherwise. Passing says the claim matches its
 evidence. It does not say the claim is true beyond that evidence.
@@ -40,7 +54,8 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
+from datetime import datetime
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import jsonschema
 import yaml
@@ -48,7 +63,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "evidence-lab" / "schema" / "evidence-bounded-claim-v1.schema.json"
 CLAIMS = ROOT / "evidence-lab" / "claims"
-FORBIDDEN = re.compile(r"(?i)\bREG[- ](conformant|certified|compliant)\b|\bcertified\b|\bcertifies\b")
+FORBIDDEN = re.compile(r"(?i)\bREG[- ](conformant|certified|compliant)\b|\bcertified\b|\bcertifies\b"
+                       r"|\bscores?\b|\bsatisf(?:y|ies|ied|ying)\b|\bviolat(?:e|es|ed|ing)\b")
+UTC = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 CODE = re.compile(r"^code:(?P<path>[^@]+)@(?P<rev>[0-9a-f]{7,40})#L(?P<line>\d+)=(?P<text>.+)$")
 
 
@@ -58,6 +75,40 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def inside(root: Path, ref: str, what: str, errors: list):
+    """root/ref when `ref` is a relative path that stays under `root`, links resolved; else None.
+
+    A claim names its evidence by paths. An absolute path, a `..` or a link that
+    leads out would let a file outside the repository stand as its evidence
+    (cubic review of pull request #92, 15 December 2026).
+    """
+    if not isinstance(ref, str) or not ref or "\\" in ref or PurePosixPath(ref).is_absolute() \
+            or PureWindowsPath(ref).drive or ".." in PurePosixPath(ref).parts:
+        errors.append(f"{what} {ref!r} is not a relative path inside the repository")
+        return None
+    path = root / ref
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError:
+        errors.append(f"{what} {ref} leads out of the repository through a link")
+        return None
+    return path
+
+
+def bad_times(node, where="") -> list:
+    """Every string in the shape of a UTC time that is not a real one."""
+    if isinstance(node, dict):
+        return [x for k, v in node.items() for x in bad_times(v, f"{where}/{k}")]
+    if isinstance(node, list):
+        return [x for i, v in enumerate(node) for x in bad_times(v, f"{where}/{i}")]
+    if isinstance(node, str) and UTC.match(node):
+        try:
+            datetime.strptime(node, "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            return [f"{where or '(top)'}: {node} is not a real time"]
+    return []
 
 
 def replayed_part_sha256(claim: dict) -> str:
@@ -72,7 +123,13 @@ def replayed_part_sha256(claim: dict) -> str:
 
 
 def check_replay_record(entry: dict, claim: dict, path: Path, errors: list) -> bool:
-    """A replay.json written by tools/replay_claim.py, against the entry that cites it."""
+    """A replay.json written by tools/replay_claim.py, against the entry that cites it.
+
+    True when the record is verified: it is of this claim as it stands, its
+    result is the entry's, and, for a reproduction, it ran a completed
+    experiment whose own bundle, intact, gives every stated result. The result
+    is recomputed from that bundle, never taken from the record.
+    """
     name = entry["record"]
     try:
         rec = json.loads(path.read_text(encoding="utf-8"))
@@ -95,14 +152,52 @@ def check_replay_record(entry: dict, claim: dict, path: Path, errors: list) -> b
     if (rec.get("independent") or {}).get("declared_by_replayer") is not False:
         errors.append(f"replay record {name} is declared independent: an independent reproduction "
                       "goes in independent_reproduction, with its report")
-    return len(errors) == before
+    if len(errors) != before or rec.get("result") != "REPRODUCED":
+        return len(errors) == before
+    if (rec.get("experiment") or {}).get("status") != "COMPLETED":
+        errors.append(f"replay record {name}: its experiment is "
+                      f"{(rec.get('experiment') or {}).get('status')}, not COMPLETED")
+        return False
+    bundle = path.parent / "bundle"
+    sub = []
+    report = check_bundle(bundle, sub) if bundle.is_dir() else None
+    if not bundle.is_dir():
+        sub.append("it has no bundle beside it")
+    elif (bundle / "SHA256SUMS").is_file() and \
+            (bundle / "SHA256SUMS").read_text(encoding="utf-8") != (rec.get("bundle") or {}).get("sha256sums"):
+        sub.append("its bundle is not the one it recorded")
+    if report is not None:
+        observed = report_results(report, sub)
+        stated = [(r["id"], r["set"], r["status"]) for r in claim["evidence"]["results"]]
+        rows = rec.get("comparisons")
+        if not isinstance(rows, list) or [(c.get("id"), c.get("set"), c.get("stated")) for c in rows
+                                          if isinstance(c, dict)] != stated:
+            sub.append("its comparisons are not the claim's stated results")
+        for i, s, status in stated:
+            if observed.get(i) != (s, status):
+                sub.append(f"its bundle's report gives {i} as {observed.get(i)}, not {s} {status}")
+    for e in sub:
+        errors.append(f"replay record {name}: {e}")
+    return not sub
 
 
-def report_results(report: dict) -> dict:
-    """id -> (set, status) for every result of a harness report."""
-    out = {r["vector_id"]: ("vectors", r["status"]) for r in report.get("results", [])}
-    for name, block in (("probes", "harness_probes"), ("checks", "property_checks")):
-        for r in (report.get(block) or {}).get("results", []):
+def report_results(report: dict, errors: list = None) -> dict:
+    """id -> (set, status) for every result of a harness report.
+
+    An id given twice would let the second result hide the first, a FAIL
+    included (cubic review of pull request #92, 15 December 2026): it is an
+    error, and the first result is the one kept.
+    """
+    out = {}
+    blocks = [("vectors", report.get("results", []))] + [
+        (name, (report.get(block) or {}).get("results", []))
+        for name, block in (("probes", "harness_probes"), ("checks", "property_checks"))]
+    for name, results in blocks:
+        for r in results:
+            if r["vector_id"] in out:
+                if errors is not None:
+                    errors.append(f"the report gives result {r['vector_id']} twice")
+                continue
             out[r["vector_id"]] = (name, r["status"])
     return out
 
@@ -133,7 +228,10 @@ def check_bundle(bundle: Path, errors: list):
     for line in sums.read_text(encoding="utf-8").splitlines():
         digest, _, name = line.partition("  ")
         listed[name] = digest
-    present = {p.name for p in bundle.iterdir() if p.is_file() and p.name != "SHA256SUMS"}
+    for p in sorted(bundle.iterdir()):
+        if p.is_symlink():
+            errors.append(f"bundle file {p.name} is a link")
+    present = {p.name for p in bundle.iterdir() if p.is_file() and not p.is_symlink() and p.name != "SHA256SUMS"}
     for name in sorted(present - set(listed)):
         errors.append(f"bundle file {name} is not listed in SHA256SUMS")
     for name, digest in sorted(listed.items()):
@@ -157,8 +255,11 @@ def check_case(case: Path, errors: list):
     for line in sums.read_text(encoding="utf-8").splitlines():
         digest, _, name = line.partition("  ")
         listed[name] = digest
+    for p in sorted(case.rglob("*")):
+        if p.is_symlink():
+            errors.append(f"case file {p.relative_to(case).as_posix()} is a link")
     present = {p.relative_to(case).as_posix() for p in case.rglob("*")
-               if p.is_file() and p != sums and "__pycache__" not in p.parts}
+               if p.is_file() and not p.is_symlink() and p != sums and "__pycache__" not in p.parts}
     for name in sorted(present - set(listed)):
         errors.append(f"case file {name} is not listed in the case SHA256SUMS")
     for name, digest in sorted(listed.items()):
@@ -179,17 +280,31 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
         errors.append(f"schema: {'/'.join(str(p) for p in e.path) or '(top)'}: {e.message}")
     if errors:
         return errors, ""
+    errors += bad_times(claim)
 
     exp, ev, cl, ch = claim["experiment"], claim["evidence"], claim["claim"], claim["challenge"]
     case = root / "evidence-lab" / "cases" / claim["id"]
     if case.is_dir():
         check_case(case, errors)
-    bundle = root / ev["bundle"]["path"]
-    report = check_bundle(bundle, errors) if bundle.is_dir() else None
-    if not bundle.is_dir():
+    else:
+        errors.append(f"case directory evidence-lab/cases/{claim['id']} does not exist")
+    bundle = inside(root, ev["bundle"]["path"], "bundle path", errors)
+    report = check_bundle(bundle, errors) if bundle is not None and bundle.is_dir() else None
+    if bundle is not None and not bundle.is_dir():
         errors.append(f"bundle {ev['bundle']['path']} does not exist")
     observed = {}
+    legacy = False
     if report is not None:
+        if (bundle / "experiment.json").is_file():
+            try:
+                status = json.loads((bundle / "experiment.json").read_text(encoding="utf-8"))["experiment"]["status"]
+            except (ValueError, KeyError, TypeError):
+                status = "unreadable"
+            if status != "COMPLETED":
+                errors.append(f"the bundle records the experiment {status}: a claim rests only on a "
+                              "completed experiment")
+        else:
+            legacy = True
         binding = report.get("evidence_binding") or {}
         harness = binding.get("harness") or {}
         subject = binding.get("subject") or {}
@@ -205,7 +320,7 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
             errors.append(f"the bundle's evidence level is {report.get('evidence_level')}")
         if (report.get("port") or {}).get("spec") != exp["port"]:
             errors.append(f"the bundle's port is {(report.get('port') or {}).get('spec')}")
-        observed = report_results(report)
+        observed = report_results(report, errors)
         for r in ev["results"]:
             got = observed.get(r["id"])
             if got is None:
@@ -231,8 +346,10 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
             if missing:
                 errors.append(f"a prediction written before the run needs {', '.join(missing)}")
             else:
-                pfile = root / pred["file"]
-                if not pfile.is_file() or sha256(pfile) != pred["sha256"]:
+                pfile = inside(root, pred["file"], "prediction file", errors)
+                if pfile is None:
+                    pass
+                elif not pfile.is_file() or sha256(pfile) != pred["sha256"]:
                     errors.append("the prediction file is missing or does not match its digest")
                 if not pred["frozen_at"] < (report.get("ran_at") or ""):
                     errors.append(f"the prediction was frozen at {pred['frozen_at']}, not before the "
@@ -240,7 +357,9 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
 
     files = {f["path"] for f in ev.get("files", [])}
     for f in ev.get("files", []):
-        p = root / f["path"]
+        p = inside(root, f["path"], "cited file", errors)
+        if p is None:
+            continue
         if not p.is_file():
             errors.append(f"cited file {f['path']} does not exist")
         elif sha256(p) != f["sha256"]:
@@ -262,6 +381,8 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
             kind, _, ref = b.partition(":")
             if kind == "result" and ref not in results:
                 errors.append(f"{s['id']}: basis {b} is not a result of the claim")
+            elif kind == "file" and inside(root, ref, f"{s['id']}: basis file", errors) is None:
+                pass
             elif kind == "file" and ref not in files and not (root / ref).is_file():
                 errors.append(f"{s['id']}: basis {b} is not a cited file")
             elif kind == "file" and ref not in files:
@@ -283,24 +404,38 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
         errors.append("title: wording forbidden by CLAIMS.md")
 
     replays = ch["mechanical_replays"]
-    recorded = 0
+    recorded = reproduced = completed = 0
     for r in replays:
-        rec = root / r["record"]
+        rec = inside(root, r["record"], "replay record", errors)
+        if rec is None:
+            continue
         if not rec.is_file():
             errors.append(f"replay record {r['record']} does not exist")
-        elif rec.name == "replay.json":
-            recorded += check_replay_record(r, claim, rec, errors)
-    if counts.get("established") and not any(r["result"] == "REPRODUCED" for r in replays):
-        errors.append("an established statement needs at least one reproduced mechanical replay")
+        elif rec.name == "replay.json" and check_replay_record(r, claim, rec, errors):
+            recorded += 1
+            reproduced += r["result"] == "REPRODUCED"
+            completed += r["result"] == "REPRODUCED"
+    if counts.get("established") and not reproduced:
+        errors.append("an established statement needs at least one reproduced mechanical replay, "
+                      "with a replay record (replay.json) that the checker verifies; a replay "
+                      "cited by another file is a trace, its result is only declared")
+    if legacy and not completed:
+        errors.append("the bundle has no experiment.json and no verified replay record shows the "
+                      "experiment completed: nothing says the run was a completed experiment")
     ind = ch["independent_reproduction"]
     third = [r for r in ind["reports"] if r["relation"] == "third_party"]
     for r in ind["reports"]:
         if r["relation"] in ("author", "author_assistant"):
             errors.append(f"a report by {r['by']} ({r['relation']}) is not independent: "
                           "it belongs in mechanical_replays")
+    held = {sha256(p) for p in case.rglob("*") if p.is_file() and not p.is_symlink()} if case.is_dir() else set()
     if ind["status"] == "ESTABLISHED" and not any(r["result"] == "REPRODUCED" and r["accepted_by"]
                                                   for r in third):
         errors.append("independent reproduction ESTABLISHED without an accepted third-party report")
+    elif ind["status"] == "ESTABLISHED" and not any(r["result"] == "REPRODUCED" and r["accepted_by"]
+                                                    and r["bundle_sha256"] in held for r in third):
+        errors.append("independent reproduction ESTABLISHED, but no accepted third-party report has its "
+                      "bundle in the case directory with the digest it states")
     if ind["status"] == "CONTESTED" and not (any(r["result"] == "NOT_REPRODUCED" for r in ind["reports"])
                                             or any(c["state"] in ("OPEN", "UPHELD") for c in ch["challenges"])):
         errors.append("independent reproduction CONTESTED without a non-reproduction or an open challenge")
@@ -316,11 +451,13 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
     fails = sorted(i for i, (_, s) in observed.items() if s == "FAIL")
     tally = ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
     line = (f"{claim['id']}: matches its evidence. {len(cl['statements'])} statements ({tally}); "
-            f"bundle{' and case files' if case.is_dir() else ''} intact; "
+            f"bundle and case files intact"
+            f"{' (bundle older than experiment.json: the experiment is known completed from a verified replay record)' if legacy else ''}; "
             f"{len(ev['results'])} results as the report gives them; "
             f"{len(fails)} FAIL in the bundle, every one a listed counterexample; "
             f"{len(replays)} mechanical replays by the author's side (not independent), "
-            f"{recorded} of them with a replay record that matches the claim; "
+            f"{recorded} of them with a replay record that the checker verifies "
+            f"({reproduced} reproduced), the others traces whose result is only declared; "
             f"independent reproduction {ind['status']}; open challenges "
             f"{sum(c['state'] == 'OPEN' for c in ch['challenges'])}.")
     return [], line

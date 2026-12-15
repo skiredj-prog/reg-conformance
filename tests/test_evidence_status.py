@@ -451,3 +451,90 @@ def test_the_outcome_readings_reach_verdict_json_whatever_they_give(run):
     concluded = {vid for vid, row in rows.items() if row["outcome"] in ("PASS", "FAIL", "INCONCLUSIVE")}
     assert set(verdict["outcome_readings"]["observation"]) == concluded
     assert verdict["reg_vectors"]["summary"] == report["summary"]
+
+
+# --- cubic review of pull request #92, 15 December 2026 (P1 and P2 on 3e9f561) -------------
+# A set the report gives in part, a status the harness never writes or an id given twice was
+# a COMPLETED experiment at 3e9f561: a FAIL could leave the report and the gate turn green.
+
+def _without(report, block, keep):
+    bad = copy.deepcopy(report)
+    bad[block]["results"] = [r for r in bad[block]["results"] if keep(r)]
+    return bad
+
+
+def _exp(report, code, **kw):
+    return ES.build_experiment(report, instrument_exit_code=0, harness_exit_code=code, expect_sets=ALL,
+                               fail_on="all", **kw)
+
+
+def test_d4_a_check_left_out_of_the_report_fails_the_experiment(run):
+    code, report, _ = run
+    fails = [r["vector_id"] for r in report["property_checks"]["results"] if r["status"] == "FAIL"]
+    victim = fails[0] if fails else report["property_checks"]["results"][0]["vector_id"]
+    doc = _exp(_without(report, "property_checks", lambda r: r["vector_id"] != victim), code)
+    assert doc["experiment"]["status"] == "FAILED"
+    assert _codes(doc) == ["SET_INCOMPLETE"]
+    assert doc["scientific_result"]["status"] == "NO_RESULT" and doc["ci"]["job_fails"] is True
+
+
+def test_d4_checks_cut_to_one_and_a_probe_left_out_fail_the_experiment(run):
+    code, report, _ = run
+    first = report["property_checks"]["results"][0]["vector_id"]
+    assert _codes(_exp(_without(report, "property_checks", lambda r: r["vector_id"] == first), code)) == \
+        ["SET_INCOMPLETE"]
+    probe = report["harness_probes"]["results"][0]["vector_id"]
+    assert _codes(_exp(_without(report, "harness_probes", lambda r: r["vector_id"] != probe), code)) == \
+        ["SET_INCOMPLETE"]
+
+
+def test_a_result_the_harness_does_not_run_fails_the_experiment(run):
+    code, report, _ = run
+    bad = copy.deepcopy(report)
+    bad["harness_probes"]["results"].append({"vector_id": "HX-INVENTED", "status": "PASS"})
+    assert _codes(_exp(bad, code)) == ["SET_INCOMPLETE"]
+
+
+def test_d5_a_status_the_harness_never_writes_fails_the_experiment(run):
+    code, report, _ = run
+    bad = copy.deepcopy(report)
+    bad["property_checks"]["results"][0]["status"] = "WHATEVER"
+    doc = _exp(bad, code)
+    assert _codes(doc) == ["STATUS_UNKNOWN"] and doc["ci"]["job_fails"] is True
+
+
+def test_d6_an_id_given_twice_fails_the_experiment(run):
+    code, report, _ = run
+    bad = copy.deepcopy(report)
+    bad["property_checks"]["results"].append(dict(bad["property_checks"]["results"][0], status="PASS"))
+    assert _codes(_exp(bad, code)) == ["DUPLICATE_ID"]
+
+
+def test_the_statuses_are_the_harness_s_own():
+    import runner
+    assert set(ES.STATUSES) == {s.value for s in runner.ReportingState}
+
+
+def test_completeness_is_read_from_the_harness_not_from_the_report(run):
+    code, report, _ = run
+    ids = ES.expected_ids()
+    assert ids is not None
+    assert ids["vectors"] == {r["vector_id"] for r in report["results"]}
+    assert ids["probes"] == {r["vector_id"] for r in report["harness_probes"]["results"]}
+    assert ids["checks"] == {r["vector_id"] for r in report["property_checks"]["results"]}
+    doc = _exp(report, code, expected=None)
+    assert doc["experiment"]["status"] == "UNQUALIFIED"
+    assert any("could not be read" in r for r in doc["experiment"]["reserves"])
+
+
+def test_a_report_the_tool_cannot_copy_still_gives_a_finished_bundle(run, tmp_path, monkeypatch):
+    _, _, path = run
+
+    def refuse(*a, **k):
+        raise PermissionError("permission denied")
+    monkeypatch.setattr(B.shutil, "copyfile", refuse)
+    _bundle(["--report", str(path), "--instrument-exit-code", "0", "--harness-exit-code", "2",
+             "--expect-sets", "vectors,probes,checks", "--out", str(tmp_path / "b")])
+    exp = json.loads((tmp_path / "b" / "experiment.json").read_text(encoding="utf-8"))
+    assert exp["experiment"]["status"] == "FAILED"
+    assert _codes(exp) == ["REPORT_UNREADABLE"]

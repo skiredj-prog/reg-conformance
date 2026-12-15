@@ -186,7 +186,8 @@ def replay(claim_path: Path, out: Path, python: str, by: str, independent: bool,
                 report = None
         status = ES.build_experiment(report, None if report is not None else "missing",
                                      instrument_exit_code=0, harness_exit_code=p.returncode,
-                                     expect_sets=sets_of(exp["command"]))
+                                     expect_sets=sets_of(exp["command"]),
+                                     expected=ES.expected_ids(wt, python))
         record["experiment"] = status["experiment"]
         record["scientific_result"] = {k: status["scientific_result"][k]
                                        for k in ("status", "conformance_status")}
@@ -249,8 +250,9 @@ def main(argv=None):
     p.add_argument("--keep-worktree", action="store_true")
     args = p.parse_args(argv)
     out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="replay-out-"))
-    if out.is_dir() and any(out.iterdir()):
-        print(f"{out} is not empty: a replay writes its record into an empty or new directory")
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        print(f"{out} is not an empty directory: a replay writes its record into an empty or new "
+              "directory")
         return 2
     rec = replay(Path(args.claim).resolve(), out, args.python, args.by, args.independent, args.keep_worktree)
     print(f"{rec['claim']}: mechanical replay at {rec['revision'][:7]} (tree {rec['tree'][:8]}), "

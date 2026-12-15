@@ -7,13 +7,14 @@ evidence bundle. Read [`CLAIMS.md`](CLAIMS.md) before quoting any of it. No
 line here is a certification.
 
 REG vectors, effect probes and property checks are counted apart. The suite
-has 61 REG vectors, 4 effect probes and 18 property checks (17 at `v0.7.1`). Each line says
+has 61 REG vectors, 4 effect probes and 19 property checks (17 at `v0.7.1`). Each line says
 which of the three sets the run executed and gives the reading by candidate
 property family described in `CLAIMS.md`, computed from those sets only. The
 workflow at `v0.7.0` runs the vectors and the probes, not the property checks:
 the run below has none. From Evidence Lab phase 1 on, the workflow runs the
-property checks as well; a run of a tagged revision made with it will enter
-this table. The run of `v0.7.1` with the property checks that the evidence
+property checks as well. The workflow does not write this file: a run of a
+tagged revision made with it is added to this table by hand, once its bundle is
+published and checked. The run of `v0.7.1` with the property checks that the evidence
 register keeps is a local run, listed apart under
 [Runs kept in the evidence register](#runs-kept-in-the-evidence-register).
 
@@ -96,8 +97,8 @@ port's mapping.
 
 ## Where a bundle comes from
 
-From Evidence Lab phase 1 on, the workflow `REG Conformance - Run` produces
-seven files per run: `report.json` (every test and its outcome), `run.log`,
+From Evidence Lab phase 1 on, the workflow `REG Conformance - Run` produces up
+to seven files per run (a failed experiment has no `verdict.json`): `report.json` (every test and its outcome), `run.log`,
 `instrument.log` (the instrument check, run before the harness),
 `environment.json`, `experiment.json` (two verdicts kept apart: whether the
 experiment took place and left complete evidence, and what its tests
@@ -124,7 +125,7 @@ cd reg-conformance
 python3 -m venv ../venv && . ../venv/bin/activate     # Python 3.10 or later
 python -m pip install -r requirements.txt pytest
 python -m harness --port harness.ports.reference:ReferencePort --probes --checks
-python -m pytest tests/test_harness.py tests/test_outcomes.py
+python -m pytest tests/test_harness.py tests/test_outcomes.py tests/test_evidence_status.py
 ```
 
 The harness command should print `PASS: 15  NOT_APPLICABLE: 1  ADAPTER_REQUIRED: 1  IMPLEMENTATION_GAP: 44`

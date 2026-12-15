@@ -166,12 +166,14 @@ def main(argv=None):
     report, problem = None, None
     if Path(args.report).is_file():
         report_path = out / "report.json"
-        shutil.copyfile(args.report, report_path)
         try:
+            shutil.copyfile(args.report, report_path)
             report = json.loads(report_path.read_text(encoding="utf-8"))
             if not isinstance(report, dict):
                 raise ValueError("not a JSON object")
-        except ValueError as e:
+        except (OSError, ValueError) as e:
+            # A report the tool cannot read (cubic review of pull request #92, 15 December
+            # 2026) is a failed experiment, and its bundle is still finished.
             report, problem = None, f"unreadable: {e}"
     else:
         problem = "missing"

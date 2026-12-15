@@ -233,7 +233,14 @@ green.
 - Independent reproduction is `ESTABLISHED` only on a report by a third party
   (neither the claim's author nor the subject's owner, working for neither),
   with its bundle digest and a link, accepted by a maintainer who is named in
-  `accepted_by`. `tools/check_claims.py` refuses any other path to it.
+  `accepted_by`, and whose bundle is committed in the case directory with that
+  digest. `tools/check_claims.py` refuses any other path to it.
+- Only a replay record written by `tools/replay_claim.py` (`replay.json`)
+  counts towards an `established` statement, and only once the checker has
+  verified it: a completed experiment, an intact bundle beside the record,
+  and every stated result read again from that bundle's report. A replay
+  cited by another file (a comparison, a note) is kept as a trace; its result
+  is only what the claim says.
 - A replay's bundle never has the digests of the committed one:
   `report.json` and `verdict.json` carry the time of the run and `run.log`
   the record's path. `environment.json` records the replayer's Python,

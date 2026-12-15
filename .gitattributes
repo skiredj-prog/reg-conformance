@@ -6,5 +6,6 @@
 # Evidence is hashed byte for byte (SHA256SUMS, claims, replay records):
 # never convert it, in either direction.
 evidence-lab/** -text
+evidence/** -text
 audits/** -text
 manuscript/evidence/** -text
