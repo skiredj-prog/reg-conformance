@@ -25,6 +25,10 @@ def match(cfg):
             if r.get("applies_when") and all(cfg.get(axis) == value for axis, value in r["applies_when"].items())]
 
 def status(refs, caps):
+    # No applicable record means nothing was evaluated, never "demonstrated"
+    # (decision of 9-12 December 2026, prerequisite of COH-P15; rule D2: no
+    # favourable default for an unmeasured axis). Fail-closed: null.
+    if not refs: return "null", None
     sts = [caps[r]["validation"]["effective_guarantee_demonstrated"] for r in refs]
     scopes = [caps[r].get("demonstration_scope") for r in refs]
     if any(s is False for s in sts): return "false", None

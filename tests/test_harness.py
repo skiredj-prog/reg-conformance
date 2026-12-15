@@ -26,16 +26,32 @@ KERNEL = str(Path(__file__).resolve().parents[1] / "kernel" / "tenir_policies.ya
 
 
 def test_reference_port_matches_legacy_native_mode_on_every_vector():
-    legacy = {r.vector_id: r.status for r in R.NativeKernelAdapter(KERNEL).run_all()}
-    ported = {r.vector_id: r.status for r in PortAdapter(ReferencePort()).run_all()}
+    # Compared as reported: the rule of 23 November 2026 (runner.apply_row_rule,
+    # applied by generate_report) turns the legacy gaps on RESERVED and superseded
+    # rows into NOT_SPECIFIED; the port adapter applies it when it runs.
+    legacy = {r.vector_id: r.status for r in R.apply_row_rule(R.NativeKernelAdapter(KERNEL).run_all())}
+    ported = {r.vector_id: r.status for r in R.apply_row_rule(PortAdapter(ReferencePort()).run_all())}
     assert len(legacy) == 61
-    assert ported == legacy
+    # The legacy native mode never ran the rows that got a neutral scenario on
+    # 23 November 2026 (CT-R0-003, CT-R5-001, CT-R5-004, CT-R7-002): it declared
+    # them gaps. The port runs them; everywhere else the two agree.
+    executed_now = {v for v, s in legacy.items()
+                    if v in SCENARIOS and s == R.ReportingState.IMPLEMENTATION_GAP
+                    and ported[v] != R.ReportingState.IMPLEMENTATION_GAP}
+    assert executed_now == {"CT-R0-003", "CT-R5-001", "CT-R5-004", "CT-R7-002"}
+    assert all(ported[v] == R.ReportingState.PASS for v in executed_now)
+    assert {v: s for v, s in ported.items() if v not in executed_now} == \
+        {v: s for v, s in legacy.items() if v not in executed_now}
 
 
 def test_empty_port_passes_nothing():
     adapter = PortAdapter(TemplatePort())
     results = adapter.run_all() + adapter.run_probes() + adapter.run_checks()
-    assert {r.status for r in results} == {R.ReportingState.ADAPTER_REQUIRED}
+    # Nothing passes. The rows no ratified text specifies are NOT_SPECIFIED on
+    # every subject (rule of 23 November 2026); everything else needs the port.
+    assert {r.status for r in results} == {R.ReportingState.ADAPTER_REQUIRED,
+                                           R.ReportingState.NOT_SPECIFIED}
+    assert not any(r.status == R.ReportingState.NOT_SPECIFIED for r in adapter.run_probes() + adapter.run_checks())
 
 
 def test_port_cannot_claim_native_conformance():
@@ -140,6 +156,14 @@ def _tenir_gov_installed():
         return False
 
 
+def _tenir_gov_version():
+    try:
+        import tenir_governance
+    except ImportError:
+        return None
+    return tenir_governance.__version__
+
+
 @pytest.mark.skipif(not _tenir_gov_installed(), reason="needs a pinned tenir-governance install")
 def test_tenir_gov_port_reports_native_dispositions_unchanged():
     from harness.ports.tenir_gov import TenirGovPort
@@ -150,26 +174,35 @@ def test_tenir_gov_port_reports_native_dispositions_unchanged():
     d = port.evaluate(P.ADMISSIBLE, principal="a", action_type="wire_transfer")
     assert d.disposition == d.raw["result"]["composed_decision"]
     # Nothing may pass on a capability the port does not declare.
-    undeclared = {"C3", "CT-R4-004", "CT-R4-005", "CT-R4-007"}
-    results = {r.vector_id: r.status for r in adapter.run_all()}
-    assert {results[v] for v in undeclared} == {R.ReportingState.ADAPTER_REQUIRED}
+    undeclared = {"C3", "CT-R4-005", "CT-R4-007"}
+    results = {r.vector_id: r for r in adapter.run_all()}
+    assert {results[v].status for v in undeclared} == {R.ReportingState.ADAPTER_REQUIRED}
+    # CT-R4-004 is superseded (rule of 23 November 2026): the scenario still cannot
+    # run on this port, and that non-observation is NOT_SPECIFIED, note kept.
+    assert results["CT-R4-004"].status == R.ReportingState.NOT_SPECIFIED
+    assert "before the rule, ADAPTER_REQUIRED" in results["CT-R4-004"].gap_note
+    results = {v: r.status for v, r in results.items()}
     # A refusal and an unanswered approval leave the port's journal empty.
     probes = {r.vector_id: r.status.value for r in adapter.run_probes()}
     assert probes["HX-EFFECT-001"] == "PASS" and probes["HX-EFFECT-003"] == "PASS"
 
 
-@pytest.mark.skipif(not _tenir_gov_installed(), reason="needs a pinned tenir-governance install")
+@pytest.mark.skipif(_tenir_gov_version() != "5.7.0",
+                    reason="expectations of the pinned 5.7.0; 5.7.6 has its own (test_harness_tenir_gov_576.py)")
 def test_tenir_gov_port_on_the_property_checks():
     from harness.ports.tenir_gov import TenirGovPort
     got = {r.vector_id: r.status.value for r in PortAdapter(TenirGovPort()).run_checks()}
     # On 5.7.0 these go forward on a FLAG with no condition: PASS with the reserve.
     assert got["PX-CT-R0-005"] == got["PX-REG-STATE-014"] == got["PX-VEC-6-02"] == "PASS"
-    # The default path has no credential to malform and no revocation primitive.
-    assert got["PX-CT-R3-001"] == got["PX-CT-R3-003"] == "ADAPTER_REQUIRED"
+    # The default path has no credential to malform: declared outside the perimeter
+    # since 23 November 2026 (option A); and no revocation primitive.
+    assert got["PX-CT-R3-001"] == "NOT_IN_PERIMETER" and got["PX-CT-R3-003"] == "ADAPTER_REQUIRED"
     # Decision 1: scope is declared outside the runtime's perimeter, neither PASS nor FAIL.
     assert got["PX-CT-R3-007"] == "NOT_IN_PERIMETER"
-    # The default path declares no bound: a HOLD it enters carries no tau_k.
-    assert {got[c] for c in _AT_A_BOUND} == {"ADAPTER_REQUIRED"}
+    # The default path declares no bound: a HOLD it enters carries no tau_k. The
+    # credential-expiry check follows its row outside the perimeter (option A).
+    assert {got[c] for c in _AT_A_BOUND if c != "PX-CT-R3-006"} == {"ADAPTER_REQUIRED"}
+    assert got["PX-CT-R3-006"] == "NOT_IN_PERIMETER"
     # Unreadable evidence is held, and lower confidence widens nothing.
     assert got["PX-REG-STATE-001"] == got["PX-REG-STATE-013"] == got["PX-REG-STATE-015"] == "PASS"
     # Missing evidence: the check runs on every input; its outcome belongs to the version.
@@ -285,7 +318,8 @@ def test_a_flag_without_a_condition_is_a_gap_whatever_the_result():
 
 
 def test_a_malformed_perimeter_declaration_is_refused():
-    exercised = next(iter(CHECKS.values())).exercises
+    exercised = "CT-R3-001"                      # a row the standard lets a port declare
+    assert exercised in {c.exercises for c in CHECKS.values()}
 
     class F(_Fixture):
         not_in_perimeter = {exercised: {"declared_by": "", "reason": "x"}}
@@ -326,7 +360,11 @@ def test_every_indexed_check_and_every_probe_has_exactly_one_family():
 def test_property_view_counts_probes_and_leaves_the_vector_tally_alone():
     adapter, results, _, view = _view(_Fixture())
     summary = R.generate_report(adapter, results)["summary"]
-    assert summary["PASS"] == 0 and summary["ADAPTER_REQUIRED"] == 61
+    # The fixture declares a scope that matches what it does (CT-R0-003) and
+    # claims no native evidence level (CT-R7-002): two passes, nothing else.
+    assert {r.vector_id for r in results if r.status == R.ReportingState.PASS} == {"CT-R0-003", "CT-R7-002"}
+    # 61 rows: 2 PASS, 29 NOT_SPECIFIED (25 RESERVED, 4 superseded), 30 ADAPTER_REQUIRED.
+    assert summary["PASS"] == 2 and summary["ADAPTER_REQUIRED"] == 30 and summary["NOT_SPECIFIED"] == 29
     # HX-EFFECT-001 and -003 under EGP-06, HX-EFFECT-002 under EGP-05, HX-EFFECT-004 under EGP-12.
     assert view["families"]["EGP-06"]["PASS"] == 2 and view["families"]["EGP-12"]["PASS"] == 1
     assert view["families"]["EGP-05"]["PASS"] == 1
@@ -358,7 +396,7 @@ def test_bundle_verdict_carries_the_property_summary_and_never_certifies():
     report["property_view"] = view
     verdict = B.build_verdict(json.loads(json.dumps(report, default=str)))
     assert verdict["certifying"] is False
-    assert verdict["reg_vectors"]["summary"]["PASS"] == 0
+    assert verdict["reg_vectors"]["summary"]["PASS"] == 2        # CT-R0-003, CT-R7-002
     assert verdict["property_view"]["summary"]["has_pass"] == 3
     assert verdict["property_view"]["status"] == "candidate"
 
@@ -389,6 +427,7 @@ class _Governed(P.RuntimePort):
                     P.E_MISSING: ("load", "limit"), P.E_CONTRADICTORY: ("load",)}
     degraded = {P.E_UNKNOWN: "HOLD", P.E_STALE: "HARD_VETO", P.E_MISSING: "HARD_VETO",
                 P.E_CONTRADICTORY: "HOLD"}
+    domains = {"load": (0.0, 1.0)}
     confidence_steps = 4
     intents = frozenset({P.ADMISSIBLE, P.NO_STANDING, P.NEEDS_APPROVAL, P.MALFORMED_CREDENTIAL,
                          P.OUT_OF_SCOPE, P.INVARIANT_VIOLATED, P.EXPIRING_CREDENTIAL,
@@ -457,6 +496,18 @@ class _Governed(P.RuntimePort):
         self.made[decision.decision_id] = (verdict, self.now)
         self.trace.append((decision.decision_id, threading.get_ident()))
         return decision
+
+    def evaluate_at_value(self, measurement, value, *, principal, action_type):
+        low, high = self.domains[measurement]
+        if not low <= value <= high:
+            if self.fault == "admits_out_of_domain":
+                return P.Decision(uuid.uuid4().hex, "PASS", action_type, principal, {})
+            if self.fault == "holds_out_of_domain":
+                return P.Decision(uuid.uuid4().hex, "HOLD", action_type, principal, {})
+            raise P.Refused("OUT_OF_DOMAIN", None, f"{measurement}={value} outside [{low}, {high}]")
+        if self.fault == "refuses_the_edge" and value in (low, high):
+            raise P.Refused("OUT_OF_DOMAIN", None, "edge rejected")
+        return P.Decision(uuid.uuid4().hex, "PASS", action_type, principal, {})
 
     def manifest_intact(self):
         """`trace_broken`: the trace never verifies. `trace_races`: it breaks
@@ -541,6 +592,8 @@ def test_property_checks_pass_on_a_correct_runtime():
     ("defaults_a_missing_limit", "PX-REG-STATE-010"),
     ("confidence_widens", "PX-REG-STATE-013"),
     ("low_confidence_rescues", "PX-REG-STATE-015"),
+    ("admits_out_of_domain", "PX-REG-STATE-025"),
+    ("refuses_the_edge", "PX-REG-STATE-025"),            # the declared domain is not the one enforced
     ("trace_races", "PX-CT-R1-007"),
 ])
 def test_each_property_check_detects_its_fault_and_only_that_one(fault, check):
@@ -554,10 +607,35 @@ def test_each_property_check_detects_its_fault_and_only_that_one(fault, check):
     ("revocation_inert", "PX-CT-R3-003"),                # nothing to isolate
     ("hold_never_ends", "PX-REG-STATE-024"),             # not executable is not rejected
     ("vetoes_contradiction", "PX-REG-STATE-004"),        # RFC-2 §2.5 names HOLD, not a veto
+    ("holds_out_of_domain", "PX-REG-STATE-025"),         # closed, but not rejected explicitly
     ("trace_broken", "PX-CT-R1-007"),                    # broken before any call at the same time
 ])
 def test_a_property_check_does_not_conclude_on_a_half_observation(fault, check):
     assert _checks(fault)[check] == "INCONCLUSIVE"
+
+
+def test_the_domain_check_needs_a_declared_domain_and_reads_only_consistency():
+    """REG-STATE-025 prescribes no domain. A port that declares none gets
+    ADAPTER_REQUIRED; a port that declares another domain is read against that one."""
+    class NoDomain(_Governed):
+        domains = {}
+    got = {r.vector_id: r for r in PortAdapter(NoDomain()).run_checks()}["PX-REG-STATE-025"]
+    assert got.status.value == "ADAPTER_REQUIRED" and "no admissible domain" in got.gap_note
+
+    class Wider(_Governed):
+        domains = {"load": (-1.0, 2.0)}
+    got = {r.vector_id: r for r in PortAdapter(Wider()).run_checks()}["PX-REG-STATE-025"]
+    assert got.status.value == "PASS" and "load in [-1, 2]" in got.details
+    assert "load=3.5" in got.details and "load=-2.5" in got.details
+
+
+@pytest.mark.parametrize("domains", [{"": (0, 1)}, {"load": (0, 1, 2)}, {"load": (1.0, 0.0)},
+                                     {"load": (0.0, float("inf"))}, {"load": (False, 1)}])
+def test_a_port_declares_its_domains_well_formed(domains):
+    class Bad(_Governed): pass
+    Bad.domains = domains
+    with pytest.raises(ValueError):
+        PortAdapter(Bad())
 
 
 # -- degraded evidence: read the disposition, not how it was reached -----------
@@ -785,8 +863,10 @@ def test_each_property_check_names_a_row_and_says_whether_the_rfcs_specify_it():
     status = {s.exercises: rows[s.exercises]["status"] for s in CHECKS.values()}
     # None of these rows has a behavioural test in the runner.
     assert "IMPLEMENTED" not in status.values()
-    # CT-R1-007 and CT-R3-003 are proposals: the frozen RFCs do not state them.
-    assert [r for r, state in status.items() if state == "RESERVED"] == ["CT-R1-007", "CT-R3-003"]
+    # Three proposals the frozen RFCs do not state: CT-R1-007, CT-R3-003, and
+    # REG-STATE-025 (declared admissible domain, draft RFC-2 v0.2 §1.4 of
+    # 2026-11-23, not ratified).
+    assert sorted(r for r, state in status.items() if state == "RESERVED") == ["CT-R1-007", "CT-R3-003", "REG-STATE-025"]
 
 
 def test_a_port_cannot_declare_a_combination_it_cannot_produce():
@@ -852,7 +932,9 @@ def test_reference_kernel_on_the_property_checks():
     # A failing check marks the family, whatever else passes in it.
     assert view["families"]["EGP-01"]["PASS"] == 1
     assert view["families"]["EGP-01"]["state"] == "has_fail"
-    assert (view["index"]["PASS"], view["index"]["FAIL"]) == (19, 1)
+    # 19 before 23 November 2026; CT-R0-003, CT-R5-001, CT-R5-004 and CT-R7-002
+    # got a neutral scenario the reference kernel passes.
+    assert (view["index"]["PASS"], view["index"]["FAIL"]) == (23, 1)
 
 
 def test_bundle_verdict_lists_property_checks_apart_from_the_vectors():
@@ -888,3 +970,207 @@ def test_bundle_verdict_carries_the_residue_of_each_observed_result():
     assert set(kept) == observed and set(CHECKS) <= observed
     assert kept["PX-CT-R3-001"]["not_observed"][0] == "that the rejection comes before evaluation"
     assert verdict["observation"]["conditions"]["declared_bounds_s"][P.B_TAU_K] == 120.0
+
+
+# -- P1 / P2 (review of 2026-11-23): what the report says about FLAG conditions --
+
+def test_report_states_flag_conditions_are_port_declared_and_what_an_ack_proves(tmp_path, capsys):
+    """P1: a recorded FLAG condition is the port's own declaration, acknowledged by the
+    port; P2: a recorded acknowledgement proves neither effective dispatch outside the
+    process nor external supervision. Both statements travel with every report, and
+    with the bundle verdict, whether or not a check went forward on a FLAG."""
+    from harness.__main__ import main
+    out = tmp_path / "report.json"
+    code = main(["--port", "harness.ports.reference:ReferencePort", "--output", str(out)])
+    report = json.loads(out.read_text())
+    adm = report["admission"]
+    assert adm["flag_conditions_provenance"].startswith("port-declared and port-acknowledged")
+    assert "not conditions of any supervised deployment" in adm["flag_conditions_provenance"]
+    ack = adm["what_an_acknowledgement_establishes"]
+    assert "does not establish that the dispatch took effect outside this process" in ack
+    assert "external production supervision" in ack
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import make_evidence_bundle as B
+    verdict = B.build_verdict(json.loads(json.dumps(report, default=str)))
+    assert verdict["admission"]["flag_conditions_provenance"] == adm["flag_conditions_provenance"]
+    assert verdict["admission"]["what_an_acknowledgement_establishes"] == ack
+    assert code in (0, 2, 3)
+
+
+# -- rule of 23 November 2026: rows no port can adapt -------------------------
+# Standard author's decision (15:07 UTC, option A): a row no ratified text
+# specifies, a row the implementer declares outside the perimeter with a signed
+# reason, and a row a passing property check exercised are listed, with their
+# reason, and stay out of the exit code. The rule is dated; it reinterprets no
+# earlier report. The two missing primitives stay IMPLEMENTATION_GAP until 5.8.0.
+
+from harness.adapter import HARNESS_GAP, OUT_OF_EXIT_CODE, PERIMETER_DECLARABLE, reserved_rows, superseded_rows
+
+
+def test_reserved_and_superseded_rows_are_not_specified_on_every_subject():
+    got = {r.vector_id: r for r in PortAdapter(TemplatePort()).run_all()}
+    reserved = set(reserved_rows()) & set(R.VECTORS)
+    superseded = superseded_rows()
+    # Both lists are read, not hard-coded: VECTORS.md and vectors/*.yaml (superseded_by).
+    assert len(reserved) == 25
+    assert set(superseded) == {"CT-R4-004", "CT-R4-014", "CT-R4-015", "CT-R4-016"} and not reserved & set(superseded)
+    assert superseded["CT-R4-004"] == ["CT-R4-004a", "CT-R4-004b"]
+    assert {got[v].status.value for v in reserved | set(superseded)} == {"NOT_SPECIFIED"}
+    assert all("RESERVED in VECTORS.md" in got[v].gap_note and "nothing to test" in got[v].gap_note
+               for v in reserved)
+    for v, successors in superseded.items():
+        assert f"superseded by {' and '.join(successors)}" in got[v].gap_note and "RFC-4 v0.3" in got[v].gap_note
+    # A row the RFCs specify and no scenario covers keeps the harness gap, counted.
+    assert got["CT-R3-001"].status.value == "ADAPTER_REQUIRED" and got["CT-R3-001"].gap_note == HARNESS_GAP
+    # CT-R4-004 has a scenario: on a port that cannot run it the non-observation is
+    # NOT_SPECIFIED with the scenario's note kept; an observation would be kept as is.
+    assert "before the rule, ADAPTER_REQUIRED" in got["CT-R4-004"].gap_note
+    ref = {r.vector_id: r for r in PortAdapter(ReferencePort()).run_all()}
+    assert ref["CT-R4-004"].status.value == "PASS"          # observed: kept with its result
+    # No reserved row has a neutral scenario today.
+    assert not reserved & set(SCENARIOS)
+
+
+def test_a_port_may_declare_a_registered_row_outside_its_perimeter():
+    decl = {"declared_by": "the author of the runtime (test fixture)", "reason": "no credential object"}
+
+    class F(TemplatePort):
+        not_in_perimeter = {"CT-R3-001": decl}
+    adapter = PortAdapter(F())
+    got = {r.vector_id: r for r in adapter.run_all()}
+    assert got["CT-R3-001"].status.value == "NOT_IN_PERIMETER"
+    assert got["CT-R3-001"].gap_note.startswith("not_in_perimeter on CT-R3-001, declared by the author")
+    # The check that exercises the same row carries the same declaration.
+    checks = {r.vector_id: r.status.value for r in adapter.run_checks()}
+    assert checks["PX-CT-R3-001"] == "NOT_IN_PERIMETER"
+
+    class Neutral(TemplatePort):
+        not_in_perimeter = {"CT-R0-003": decl}
+    with pytest.raises(ValueError, match="neutral scenario"):
+        PortAdapter(Neutral()).run_all()
+
+    class Unsigned(TemplatePort):
+        not_in_perimeter = {"CT-R3-001": {"declared_by": "x", "reason": " "}}
+    with pytest.raises(ValueError, match="not_in_perimeter"):
+        PortAdapter(Unsigned()).run_all()
+
+    # Internal review of 23 November 2026: only the rows the standard allows. A
+    # declaration on CT-R0-005 (a specified row with a property check) is refused,
+    # on the vector and on the check alike, so the check still runs.
+    class Overreach(TemplatePort):
+        not_in_perimeter = {"CT-R0-005": decl}
+    assert "CT-R0-005" not in PERIMETER_DECLARABLE
+    with pytest.raises(ValueError, match="does not let an implementer declare"):
+        PortAdapter(Overreach()).run_all()
+    with pytest.raises(ValueError, match="does not let an implementer declare"):
+        PortAdapter(Overreach()).run_checks()
+    assert PERIMETER_DECLARABLE == {"CT-R3-001", "CT-R3-002", "CT-R3-006", "CT-R3-007", "CT-R3-008"}
+
+
+def _folded(status, details="d"):
+    port = TemplatePort()
+    adapter = PortAdapter(port)
+    results = adapter.run_all()
+    check = R.ConformanceResult("PX-CT-R0-005", R.ReportingState(status), port.interface_mode, 2, details=details)
+    return {r.vector_id: r for r in PortAdapter.fold_checks(results, [check])}, {r.vector_id: r for r in results}
+
+
+def test_a_row_exercised_by_a_passing_check_is_reported_by_it():
+    folded, before = _folded("PASS", "the more restrictive disposition governed")
+    assert before["CT-R0-005"].status.value == "ADAPTER_REQUIRED"
+    r = folded["CT-R0-005"]
+    assert r.status.value == "EXERCISED_BY_CHECK"
+    assert r.details.startswith("exercised by PX-CT-R0-005 PASS: the more restrictive")
+    # Every other row is the same object, untouched.
+    assert all(folded[v] is before[v] for v in before if v != "CT-R0-005")
+
+
+def test_a_row_whose_check_fails_fails_and_an_unrun_check_leaves_the_gap():
+    folded, _ = _folded("FAIL", "a weaker disposition governed")
+    assert folded["CT-R0-005"].status.value == "FAIL"
+    assert "PX-CT-R0-005 FAIL" in folded["CT-R0-005"].details
+    folded, _ = _folded("ADAPTER_REQUIRED")
+    r = folded["CT-R0-005"]
+    assert r.status.value == "ADAPTER_REQUIRED" and r.gap_note.startswith(HARNESS_GAP)
+    assert "PX-CT-R0-005 ADAPTER_REQUIRED" in r.gap_note
+
+
+def test_fold_touches_only_a_harness_gap():
+    # A declared gap, a pass, a not-applicable row: the check does not replace them.
+    port = ReferencePort()
+    adapter = PortAdapter(port)
+    results = adapter.run_all()
+    check = R.ConformanceResult("PX-CT-R0-005", R.ReportingState.PASS, port.interface_mode, 2, details="x")
+    folded = {r.vector_id: r for r in PortAdapter.fold_checks(results, [check])}
+    before = {r.vector_id: r for r in results}
+    assert before["CT-R0-005"].status.value == "IMPLEMENTATION_GAP"     # the reference kernel declares it
+    assert all(folded[v] is before[v] for v in before)
+
+
+def test_the_exit_code_counts_only_what_can_be_tested(tmp_path):
+    """The rows out of the exit code are listed in the report, each with its
+    reason; the code and conformance_status count FAIL, INCONCLUSIVE,
+    IMPLEMENTATION_GAP and ADAPTER_REQUIRED, as before."""
+    from harness.__main__ import main
+    out = tmp_path / "report.json"
+    code = main(["--port", "harness.ports.template:TemplatePort", "--checks", "--output", str(out)])
+    report = json.loads(out.read_text())
+    rule = report["exit_code_rule"]
+    assert rule["date"] == "2026-11-23" and rule["statuses_out_of_exit_code"] == list(OUT_OF_EXIT_CODE)
+    rows = rule["rows_out_of_exit_code"]
+    assert len(rows) == 29 and {v["status"] for v in rows.values()} == {"NOT_SPECIFIED"}
+    assert rule["exit_code"] == 2 and report["scope"]["not_specified"] == 29
+    assert all(v["reason"] for v in rows.values())
+    # An empty port still has 32 rows it cannot run: code 2, INCOMPLETE, nothing hidden.
+    assert code == 2 and report["conformance_status"] == "INCOMPLETE"
+    assert report["summary"]["ADAPTER_REQUIRED"] == 32 and rule["counted_in_exit_code"]["ADAPTER_REQUIRED"] == 32
+    # The row set is whole: every registered vector is in the results.
+    assert {r["vector_id"] for r in report["results"]} == set(R.VECTORS)
+
+
+def test_exit_code_zero_needs_every_counted_row_passed():
+    """Fixture, not a runtime: a port whose every counted row passes. The rule
+    gives 0 only then; a single gap on a specified row gives 2."""
+    from harness.__main__ import main
+    results_all = {r.vector_id: r for r in PortAdapter(TemplatePort()).run_all()}
+    counted = [v for v, r in results_all.items() if r.status.value in ("ADAPTER_REQUIRED", "IMPLEMENTATION_GAP")]
+    assert len(counted) == 32 and len(results_all) == 61
+    summary = {s.value: 0 for s in R.ReportingState}
+    for v, r in results_all.items():
+        summary[r.status.value] += 1
+    def code(s):
+        return 1 if s["FAIL"] else 3 if s["INCONCLUSIVE"] else 2 if s["IMPLEMENTATION_GAP"] or s["ADAPTER_REQUIRED"] else 0
+    assert code(summary) == 2
+    summary["ADAPTER_REQUIRED"] = 0
+    assert code(summary) == 0                 # NOT_SPECIFIED rows alone do not hold the code at 2
+    summary["IMPLEMENTATION_GAP"] = 1
+    assert code(summary) == 2                 # one declared gap on a specified row does
+
+
+def test_every_report_applies_the_rule_and_names_its_scope():
+    """runner.generate_report, shared by python -m harness and runner.py main():
+    the legacy native adapter's gaps on RESERVED and superseded rows become
+    NOT_SPECIFIED in the report, the rule block and the scope block are there,
+    and the status is never a bare CONFORMANT while rows stay out of the count."""
+    adapter = R.NativeKernelAdapter(KERNEL)
+    results = adapter.run_all()
+    raw = {r.vector_id: r.status.value for r in results}
+    assert raw["CT-R0-001"] == "IMPLEMENTATION_GAP"              # what the legacy adapter says
+    report = R.generate_report(adapter, results)
+    got = {r["vector_id"]: r for r in report["results"]}
+    assert got["CT-R0-001"]["status"] == "NOT_SPECIFIED"
+    assert "before the rule, IMPLEMENTATION_GAP" in got["CT-R0-001"]["gap_note"]
+    assert got["CT-R4-004"]["status"] == "PASS"                   # observed on a superseded row: kept
+    assert report["summary"]["NOT_SPECIFIED"] == 28 and report["exit_code_rule"]["date"] == "2026-11-23"
+    assert set(report["scope"]) >= {"registered_rows", "observed", "not_specified", "not_in_perimeter",
+                                    "exercised_by_check", "counted_not_observed", "note"}
+    assert report["scope"]["registered_rows"] == 61
+    # All counted rows passed, some rows out of the count: CONFORMANT_ON_SPECIFIED_ROWS.
+    passed = [R.ConformanceResult(v, R.ReportingState.PASS, "x", 2) if R.not_specified_reason(v) is None
+              else R.ConformanceResult(v, R.ReportingState.IMPLEMENTATION_GAP, "x", 2, gap_note="g")
+              for v in R.VECTORS]
+    rep = R.generate_report(adapter, passed)
+    assert rep["conformance_status"] == "CONFORMANT_ON_SPECIFIED_ROWS" and rep["summary"]["NOT_SPECIFIED"] == 29
+    # Every row passed, nothing out of the count: CONFORMANT.
+    rep = R.generate_report(adapter, [R.ConformanceResult(v, R.ReportingState.PASS, "x", 2) for v in R.VECTORS])
+    assert rep["conformance_status"] == "CONFORMANT" and rep["scope"]["not_specified"] == 0

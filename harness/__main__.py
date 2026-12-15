@@ -8,7 +8,7 @@ import sys
 
 import runner as R
 from . import properties
-from .adapter import PortAdapter, load_port
+from .adapter import EXIT_CODE_RULE_DATE, PortAdapter, load_port
 from .outcomes import DEPARTS, OUTCOMES, RULE, run_outcomes
 from .scenarios import CHECKS, PHASES, PROBES, SCENARIOS
 
@@ -36,10 +36,8 @@ def main(argv=None):
         print(f"  {R.MARKS.get(r.status.value, '?')}  {r.vector_id:<16}  {r.status.value:<22}  {r.details}")
         if r.gap_note and r.status.value not in ("PASS", "FAIL"):
             print(f"     ↳ {r.gap_note[:120]}")
-    report = R.generate_report(adapter, results, "", R.build_evidence_binding(adapter, args))
-    report["port"] = {"spec": args.port, "name": adapter.port.name,
-                      "capabilities": sorted(adapter.port.capabilities)}
     every = {**SCENARIOS, **PROBES, **CHECKS}
+    report = None   # built once the checks, which may report a row, have run
 
     def residue(r):
         """One console line: what an observed result does not establish."""
@@ -47,13 +45,14 @@ def main(argv=None):
             print("     ↳ not observed: " + "; ".join(every[r.vector_id].not_observed))
 
     probes = []
+    probes_block = None
     if args.probes:
         probes = adapter.run_probes()
         print("\n  Harness probes (not REG vectors)")
         for r in probes:
             print(f"  {R.MARKS.get(r.status.value, '?')}  {r.vector_id:<16}  {r.status.value:<22}  {r.details or r.gap_note}")
             residue(r)
-        report["harness_probes"] = {
+        probes_block = {
             "note": ("Not REG vectors. Excluded from every vector summary and from "
                      "conformance_status. The property view counts them, as probes."),
             "results": [R.asdict(r) for r in probes]}
@@ -61,6 +60,20 @@ def main(argv=None):
     checks = []
     if args.checks:
         checks = adapter.run_checks()
+        # Rule of 23 November 2026: a row with no scenario that a check
+        # exercised is reported by the check. The check results stay as run.
+        folded = PortAdapter.fold_checks(results, checks)
+        for before, after in zip(results, folded):
+            if after.status != before.status:
+                print(f"  {R.MARKS.get(after.status.value, '?')}  {after.vector_id:<16}  "
+                      f"{after.status.value:<22}  {after.details[:110]}")
+        results = folded
+    report = R.generate_report(adapter, results, "", R.build_evidence_binding(adapter, args))
+    report["port"] = {"spec": args.port, "name": adapter.port.name,
+                      "capabilities": sorted(adapter.port.capabilities)}
+    if probes_block is not None:
+        report["harness_probes"] = probes_block
+    if args.checks:
         index = properties.index_rows()
         rows = {vid: {"row": row, **index.get(row, {})} for vid, row in exercises.items()}
         print("\n  Property checks (not REG vectors)")
@@ -145,6 +158,23 @@ def main(argv=None):
                  "proceed. A FLAG proceeds only under an explicit condition or supervision."),
         "checks_admitted_on_flag": on_flag,
         "flag_condition_observed": observed,
+        # P1 (review of 2026-11-23): where a FLAG condition is recorded, it is the
+        # one the port's own deployment policy declares and the port acknowledges
+        # at dispatch. The harness reads it back from the runtime; it is not a
+        # condition of any deployment under supervision.
+        "flag_conditions_provenance": (
+            "port-declared and port-acknowledged: the FLAG conditions recorded here are "
+            "declared by the port's deployment policy (a declaration of this harness) and "
+            "acknowledged by the port when it dispatches; the harness reads them back from "
+            "the runtime's decision and invents none. They are not conditions of any "
+            "supervised deployment."),
+        # P2: what a recorded acknowledgement does and does not establish.
+        "what_an_acknowledgement_establishes": (
+            "A recorded acknowledgement establishes that the runtime saw the declared "
+            "condition acknowledged before it dispatched, in this process. It does not "
+            "establish that the dispatch took effect outside this process, nor that any "
+            "external production supervision of the condition exists: neither is observed "
+            "by this harness."),
         # CLAIMS.md / RN-001 §1: a FLAG without a condition is an implementation gap,
         # recorded here; the result it went forward on carries the reserve.
         "implementation_gaps": sorted(c for c, f in adapter.facts.items() if f.get("implementation_gap")),
@@ -152,13 +182,27 @@ def main(argv=None):
     if on_flag:
         print(f"\n  {len(on_flag)} check(s) went forward on FLAG (ALLOW_WITH_MONITORING, RFC-0 §4): "
               + ", ".join(on_flag))
-        print(f"  Condition or supervision observed through the port: "
+        print(f"  Port-declared condition read back and acknowledged through the port: "
               f"{sum(observed.values())} of {len(on_flag)}")
+        print("  The condition is the port's own declaration; the acknowledgement proves "
+              "neither effective dispatch outside this process nor external supervision.")
 
     s = report["summary"]
     code = 1 if s["FAIL"] else 3 if s["INCONCLUSIVE"] else \
         2 if s["IMPLEMENTATION_GAP"] or s["ADAPTER_REQUIRED"] else 0
     report["exit_code"] = code
+    # The rule block comes with every report (runner.generate_report); the
+    # exit code this run returns is added to it.
+    rule = report["exit_code_rule"]
+    rule["exit_code"] = code
+    out_of_code = rule["rows_out_of_exit_code"]
+    if out_of_code:
+        tally = {}
+        for v in out_of_code.values():
+            tally[v["status"]] = tally.get(v["status"], 0) + 1
+        print("  Out of the exit code (rule of " + EXIT_CODE_RULE_DATE + "): "
+              + ", ".join(f"{k} {n}" for k, n in sorted(tally.items())))
+    print(f"  conformance_status: {report['conformance_status']}")
     os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
     with open(args.output, "w") as f:
         json.dump(report, f, indent=2, default=str)
