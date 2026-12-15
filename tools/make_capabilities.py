@@ -9,10 +9,25 @@ IMPL, TEST = "5.6.1", "0.6.0"
 TS = "2026-10-20T21:55:30Z"  # horodatage de la vérification v0.6.0 (fail-closed)
 PH = "0" * 64  # placeholder : aucune preuve liée ; une capacité démontrée exige un hash réel
 
+# COH-P08, option A (author's decision, 9 December 2026, 12:42 UTC). The
+# evidence of these records is bound to IMPL; it has not been replayed on the
+# declared target (conformance-target.json) and is read as historical. Nothing
+# is promoted: a record demonstrated on IMPL is not demonstrated on the target.
+TARGET_APPLICABILITY = {
+    "declared_target": "tenir-governance 5.7.0 (47ef67e3efc5f3008896a7d88bebf929fa0a98f0)",
+    "evidence_bound_to": IMPL,
+    "status": "NOT_ESTABLISHED_ON_TARGET",
+    "reading": "historical",
+    "note": "COH-P08 stays FAIL, documented. Closing it needs new attestations on the target (option B), decided record by record.",
+}
+
 def cap(cid, name, desc, inv, perimeter, demo, scope, cmd, limits, note, *, cmd_note=None):
     ev = {
         "implementation_version": IMPL, "test_version": TEST,
         "test_results_hash": PH, "test_command": cmd,
+        # COH-P08, option A (author's decision, 9 December 2026): the evidence
+        # is bound to IMPL, not to the declared target; it is read as historical.
+        "target_applicability": TARGET_APPLICABILITY,
     }
     if cmd_note:
         ev["test_command_note"] = cmd_note
