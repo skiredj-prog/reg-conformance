@@ -130,7 +130,7 @@ python -m pytest tests/test_harness.py tests/test_outcomes.py tests/test_evidenc
 
 The harness command should print `PASS: 15  NOT_APPLICABLE: 1  ADAPTER_REQUIRED: 1  IMPLEMENTATION_GAP: 44`
 for the vectors, and writes its report to `results/port-run.json`. Unlike the published run, it also runs the property checks.
-Of the eighteen property checks, five run on the reference
+Of the nineteen property checks, five run on the reference
 kernel: four pass and one fails. `PX-CT-R3-001`: the kernel admits a token
 of three spaces, which the port submits as a malformed credential, an
 auxiliary hypothesis that RFC-3 does not state (claim EBC-0001, S2); the
