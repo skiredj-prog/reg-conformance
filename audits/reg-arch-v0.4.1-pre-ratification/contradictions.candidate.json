@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-v0.4.1-CONTRADICTIONS",
-  "version": "0.1.4-candidate",
+  "version": "0.1.5-candidate",
   "changes": [
+    "0.1.5 : après l'intégration de main f045327 (#91 et #97, glossaire 1.1.0) dans la branche, les citations du glossaire de C-22 et C-24 sont recalées d'une ligne (291 → 290, 297 → 296), sur décision du propriétaire du 15 décembre 2026 (18:00 UTC). Le texte cité ne change pas ; aucune entrée ne change.",
     "0.1.4 : l'impact de C-01 (résolue) disait encore que D-01a et D-01b restent ouvertes ; il est daté et complété par les décisions des 10 et 14 décembre 2026. Aucune autre entrée ne change.",
     "0.1.3 : C-43 ajoutée comme proposition, à la demande du propriétaire (PMO « Réception du jalon P01 », 14 décembre 2026, 21:39 UTC) : le mot « admissible » nomme une configuration structurelle du démonstrateur, un dossier du guichet LC-06 et, par « admise », une version de propriété passée par G-03. Rien n'est renommé. Aucune autre entrée ne change.",
     "0.1.2 : C-02, C-04, C-07 et C-38 résolues par les réponses du propriétaire du 10 décembre 2026 (G4, G3 et G6 confirmées à 01:19 UTC ; Q-D01-04 à 01:02 UTC) ; le texte de la candidate et les brouillons cités ne sont pas amendés. C-42 ajoutée (homonymie « autorité de qualification » entre DEC-01 et le Workbench). C-03 et C-06 restent ouvertes : D-01a n'est pas tranchée, les RFC ne définissent toujours pas le Risk Owner.",
@@ -794,7 +795,7 @@
       "citations": [
         {
           "src": "GL",
-          "line": 291,
+          "line": 290,
           "text": "      AWAITING:"
         },
         {
@@ -857,7 +858,7 @@
         },
         {
           "src": "GL",
-          "line": 297,
+          "line": 296,
           "text": "mapping: \"UNKNOWN, reconciliation required\""
         }
       ],
