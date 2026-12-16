@@ -1,0 +1,7 @@
+commit: d1e83cf94dcc26470eadef5b7678a3f8fef97104
+tree: 5fbdf0ca4f4579fd83fe25a6fa3ea8f0c19c20da
+parents: 141c57dcd32ea24e26dd672e9090a1c084a3dd2e
+main: ccfd8172bd2458618e27ef7ac47fef808b9725b1
+python: Python 3.12.3
+dirty_before: 0
+dirty_after: 0

@@ -1,0 +1,32 @@
+$ python -m pytest -q -p no:cacheprovider
+FAILED tests/test_coherence.py::test_repository_matches_its_baseline - Assert...
+FAILED tests/test_coherence.py::test_the_copy_used_by_these_tests_starts_clean
+FAILED tests/test_coherence.py::test_declared_legacy_source_absence_is_explicit_not_applicable
+FAILED tests/test_lifecycle_probes.py::test_scoped_lab_lifecycle_probe[CT-R4-011-run_t6_probe]
+FAILED tests/test_lifecycle_probes.py::test_scoped_lab_lifecycle_probe[CT-R4-012-run_t7_probe]
+FAILED tests/test_lifecycle_probes.py::test_scoped_lab_lifecycle_probe[CT-R4-013-run_t8_probe]
+FAILED tests/test_lifecycle_probes.py::test_lab_success_does_not_become_native_conformance[CT-R4-011]
+FAILED tests/test_lifecycle_probes.py::test_lab_success_does_not_become_native_conformance[CT-R4-012]
+FAILED tests/test_lifecycle_probes.py::test_lab_success_does_not_become_native_conformance[CT-R4-013]
+9 failed, 265 passed, 2 skipped in 78.96s (0:01:18)
+
+$ python tools/check_coherence.py (last line)
+3 FAIL, 1 CANNOT_EVALUATE in 33 checks | new: none | fixed but still in baseline: none | not applicable: ['COH-P01', 'COH-P02']
+
+$ actionlint .github/workflows/conformance-run.yml
+no finding (shellcheck 0.11.0 included)
+
+$ (on main, ccfd817) python -m pytest -q -p no:cacheprovider
+FAILED tests/test_coherence.py::test_repository_matches_its_baseline - Assert...
+FAILED tests/test_coherence.py::test_the_copy_used_by_these_tests_starts_clean
+FAILED tests/test_coherence.py::test_declared_legacy_source_absence_is_explicit_not_applicable
+FAILED tests/test_lifecycle_probes.py::test_scoped_lab_lifecycle_probe[CT-R4-011-run_t6_probe]
+FAILED tests/test_lifecycle_probes.py::test_scoped_lab_lifecycle_probe[CT-R4-012-run_t7_probe]
+FAILED tests/test_lifecycle_probes.py::test_scoped_lab_lifecycle_probe[CT-R4-013-run_t8_probe]
+FAILED tests/test_lifecycle_probes.py::test_lab_success_does_not_become_native_conformance[CT-R4-011]
+FAILED tests/test_lifecycle_probes.py::test_lab_success_does_not_become_native_conformance[CT-R4-012]
+FAILED tests/test_lifecycle_probes.py::test_lab_success_does_not_become_native_conformance[CT-R4-013]
+9 failed, 218 passed, 2 skipped in 69.88s (0:01:09)
+
+$ (on main) python tools/check_coherence.py (last line)
+3 FAIL, 1 CANNOT_EVALUATE in 33 checks | new: none | fixed but still in baseline: none | not applicable: ['COH-P01', 'COH-P02']

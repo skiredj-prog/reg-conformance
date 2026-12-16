@@ -1,0 +1,3 @@
+EBC-0001: matches its evidence. 6 statements (established 4, not_established 1, refuted 1); bundle and case files intact; 3 results as the report gives them; 1 FAIL in the bundle, every one a listed counterexample; 3 mechanical replays by the author's side (not independent), 1 of them with a replay record that matches the claim; independent reproduction NOT_ESTABLISHED; open challenges 0.
+1 of 1 claims match their evidence. Matching is not truth beyond that evidence.
+exit=0

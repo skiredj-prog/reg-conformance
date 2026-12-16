@@ -1,0 +1,10 @@
+A: A2-e44c7d5-probes.json
+   {'harness': 'e44c7d5c46d216207400843ab4e063e1d4a587f6', 'tree_sha256': 'a7a3354b633b43875ca9771c65716018380fff1856093d3af000385740bb15d7', 'python': '3.12.3', 'ran_at': '2026-11-29T20:30:02Z'}
+B: A2-c9f50c3-probes.json
+   {'harness': 'c9f50c30769410d7a51b0771133cbe78bab2053e', 'tree_sha256': '019b1d2a7b10ea9e1a2e26a7cce8e86e2109eca0541858d7ee9cef83a0f1c8b5', 'python': '3.12.3', 'ran_at': '2026-11-29T20:30:03Z'}
+ids: A 65, B 65; present in one only: none
+status differences: none
+details differences (same status): none
+vector summary equal: True; exit codes: A 2, B 2
+C1: A PASS, B PASS
+PX-CT-R3-001: A absent, B absent

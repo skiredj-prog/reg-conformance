@@ -1,0 +1,10 @@
+commit: e44c7d5c46d216207400843ab4e063e1d4a587f6
+tree: ecab5313f1e44268f0e7ab7747777741efc2e4f2
+worktree_dirty_files_before: 0
+python: Python 3.12.3
+platform: Linux-6.18.44-fc-v880-x86_64-with-glibc2.39
+started_utc: 2026-11-29T19:52:07Z
+instrument_exit: 0
+harness_exit: 2
+worktree_dirty_files_after: 0
+finished_utc: 2026-11-29T19:52:09Z

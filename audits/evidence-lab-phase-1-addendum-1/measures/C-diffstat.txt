@@ -1,0 +1,91 @@
+$ git diff --stat ccfd8172bd2458618e27ef7ac47fef808b9725b1 d1e83cf94dcc26470eadef5b7678a3f8fef97104
+ .gitattributes                                     |   10 +
+ .github/ISSUE_TEMPLATE/evidence-bounded-claim.yml  |  167 ++
+ .github/ISSUE_TEMPLATE/reproduce-or-challenge.yml  |  100 ++
+ .github/workflows/conformance-run.yml              |  268 +++-
+ .github/workflows/evidence-lab.yml                 |  140 ++
+ CHANGELOG.md                                       |   35 +
+ CLAIMS.md                                          |    6 +
+ README.md                                          |    2 +
+ RESULTS.md                                         |  109 +-
+ audits/evidence-lab-phase-1/IMPACT.md              |   95 ++
+ audits/evidence-lab-phase-1/SHA256SUMS             |   26 +
+ .../measures/A1-c9f50c3-checks.json                | 1678 ++++++++++++++++++++
+ .../measures/A1-c9f50c3-checks.log                 |  180 +++
+ .../measures/A1-e44c7d5-checks.json                | 1678 ++++++++++++++++++++
+ .../measures/A1-e44c7d5-checks.log                 |  180 +++
+ .../measures/A2-c9f50c3-probes.json                | 1377 ++++++++++++++++
+ .../measures/A2-c9f50c3-probes.log                 |  138 ++
+ .../measures/A2-e44c7d5-probes.json                | 1377 ++++++++++++++++
+ .../measures/A2-e44c7d5-probes.log                 |  138 ++
+ audits/evidence-lab-phase-1/measures/B-summary.txt |   17 +
+ .../evidence-lab-phase-1/measures/HEAD-c9f50c3.txt |    3 +
+ .../evidence-lab-phase-1/measures/HEAD-e44c7d5.txt |    3 +
+ .../measures/cmp-A1-checks.txt                     |   10 +
+ .../evidence-lab-phase-1/measures/cmp-A1-full.txt  |    6 +
+ .../measures/cmp-A1-vs-EBC-0001.txt                |   10 +
+ .../evidence-lab-phase-1/measures/cmp-A2-full.txt  |    8 +
+ .../measures/cmp-A2-probes.txt                     |   10 +
+ .../evidence-lab-phase-1/measures/exit-codes.txt   |    4 +
+ audits/evidence-lab-phase-1/measures/gate-table.md |    8 +
+ .../measures/merge-pr91-sandbox.txt                |   13 +
+ .../evidence-lab-phase-1/measures/simulation.txt   |   50 +
+ .../measures/tests-and-coherence.txt               |   25 +
+ .../evidence-lab-phase-1/tools/cmp_reports_full.py |   18 +
+ audits/evidence-lab-phase-1/tools/compare_runs.py  |   43 +
+ audits/evidence-lab-phase-1/tools/gate_table.py    |   53 +
+ .../tools/simulate_workflow.py                     |   69 +
+ evidence-lab/README.md                             |  276 ++++
+ .../cases/EBC-0001/COMPARISON-e44c7d5-20016d2.txt  |   11 +
+ .../cases/EBC-0001/COMPARISON-py312-py313.txt      |   11 +
+ evidence-lab/cases/EBC-0001/GEL-HORODATAGE.txt     |    2 +
+ .../cases/EBC-0001/PREDICTIONS-GELEES-C1.md        |   22 +
+ evidence-lab/cases/EBC-0001/README.md              |   84 +
+ evidence-lab/cases/EBC-0001/SHA256SUMS             |   36 +
+ evidence-lab/cases/EBC-0001/compare_runs.py        |   43 +
+ evidence-lab/cases/EBC-0001/probe_credentials.py   |   57 +
+ .../replay-e44c7d5-py312/bundle/SHA256SUMS         |    4 +
+ .../replay-e44c7d5-py312/bundle/environment.json   |   50 +
+ .../replay-e44c7d5-py312/bundle/report.json        | 1678 ++++++++++++++++++++
+ .../EBC-0001/replay-e44c7d5-py312/bundle/run.log   |  180 +++
+ .../replay-e44c7d5-py312/bundle/verdict.json       |  571 +++++++
+ .../EBC-0001/replay-e44c7d5-py312/instrument.log   |    3 +
+ .../EBC-0001/replay-e44c7d5-py312/pip-freeze.txt   |   32 +
+ .../EBC-0001/replay-e44c7d5-py312/replay.json      |   93 ++
+ .../EBC-0001/replay-e44c7d5-py312/report.json      | 1678 ++++++++++++++++++++
+ .../cases/EBC-0001/replay-e44c7d5-py312/run.log    |  180 +++
+ .../cases/EBC-0001/run-20016d2-py312/ENTETE.txt    |    6 +
+ .../run-20016d2-py312/instrument-after-replay.log  |   13 +
+ .../cases/EBC-0001/run-20016d2-py312/report.json   | 1678 ++++++++++++++++++++
+ .../cases/EBC-0001/run-20016d2-py312/run.log       |  180 +++
+ .../cases/EBC-0001/run-e44c7d5-py312/ENTETE.txt    |   10 +
+ .../EBC-0001/run-e44c7d5-py312/bundle/SHA256SUMS   |    4 +
+ .../run-e44c7d5-py312/bundle/environment.json      |   50 +
+ .../EBC-0001/run-e44c7d5-py312/bundle/report.json  | 1678 ++++++++++++++++++++
+ .../EBC-0001/run-e44c7d5-py312/bundle/run.log      |  180 +++
+ .../EBC-0001/run-e44c7d5-py312/bundle/verdict.json |  571 +++++++
+ .../EBC-0001/run-e44c7d5-py312/instrument.log      |    3 +
+ .../EBC-0001/run-e44c7d5-py312/pip-freeze.txt      |   32 +
+ .../run-e44c7d5-py312/probe-credentials.json       |  139 ++
+ .../cases/EBC-0001/run-e44c7d5-py313/ENTETE.txt    |    8 +
+ .../EBC-0001/run-e44c7d5-py313/instrument.log      |    3 +
+ .../EBC-0001/run-e44c7d5-py313/pip-freeze.txt      |   95 ++
+ .../run-e44c7d5-py313/probe-credentials.json       |  139 ++
+ .../cases/EBC-0001/run-e44c7d5-py313/report.json   | 1678 ++++++++++++++++++++
+ .../cases/EBC-0001/run-e44c7d5-py313/run.log       |  180 +++
+ evidence-lab/claims/EBC-0001.yaml                  |  298 ++++
+ .../schema/evidence-bounded-claim-v1.schema.json   |  267 ++++
+ tests/test_ci_gates.py                             |  156 ++
+ tests/test_evidence_claims.py                      |  276 ++++
+ tests/test_evidence_status.py                      |  251 +++
+ tools/check_claims.py                              |  348 ++++
+ tools/evidence_status.py                           |  315 ++++
+ tools/make_evidence_bundle.py                      |   71 +-
+ tools/replay_claim.py                              |  238 +++
+ 83 files changed, 21880 insertions(+), 52 deletions(-)
+
+$ git diff --stat ccfd8172bd2458618e27ef7ac47fef808b9725b1 d1e83cf94dcc26470eadef5b7678a3f8fef97104 -- <paths that produce a result>
+(end of list)
+
+$ git diff --stat 16f45a67cf163349aec7847087e4f8cd0aa2d3df d1e83cf94dcc26470eadef5b7678a3f8fef97104 -- evidence-lab/cases audits/evidence-lab-phase-1 <the sealed case and the frozen measure>
+(end of list)

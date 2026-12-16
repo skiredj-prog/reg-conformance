@@ -1,0 +1,6 @@
+commit: 20016d271ce1d5420260116f8323aba707ad5dde
+tree: 12dfc636f374af0181674feebfe40bc9f2a7cd83
+python: Python 3.12.3
+started_utc: 2026-11-29T19:53:25Z
+harness_exit: 2
+worktree_dirty_files_after: 0

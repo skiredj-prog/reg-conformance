@@ -1,0 +1,10 @@
+== clone with core.autocrlf=true, checked out at 16f45a6
+files of evidence-lab/ and audits/ written with CRLF: 81
+files of evidence-lab/ and audits/ written with LF:   0
+0 of 1 claims match their evidence. Matching is not truth beyond that evidence.
+check_claims exit=1
+== clone with core.autocrlf=true, checked out at d1e83cf
+files of evidence-lab/ and audits/ written with CRLF: 0
+files of evidence-lab/ and audits/ written with LF:   81
+1 of 1 claims match their evidence. Matching is not truth beyond that evidence.
+check_claims exit=0

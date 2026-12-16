@@ -1,0 +1,6 @@
+bundle tool d1e83cf exit=0
+bundle tool ccfd817 (main, its own call) exit=0
+verdict.json: identical bytes from both bundle tools
+files from main's tool:  SHA256SUMS environment.json report.json run.log verdict.json 
+files from the final tool: SHA256SUMS environment.json experiment.json instrument.log report.json run.log verdict.json 
+experiment.json: COMPLETED / FAIL_OBSERVED / {'fail_on': 'experiment', 'rule': 'the research gate fails only when the experiment is not COMPLETED', 'job_fails': False, 'why': 'experiment COMPLETED; fail_on=experiment does not apply to this result'}

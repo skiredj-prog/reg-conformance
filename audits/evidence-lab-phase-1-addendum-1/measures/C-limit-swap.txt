@@ -1,0 +1,35 @@
+# Limit of the conformance gate: a swap of a PASS and a gap between two vectors outside the eight outcome rows
+# FINAL d1e83cf94dcc26470eadef5b7678a3f8fef97104; 30 Nov 2026, 01:07 UTC; Python 3.12.3
+swap copy:  1 file changed, 4 insertions(+)
+
+##### scenario swap (fail_on: experiment)
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 129 passed, 2 skipped, 3 deselected in 2.96s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/swap/out-swap/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/swap/out-swap/run/runner_temp/evidence | level 1 SEMANTIC_MAPP]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Result: experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)  [exit 0: ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result]
+   success   Research gate (fail_on: experiment)  [exit 0: ok: experiment COMPLETED; fail_on=experiment does not apply to this result]
+== job conformance-gate: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Fetch the bundle the run published  [fetched reg-evidence-reference]
+   success   Conformance gate: no REG vector FAIL or INCONCLUSIVE (fail_on: vectors)  [exit 0: ok: experiment COMPLETED; fail_on=vectors does not apply to this result]
+   success   Install the test dependencies  [not run here: the packages are installed in this interpreter]
+   success   Conformance gate: the reference kernel's known results are unchanged  [exit 0: 3 passed in 1.51s]
+   success   Conformance gate: the two gates are wired as documented  [exit 0: 5 passed in 0.05s]
+   success   What this gate says  [exit 0]
+
+##### tools/check_coherence.py on the normal copy (last line)
+3 FAIL, 2 CANNOT_EVALUATE in 33 checks | new: none | fixed but still in baseline: none | not applicable: ['COH-P01', 'COH-P02']
+
+##### tools/check_coherence.py on the swap copy (last line)
+5 FAIL, 2 CANNOT_EVALUATE in 33 checks | new: ['COH-V11', 'COH-V12'] | fixed but still in baseline: none | not applicable: ['COH-P01', 'COH-P02']
+
+##### in the swap copy's bundle (report.json)
+  CT-R2-002: IMPLEMENTATION_GAP  S=4.192604, deterministic
+  CT-R0-001: PASS  simulated swap
+  vector summary: {"ADAPTER_REQUIRED": 1, "FAIL": 0, "IMPLEMENTATION_GAP": 44, "INCONCLUSIVE": 0, "NOT_APPLICABLE": 1, "NOT_IN_PERIMETER": 0, "PASS": 15}

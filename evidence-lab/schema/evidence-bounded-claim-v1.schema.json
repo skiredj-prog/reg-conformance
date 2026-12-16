@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/skiredj-prog/reg-conformance/evidence-lab/schema/evidence-bounded-claim-v1.schema.json",
+  "title": "REG Evidence Lab: evidence-bounded claim, version 1 (draft, not ratified)",
+  "description": "A claim whose scope is bounded by the evidence it cites. The five top-level blocks follow the path of the lab: hypothesis, experiment, evidence, claim (publication), challenge. tools/check_claims.py checks a claim against this schema, then against its evidence bundle. Not a certification format, and not a normative text of REG.",
+  "type": "object",
+  "required": ["schema", "id", "title", "kind", "certifying", "normative", "recorded",
+               "hypothesis", "experiment", "evidence", "claim", "challenge"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "reg-evidence-bounded-claim/1"},
+    "id": {"type": "string", "pattern": "^EBC-[0-9]{4}$"},
+    "title": {"type": "string", "minLength": 10},
+    "kind": {"enum": ["negative_result", "positive_result", "mixed"]},
+    "certifying": {"const": false},
+    "normative": {"const": false, "description": "A claim changes no RFC, vector, status or expected result."},
+    "recorded": {
+      "type": "object",
+      "required": ["at", "by", "independent"],
+      "additionalProperties": false,
+      "properties": {
+        "at": {"$ref": "#/$defs/utc"},
+        "by": {"type": "string", "minLength": 3},
+        "independent": {"const": false, "description": "Whoever records a claim does not reproduce it independently."},
+        "review": {"type": "string"}
+      }
+    },
+    "hypothesis": {
+      "type": "object",
+      "required": ["statement", "source", "prediction"],
+      "additionalProperties": false,
+      "properties": {
+        "statement": {"type": "string", "minLength": 10},
+        "source": {
+          "type": "object",
+          "required": ["index", "row", "rfc", "row_status", "property"],
+          "additionalProperties": false,
+          "properties": {
+            "index": {"const": "VECTORS.md"},
+            "row": {"type": "string"},
+            "rfc": {"type": "string"},
+            "row_status": {"enum": ["IMPLEMENTED", "DECLARED", "RESERVED"]},
+            "property": {"type": "string"}
+          }
+        },
+        "family": {
+          "type": "object",
+          "required": ["id", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string", "pattern": "^EGP-[0-9]{2}$"},
+            "title": {"type": "string"},
+            "status": {"const": "candidate"}
+          }
+        },
+        "related": {"type": "array", "items": {"type": "object"}},
+        "prediction": {
+          "type": "object",
+          "required": ["written_before_run"],
+          "additionalProperties": false,
+          "properties": {
+            "written_before_run": {"type": "boolean"},
+            "file": {"type": "string"},
+            "sha256": {"$ref": "#/$defs/sha256"},
+            "frozen_at": {"$ref": "#/$defs/utc"}
+          }
+        }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "required": ["harness", "subject", "port", "command", "instrument_check"],
+      "additionalProperties": false,
+      "properties": {
+        "harness": {
+          "type": "object",
+          "required": ["repository", "revision", "tree"],
+          "additionalProperties": false,
+          "properties": {
+            "repository": {"type": "string"},
+            "revision": {"$ref": "#/$defs/sha1"},
+            "tree": {"$ref": "#/$defs/sha1"},
+            "tag": {"type": "string"}
+          }
+        },
+        "subject": {
+          "type": "object",
+          "required": ["name", "repository", "revision", "evidence_level", "production_implementation"],
+          "additionalProperties": false,
+          "properties": {
+            "name": {"type": "string"},
+            "repository": {"type": "string"},
+            "revision": {"$ref": "#/$defs/sha1"},
+            "evidence_level": {"enum": [1, 2]},
+            "production_implementation": {"type": "boolean"},
+            "note": {"type": "string"}
+          }
+        },
+        "port": {"type": "string"},
+        "command": {"type": "string", "pattern": "^python -m harness "},
+        "instrument_check": {"type": "string", "pattern": "^python -m pytest "}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["bundle", "results"],
+      "additionalProperties": false,
+      "properties": {
+        "bundle": {
+          "type": "object",
+          "required": ["path", "produced_by", "environment"],
+          "additionalProperties": false,
+          "properties": {
+            "path": {"type": "string"},
+            "produced_by": {"type": "string"},
+            "environment": {"type": "string"}
+          }
+        },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "set", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string"},
+              "set": {"enum": ["vectors", "probes", "checks"]},
+              "status": {"enum": ["PASS", "FAIL", "INCONCLUSIVE", "NOT_APPLICABLE", "ADAPTER_REQUIRED",
+                                  "IMPLEMENTATION_GAP", "NOT_IN_PERIMETER"]},
+              "row": {"type": "string"}
+            }
+          }
+        },
+        "declared_limitation": {"type": "object"},
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "sha256", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "path": {"type": "string"},
+              "sha256": {"$ref": "#/$defs/sha256"},
+              "what": {"type": "string"},
+              "status": {"enum": ["raw", "replay", "exploratory", "derived"]}
+            }
+          }
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "required": ["statements", "counterexamples", "not_established"],
+      "additionalProperties": false,
+      "properties": {
+        "statements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "text", "status", "basis", "scope", "refuter", "limit"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "pattern": "^S[0-9]+$"},
+              "text": {"type": "string", "minLength": 10},
+              "status": {"enum": ["established", "supported", "compatible", "not_established", "refuted"]},
+              "basis": {"type": "array", "items": {"type": "string", "pattern": "^(result|file|statement|code):"}},
+              "scope": {"type": "string", "minLength": 5},
+              "refuter": {"type": "string", "minLength": 10},
+              "limit": {"type": "string", "minLength": 10}
+            }
+          }
+        },
+        "counterexamples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "input", "observed", "expected"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string"},
+              "input": {"type": "string"},
+              "observed": {"type": "string"},
+              "expected": {"type": "string"}
+            }
+          }
+        },
+        "inconclusive": {"type": "array", "items": {"type": "string"}},
+        "not_established": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "required": ["independent_reproduction", "mechanical_replays", "challenges"],
+      "additionalProperties": false,
+      "properties": {
+        "independent_reproduction": {
+          "type": "object",
+          "required": ["status", "reports"],
+          "additionalProperties": false,
+          "properties": {
+            "status": {"enum": ["NOT_ESTABLISHED", "ESTABLISHED", "CONTESTED"]},
+            "reports": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["by", "relation", "at", "result", "bundle_sha256", "link", "accepted_by"],
+                "additionalProperties": false,
+                "properties": {
+                  "by": {"type": "string"},
+                  "relation": {"enum": ["third_party", "subject_owner", "author", "author_assistant", "unknown"]},
+                  "at": {"$ref": "#/$defs/utc"},
+                  "result": {"enum": ["REPRODUCED", "NOT_REPRODUCED"]},
+                  "bundle_sha256": {"$ref": "#/$defs/sha256"},
+                  "link": {"type": "string"},
+                  "accepted_by": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "mechanical_replays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["by", "at", "revision", "environment", "result", "independent", "record"],
+            "additionalProperties": false,
+            "properties": {
+              "by": {"type": "string"},
+              "at": {"$ref": "#/$defs/utc"},
+              "revision": {"$ref": "#/$defs/sha1"},
+              "environment": {"type": "string"},
+              "result": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "REFUSED"]},
+              "independent": {"const": false},
+              "record": {"type": "string"}
+            }
+          }
+        },
+        "challenges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "opened_at", "statements", "state"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"enum": ["method", "scope", "evidence", "counterexample", "reproduction"]},
+              "opened_at": {"$ref": "#/$defs/utc"},
+              "statements": {"type": "array", "items": {"type": "string"}},
+              "state": {"enum": ["OPEN", "UPHELD", "REJECTED", "WITHDRAWN"]},
+              "decided_by": {"type": "string"},
+              "decision": {"type": "string"},
+              "link": {"type": "string"}
+            }
+          }
+        },
+        "how": {"type": "string"}
+      }
+    }
+  },
+  "$defs": {
+    "sha1": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"}
+  }
+}

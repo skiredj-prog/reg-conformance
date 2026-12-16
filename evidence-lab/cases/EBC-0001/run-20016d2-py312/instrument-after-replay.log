@@ -1,0 +1,13 @@
+# Instrument check at 20016d2, run AFTER the replay of 19:53:25Z (not before it)
+commit: 20016d271ce1d5420260116f8323aba707ad5dde
+tree: 12dfc636f374af0181674feebfe40bc9f2a7cd83
+python: Python 3.12.3
+started_utc: 2026-11-29T20:16:48Z
+command: python -m pytest tests/test_harness.py -q -p no:cacheprovider
+exit: 0
+worktree_dirty_files_after: 0
+finished_utc: 2026-11-29T20:16:49Z
+---
+..............ss........................................................ [ 80%]
+.................                                                        [100%]
+87 passed, 2 skipped in 0.50s
