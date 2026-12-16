@@ -124,10 +124,15 @@ def replayed_part_sha256(claim: dict) -> str:
 
 def binding_errors(report: dict, exp: dict) -> list:
     """Where a bundle's report is not bound to the claim's experiment (rule 3)."""
+    def mapping(value):
+        # A report is data: a field of another form is a mismatch, never a crash (cubic
+        # review of pull request #92 on be8f346, 16 December 2026).
+        return value if isinstance(value, dict) else {}
+
     out = []
-    binding = report.get("evidence_binding") or {}
-    harness = binding.get("harness") or {}
-    subject = binding.get("subject") or {}
+    binding = mapping(report.get("evidence_binding"))
+    harness = mapping(binding.get("harness"))
+    subject = mapping(binding.get("subject"))
     if harness.get("revision") != exp["harness"]["revision"]:
         out.append(f"the bundle was produced by harness {harness.get('revision')}, "
                    f"not {exp['harness']['revision']}")
@@ -138,8 +143,8 @@ def binding_errors(report: dict, exp: dict) -> list:
                    f"not {exp['subject']['revision']}")
     if report.get("evidence_level") != exp["subject"]["evidence_level"]:
         out.append(f"the bundle's evidence level is {report.get('evidence_level')}")
-    if (report.get("port") or {}).get("spec") != exp["port"]:
-        out.append(f"the bundle's port is {(report.get('port') or {}).get('spec')}")
+    if mapping(report.get("port")).get("spec") != exp["port"]:
+        out.append(f"the bundle's port is {mapping(report.get('port')).get('spec')}")
     return out
 
 
@@ -221,11 +226,22 @@ def report_results(report: dict, errors: list = None) -> dict:
     error, and the first result is the one kept.
     """
     out = {}
-    blocks = [("vectors", report.get("results", []))] + [
-        (name, (report.get(block) or {}).get("results", []))
-        for name, block in (("probes", "harness_probes"), ("checks", "property_checks"))]
+    def listed(value):
+        return value if isinstance(value, list) else []
+
+    def block(name):
+        value = report.get(name)
+        return listed(value.get("results")) if isinstance(value, dict) else []
+
+    blocks = [("vectors", listed(report.get("results")))] + [
+        (name, block(key)) for name, key in (("probes", "harness_probes"), ("checks", "property_checks"))]
     for name, results in blocks:
         for r in results:
+            if not (isinstance(r, dict) and isinstance(r.get("vector_id"), str)
+                    and isinstance(r.get("status"), str)):
+                if errors is not None:
+                    errors.append(f"the report gives, among its {name}, a result without an id and a status")
+                continue
             if r["vector_id"] in out:
                 if errors is not None:
                     errors.append(f"the report gives result {r['vector_id']} twice")
@@ -274,7 +290,14 @@ def check_bundle(bundle: Path, errors: list):
     if "report.json" not in present:
         errors.append("the bundle has no report.json")
         return None
-    return json.loads((bundle / "report.json").read_text(encoding="utf-8"))
+    try:
+        report = json.loads((bundle / "report.json").read_text(encoding="utf-8"))
+    except ValueError:
+        report = None
+    if not isinstance(report, dict):
+        errors.append(f"bundle {bundle.name}: report.json is not a JSON object")
+        return None
+    return report
 
 
 def check_case(case: Path, errors: list):
@@ -346,7 +369,9 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
             elif got != (r["set"], r["status"]):
                 errors.append(f"result {r['id']}: the claim says {r['set']} {r['status']}, "
                               f"the report says {got[0]} {got[1]}")
-            if r.get("row") and ((report.get("property_checks") or {}).get("exercises") or {}).get(r["id"]) != r["row"]:
+            checks = report.get("property_checks") if isinstance(report.get("property_checks"), dict) else {}
+            exercises = checks.get("exercises") if isinstance(checks.get("exercises"), dict) else {}
+            if r.get("row") and exercises.get(r["id"]) != r["row"]:
                 errors.append(f"result {r['id']} does not exercise row {r['row']} in the report")
         fails = sorted(i for i, (_, s) in observed.items() if s == "FAIL")
         listed = {c["id"] for c in cl["counterexamples"]}
@@ -369,7 +394,8 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
                     pass
                 elif not pfile.is_file() or sha256(pfile) != pred["sha256"]:
                     errors.append("the prediction file is missing or does not match its digest")
-                if not pred["frozen_at"] < (report.get("ran_at") or ""):
+                ran_at = report.get("ran_at") if isinstance(report.get("ran_at"), str) else ""
+                if not pred["frozen_at"] < ran_at:
                     errors.append(f"the prediction was frozen at {pred['frozen_at']}, not before the "
                                   f"run ({report.get('ran_at')})")
 

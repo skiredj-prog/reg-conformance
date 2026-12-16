@@ -608,3 +608,32 @@ def test_a_replay_bundle_bound_to_another_experiment_is_not_verified(lab, field,
     errors = lab()
     _has(errors, f"replay record {CASE}/replay-e44c7d5-py312/replay.json: {message}")
     _has(errors, "an established statement needs at least one reproduced mechanical replay")
+
+
+@pytest.mark.parametrize("change", [
+    lambda r: r.__setitem__("evidence_binding", ["not", "a", "mapping"]),
+    lambda r: r["evidence_binding"].__setitem__("harness", "x"),
+    lambda r: r.__setitem__("port", 7),
+    lambda r: r["property_checks"]["results"].append("x"),
+])
+def test_a_malformed_replay_report_is_an_error_not_a_crash(lab, change):
+    """cubic review of pull request #92 on be8f346 (16 December 2026)."""
+    bundle = lab.root / CASE / "replay-e44c7d5-py312" / "bundle"
+    report = json.loads((bundle / "report.json").read_text(encoding="utf-8"))
+    change(report)
+    (bundle / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    _resum(bundle)
+    rec = _replay_json(lab.root)
+    data = json.loads(rec.read_text(encoding="utf-8"))
+    data["bundle"]["sha256sums"] = (bundle / "SHA256SUMS").read_text(encoding="utf-8")
+    rec.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _resum(lab.root / CASE, nested=True)
+    _has(lab(), "an established statement needs at least one reproduced mechanical replay")
+
+
+def test_a_bundle_report_that_is_not_an_object_is_refused(lab):
+    bundle = lab.root / BUNDLE
+    (bundle / "report.json").write_text("[1, 2]", encoding="utf-8")
+    _resum(bundle)
+    _resum(lab.root / CASE, nested=True)
+    _has(lab(), "report.json is not a JSON object")
