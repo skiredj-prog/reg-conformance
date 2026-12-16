@@ -8,6 +8,7 @@ sort alors avec le code 1. Usage : python mutants.py
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import io
 import sys
 import unittest
@@ -160,7 +161,14 @@ def mandate_window_frozen_at_g05(authorization, operation, ctx, at):
         widened = dict(ctx.mandates)
         widened[authorization.mandate_ref] = dict(mandate, not_before=-10**18, expires_at=10**18)
         ctx = approval_model.ApprovalContext(**{**ctx.__dict__, "mandates": widened})
+        authorization = _versions_of(authorization, ctx)
     return ORIGINAL_RECHECK(authorization, operation, ctx, at)
+
+
+def _versions_of(authorization, ctx):
+    """Depuis la 0.4.3, un mandat changé fait aussi refuser par sa version : un mutant qui simule une relecture
+    manquante (M25, M37) relève donc les versions du contexte qu'il modifie, pour n'éprouver que sa propre lacune."""
+    return dataclasses.replace(authorization, mandate_versions=approval_model.mandate_versions(authorization.mandate_ref, ctx) or ())
 
 
 def suspension_read_at_use_only(record, use, ctx):
@@ -195,6 +203,7 @@ def recheck_ignores_ancestors(authorization, operation, ctx, at):
         flat = dict(ctx.mandates)
         flat[authorization.mandate_ref] = {k: v for k, v in own.items() if k != "parent"} | {"origin": "D-01b"}
         ctx = approval_model.ApprovalContext(**{**ctx.__dict__, "mandates": flat})
+        authorization = _versions_of(authorization, ctx)
     return ORIGINAL_RECHECK(authorization, operation, ctx, at)
 
 
@@ -215,6 +224,44 @@ def valid_until_ignores_ancestors(record, use, ctx, steps=None):
         own = ctx.mandates[record["mandate_ref"]].get("expires_at")
         result.authorization.valid_until = min(x for x in (record["expires_at"], own) if x is not None)
     return result
+
+
+def recheck_ignores_consumption(authorization, operation, ctx, at):
+    """Revérification d'avant la 0.4.3 : la consommation inscrite n'est pas relue."""
+    saved = dict(ctx.engaged)
+    ctx.engaged.clear()
+    try:
+        return ORIGINAL_RECHECK(authorization, operation, ctx, at)
+    finally:
+        ctx.engaged.update({k: v for k, v in saved.items()})
+
+
+def recheck_ignores_attempt(authorization, operation, ctx, at):
+    issued = ctx.issued.get(authorization.approval_id)
+    if isinstance(issued, dict):
+        authorization = dataclasses.replace(authorization, attempt_id=issued["attempt_id"])
+    return ORIGINAL_RECHECK(authorization, operation, ctx, at)
+
+
+def recheck_ignores_versions(authorization, operation, ctx, at):
+    return ORIGINAL_RECHECK(_versions_of(authorization, ctx), operation, ctx, at)
+
+
+ORIGINAL_VERSIONS = approval_model.mandate_versions
+
+
+def versions_by_number_only(mandate_ref, ctx):
+    versions = ORIGINAL_VERSIONS(mandate_ref, ctx)
+    return None if versions is None else tuple((ref, number, None) for ref, number, _ in versions)
+
+
+def suspension_not_inscribed(ctx, person, start, end=None):
+    ctx.suspensions.setdefault(person, []).append((start, end))
+
+
+def recheck_from_g05_use(authorization, operation, ctx, at):
+    """Revérification de la 0.4.2 : période relue depuis l'usage à G-05, pas depuis la décision."""
+    return ORIGINAL_RECHECK(dataclasses.replace(authorization, decided_at=authorization.authorized_at), operation, ctx, at)
 
 
 def journal_ignored(self, lc, obj_id, to=None, **kw):
@@ -269,6 +316,13 @@ MUTANTS = {
     "M36 engagement sans relire la suspension": (approval_model, "recheck_at_engagement", recheck_ignores_suspension),
     "M37 engagement sans relire les ancêtres": (approval_model, "recheck_at_engagement", recheck_ignores_ancestors),
     "M38 borne de l'autorisation sans l'expiration des ancêtres": (approval_model, "evaluate", valid_until_ignores_ancestors),
+    "M39 approbation consommée réutilisée à l'engagement": (approval_model, "recheck_at_engagement", recheck_ignores_consumption),
+    "M40 autorisation présentée pour une autre tentative": (approval_model, "recheck_at_engagement", recheck_ignores_attempt),
+    "M41 version approuvée des mandats non exigée": (approval_model, "recheck_at_engagement", recheck_ignores_versions),
+    "M42 version comparée par son numéro seul": (approval_model, "mandate_versions", versions_by_number_only),
+    "M43 suspension sans invalidation inscrite": (approval_model, "record_suspension", suspension_not_inscribed),
+    "M44 suspension relue depuis l'usage à G-05": (approval_model, "recheck_at_engagement", recheck_from_g05_use),
+    "M45 consommation non conservée": (approval_model, "RETAINED", tuple(n for n in approval_model.RETAINED if n != "engaged")),
 }
 
 

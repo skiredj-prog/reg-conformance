@@ -1,7 +1,12 @@
 {
   "id": "REG-ARCH-SYNTHESE-D01-D09",
-  "version": "0.1.10-candidate",
+  "version": "0.1.11-candidate",
   "changes": [
+    {
+      "version": "0.1.11-candidate",
+      "date": "2026-12-16",
+      "text": "D-05 0.4.3 : réponses du propriétaire du 15 décembre 2026 à la contre-vérification R01 à R03 (défense en profondeur à l'engagement, mandats versionnés, invalidation inscrite à la suspension et historique conservé, suspension comptée dès son instant d'effet) ; D05-Q14 répondue, D05-Q18 ajoutée ; lectures du modèle actées (personne = represented, même personne par défaut, plafond par opération). Machines 0.1.4 (T08 nomme la suspension), contrats des portes 0.1.5, D-01 0.1.11, D-03 0.1.2, D-07 0.1.1 (CL-03), D-08 0.1.1, D-09 0.1.2, raffinement 0.1.1. D-05 reste ouverte ; aucune autre disposition ne change."
+    },
     {
       "version": "0.1.10-candidate",
       "date": "2026-12-15",
@@ -80,19 +85,19 @@
       "path": "specs/reg-arch/v0.4.1-candidate/REG-ARCH.md"
     },
     "annexes": {
-      "d01-mandats.candidate.json": "0.1.10-candidate",
-      "d03-guichet.candidate.json": "0.1.1-candidate",
-      "d05-approbation.candidate.json": "0.4.2-candidate",
+      "d01-mandats.candidate.json": "0.1.11-candidate",
+      "d03-guichet.candidate.json": "0.1.2-candidate",
+      "d05-approbation.candidate.json": "0.4.3-candidate",
       "contradictions.candidate.json": "0.1.5-candidate",
-      "lc-machines.candidate.json": "0.1.3-candidate",
-      "gate-contracts.candidate.json": "0.1.4-candidate",
+      "lc-machines.candidate.json": "0.1.4-candidate",
+      "gate-contracts.candidate.json": "0.1.5-candidate",
       "d04-mesure.candidate.json": "0.1.0-candidate",
       "traceability.candidate.json": "0.1.2-candidate",
       "d06-matrice.candidate.json": "0.1.1-candidate",
-      "d07-conservation.candidate.json": "0.1.0-candidate",
-      "d08-menace.candidate.json": "0.1.0-candidate",
-      "d09-validation.candidate.json": "0.1.1-candidate",
-      "raffinement-lc04-tenir-gov-5.7.6.candidate.json": "0.1.0-candidate"
+      "d07-conservation.candidate.json": "0.1.1-candidate",
+      "d08-menace.candidate.json": "0.1.1-candidate",
+      "d09-validation.candidate.json": "0.1.2-candidate",
+      "raffinement-lc04-tenir-gov-5.7.6.candidate.json": "0.1.1-candidate"
     }
   },
   "reading_rules": [
@@ -121,7 +126,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.10-candidate"
+          "version": "0.1.11-candidate"
         }
       ],
       "fondement": [
@@ -223,12 +228,12 @@
     },
     {
       "id": "D-02",
-      "proposition": "[I] Adopter les neuf machines LC-01 à LC-09 et les règles inter-cycles X-ALL-01 à X-ALL-06 (0.1.3-candidate) comme réponse à D-02, G-Écart restant défini par 025 ; les points ouverts restent déclarés comme lacunes.",
+      "proposition": "[I] Adopter les neuf machines LC-01 à LC-09 et les règles inter-cycles X-ALL-01 à X-ALL-06 (0.1.4-candidate) comme réponse à D-02, G-Écart restant défini par 025 ; les points ouverts restent déclarés comme lacunes.",
       "pieces": [
         {
           "fichier": "lc-machines.candidate.json",
           "id": "REG-ARCH-LC-MACHINES",
-          "version": "0.1.3-candidate"
+          "version": "0.1.4-candidate"
         },
         {
           "fichier": "lc_model.py"
@@ -264,7 +269,7 @@
       },
       "statut": {
         "decision": "OUVERTE",
-        "pieces": "CANDIDATE 0.1.3-candidate",
+        "pieces": "CANDIDATE 0.1.4-candidate",
         "pmo": {
           "line": 71,
           "text": "**DEC-02 — Cycles de vie (D-02) — GO**",
@@ -333,7 +338,7 @@
         {
           "fichier": "d03-guichet.candidate.json",
           "id": "REG-ARCH-D03-GUICHET",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         }
       ],
       "fondement": [
@@ -356,7 +361,7 @@
       },
       "statut": {
         "decision": "OUVERTE",
-        "pieces": "CANDIDATE 0.1.1-candidate, activation INACTIVE",
+        "pieces": "CANDIDATE 0.1.2-candidate, activation INACTIVE",
         "pmo": {
           "line": 79,
           "text": "**DEC-03 — Contrats de portes (D-03) — GO**",
@@ -458,7 +463,7 @@
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.4.2-candidate"
+          "version": "0.4.3-candidate"
         },
         {
           "fichier": "approval_model.py"
@@ -489,7 +494,7 @@
       },
       "statut": {
         "decision": "OUVERTE",
-        "pieces": "CANDIDATE 0.4.2-candidate, G-05 INACTIVE",
+        "pieces": "CANDIDATE 0.4.3-candidate, G-05 INACTIVE",
         "pmo": {
           "line": 98,
           "text": "**DEC-05 — Approbations humaines (D-05) — GO contrat**",
@@ -514,7 +519,8 @@
         "D05-Q14",
         "D05-Q15",
         "D05-Q16",
-        "D05-Q17"
+        "D05-Q17",
+        "D05-Q18"
       ],
       "question": {
         "line": 487,
@@ -611,7 +617,7 @@
         {
           "fichier": "d07-conservation.candidate.json",
           "id": "REG-ARCH-D07-CONSERVATION",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "fondement": [
@@ -639,7 +645,7 @@
       },
       "statut": {
         "decision": "OUVERTE",
-        "pieces": "CANDIDATE 0.1.0-candidate",
+        "pieces": "CANDIDATE 0.1.1-candidate",
         "pmo": {
           "line": 120,
           "text": "**DEC-07 — Conservation et accès (D-07) — GO politique candidate**",
@@ -680,7 +686,7 @@
         {
           "fichier": "d08-menace.candidate.json",
           "id": "REG-ARCH-D08-MENACE",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "fondement": [
@@ -708,7 +714,7 @@
       },
       "statut": {
         "decision": "OUVERTE",
-        "pieces": "CANDIDATE 0.1.0-candidate",
+        "pieces": "CANDIDATE 0.1.1-candidate",
         "pmo": {
           "line": 126,
           "text": "**DEC-08 — Confiance cryptographique (D-08) — GO modèle de menace**",
@@ -743,12 +749,12 @@
         {
           "fichier": "d09-validation.candidate.json",
           "id": "REG-ARCH-D09-VALIDATION",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         },
         {
           "fichier": "raffinement-lc04-tenir-gov-5.7.6.candidate.json",
           "id": "REG-ARCH-RAFFINEMENT-LC04-TG576",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "fondement": [
@@ -791,7 +797,7 @@
       },
       "statut": {
         "decision": "OUVERTE",
-        "pieces": "CANDIDATE 0.1.1-candidate",
+        "pieces": "CANDIDATE 0.1.2-candidate",
         "pmo": {
           "line": 140,
           "text": "**DEC-09 — Validation réelle (D-09) — GO préparation**",
@@ -883,7 +889,7 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.10-candidate"
+          "version": "0.1.11-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -906,13 +912,13 @@
     },
     {
       "id": "L-03",
-      "objet": "D-02 : machines LC-01 à LC-09 (0.1.3-candidate)",
+      "objet": "D-02 : machines LC-01 à LC-09 (0.1.4-candidate)",
       "decision": "D-02",
       "pieces": [
         {
           "fichier": "lc-machines.candidate.json",
           "id": "REG-ARCH-LC-MACHINES",
-          "version": "0.1.3-candidate"
+          "version": "0.1.4-candidate"
         }
       ],
       "disposition": "RATIFIER",
@@ -968,13 +974,13 @@
     },
     {
       "id": "L-04",
-      "objet": "Contrats des portes G-01 à G-14 et G-Écart (0.1.4-candidate)",
+      "objet": "Contrats des portes G-01 à G-14 et G-Écart (0.1.5-candidate)",
       "decision": "DEC-03 (lot B)",
       "pieces": [
         {
           "fichier": "gate-contracts.candidate.json",
           "id": "REG-ARCH-GATE-CONTRACTS",
-          "version": "0.1.4-candidate"
+          "version": "0.1.5-candidate"
         }
       ],
       "disposition": "RATIFIER",
@@ -1024,7 +1030,7 @@
         {
           "fichier": "d03-guichet.candidate.json",
           "id": "REG-ARCH-D03-GUICHET",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -1078,7 +1084,7 @@
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.4.2-candidate"
+          "version": "0.4.3-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -1125,7 +1131,7 @@
         {
           "fichier": "d07-conservation.candidate.json",
           "id": "REG-ARCH-D07-CONSERVATION",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "disposition": "RATIFIER",
@@ -1155,7 +1161,7 @@
         {
           "fichier": "d07-conservation.candidate.json",
           "id": "REG-ARCH-D07-CONSERVATION",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -1179,7 +1185,7 @@
         {
           "fichier": "d08-menace.candidate.json",
           "id": "REG-ARCH-D08-MENACE",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "disposition": "RATIFIER",
@@ -1206,7 +1212,7 @@
         {
           "fichier": "d08-menace.candidate.json",
           "id": "REG-ARCH-D08-MENACE",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -1223,7 +1229,7 @@
         {
           "fichier": "d09-validation.candidate.json",
           "id": "REG-ARCH-D09-VALIDATION",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         }
       ],
       "disposition": "RATIFIER",
@@ -1245,7 +1251,7 @@
         {
           "fichier": "d09-validation.candidate.json",
           "id": "REG-ARCH-D09-VALIDATION",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         }
       ],
       "disposition": "DIFFÉRER",
@@ -1294,7 +1300,7 @@
         {
           "fichier": "raffinement-lc04-tenir-gov-5.7.6.candidate.json",
           "id": "REG-ARCH-RAFFINEMENT-LC04-TG576",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "disposition": "EXCLURE DU PÉRIMÈTRE",
@@ -2630,17 +2636,17 @@
         {
           "fichier": "d01-mandats.candidate.json",
           "id": "REG-ARCH-D01-MANDATS",
-          "version": "0.1.10-candidate"
+          "version": "0.1.11-candidate"
         },
         {
           "fichier": "d03-guichet.candidate.json",
           "id": "REG-ARCH-D03-GUICHET",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         },
         {
           "fichier": "d05-approbation.candidate.json",
           "id": "REG-ARCH-D05-APPROBATION",
-          "version": "0.4.2-candidate"
+          "version": "0.4.3-candidate"
         },
         {
           "fichier": "note-5.1.1.candidate.md"
@@ -2692,12 +2698,12 @@
         {
           "fichier": "lc-machines.candidate.json",
           "id": "REG-ARCH-LC-MACHINES",
-          "version": "0.1.3-candidate"
+          "version": "0.1.4-candidate"
         },
         {
           "fichier": "gate-contracts.candidate.json",
           "id": "REG-ARCH-GATE-CONTRACTS",
-          "version": "0.1.4-candidate"
+          "version": "0.1.5-candidate"
         },
         {
           "fichier": "d04-mesure.candidate.json",
@@ -2781,22 +2787,22 @@
         {
           "fichier": "d07-conservation.candidate.json",
           "id": "REG-ARCH-D07-CONSERVATION",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         },
         {
           "fichier": "d08-menace.candidate.json",
           "id": "REG-ARCH-D08-MENACE",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         },
         {
           "fichier": "d09-validation.candidate.json",
           "id": "REG-ARCH-D09-VALIDATION",
-          "version": "0.1.1-candidate"
+          "version": "0.1.2-candidate"
         },
         {
           "fichier": "raffinement-lc04-tenir-gov-5.7.6.candidate.json",
           "id": "REG-ARCH-RAFFINEMENT-LC04-TG576",
-          "version": "0.1.0-candidate"
+          "version": "0.1.1-candidate"
         }
       ],
       "tests": {

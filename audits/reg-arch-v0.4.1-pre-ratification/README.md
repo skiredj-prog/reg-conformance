@@ -32,9 +32,9 @@ jusqu'à la décision D-03.
 
 | Fichier | Rôle |
 |---|---|
-| `d01-mandats.candidate.json` | Côté REG-ARCH de la matrice des mandats D-01 (0.1.10) : 31 lignes M-RA-01 à M-RA-31 dans l'en-tête commun convenu avec PTCode-01, questions Q-D01-01 à Q-D01-15. M-RA-31 couvre les responsables que REG-ARCH-022 propose (intégration, processus d'approbation, aval). Les réponses du propriétaire y sont citées mot pour mot : Q-D01-01 le 9 décembre 2026 (« Scinder en D-01a et D-01b ») ; le 10 décembre 2026, le périmètre et le titulaire de D-01b (le propriétaire), Q-D01-02 (« O-3 »), Q-D01-04 et les treize confirmations groupées de 01:19 UTC ; le 14 décembre 2026, D-01a (« Toi directement » : le propriétaire admet, réglage par défaut paramétrable par organisation) ; le 15 décembre 2026, le cumul de l'admission et de la validation des rattachements REG+ (« Non, je peux cumuler », rôles distincts). Le titulaire de Q-D01-12 reste ouvert. M-RA-03, M-RA-16 et M-RA-24 sont désignées en plus de M-RA-25 ; G-03 reste INACTIVE et aucun mandat n'est octroyé tant que la politique d'autorité versionnée n'est pas écrite. Côté traduction : v0.8, hors dépôt. |
-| `d03-guichet.candidate.json` | Règles de guichet candidates GR-01 à GR-08 (D-03, 0.1.1) ; complétude (GR-03), instruction et admissibilité (GR-04) et délais (GR-08) ABSENT faute de source ; questions Q-D03-01 à Q-D03-07. |
-| `d05-approbation.candidate.json` | Contrat d'approbation ambre candidat (D-05, 0.4.2) : champs, statuts DECLARED, AUTHENTICATED et VERIFIED_FOR_USE, étapes AV-01 à AV-19, points ouverts D05-Q01 à D05-Q17. Depuis la 0.4.0 : exigences de mandat (plafond, portée, expiration) et révocation par personne décidées par le propriétaire le 13 décembre 2026, résultat expérimental T-CO04 (TENIR-Gov `674c860`, FAIL) conservé, cinq périmètres de révocation proposés ; le modèle d'approbation n'est pas modifié. Depuis la 0.4.1 : réponses du 14 décembre 2026 à D05-Q15 (« Signaler sans refuser »), D05-Q16 (mandat, délégation et personne exigés ; le non consommé tombe) et D05-Q17 (lien parent obligatoire) ; l'écart entre ces réponses et le modèle y est déclaré. Depuis la 0.4.2 : réponses du 15 décembre 2026 (FLAG borné, consommé = effet engagé, suspension réversible seulement, T-CO04 FAIL non requalifié) ; le modèle lit le plafond, la chaîne de délégation et la suspension de la personne représentée, signale par un FLAG à condition explicite un plafond, une portée ou une expiration absents, et fait tomber le non consommé jusqu'à l'engagement (B28 à B34, M28 à M38). Intègre deux revues d'IA du fil RV-002 (R-01 à R-16 sur `f6413f8`, N1 à N4 sur `8b7eb15`). |
+| `d01-mandats.candidate.json` | Côté REG-ARCH de la matrice des mandats D-01 (0.1.11) : 31 lignes M-RA-01 à M-RA-31 dans l'en-tête commun convenu avec PTCode-01, questions Q-D01-01 à Q-D01-15. M-RA-31 couvre les responsables que REG-ARCH-022 propose (intégration, processus d'approbation, aval). Les réponses du propriétaire y sont citées mot pour mot : Q-D01-01 le 9 décembre 2026 (« Scinder en D-01a et D-01b ») ; le 10 décembre 2026, le périmètre et le titulaire de D-01b (le propriétaire), Q-D01-02 (« O-3 »), Q-D01-04 et les treize confirmations groupées de 01:19 UTC ; le 14 décembre 2026, D-01a (« Toi directement » : le propriétaire admet, réglage par défaut paramétrable par organisation) ; le 15 décembre 2026, le cumul de l'admission et de la validation des rattachements REG+ (« Non, je peux cumuler », rôles distincts). Le titulaire de Q-D01-12 reste ouvert. M-RA-03, M-RA-16 et M-RA-24 sont désignées en plus de M-RA-25 ; G-03 reste INACTIVE et aucun mandat n'est octroyé tant que la politique d'autorité versionnée n'est pas écrite. Côté traduction : v0.8, hors dépôt. |
+| `d03-guichet.candidate.json` | Règles de guichet candidates GR-01 à GR-08 (D-03, 0.1.2) ; complétude (GR-03), instruction et admissibilité (GR-04) et délais (GR-08) ABSENT faute de source ; questions Q-D03-01 à Q-D03-07. |
+| `d05-approbation.candidate.json` | Contrat d'approbation ambre candidat (D-05, 0.4.3) : champs, statuts DECLARED, AUTHENTICATED et VERIFIED_FOR_USE, étapes AV-01 à AV-19, points ouverts D05-Q01 à D05-Q18. Depuis la 0.4.0 : exigences de mandat (plafond, portée, expiration) et révocation par personne décidées par le propriétaire le 13 décembre 2026, résultat expérimental T-CO04 (TENIR-Gov `674c860`, FAIL) conservé, cinq périmètres de révocation proposés ; le modèle d'approbation n'est pas modifié. Depuis la 0.4.1 : réponses du 14 décembre 2026 à D05-Q15 (« Signaler sans refuser »), D05-Q16 (mandat, délégation et personne exigés ; le non consommé tombe) et D05-Q17 (lien parent obligatoire) ; l'écart entre ces réponses et le modèle y est déclaré. Depuis la 0.4.2 : réponses du 15 décembre 2026 (FLAG borné, consommé = effet engagé, suspension réversible seulement, T-CO04 FAIL non requalifié) ; le modèle lit le plafond, la chaîne de délégation et la suspension de la personne représentée, signale par un FLAG à condition explicite un plafond, une portée ou une expiration absents, et fait tomber le non consommé jusqu'à l'engagement (B28 à B34, M28 à M38). Depuis la 0.4.3 : réponses du 15 décembre 2026 à la contre-vérification R01 à R03, après une revue contradictoire d'IA hors Claude ; l'engagement refuse une approbation déjà consommée ou une autorisation non émise pour la tentative, exige la version approuvée de chaque mandat (mandats versionnés), et une suspension inscrit aussitôt l'invalidation, compte dès son instant d'effet, avec un historique conservé (D-07) ; quatre risques résiduels déclarés ; T-CO04 n'est pas assimilé à la suspension (B35 à B43, M39 à M45). Intègre deux revues d'IA du fil RV-002 (R-01 à R-16 sur `f6413f8`, N1 à N4 sur `8b7eb15`). |
 | `approval_model.py` | Évaluateur du contrat d'approbation candidat. |
 | `note-5.1.1.candidate.md` | Formulation finale proposée de la note 5.1.1 (DEC-10) et ses écarts motivés, à soumettre pour adoption distincte. |
 | `contradictions.candidate.json` | Registre des contradictions C-01 à C-43 (0.1.5 ; C-01, C-02, C-04, C-07, C-08 et C-38 résolues par arbitrage du propriétaire ; C-43, collision du mot « admissible », proposée) et des exceptions des annexes X-01 à X-10, citations vérifiées dans leurs sources. |
@@ -43,13 +43,13 @@ jusqu'à la décision D-03.
 
 | Fichier | Rôle |
 |---|---|
-| `lc-machines.candidate.json` | Neuf machines LC (0.1.3) : 54 états, 59 transitions, 28 transitions interdites, invariants, reprise, 15 points ouverts. Chaque état et chaque transition cite ses sources. |
-| `gate-contracts.candidate.json` | Contrats des portes G-01 à G-14 et de G-Écart (0.1.4 ; G-03 désignée, toujours INACTIVE) : les neuf champs de REG-ARCH-007 et les six points de DEC-03, vérifications, catégories de refus, rattachement à l'hypothèse DEC-01. |
+| `lc-machines.candidate.json` | Neuf machines LC (0.1.4) : 54 états, 59 transitions, 28 transitions interdites, invariants, reprise, 15 points ouverts. Chaque état et chaque transition cite ses sources. |
+| `gate-contracts.candidate.json` | Contrats des portes G-01 à G-14 et de G-Écart (0.1.5 ; G-03 désignée, toujours INACTIVE) : les neuf champs de REG-ARCH-007 et les six points de DEC-03, vérifications, catégories de refus, rattachement à l'hypothèse DEC-01. |
 | `d04-mesure.candidate.json` | Gabarit de spécification d'une propriété mesurée (D-04) et une instance : la latence du §11 (D04-LAT-01), verdict INCOMPLETE. |
 | `traceability.candidate.json` | 28 lignes (001 à 027 et 010bis) : clause → éléments des machines et des portes → tests de modèle, tests T-xx du §12, oracles A-xx, tests Capture Boundary. |
 | `lc_model.py` | Interpréteur des machines et des contrats. La création d'Écart appelle l'oracle `g_ecart` de la candidate (`audits/reg-arch-v0.4.1/test_contract_oracles.py`), sans le modifier. |
-| `test_annexes.py` | 153 tests de modèle, positifs et négatifs, des trois lots et de la synthèse. |
-| `mutants.py` | Qualification des tests négatifs par 38 mutants connus (règle R-E du registre). |
+| `test_annexes.py` | 162 tests de modèle, positifs et négatifs, des trois lots et de la synthèse. |
+| `mutants.py` | Qualification des tests négatifs par 45 mutants connus (règle R-E du registre). |
 | `report.py` | Rapport lié au SHA : statut PASS, FAIL, CANNOT_EVALUATE ou NOT_APPLICABLE par clause et par niveau. |
 
 ## Lot C
@@ -57,9 +57,9 @@ jusqu'à la décision D-03.
 | Fichier | Rôle |
 |---|---|
 | `d06-matrice.candidate.json` | Matrice D-06 (0.1.1) : les sept cas de la directive (crash avant commit, crash après commit avant accusé, rejeu, collision, concurrence, journal durable absent, contournement du point de capture), lignes D06-01 à D06-07, chacun relié au contrat de la candidate et à cinq niveaux de preuve ; questions Q-D06-01 à Q-D06-03. Ne choisit aucun mécanisme. |
-| `d07-conservation.candidate.json` | Politique candidate de conservation, d'accès, d'intégrité et de protection (D-07, 0.1.0) : principes P-01 à P-11, classes CL-01 à CL-10, tensions T-01 à T-05, questions Q-D07-01 à Q-D07-05. Durées, habilitations nominatives, lieux et effacement restent au propriétaire. |
-| `d08-menace.candidate.json` | Modèle de menace candidat de la confiance cryptographique (D-08, 0.1.0) : cinq propriétés, menaces TM-01 à TM-14, hypothèses HC-SIG à HC-TEMOIN, principes PM-01 à PM-07, questions Q-D08-01 à Q-D08-06. Aucun mécanisme choisi. |
-| `d09-validation.candidate.json` | Dossier candidat de validation réelle (D-09, 0.1.1) : éléments EL-1 à EL-6, préconditions PC-01 à PC-08, périmètres PV-01 à PV-04, questions Q-D09-01 à Q-D09-04. Aucun résultat produit ; validation native en HOLD. |
+| `d07-conservation.candidate.json` | Politique candidate de conservation, d'accès, d'intégrité et de protection (D-07, 0.1.1) : principes P-01 à P-11, classes CL-01 à CL-10, tensions T-01 à T-05, questions Q-D07-01 à Q-D07-05. Durées, habilitations nominatives, lieux et effacement restent au propriétaire. |
+| `d08-menace.candidate.json` | Modèle de menace candidat de la confiance cryptographique (D-08, 0.1.1) : cinq propriétés, menaces TM-01 à TM-14, hypothèses HC-SIG à HC-TEMOIN, principes PM-01 à PM-07, questions Q-D08-01 à Q-D08-06. Aucun mécanisme choisi. |
+| `d09-validation.candidate.json` | Dossier candidat de validation réelle (D-09, 0.1.2) : éléments EL-1 à EL-6, préconditions PC-01 à PC-08, périmètres PV-01 à PV-04, questions Q-D09-01 à Q-D09-04. Aucun résultat produit ; validation native en HOLD. |
 | `raffinement-lc04-tenir-gov-5.7.6.candidate.json` | Ébauche de déclaration de raffinement (026) de LC-04 vers le registre d'opérations de TENIR-Gov 5.7.6, lu au tag `v5.7.6` (`1881c90`) sans rien exécuter : 16 transitions, 36 appels, écarts RG-01 à RG-14, questions Q-RAF-01 à Q-RAF-04. Verdict 026 UNVERIFIABLE, résultat CANNOT_EVALUATE. Personne n'y revendique une garantie ; hors périmètre de ratification (L-17). |
 
 ## Lire les fichiers
@@ -95,8 +95,8 @@ jusqu'à la décision D-03.
 Testé avec Python 3.13 et PyYAML 6.0.4 (PyYAML figure déjà dans `requirements.txt`). Depuis ce répertoire :
 
 ```
-python -m unittest test_annexes      # 153 tests
-python mutants.py                    # 38 mutants, code 1 si l'un survit
+python -m unittest test_annexes      # 162 tests
+python mutants.py                    # 45 mutants, code 1 si l'un survit
 python report.py --out /tmp/reg-arch-annexes-report --require-clean
 ```
 
@@ -116,7 +116,7 @@ autorité, tentative G-Écart pour un refus structurel et pour lui seul (l'oracl
 candidate décide de la création), état cible inchangé après un refus, issue d'une
 exécution engagée établie seulement par G-07, approbation D-05 refusée faute
 d'authentification, de liaison à l'opération exacte ou de validité au point d'effet.
-Les tests négatifs détectent les 38 mutants connus.
+Les tests négatifs détectent les 45 mutants connus.
 
 Ils n'établissent pas :
 

@@ -1,6 +1,9 @@
 {
   "id": "REG-ARCH-RAFFINEMENT-LC04-TG576",
-  "version": "0.1.0-candidate",
+  "version": "0.1.1-candidate",
+  "changes": [
+    "0.1.1 : base portée aux machines 0.1.4, D-08 0.1.1 et D-09 0.1.2. L'appariement ne change pas : T08 garde ses états. [I] TENIR-Gov 5.7.6 n'a pas de suspension par personne ni de mandat versionné : ces nouveaux déclencheurs de T08 n'y ont aucun site."
+  ],
   "status": "ÉBAUCHE CANDIDATE de déclaration de raffinement (REG-ARCH-026) de la machine LC-04 proposée vers le registre d'opérations de TENIR-Gov 5.7.6. Ce n'est pas une revendication : personne ne revendique ici que TENIR-Gov réalise une garantie REG-ARCH. Non normative, non ratifiée, n'amende pas la candidate. NATIVE_REFINEMENT_HOLD.",
   "revendication": null,
   "mandate": [
@@ -34,11 +37,11 @@
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
     "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
-    "lc_machines_version": "0.1.3-candidate",
-    "lc_machines_sha256": "d57f875d270b34c6b7eab9a24c71219f3fba2855048a1ae87298502b692cbb05",
+    "lc_machines_version": "0.1.4-candidate",
+    "lc_machines_sha256": "2539c074378f2df93e2d5efc7618efa093e89b2aa1823aed636fe16a33882829",
     "d06_version": "0.1.1-candidate",
-    "d08_version": "0.1.0-candidate",
-    "d09_version": "0.1.1-candidate"
+    "d08_version": "0.1.1-candidate",
+    "d09_version": "0.1.2-candidate"
   },
   "reading_rules": [
     "Ébauche, pas revendication : revendication vaut null et le verdict de 026 est UNVERIFIABLE.",
@@ -400,8 +403,8 @@
     "modele_abstrait": {
       "machine": "LC-04",
       "path": "audits/reg-arch-v0.4.1-pre-ratification/lc-machines.candidate.json",
-      "version": "0.1.3-candidate",
-      "sha256": "d57f875d270b34c6b7eab9a24c71219f3fba2855048a1ae87298502b692cbb05",
+      "version": "0.1.4-candidate",
+      "sha256": "2539c074378f2df93e2d5efc7618efa093e89b2aa1823aed636fe16a33882829",
       "statut": "Proposition pour D-02, non décidée."
     },
     "reg": "Non concerné [I] : LC-04 ne lit aucune propriété du catalogue REG.",

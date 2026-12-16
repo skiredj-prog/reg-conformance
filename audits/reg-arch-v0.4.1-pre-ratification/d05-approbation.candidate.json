@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D05-APPROBATION",
-  "version": "0.4.2-candidate",
+  "version": "0.4.3-candidate",
   "changes": [
+    "0.4.3 : réponses du propriétaire du 15 décembre 2026 à la contre-vérification R01 à R03 (18:14 à 18:16 UTC), après la revue contradictoire d'une IA hors Claude (Grok 4.5, 16 décembre 2026, classée hors dépôt). R01 : l'engagement refuse une approbation déjà consommée (APPROVAL_ALREADY_CONSUMED) ou une autorisation que G-05 n'a pas émise pour la tentative (AUTHORIZATION_NOT_ISSUED). R02 : mandats versionnés ; la version de chaque niveau de la chaîne, avec l'empreinte de son contenu, est relevée à G-05 et doit être en vigueur à l'engagement. R03 : une suspension inscrit aussitôt l'invalidation des approbations non consommées (LC-04.T08), compte dès son instant d'effet (période relue depuis la décision), et l'historique est conservé (retention, D-07 CL-03). Lectures actées le 15 décembre 2026 (18:00:23 UTC) : personne = represented, délégué = même personne par défaut, plafond MR-01 par opération ; budget cumulatif et limite économique d'une obligation = propriétés distinctes. T-CO04 : citation de la carte rétablie (« révocation par personne »), aucune assimilation à la suspension. Quatre risques résiduels déclarés (residual_risks). Traces citées à leur empreinte courante (sections ajoutées, contenu antérieur inchangé). Tests B35 à B43, mutants M39 à M45.",
     "0.4.2 : le modèle d'approbation et les champs lus par G-05 suivent les réponses du propriétaire des 13, 14 et 15 décembre 2026 ; l'écart déclaré en 0.4.1 est comblé sur le modèle. Champs du mandat ajoutés : represented, origin, parent, ceiling. Étapes AV-17 (chaîne de délégation, D05-Q17 et RS-P2), AV-18 (suspension de la personne représentée, RS-P3) et AV-19 (plafond, MR-01). AV-04 laisse passer un plafond, une portée ou une expiration absents avec un FLAG à condition explicite (D05-Q15, borné le 15 décembre 2026 à 15:08:58 UTC) ; toute preuve d'autorité manquante reste un refus. Une approbation n'est consommée qu'à l'engagement de l'effet (15:03:31 UTC) ; avant, une révocation ou une suspension la fait tomber, sans retour à la levée (15:05:03 UTC). T-CO04 reste FAIL, non requalifié (15:06:13 UTC). Les identifiants AV-01 à AV-16 sont conservés.",
     "0.4.1 : réponses du propriétaire du 14 décembre 2026 consignées mot pour mot : D05-Q15 « Signaler sans refuser » (21:29:27 UTC), D05-Q16 « Mandat, délégation, personne » (21:30:10 UTC) et « Tout le non consommé tombe » (21:30:39 UTC), D05-Q17 « Oui, lien parent obligatoire » (21:30:50 UTC). Le modèle d'approbation et les champs lus par G-05 ne changent pas dans cette version : écart déclaré (alignment_gap). T-CO04 conservé ; sa requalification reste un acte du fil RV-002.",
     "0.4.0 : décisions du propriétaire du 13 décembre 2026 prises dans le fil RV-002, citées mot pour mot (mandate_requirements, revocation_scopes) : plafond, portée et expiration d'un mandat sont des exigences (08:55:50 UTC) ; une révocation vise la personne représentée et tous ses mandats (08:56:43 UTC), confirmé comme exigence D-05 et RV-002 sur le FAIL T-CO04 (11:50:28 UTC). Le résultat expérimental T-CO04 sur TENIR-Gov 674c860 est conservé tel quel ; sa qualification normative est suspendue jusqu'à D-05 (revue PMO du propriétaire du 14 décembre 2026, 12:50 UTC, fil RV-002), et la portée exacte de la règle du 13 décembre relève de D-05. Cinq périmètres de révocation proposés à instruire [I] (directive PMO du 14 décembre 2026, P06). Points ouverts D05-Q15 à D05-Q17. Aucun champ lu par G-05 ne change ; le modèle d'approbation n'est pas modifié : la résolution normative n'est pas anticipée.",
@@ -361,8 +362,9 @@
     }
   ],
   "mandate_fields": {
-    "text": "Champs que G-05 lit dans le mandat référencé et dans ses ancêtres. Leur contenu (qui, pour qui, quel périmètre, quel plafond, quelles racines, quels canaux) relève de D-01b ; ce contrat n'en fixe aucun. Depuis la 0.4.2 : personne représentée, origine, parent et plafond.",
+    "text": "Champs que G-05 lit dans le mandat référencé et dans ses ancêtres. Leur contenu (qui, pour qui, quel périmètre, quel plafond, quelles racines, quels canaux) relève de D-01b ; ce contrat n'en fixe aucun. Depuis la 0.4.2 : personne représentée, origine, parent et plafond. Depuis la 0.4.3 : version (mandats versionnés, R02).",
     "fields": [
+      "version",
       "principal",
       "role",
       "represented",
@@ -379,6 +381,7 @@
     "preuve_d_autorite": {
       "text": "Champs dont l'absence ou l'illisibilité est une preuve d'autorité manquante : refus, jamais un FLAG (D05-Q15 borné).",
       "fields": [
+        "version",
         "principal",
         "role",
         "represented",
@@ -622,7 +625,7 @@
         "DEC05a"
       ],
       "reaches": null,
-      "note": "MR-01, exigence du 13 décembre 2026 (08:55:50 UTC). Plafond en montant par opération seulement ; un plafond en volume ou cumulé n'est pas modélisé [I]."
+      "note": "MR-01, exigence du 13 décembre 2026 (08:55:50 UTC). Plafond en montant par opération (lecture actée le 15 décembre 2026, 18:00:23 UTC) ; le budget cumulatif et la limite économique d'une obligation sont des propriétés distinctes, non modélisées."
     },
     {
       "id": "AV-15",
@@ -827,8 +830,32 @@
     }
   ],
   "engagement_recheck": {
-    "text": "L'autorisation issue de G-05 est revérifiée au point d'engagement (LC-04.T09), sous le même point de linéarisation que l'enregistrement de l'engagement : approbation, mandat et ancêtres non révoqués, fenêtres courantes de la chaîne relues (jamais figées à G-05), aucune suspension de la personne représentée depuis l'usage à G-05, plafonds courants relus, instant < valid_until, empreinte recalculée sur l'opération réellement transmise égale à l'empreinte autorisée. Si elle passe, l'approbation est consommée (consumption).",
+    "text": "L'autorisation issue de G-05 est revérifiée au point d'engagement (LC-04.T09), sous le même point de linéarisation que l'enregistrement de l'engagement. Depuis la 0.4.3, dans l'ordre : l'approbation n'est pas déjà consommée ; l'autorisation a été émise par G-05 pour cette tentative ; puis approbation, mandat et ancêtres non révoqués, aucune invalidation inscrite dont l'effet est atteint, version approuvée de chaque mandat de la chaîne toujours en vigueur (même contenu), fenêtres courantes de la chaîne relues (jamais figées à G-05), aucune suspension de la personne représentée depuis la décision (instant d'effet), plafonds courants relus, instant < valid_until ; enfin empreinte recalculée sur l'opération réellement transmise égale à l'empreinte autorisée. Si elle passe, l'approbation est consommée (consumption).",
     "checks": [
+      {
+        "id": "approval_not_consumed",
+        "applies_when": "authorized_by_approval",
+        "refusal": "APPROVAL_ALREADY_CONSUMED",
+        "category": "ordinary",
+        "category_status": "[I], comme APPROVAL_REPLAYED (AV-08)",
+        "basis": [
+          "R4_21",
+          "DEC05a"
+        ],
+        "note": "Défense en profondeur (R01, 15 décembre 2026) : LC-04 (T09, I04, X03) et G-06 restent la garantie de non-réutilisation ; G-06 est INACTIVE et la concurrence n'est pas démontrée (residual_risks)."
+      },
+      {
+        "id": "authorization_issued_for_attempt",
+        "applies_when": "authorized_by_approval",
+        "refusal": "AUTHORIZATION_NOT_ISSUED",
+        "category": "ordinary",
+        "category_status": "[I] ; (a) possible si l'autorisation est fabriquée",
+        "basis": [
+          "R4_21",
+          "DEC05a"
+        ],
+        "note": "L'autorisation présentée doit avoir été émise par G-05 pour la même tentative (registre issued, conservé par D-07)."
+      },
       {
         "id": "approval_still_valid",
         "applies_when": "authorized_by_approval",
@@ -850,9 +877,9 @@
         ]
       }
     ],
-    "linearization": "Une révocation enregistrée durablement avant l'engagement le fait refuser ; enregistrée après, l'engagement reste attribué à l'autorisation valide à cet instant.",
+    "linearization": "Une révocation, une suspension ou une nouvelle version de mandat enregistrée durablement avant l'engagement le fait refuser ; enregistrée après, l'engagement reste attribué à l'autorisation valide à cet instant. Une suspension compte dès son instant d'effet, même inscrite après G-05 (15 décembre 2026, 18:15:57 UTC) ; l'antidatage n'est borné que par les horloges de D-08 (Q-D08-02, residual_risks).",
     "not_covered": "Une révocation ne retire pas un effet déjà engagé. Seul un contrôle du récepteur peut refuser l'effet après l'engagement ; ce contrat ne le couvre pas.",
-    "machine": "lc-machines LC-04.T09, critères approval_still_valid et operation_unchanged_since_authorization (version 0.1.3).",
+    "machine": "lc-machines LC-04.T09, critères approval_still_valid (qui porte les trois vérifications d'approbation de cette annexe) et operation_unchanged_since_authorization (version 0.1.4).",
     "transmission": "L'égalité porte sur l'opération réellement transmise : elle ferme la fenêtre de RV-002 F7.3 seulement si l'appel au fournisseur transmet exactement les octets hachés (copie immuable). Le modèle vérifie le recalcul, pas la transmission (B20, X14)."
   },
   "held_attempt": {
@@ -1022,7 +1049,19 @@
     {
       "id": "D05-Q14",
       "text": "Une modification de mandat sans révocation est-elle admise ? Le modèle relit la fenêtre courante du mandat à l'engagement ; l'autre voie serait d'imposer une nouvelle version de mandat et la révocation de l'ancienne.",
-      "feeds": "D-05, D-01"
+      "feeds": "D-05, D-01",
+      "reponse_du_proprietaire": [
+        {
+          "texte": "Mandats versionnés",
+          "date": "2026-12-15T18:15:21Z",
+          "par": "Propriétaire (GOV-01, M-RA-25)",
+          "question": "R02 : comment traiter un mandat modifié entre approbation et engagement ?",
+          "consequence_affichee": "Tout changement crée une version et révoque l'ancienne ; l'engagement vérifie que la version approuvée est en vigueur (D05-Q14).",
+          "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+          "conseil": "[V] Recommandation de Claude (IA), retenue.",
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/23-contre-verification-r01-r03-2026-12-15/DECISIONS-R01-R03-2026-12-15.md, sha256 c88e4efa9aeec7f340aa1e1519e5a8e451d65032d052054c106a59b45deca564."
+        }
+      ]
     },
     {
       "id": "D05-Q15",
@@ -1048,7 +1087,7 @@
           "canal": "Chat du projet, réponse écrite « #1 » à la relance de la carte par le coordinateur ; carte fermée sur cette option.",
           "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : même option.",
           "verification": "[D] Correspondance « #1 » = « Oui, FLAG borné » rapportée par le coordinateur.",
-          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
         }
       ]
     },
@@ -1085,7 +1124,7 @@
           "consequence_affichee": "Consommée seulement une fois l'engagement passé ; émise, acceptée par G-05 ou en HOLD = non consommée, donc invalidée par une révocation.",
           "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
           "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : même option.",
-          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
         },
         {
           "texte": "Suspension réversible seulement",
@@ -1095,7 +1134,7 @@
           "consequence_affichee": "Les mandats de la personne sont suspendus et peuvent être rétablis ; aucune révocation définitive par personne.",
           "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
           "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : « Deux actes distincts » (non retenue).",
-          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+          "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
         }
       ]
     },
@@ -1115,6 +1154,11 @@
           "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/20-decisions-2026-12-14/DECISIONS-D05-Q15-Q17-2026-12-14.md, sha256 2ad204e72bc58c847b9afd6b4f9604aecd68ee5adcc2ccb2e7e7578dc7e3c710."
         }
       ]
+    },
+    {
+      "id": "D05-Q18",
+      "text": "La version du mandat doit-elle être signée dans l'approbation (champ mandate_version parmi signed_fields), plutôt que relevée à G-05 ?",
+      "feeds": "D-05, D-01b"
     }
   ],
   "review": {
@@ -1325,7 +1369,7 @@
         "par": "Propriétaire (GOV-01, M-RA-25)",
         "question": "Quand une approbation est-elle « consommée » ?",
         "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
-        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
       },
       {
         "texte": "Suspension réversible seulement",
@@ -1333,7 +1377,7 @@
         "par": "Propriétaire (GOV-01, M-RA-25)",
         "question": "RS-P3 : la personne est-elle suspendue, révoquée, ou les deux ?",
         "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
-        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
       },
       {
         "texte": "Oui, FAIL non requalifié",
@@ -1341,7 +1385,7 @@
         "par": "Propriétaire (GOV-01, M-RA-25)",
         "question": "T-CO04 reste-t-il FAIL, non requalifié ?",
         "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
-        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
       }
     ],
     "experimental_result": {
@@ -1355,7 +1399,8 @@
       "trace": "Hors dépôt : m08-rv002-ap2-rv003-2026-12-10/campagne-ce-2026-12-13/RAPPORT-CE-r2.md, sha256 67775b1c01c8159aea849565eff166612cda620668b133f4f098ffecf2eafdb6 (rapport privé, en attente de la relecture du propriétaire).",
       "qualification_normative": "Suspendue jusqu'à D-05 (revue PMO du 14 décembre 2026). Les réponses du 14 décembre 2026 fixent les périmètres exigés et l'effet sur l'en-cours ; requalifier T-CO04 sur ces bases reste un acte distinct du fil RV-002, non fait ici.",
       "trace_addendum": "Hors dépôt : m08-rv002-ap2-rv003-2026-12-10/campagne-ce-2026-12-13/ADDENDUM-CE-r2-2026-12-14.md, sha256 4cc13fd40cb4f17febe6006e61dbd8882eba85bbd794cd5020ecb49e6855b77e.",
-      "confirmation": "Le 15 décembre 2026 (15:06:13 UTC, « Oui, FAIL non requalifié ») : le FAIL 5/5 sur 674c860 reste tel quel ; la requalification attend D-05 et une suspension par personne dans TENIR-Gov. L'addendum 2 du fil RV-002 reste une lecture d'IA, non adoptée. Le modèle de cette annexe n'est pas TENIR-Gov et ne le requalifie pas."
+      "confirmation": "Le 15 décembre 2026 (15:06:13 UTC, « Oui, FAIL non requalifié ») : le FAIL 5/5 sur 674c860 reste tel quel ; la requalification attend D-05 et une révocation par personne dans TENIR-Gov. L'addendum 2 du fil RV-002 reste une lecture d'IA, non adoptée. Le modèle de cette annexe n'est pas TENIR-Gov et ne le requalifie pas.",
+      "non_assimilation": "Demande du propriétaire du 15 décembre 2026 (16:06:34 UTC) : T-CO04 reste un résultat expérimental historique sur 674c860 ; l'ancien acte de révocation d'un mandat n'est pas assimilé à la suspension par personne de RS-P3. Les tests du modèle sur la suspension (B33 et suivants) ne rejouent pas T-CO04."
     },
     "perimeters": [
       {
@@ -1409,8 +1454,8 @@
       "Autorisations déjà émises hors de REG (par exemple par la passerelle Magertron) : déclarées UNKNOWN par la décision du 14 décembre 2026, non modélisées.",
       "RS-P4 (autorité) et RS-P5 (périmètre institutionnel) : propositions pour D-01b.",
       "Qui suspend et lève une suspension, sous quel mandat : D-01b.",
-      "Plafond en volume ou cumulé sur plusieurs opérations : non modélisé [I].",
-      "Lectures [I] du modèle : la personne est le champ represented du mandat ; un délégué représente la même personne que son parent ; not_before est une preuve d'autorité ; profondeur de chaîne bornée à 16.",
+      "Budget cumulatif et limite économique d'une obligation : propriétés distinctes, à instruire (décision du 15 décembre 2026, 18:00:23 UTC), non modélisées.",
+      "Lectures [I] restantes : not_before est une preuve d'autorité ; profondeur de chaîne bornée à 16.",
       "T-CO04 : FAIL sur 674c860 conservé, non requalifié (15 décembre 2026) ; aucune campagne sur TENIR-Gov n'est faite ici."
     ]
   },
@@ -1428,7 +1473,7 @@
       "cycle, ou profondeur au-delà de max_depth",
       "ancêtre révoqué (RS-P2), ou dont la fenêtre ne couvre pas la décision et l'usage",
       "ancêtre dont la portée définie ne couvre pas celle de l'approbation, ou dont le plafond est illisible",
-      "ancêtre représentant une autre personne que le délégué [I]",
+      "ancêtre représentant une autre personne que le délégué (même personne par défaut, actée le 15 décembre 2026)",
       "délégué plus large que son parent sur une borne définie des deux côtés : portée, début, fin ou plafond (devise différente comprise)"
     ],
     "heritage": "Chaque borne définie à un niveau de la chaîne s'applique à l'usage : un délégué sans plafond est borné par le plafond de son parent. valid_until est le minimum de l'expiration de l'approbation et de chaque expiration définie dans la chaîne.",
@@ -1455,7 +1500,7 @@
         "par": "Propriétaire (GOV-01, M-RA-25)",
         "canal": "Chat du projet, réponse écrite « #1 » à la relance de la carte Q15 par le coordinateur ; carte Q15 fermée sur cette option.",
         "verification": "[D] Correspondance « #1 » = « Oui, FLAG borné » rapportée par le coordinateur ; la relance n'a pas été relue.",
-        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
       }
     ],
     "flags": [
@@ -1478,7 +1523,7 @@
     "refus_maintenus": "Mandat introuvable ; principal, rôle, personne représentée, origine ou début absents ; approbateur non authentifié (AV-03) ; racine non admise (AV-15) ; mandat révoqué, ancêtre révoqué ou personne suspendue ; chaîne invalide (AV-17) ; fenêtre, portée ou plafond présents et dépassés ou illisibles ; approbation non liée à l'opération (AV-05) ou expirée (AV-06)."
   },
   "suspension": {
-    "text": "RS-P3 est une suspension réversible de la personne représentée : elle coupe tous les mandats dont represented la nomme, à chaque niveau de la chaîne. Une approbation décidée avant ou pendant une suspension, et non consommée, tombe et n'est pas rétablie à la levée ; une approbation décidée après la levée peut passer. La fin définitive d'un mandat reste mandat par mandat (RS-P1) ou par délégation (RS-P2).",
+    "text": "RS-P3 est une suspension réversible de la personne représentée : elle coupe tous les mandats dont represented la nomme, à chaque niveau de la chaîne. Une approbation décidée avant ou pendant une suspension, et non consommée, tombe et n'est pas rétablie à la levée ; une approbation décidée après la levée peut passer. Depuis la 0.4.3 : la suspension compte dès son instant d'effet, la période relue à l'engagement commence à la décision de l'approbation ; l'enregistrement d'une suspension inscrit aussitôt l'invalidation des approbations non consommées qu'elle fait tomber (LC-04.T08), avec son instant d'effet ; la revérification la recalcule aussi. La fin définitive d'un mandat reste mandat par mandat (RS-P1) ou par délégation (RS-P2).",
     "source": "Contexte de G-05 : suspensions par personne, chacune [début, fin) avec fin absente tant qu'elle dure ; source indisponible : refus REVOCATION_STATUS_UNAVAILABLE (AV-12).",
     "decision": {
       "texte": "Suspension réversible seulement",
@@ -1486,19 +1531,108 @@
       "par": "Propriétaire (GOV-01, M-RA-25)",
       "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
       "conseil": "[V] Recommandation de Claude (IA), ni revue indépendante ni décision : « Deux actes distincts » (non retenue).",
-      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
     },
-    "lecture": "[I] Lecture consignée le 15 décembre 2026 avec la décision : le choix du 13 décembre (08:56:43 UTC) reste vrai sous forme de suspension ; un mandat encore actif pour la personne après la suspension compte comme FAIL."
+    "lecture": "Retirée le 15 décembre 2026 (demande du propriétaire, 16:06:34 UTC) : la règle FAIL du 13 décembre portait sur un acte de révocation, pas sur cette suspension ; T-CO04 n'y est pas assimilé (revocation_scopes.experimental_result).",
+    "decisions_0_4_3": [
+      {
+        "texte": "Les deux",
+        "date": "2026-12-15T18:15:46Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "R03 : comment conserver l'invalidation après une suspension ?",
+        "consequence_affichee": "Inscription immédiate et historique conservé ; une reconstruction du contexte ne ranime rien.",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "conseil": "[V] Recommandation de Claude (IA), retenue.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/23-contre-verification-r01-r03-2026-12-15/DECISIONS-R01-R03-2026-12-15.md, sha256 c88e4efa9aeec7f340aa1e1519e5a8e451d65032d052054c106a59b45deca564."
+      },
+      {
+        "texte": "Oui, dès l'instant d'effet",
+        "date": "2026-12-15T18:15:57Z",
+        "par": "Propriétaire (GOV-01, M-RA-25)",
+        "question": "R03 : une suspension compte-t-elle dès son instant d'effet ?",
+        "consequence_affichee": "La revérification couvre depuis la décision : une suspension inscrite après G-05 mais effective avant l'usage invalide.",
+        "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+        "conseil": "[V] Recommandation de Claude (IA), retenue.",
+        "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/23-contre-verification-r01-r03-2026-12-15/DECISIONS-R01-R03-2026-12-15.md, sha256 c88e4efa9aeec7f340aa1e1519e5a8e451d65032d052054c106a59b45deca564."
+      }
+    ]
   },
   "consumption": {
-    "text": "Une approbation est consommée quand l'effet est engagé (revérification passée au point d'engagement, LC-04.T09). Émise, acceptée par G-05 ou retenue en HOLD, elle n'est pas consommée : une révocation ou une suspension la fait tomber. Le nonce marqué à G-05 (AV-08) empêche seulement une seconde présentation ; il ne vaut pas consommation.",
+    "text": "Une approbation est consommée quand l'effet est engagé (revérification passée au point d'engagement, LC-04.T09). Émise, acceptée par G-05 ou retenue en HOLD, elle n'est pas consommée : une révocation ou une suspension la fait tomber. Le nonce marqué à G-05 (AV-08) empêche seulement une seconde présentation ; il ne vaut pas consommation. Depuis la 0.4.3, une approbation consommée est refusée à l'engagement (APPROVAL_ALREADY_CONSUMED) et l'inscription de consommation (engaged) est conservée (retention).",
     "decision": {
       "texte": "Quand l'effet est engagé",
       "date": "2026-12-15T15:03:31Z",
       "par": "Propriétaire (GOV-01, M-RA-25)",
       "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
-      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 0619800ba400b64d34c60323c459844698896ab35167f9dd6178bacd75b61cf9."
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
     },
     "not_covered": "Un effet engagé n'est pas retiré par une révocation ou une suspension ultérieure (engagement_recheck.not_covered)."
-  }
+  },
+  "mandate_versions": {
+    "text": "Un mandat est versionné : tout changement (portée, rôle, principal, canaux, racines, personne représentée, fenêtre, plafond, parent, révocation) crée une nouvelle version et révoque l'ancienne. G-05 relève, pour chaque niveau de la chaîne, la référence, le numéro de version et l'empreinte du contenu (mandate_versions de l'autorisation) ; l'engagement exige que ce relevé soit encore celui en vigueur. Une modification faite sans changer de numéro change l'empreinte et fait aussi refuser : elle n'est pas admise.",
+    "refus": "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT (approval_still_valid) ; version absente ou illisible à G-05 : MANDATE_INVALID ou MANDATE_CHAIN_INVALID (preuve d'autorité).",
+    "limite": "[I] La version est relevée à G-05, pas signée dans l'approbation : ajouter mandate_version aux champs signés reste une proposition (D05-Q18). L'empreinte du contenu est la forme canonique de test, pas JCS (C-21).",
+    "repond_a": "D05-Q14 (modification d'un mandat sans révocation) : pas de modification en place.",
+    "decision": {
+      "texte": "Mandats versionnés",
+      "date": "2026-12-15T18:15:21Z",
+      "par": "Propriétaire (GOV-01, M-RA-25)",
+      "question": "R02 : comment traiter un mandat modifié entre approbation et engagement ?",
+      "consequence_affichee": "Tout changement crée une version et révoque l'ancienne ; l'engagement vérifie que la version approuvée est en vigueur (D05-Q14).",
+      "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+      "conseil": "[V] Recommandation de Claude (IA), retenue.",
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/23-contre-verification-r01-r03-2026-12-15/DECISIONS-R01-R03-2026-12-15.md, sha256 c88e4efa9aeec7f340aa1e1519e5a8e451d65032d052054c106a59b45deca564."
+    }
+  },
+  "reuse_at_engagement": {
+    "text": "R01 : une approbation consommée n'est pas réutilisée au point d'engagement. La garantie est portée par LC-04 (T09 à sens unique, I04, X03) et G-06 ONCE ; D-05 ajoute une défense en profondeur : refus d'une approbation déjà consommée et d'une autorisation non émise pour la tentative, sous le même verrou que l'inscription de l'engagement.",
+    "limite": "Le verrou du modèle sérialise les appels dans un seul processus ; il ne démontre aucune garantie d'implémentation en concurrence (residual_risks).",
+    "decision": {
+      "texte": "Oui, défense en profondeur",
+      "date": "2026-12-15T18:14:59Z",
+      "par": "Propriétaire (GOV-01, M-RA-25)",
+      "question": "R01 : D-05 doit-il refuser lui-même une approbation déjà consommée ?",
+      "consequence_affichee": "En 0.4.3, l'engagement relit la consommation et lie l'autorisation à sa tentative. LC-04 et G-06 restent la garantie.",
+      "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+      "conseil": "[V] Recommandation de Claude (IA), retenue.",
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/23-contre-verification-r01-r03-2026-12-15/DECISIONS-R01-R03-2026-12-15.md, sha256 c88e4efa9aeec7f340aa1e1519e5a8e451d65032d052054c106a59b45deca564."
+    }
+  },
+  "retention": {
+    "text": "Ce que la conservation (D-07, classe CL-03) doit garder pour qu'une reconstruction du contexte ne ranime aucune approbation : révocations, suspensions y compris levées, nonces consommés, liens de tentative, autorisations émises par G-05 (issued), invalidations inscrites (invalidated) et engagements (engaged). Un contexte reconstruit sans cet historique sort du contrat ; à l'engagement, une autorisation inconnue est refusée (AUTHORIZATION_NOT_ISSUED).",
+    "model": "approval_model.retained_history et rebuild.",
+    "duree": "Durée de conservation non fixée ici (D05-Q02)."
+  },
+  "readings_decided": {
+    "text": "Lectures du modèle 0.4.2 actées comme décisions du propriétaire : la personne est le champ represented du mandat (dans le modèle actuel) ; un délégué représente la même personne que son parent, par défaut ; le plafond MR-01 est par opération. Le budget cumulatif et la limite économique d'une obligation sont des propriétés distinctes, à instruire (la seconde avec les travaux InsideStat), non modélisées.",
+    "decision": {
+      "texte": "Oui, acter les cinq",
+      "date": "2026-12-15T18:00:23Z",
+      "par": "Propriétaire (GOV-01, M-RA-25)",
+      "question": "Acter vos réponses du §4 PMO comme décisions sur D-05 ?",
+      "source": "Revue PMO d'Aziz « Revue de clôture des chantiers », 15 décembre 2026, 16:45:59 UTC, §4.",
+      "canal": "Fil « Préparer la pré-ratification REG-ARCH », carte de décision.",
+      "conseil": "[V] Recommandation de Claude (IA), retenue.",
+      "trace": "Hors dépôt : reg-arch-pre-ratification-2026-12-02/22-decisions-2026-12-15/DECISIONS-D05-2026-12-15.md, sha256 66ffc275664f6e03ae83588650489587fb6b6465b591a579bef94cf156d706d6."
+    },
+    "reste_lecture": "not_before tenu pour une preuve d'autorité : lecture [I], non tranchée."
+  },
+  "residual_risks": [
+    {
+      "id": "RR-01",
+      "text": "Course entre deux versions d'un mandat : fenêtre où l'ancienne version est encore présentée. Le refus à l'engagement dépend du point de linéarisation de l'enregistrement de la nouvelle version (D-08)."
+    },
+    {
+      "id": "RR-02",
+      "text": "Antidatage d'une suspension : une suspension compte dès son instant d'effet ; seule une horloge de confiance borne l'instant déclaré (D-08, Q-D08-02 ouverte)."
+    },
+    {
+      "id": "RR-03",
+      "text": "Concurrence au point d'engagement : tant que G-06 est INACTIVE et concurrency_guaranteed PROPOSED, la non-réutilisation en concurrence n'est démontrée nulle part ; le verrou du modèle ne la démontre pas (D-06, D06-05)."
+    },
+    {
+      "id": "RR-04",
+      "text": "Durabilité de l'historique conservé (D-07) : sa perte ranimerait des approbations si l'engagement ne refusait pas une autorisation inconnue ; la durée et le support de conservation ne sont pas fixés (D05-Q02)."
+    }
+  ]
 }

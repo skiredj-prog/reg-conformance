@@ -56,6 +56,10 @@ def make_test_signer(key: bytes):
 # par un FLAG à condition explicite un plafond, une portée ou une expiration absents (D05-Q15
 # borné). Une approbation n'est consommée qu'à l'engagement de l'effet ; avant, une révocation ou
 # une suspension la fait tomber, sans retour à la levée de la suspension.
+# Depuis la 0.4.3 (réponses du propriétaire du 15 décembre 2026 sur R01 à R03) : l'engagement refuse
+# une approbation déjà consommée ou une autorisation non émise pour la tentative ; un mandat est
+# versionné et l'engagement exige la version approuvée ; une suspension inscrit aussitôt
+# l'invalidation (LC-04.T08), compte dès son instant d'effet, et l'historique est conservé (D-07).
 FLAGS = CONTRACT["mandate_flags"]["flags"]
 MAX_DEPTH = CONTRACT["mandate_chain"]["max_depth"]
 
@@ -73,6 +77,8 @@ class ApprovalContext:
     attempt_approvals: dict = field(default_factory=dict)   # tentative -> première approbation acceptée
     holds: dict = field(default_factory=dict)               # tentative -> {"ref", "entered_at"}, lu dans LC-04
     engaged: dict = field(default_factory=dict)             # approbation -> instant de l'engagement (consommée)
+    issued: dict = field(default_factory=dict)              # approbation -> {attempt_id, represented, decided_at}, écrit par G-05
+    invalidated: dict = field(default_factory=dict)         # approbation -> instant d'effet de l'invalidation inscrite (T08)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
@@ -102,6 +108,8 @@ class Authorization:
     valid_until: int
     authorized_at: int = 0             # instant de l'usage à G-05 : début de la période où une suspension la fait tomber
     flags: tuple = ()                  # FLAG à condition explicite (D05-Q15 borné), jamais un élargissement
+    decided_at: int | None = None      # instant de la décision : début de la période relue à l'engagement (0.4.3)
+    mandate_versions: tuple = ()       # ((mandat, version, empreinte), ...) de la chaîne approuvée à G-05 (0.4.3)
 
 
 @dataclass
@@ -165,12 +173,17 @@ def _bounds_hold(mandate, decided_at, at, scope):
             and set(scope) <= set(mandate_scope))
 
 
+def _version_ok(mandate):
+    """Version du mandat : entier positif, preuve d'autorité (mandats versionnés, R02, 15 décembre 2026)."""
+    return _int(mandate.get("version")) and mandate["version"] >= 1
+
+
 def _mandate_valid(record, use, ctx):
     """Preuve d'autorité du mandat référencé : refus si elle manque ; plafond, portée ou expiration absents passent."""
     mandate = _mandate(record, ctx)
     if not mandate or mandate.get("revoked"):
         return False
-    return (_text(mandate.get("principal")) and mandate["principal"] == record["approver_principal"]
+    return (_version_ok(mandate) and _text(mandate.get("principal")) and mandate["principal"] == record["approver_principal"]
             and _text(mandate.get("role")) and mandate["role"] == record["role"] and _text(mandate.get("represented"))
             and use.action in record["scope"] and _bounds_hold(mandate, record["decided_at"], use.at, record["scope"])
             and _ceiling_well_formed(mandate.get("ceiling")))
@@ -197,6 +210,30 @@ def chain_of(mandate_ref, ctx):
             return None
 
 
+def chain_refs(mandate_ref, ctx):
+    """Références de la chaîne établie par chain_of, dans le même ordre ; None si elle ne l'est pas."""
+    chain = chain_of(mandate_ref, ctx)
+    if chain is None:
+        return None
+    refs, ref = [], mandate_ref
+    for mandate in chain:
+        refs.append(ref)
+        ref = mandate.get("parent")
+    return refs
+
+
+def mandate_versions(mandate_ref, ctx):
+    """Version en vigueur de chaque niveau de la chaîne, avec l'empreinte de son contenu.
+
+    Un changement de mandat crée une nouvelle version et révoque l'ancienne (R02). L'empreinte du contenu
+    fait aussi tomber une modification faite sans changer de numéro : elle n'est pas admise.
+    """
+    refs = chain_refs(mandate_ref, ctx)
+    if refs is None:
+        return None
+    return tuple((ref, ctx.mandates[ref].get("version"), fingerprint(ctx.mandates[ref])) for ref in refs)
+
+
 def _included(child, parent):
     """Un délégué n'est jamais plus large que son parent, sur chaque borne définie des deux côtés."""
     if child.get("scope") is not None and parent.get("scope") is not None and not set(child["scope"]) <= set(parent["scope"]):
@@ -212,7 +249,7 @@ def _included(child, parent):
 def _chain_holds(chain, decided_at, at, scope):
     """Chaque ancêtre : non révoqué (RS-P2), même personne représentée, bornes tenues, délégué inclus dans son parent."""
     for child, parent in zip(chain, chain[1:]):
-        if (parent.get("revoked") or parent.get("represented") != child.get("represented")
+        if (parent.get("revoked") or not _version_ok(parent) or parent.get("represented") != child.get("represented")
                 or not _bounds_hold(parent, decided_at, at, scope) or not _ceiling_well_formed(parent.get("ceiling"))
                 or not _included(child, parent)):
             return False
@@ -333,8 +370,11 @@ def evaluate(record, use: Use, ctx: ApprovalContext, steps=None) -> Result:
         chain = chain_of(record["mandate_ref"], ctx)
         flags = mandate_flags(chain)
         valid_until = min([record["expires_at"]] + [m["expires_at"] for m in chain if m.get("expires_at") is not None])
+        ctx.issued[record["approval_id"]] = {"attempt_id": use.attempt_id, "represented": chain[0]["represented"],
+                                             "decided_at": record["decided_at"]}
         authorization = Authorization(record["approval_id"], record["nonce"], use.attempt_id, record["operation_fingerprint"],
-                                      record["mandate_ref"], valid_until, use.at, tuple(f["code"] for f in flags))
+                                      record["mandate_ref"], valid_until, use.at, tuple(f["code"] for f in flags),
+                                      record["decided_at"], mandate_versions(record["mandate_ref"], ctx))
         return Result(True, status, authorization=authorization, flags=flags)
 
 
@@ -342,9 +382,15 @@ RECHECK = {c["id"]: c for c in CONTRACT["engagement_recheck"]["checks"]}
 
 
 def _still_valid(authorization, operation, ctx, at):
-    """Tout est relu à l'engagement : révocations, chaîne et fenêtres courantes, suspension depuis l'usage, plafonds."""
+    """Tout est relu à l'engagement : révocations, invalidation inscrite, version des mandats, chaîne et fenêtres
+    courantes, suspension depuis la décision (instant d'effet), plafonds."""
     if ctx.revoked_approvals is None or ctx.suspensions is None or authorization.approval_id in ctx.revoked_approvals:
         return False
+    decided_at, inscribed = authorization.decided_at, ctx.invalidated.get(authorization.approval_id)
+    if not _int(decided_at) or (inscribed is not None and inscribed <= at):
+        return False
+    if not authorization.mandate_versions or mandate_versions(authorization.mandate_ref, ctx) != authorization.mandate_versions:
+        return False                                        # version approuvée plus en vigueur, ou modifiée en place
     chain = chain_of(authorization.mandate_ref, ctx)
     if chain is None or chain[0].get("revoked") or at >= authorization.valid_until:
         return False
@@ -354,7 +400,7 @@ def _still_valid(authorization, operation, ctx, at):
         if not (_int(start) and start <= at and (end is None or (_int(end) and at < end))):   # fenêtre courante, relue
             return False
     return (_text(person) and _chain_holds(chain, at, at, []) and _ceilings_hold(chain, operation)
-            and not _suspended_between(person, authorization.authorized_at, at, ctx))
+            and not _suspended_between(person, decided_at, at, ctx))
 
 
 def recheck_at_engagement(authorization: Authorization, operation, ctx: ApprovalContext, at: int):
@@ -362,8 +408,17 @@ def recheck_at_engagement(authorization: Authorization, operation, ctx: Approval
 
     Si elle passe, l'approbation est consommée (effet engagé, 15 décembre 2026) : une révocation ou une
     suspension ultérieure ne la fait plus tomber et ne retire pas l'effet (engagement_recheck.not_covered).
+    Une approbation déjà consommée, ou une autorisation que G-05 n'a pas émise pour cette tentative, est
+    refusée (R01, défense en profondeur ; LC-04 et G-06 restent la garantie).
     """
     with _guard(ctx):
+        if authorization.approval_id in ctx.engaged:
+            check = RECHECK["approval_not_consumed"]
+            return check["refusal"], check["category"]
+        issued = ctx.issued.get(authorization.approval_id)
+        if not isinstance(issued, dict) or issued.get("attempt_id") != authorization.attempt_id:
+            check = RECHECK["authorization_issued_for_attempt"]
+            return check["refusal"], check["category"]
         try:
             still_valid = _still_valid(authorization, operation, ctx, at)
         except (KeyError, TypeError, AttributeError, ValueError):
@@ -382,3 +437,46 @@ def recheck_at_engagement(authorization: Authorization, operation, ctx: Approval
 def consumed(approval_id, ctx: ApprovalContext):
     """Consommée = effet engagé. Émise, acceptée par G-05 ou en HOLD : non consommée."""
     return approval_id in ctx.engaged
+
+
+def record_suspension(ctx: ApprovalContext, person, start, end=None):
+    """Inscrit une suspension de la personne et, aussitôt, l'invalidation des approbations non consommées qu'elle
+    fait tomber (LC-04.T08), avec leur instant d'effet : la décision si la suspension la précède, sinon son début.
+
+    La revérification recalcule aussi la suspension ; l'inscription survit à une reconstruction du contexte
+    (R03, « Les deux », 15 décembre 2026).
+    """
+    with _guard(ctx):
+        ctx.suspensions.setdefault(person, []).append((start, end))
+        for approval_id, issued in ctx.issued.items():
+            if approval_id in ctx.engaged or issued.get("represented") != person:
+                continue
+            if end is None or end > issued["decided_at"]:
+                effect = max(start, issued["decided_at"])
+                ctx.invalidated[approval_id] = min(effect, ctx.invalidated.get(approval_id, effect))
+
+
+def lift_suspension(ctx: ApprovalContext, person, end):
+    """Lève la suspension en cours de la personne. Une invalidation inscrite n'est pas retirée (RS-P3)."""
+    with _guard(ctx):
+        periods = ctx.suspensions.get(person, [])
+        for i, (start, current) in enumerate(periods):
+            if current is None:
+                periods[i] = (start, end)
+
+
+from copy import deepcopy  # noqa: E402  (importé ici : les lignes 31 et 44 sont citées par D-08)
+
+RETAINED = ("revoked_approvals", "suspensions", "consumed_nonces", "attempt_approvals", "issued", "invalidated", "engaged")
+
+
+def retained_history(ctx: ApprovalContext):
+    """Ce que D-07 conserve pour qu'une reconstruction du contexte ne ranime rien (R03) : révocations, suspensions
+    levées comprises, nonces consommés, liens de tentative, autorisations émises, invalidations inscrites, engagements."""
+    with _guard(ctx):
+        return {name: deepcopy(getattr(ctx, name)) for name in RETAINED}
+
+
+def rebuild(history, **hypotheses):
+    """Reconstruit un contexte à partir de l'historique conservé et des hypothèses du test (mandats, racines…)."""
+    return ApprovalContext(**hypotheses, **deepcopy(history))

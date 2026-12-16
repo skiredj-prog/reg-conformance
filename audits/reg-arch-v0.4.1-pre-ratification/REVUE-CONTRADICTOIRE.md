@@ -22,7 +22,7 @@ le contient : le SHA exact figure dans le dossier hors dépôt et dans le corps 
 1. Relecture des annexes contre leurs sources (candidate, directives, registre). Les tests
    vérifient chaque citation du dépôt à sa ligne ; une citation hors dépôt est épinglée par
    l'empreinte de la copie lue.
-2. Les tests pris comme instrument à éprouver : qualification par 38 mutants connus
+2. Les tests pris comme instrument à éprouver : qualification par 45 mutants connus
    (`mutants.py`, règle R-E) et défauts injectés, chacun devant faire échouer au moins un
    test : 20 dans l'ébauche de raffinement, 32 dans la synthèse, cette revue et le README.
    Les scripts d'injection et leurs sorties, liés au SHA, sont dans le dossier hors dépôt.
@@ -65,16 +65,16 @@ cette revue. Une erreur commune traverse toutes les relectures sans être vue. R
 dossier : CG-02 (revue indépendante recommandée), RK-01. À trancher par une revue humaine ou
 par une IA d'une autre famille, sur la tête livrée. Le 9 décembre 2026, le propriétaire a
 transmis des revues d'IA d'autres familles : elles reproduisent à `d00405a` les tests de modèle (143/143), les
-38 mutants et les 20 oracles, et ne relèvent aucun défaut que le registre n'avait pas déjà. Ce
+45 mutants et les 20 oracles, et ne relèvent aucun défaut que le registre n'avait pas déjà. Ce
 sont des revues d'IA : elles ne valent ni revue humaine indépendante ni levée de CG-02. Deux de
 leurs constats restent des décisions du propriétaire (C-25, C-28). Elles observent aussi que le
 DOCX de la candidate se régénère identique en texte, pas en octets ; ce fil ne l'a pas vérifié [I].
 
-**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 153 tests vérifient que
+**OB-02. Les tests éprouvent la cohérence, pas la justesse.** Les 162 tests vérifient que
 les annexes suivent leurs sources et se comportent comme leurs tests l'attendent. Ils ne
 disent pas que les machines sont les bonnes. Les mutants ne couvrent que des défauts connus :
 la lacune RG-10 de LC-04 (pas de refus explicite depuis HOLDING) est apparue à la lecture du
-runtime, pas sous les 38 mutants. Réponse : RK-09 ; Q-RAF-04 figure dans ce qu'il faut
+runtime, pas sous les 45 mutants. Réponse : RK-09 ; Q-RAF-04 figure dans ce qu'il faut
 trancher avant de ratifier D-02 (L-03).
 
 **OB-03. Dix-huit transitions ne peuvent pas passer tant que leurs critères manquent.** Sur 59 transitions, 24 sont

@@ -15,6 +15,7 @@ J = synthèse D-01 à D-09 (matrice, liste ratifier / différer / exclure, péri
 """
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import re
@@ -1008,7 +1009,7 @@ def mandate(**overrides):
     """Mandat octroyé par le titulaire de D-01b (hypothèse de test), portée, fenêtre et plafond définis."""
     values = {"principal": "p:approver", "role": "approbateur ambre", "represented": "p:represente", "origin": "D-01b",
               "scope": ["virement"], "channels": ["console"], "trust_roots": ["root-test"], "not_before": 0,
-              "expires_at": 1000, "ceiling": {"amount": 1000}}
+              "expires_at": 1000, "ceiling": {"amount": 1000}, "version": 1}
     values.update(overrides)
     return values
 
@@ -1197,18 +1198,25 @@ class B_Approbation(unittest.TestCase):
         self.assertTrue(approval_model.evaluate(after, USE, held()).accepted)
 
     def test_B20_authorization_is_rechecked_at_engagement(self):
-        ctx = approval_ctx()
-        auth = approval_model.evaluate(approval(), USE, ctx).authorization
+        def authorized():
+            ctx = approval_ctx()
+            return ctx, approval_model.evaluate(approval(), USE, ctx).authorization
+        ctx, auth = authorized()
         self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60))
+        # Depuis la 0.4.3, chaque cas part d'une autorisation non consommée, émise dans le même contexte.
+        ctx, auth = authorized()
         changed = dict(OPERATION, parameters={"amount": 900})
         self.assertEqual(approval_model.recheck_at_engagement(auth, changed, ctx, at=60),
                          ("OPERATION_CHANGED_AFTER_AUTHORIZATION", "ordinary"))
-        revoked = approval_ctx(revoked_approvals=frozenset({"AP-1"}))
-        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, revoked, at=60),
+        ctx, auth = authorized()
+        ctx.revoked_approvals = frozenset({"AP-1"})
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60),
                          ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary"))
-        mandate_gone = approval_ctx(mandates={"M-1": mandate(revoked=True)})
-        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, mandate_gone, at=60)[0],
+        ctx, auth = authorized()
+        ctx.mandates["M-1"] = mandate(revoked=True)
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60)[0],
                          "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT")
+        ctx, auth = authorized()
         self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=auth.valid_until)[0],
                          "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT")
 
@@ -1250,10 +1258,12 @@ class B_Approbation(unittest.TestCase):
         ctx = approval_ctx()
         auth = approval_model.evaluate(approval(), USE, ctx).authorization
         self.assertEqual(auth.valid_until, 100)
-        ctx.mandates["M-1"] = mandate(expires_at=60)
+        ctx.mandates["M-1"] = mandate(expires_at=60, version=2)
         self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=70),
                          ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary"))
-        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=55))
+        # Depuis la 0.4.3 (mandats versionnés), la version approuvée n'est plus en vigueur : refus avant la nouvelle fin.
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=55)[0],
+                         "APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT")
 
     def test_B27_hold_context_comes_from_the_attempt_never_from_the_request(self):
         self.assertNotIn("hold_entered_at", approval_model.Use.__dataclass_fields__)
@@ -1340,7 +1350,8 @@ class B_Approbation(unittest.TestCase):
                                               ("Quand l'effet est engagé", "2026-12-15T15:03:31Z"),
                                               ("Suspension réversible seulement", "2026-12-15T15:05:03Z")])
         self.assertEqual(answers["D05-Q17"], [("Oui, lien parent obligatoire", "2026-12-14T21:30:50Z")])
-        self.assertEqual([p for p, a in answers.items() if a], ["D05-Q15", "D05-Q16", "D05-Q17"])
+        self.assertEqual(answers["D05-Q14"], [("Mandats versionnés", "2026-12-15T18:15:21Z")])
+        self.assertEqual([p for p, a in answers.items() if a], ["D05-Q14", "D05-Q15", "D05-Q16", "D05-Q17"])
         self.assertEqual(scopes["effet_sur_l_en_cours"]["texte"], "Tout le non consommé tombe")
         self.assertEqual((APPROVAL["consumption"]["decision"]["texte"], APPROVAL["suspension"]["decision"]["texte"]),
                          ("Quand l'effet est engagé", "Suspension réversible seulement"))
@@ -1458,7 +1469,8 @@ class B_Approbation(unittest.TestCase):
         self.assertTrue(approval_model.evaluate(approval(), USE, approval_ctx(mandates=three)).accepted)
 
     def test_B33_suspension_of_the_represented_person_cuts_all_mandates_and_does_not_revive_approvals(self):
-        # Scénario de T-CO04, rejoué sur le modèle (pas sur TENIR-Gov) : deux mandats pour la même personne.
+        # Suspension par personne (RS-P3) sur le modèle : deux mandats pour la même personne. Ce n'est pas T-CO04,
+        # qui mesurait un acte de révocation sur TENIR-Gov 674c860 et reste un résultat historique (d05 0.4.3).
         two = {"M-1": mandate(), "M-2": mandate(principal="p:agent-y", role="approbateur ambre")}
         second = approval(approval_id="AP-2", nonce="n-2", approver_principal="p:agent-y", mandate_ref="M-2")
         suspended = approval_ctx(mandates=two, suspensions={"p:represente": [(40, None)]})
@@ -1517,6 +1529,178 @@ class B_Approbation(unittest.TestCase):
         self.assertTrue(approval_model.consumed("AP-1", ctx))
         self.assertEqual(ctx.engaged, {"AP-1": 60})
         self.assertIn("effet est engagé", APPROVAL["consumption"]["text"])
+
+    # Contre-vérification R01 à R03 (15 décembre 2026) et revue contradictoire d'une IA hors Claude (16 décembre) :
+    # tests repris des tests proposés hors dépôt et des propositions de la revue, avec les directions du propriétaire.
+
+    def authorized_043(self, ctx=None, record=None):
+        ctx = ctx or approval_ctx()
+        result = approval_model.evaluate(record or approval(), USE, ctx)
+        self.assertTrue(result.accepted, result)
+        return ctx, result.authorization
+
+    def test_B35_consumed_approval_is_refused_at_engagement(self):
+        ctx, auth = self.authorized_043()
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60))
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=61),
+                         ("APPROVAL_ALREADY_CONSUMED", "ordinary"))
+        self.assertEqual(ctx.engaged, {"AP-1": 60})
+        self.assertEqual(approval_model.evaluate(approval(), use(at=62), ctx).refusal, "APPROVAL_REPLAYED")
+        checks = [c["id"] for c in APPROVAL["engagement_recheck"]["checks"]]
+        self.assertEqual(checks, ["approval_not_consumed", "authorization_issued_for_attempt", "approval_still_valid",
+                                  "operation_unchanged_since_authorization"])
+
+    def test_B36_authorization_is_bound_to_the_attempt_it_was_issued_for(self):
+        ctx, auth = self.authorized_043()
+        other = dataclasses.replace(auth, attempt_id="A2")
+        self.assertEqual(approval_model.recheck_at_engagement(other, OPERATION, ctx, at=60),
+                         ("AUTHORIZATION_NOT_ISSUED", "ordinary"))
+        forged = dataclasses.replace(auth, approval_id="AP-9")
+        self.assertEqual(approval_model.recheck_at_engagement(forged, OPERATION, ctx, at=60)[0], "AUTHORIZATION_NOT_ISSUED")
+        self.assertEqual(ctx.issued["AP-1"], {"attempt_id": "A1", "represented": "p:represente", "decided_at": 1})
+        # Composition avec LC-04.T09 : le refus D-05 alimente approval_still_valid de la seconde tentative.
+        model = Model(designated(*EXEC))
+        model.seed("LC-04", "A2", "RESERVED", outcome="NONE")
+        second = approval_model.recheck_at_engagement(other, OPERATION, ctx, at=61)
+        decision = model.request("LC-04", "A2", "EXECUTING", via="LC-04.T09",
+                                 inputs=inputs(authorized_by_approval=True, approval_still_valid=second is None))
+        self.assertEqual(decision.status, "REFUSED")
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=62))
+
+    def test_B37_concurrent_engagements_of_one_authorization_engage_once_in_the_model(self):
+        # Le verrou du modèle sérialise les appels d'un seul processus ; il ne démontre aucune garantie
+        # d'implémentation en concurrence (d05 residual_risks RR-03, G-06 INACTIVE).
+        ctx, auth = self.authorized_043()
+        barrier, results = threading.Barrier(8), []
+
+        def engage():
+            barrier.wait()
+            results.append(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60))
+        threads = [threading.Thread(target=engage) for _ in range(8)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(sum(r is None for r in results), 1)
+        self.assertEqual({r for r in results if r is not None}, {("APPROVAL_ALREADY_CONSUMED", "ordinary")})
+        self.assertIn("RR-03", [r["id"] for r in APPROVAL["residual_risks"]])
+
+    def test_B38_engagement_requires_the_approved_mandate_versions(self):
+        stale = ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary")
+        changes = {"portée réduite": {"scope": ["prélèvement"]}, "portée vidée": {"scope": []}, "portée retirée": {"scope": None},
+                   "rôle": {"role": "autre rôle"}, "principal": {"principal": "p:autre"}, "canaux": {"channels": []},
+                   "racines": {"trust_roots": []}, "personne représentée": {"represented": "p:autre"},
+                   "nouvelle version, même contenu": {"version": 2}}
+        for label, change in changes.items():
+            with self.subTest(cas=label):
+                ctx, auth = self.authorized_043()
+                ctx.mandates["M-1"] = mandate(**change)
+                self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60), stale)
+        ctx, auth = self.authorized_043(approval_ctx(mandates={"M-0": mandate(principal="p:delegant"),
+                                                               "M-1": mandate(origin="delegation", parent="M-0")}))
+        self.assertEqual([(ref, version) for ref, version, _ in auth.mandate_versions], [("M-1", 1), ("M-0", 1)])
+        ctx.mandates["M-0"] = mandate(principal="p:delegant", channels=["console", "mobile"])   # élargi en place
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60), stale)
+        ctx, auth = self.authorized_043()
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60))   # inchangé : passe
+        # Version absente ou illisible : preuve d'autorité manquante, refus à G-05.
+        for bad in (None, 0, "1"):
+            with self.subTest(version=bad):
+                record = approval_model.evaluate(approval(), USE, approval_ctx(mandates={"M-1": mandate(version=bad)}))
+                self.assertEqual(record.refusal, "MANDATE_INVALID")
+        parent_unversioned = {"M-0": mandate(principal="p:delegant", version=None), "M-1": mandate(origin="delegation", parent="M-0")}
+        self.assertEqual(approval_model.evaluate(approval(), USE, approval_ctx(mandates=parent_unversioned)).refusal,
+                         "MANDATE_CHAIN_INVALID")
+        self.assertIn("version", APPROVAL["mandate_fields"]["preuve_d_autorite"]["fields"])
+        self.assertEqual(APPROVAL["mandate_versions"]["decision"]["texte"], "Mandats versionnés")
+
+    def test_B39_suspension_inscribes_the_invalidation_and_both_records_hold(self):
+        stale = ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary")
+        ctx, auth = self.authorized_043()
+        approval_model.record_suspension(ctx, "p:represente", 55)
+        approval_model.lift_suspension(ctx, "p:represente", 58)
+        self.assertEqual(ctx.invalidated, {"AP-1": 55})
+        self.assertEqual(ctx.suspensions["p:represente"], [(55, 58)])
+        history = approval_model.retained_history(ctx)
+        hypotheses = {"contract_defined": True, "verifiers": {"root-test": VERIFY}, "mandates": {"M-1": mandate()}}
+        # Historique des suspensions perdu : l'invalidation inscrite suffit.
+        rebuilt = approval_model.rebuild(dict(history, suspensions={}), **hypotheses)
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, rebuilt, at=60), stale)
+        # Invalidation inscrite perdue : la suspension conservée suffit (« Les deux »).
+        rebuilt = approval_model.rebuild(dict(history, invalidated={}), **hypotheses)
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, rebuilt, at=60), stale)
+        # Une approbation déjà consommée n'est pas inscrite ; une autre personne n'est pas touchée.
+        ctx, auth = self.authorized_043()
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60))
+        approval_model.record_suspension(ctx, "p:represente", 61)
+        approval_model.record_suspension(ctx, "p:autre", 0)
+        self.assertEqual(ctx.invalidated, {})
+        machines = {t["id"]: t for m in MACHINES["machines"] for t in m["transitions"]}
+        self.assertIn("suspension de la personne représentée", machines["LC-04.T08"]["decided_by"]["ref"])
+        basis = next(c for c in machines["LC-04.T09"]["decided_by"]["checks"] if c["id"] == "approval_still_valid")["basis"]
+        self.assertTrue(basis.startswith("D-05 0.4.3"))
+
+    def test_B40_rebuilt_context_revives_nothing(self):
+        ctx, auth = self.authorized_043()
+        approval_model.record_suspension(ctx, "p:represente", 55, 58)
+        hypotheses = {"contract_defined": True, "verifiers": {"root-test": VERIFY}, "mandates": {"M-1": mandate()}}
+        rebuilt = approval_model.rebuild(approval_model.retained_history(ctx), **hypotheses)
+        replayed = approval_model.evaluate(approval(), use(at=60), rebuilt)
+        self.assertEqual(replayed.refusal, "MANDATE_SUSPENDED")                          # AV-18 précède AV-08
+        self.assertIn("APPROVAL_REPLAYED", [f["refusal"] for f in replayed.failed_checks])
+        fresh = approval(approval_id="AP-2", nonce="n-2", decided_at=40, attempt_id="A2")   # décidée avant la levée
+        self.assertEqual(approval_model.evaluate(fresh, use(at=60, attempt_id="A2"), rebuilt).refusal, "MANDATE_SUSPENDED")
+        # Contexte reconstruit sans l'historique conservé : hors contrat, l'engagement refuse une autorisation inconnue.
+        bare = approval_ctx()
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, bare, at=60)[0], "AUTHORIZATION_NOT_ISSUED")
+        self.assertEqual(set(approval_model.RETAINED), {"revoked_approvals", "suspensions", "consumed_nonces", "attempt_approvals",
+                                                        "issued", "invalidated", "engaged"})
+        cl03 = next(c for c in D07["classes"] if c["id"] == "CL-03")
+        for word in ("suspensions", "levées comprises", "invalidations inscrites", "engagements", "version d'un mandat"):
+            self.assertIn(word, cl03["contenu"])
+
+    def test_B41_suspension_counts_from_its_effect_time(self):
+        stale = ("APPROVAL_INVALIDATED_BEFORE_ENGAGEMENT", "ordinary")
+        ctx, auth = self.authorized_043()                                               # décision à 1, usage G-05 à 50
+        self.assertEqual((auth.decided_at, auth.authorized_at), (1, 50))
+        ctx.suspensions["p:represente"] = [(40, 45)]                                     # inscrite après G-05, effet avant
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60), stale)
+        ctx, auth = self.authorized_043()
+        approval_model.record_suspension(ctx, "p:represente", 40, 45)
+        self.assertEqual(ctx.invalidated, {"AP-1": 40})
+        # Suspension à venir : l'invalidation prend effet à son début, pas avant.
+        ctx, auth = self.authorized_043()
+        approval_model.record_suspension(ctx, "p:represente", 70)
+        self.assertEqual(ctx.invalidated, {"AP-1": 70})
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=65))
+        ctx, auth = self.authorized_043()
+        approval_model.record_suspension(ctx, "p:represente", 70)
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=75), stale)
+        self.assertIn("instant d'effet", APPROVAL["engagement_recheck"]["linearization"])
+        self.assertIn("RR-02", [r["id"] for r in APPROVAL["residual_risks"]])
+
+    def test_B42_consumption_survives_a_rebuilt_context(self):
+        ctx, auth = self.authorized_043()
+        self.assertIsNone(approval_model.recheck_at_engagement(auth, OPERATION, ctx, at=60))
+        hypotheses = {"contract_defined": True, "verifiers": {"root-test": VERIFY}, "mandates": {"M-1": mandate()}}
+        rebuilt = approval_model.rebuild(approval_model.retained_history(ctx), **hypotheses)
+        self.assertEqual(approval_model.recheck_at_engagement(auth, OPERATION, rebuilt, at=61),
+                         ("APPROVAL_ALREADY_CONSUMED", "ordinary"))
+        self.assertTrue(approval_model.consumed("AP-1", rebuilt))
+        self.assertIn("engaged", APPROVAL["retention"]["text"])
+
+    def test_B43_t_co04_stays_historical_and_readings_are_decided(self):
+        result = APPROVAL["revocation_scopes"]["experimental_result"]
+        self.assertIn("une révocation par personne dans TENIR-Gov", result["confirmation"])
+        self.assertNotIn("suspension par personne dans TENIR-Gov", result["confirmation"])
+        self.assertIn("n'est pas assimilé", result["non_assimilation"])
+        self.assertTrue(APPROVAL["suspension"]["lecture"].startswith("Retirée le 15 décembre 2026"))
+        self.assertEqual(APPROVAL["readings_decided"]["decision"]["date"], "2026-12-15T18:00:23Z")
+        self.assertEqual([r["id"] for r in APPROVAL["residual_risks"]], ["RR-01", "RR-02", "RR-03", "RR-04"])
+        self.assertEqual(APPROVAL["reuse_at_engagement"]["decision"]["texte"], "Oui, défense en profondeur")
+        self.assertEqual([d["texte"] for d in APPROVAL["suspension"]["decisions_0_4_3"]], ["Les deux", "Oui, dès l'instant d'effet"])
+        for text in (json.dumps(APPROVAL, ensure_ascii=False),):
+            self.assertNotIn("Lectures [I] du modèle : la personne est le champ represented", text)
 
     def test_B23_cross_references_resolve(self):
         questions = {q["id"]: q["text"] for q in MANDATES["questions_for_owner"]}

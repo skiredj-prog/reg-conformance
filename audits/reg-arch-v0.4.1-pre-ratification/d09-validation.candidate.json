@@ -1,7 +1,8 @@
 {
   "id": "REG-ARCH-D09-VALIDATION",
-  "version": "0.1.1-candidate",
+  "version": "0.1.2-candidate",
   "changes": [
+    "0.1.2 : la base déclare les machines 0.1.4 (D-05 0.4.3 : LC-04.T08 nomme la suspension et la nouvelle version d'un mandat, base de T09 mise à jour ; aucune transition ni aucun état ne change). Aucune règle ne change.",
     "0.1.1 : date de contrôle des citations hors dépôt corrigée (6 décembre 2026 et non le 5, la pièce ayant été produite le 6 décembre UTC) ; relation ajoutée vers l'ébauche de déclaration de raffinement. Aucun état, verdict ni pièce n'a changé."
   ],
   "status": "CANDIDATE : dossier candidat de validation réelle (décision D-09, lot C, GO préparation). Non normatif. Aucun résultat n'est produit ni requalifié ici ; la validation native reste HOLD. Aucun résultat de modèle n'est promu en preuve native.",
@@ -35,7 +36,7 @@
   "base": {
     "repository_commit": "ccfd8172bd2458618e27ef7ac47fef808b9725b1",
     "transcription_sha256": "2e65722c43ff04a1d78156c333e6725082a0a6df504a49544fd62bae6f6cf846",
-    "lc_machines_version": "0.1.3-candidate",
+    "lc_machines_version": "0.1.4-candidate",
     "d08_version": "0.1.0-candidate"
   },
   "reading_rules": [
