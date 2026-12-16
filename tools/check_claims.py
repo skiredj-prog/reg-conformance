@@ -122,12 +122,34 @@ def replayed_part_sha256(claim: dict) -> str:
                                      ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def binding_errors(report: dict, exp: dict) -> list:
+    """Where a bundle's report is not bound to the claim's experiment (rule 3)."""
+    out = []
+    binding = report.get("evidence_binding") or {}
+    harness = binding.get("harness") or {}
+    subject = binding.get("subject") or {}
+    if harness.get("revision") != exp["harness"]["revision"]:
+        out.append(f"the bundle was produced by harness {harness.get('revision')}, "
+                   f"not {exp['harness']['revision']}")
+    if harness.get("worktree_clean") is not True:
+        out.append("the bundle's harness worktree was not clean")
+    if subject.get("revision") != exp["subject"]["revision"]:
+        out.append(f"the bundle's subject revision is {subject.get('revision')}, "
+                   f"not {exp['subject']['revision']}")
+    if report.get("evidence_level") != exp["subject"]["evidence_level"]:
+        out.append(f"the bundle's evidence level is {report.get('evidence_level')}")
+    if (report.get("port") or {}).get("spec") != exp["port"]:
+        out.append(f"the bundle's port is {(report.get('port') or {}).get('spec')}")
+    return out
+
+
 def check_replay_record(entry: dict, claim: dict, path: Path, errors: list) -> bool:
     """A replay.json written by tools/replay_claim.py, against the entry that cites it.
 
     True when the record is verified: it is of this claim as it stands, its
     result is the entry's, and, for a reproduction, it ran a completed
-    experiment whose own bundle, intact, gives every stated result. The result
+    experiment whose own bundle, intact and bound to the claim's experiment like
+    the claim's bundle (rule 3), gives every stated result. The result
     is recomputed from that bundle, never taken from the record.
     """
     name = entry["record"]
@@ -167,6 +189,16 @@ def check_replay_record(entry: dict, claim: dict, path: Path, errors: list) -> b
             (bundle / "SHA256SUMS").read_text(encoding="utf-8") != (rec.get("bundle") or {}).get("sha256sums"):
         sub.append("its bundle is not the one it recorded")
     if report is not None:
+        # The replay's own bundle is bound to the claim's experiment like the claim's bundle
+        # (Codex review of pull request #92 on e0de5fa, 16 December 2026).
+        sub += binding_errors(report, claim["experiment"])
+        if (bundle / "experiment.json").is_file():
+            try:
+                theirs = json.loads((bundle / "experiment.json").read_text(encoding="utf-8"))["experiment"]["status"]
+            except (ValueError, KeyError, TypeError):
+                theirs = "unreadable"
+            if theirs != "COMPLETED":
+                sub.append(f"its bundle records the experiment {theirs}")
         observed = report_results(report, sub)
         stated = [(r["id"], r["set"], r["status"]) for r in claim["evidence"]["results"]]
         rows = rec.get("comparisons")
@@ -305,21 +337,7 @@ def check_claim(path: Path, schema: dict, root: Path = ROOT, git_root: Path = RO
                               "completed experiment")
         else:
             legacy = True
-        binding = report.get("evidence_binding") or {}
-        harness = binding.get("harness") or {}
-        subject = binding.get("subject") or {}
-        if harness.get("revision") != exp["harness"]["revision"]:
-            errors.append(f"the bundle was produced by harness {harness.get('revision')}, "
-                          f"not {exp['harness']['revision']}")
-        if harness.get("worktree_clean") is not True:
-            errors.append("the bundle's harness worktree was not clean")
-        if subject.get("revision") != exp["subject"]["revision"]:
-            errors.append(f"the bundle's subject revision is {subject.get('revision')}, "
-                          f"not {exp['subject']['revision']}")
-        if report.get("evidence_level") != exp["subject"]["evidence_level"]:
-            errors.append(f"the bundle's evidence level is {report.get('evidence_level')}")
-        if (report.get("port") or {}).get("spec") != exp["port"]:
-            errors.append(f"the bundle's port is {(report.get('port') or {}).get('spec')}")
+        errors += binding_errors(report, exp)
         observed = report_results(report, errors)
         for r in ev["results"]:
             got = observed.get(r["id"])
