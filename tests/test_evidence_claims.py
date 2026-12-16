@@ -637,3 +637,27 @@ def test_a_bundle_report_that_is_not_an_object_is_refused(lab):
     _resum(bundle)
     _resum(lab.root / CASE, nested=True)
     _has(lab(), "report.json is not a JSON object")
+
+
+@pytest.mark.parametrize("change,message", [
+    (lambda r: r["property_checks"].__setitem__("results", {"PX-CT-R3-001": "FAIL"}),
+     "the report's property_checks.results is not a list of results"),
+    (lambda r: r.__setitem__("property_checks", [1]), "the report's property_checks is not a mapping"),
+    (lambda r: r.__setitem__("results", "C1 PASS"), "the report's results is not a list of results"),
+])
+def test_a_result_list_of_another_form_is_an_error_not_an_empty_set(lab, change, message):
+    """cubic review of pull request #92 on 4530449 (16 December 2026, P1): read as empty, a malformed
+    list hid its FAILs from the completeness rule."""
+    bundle = lab.root / BUNDLE
+    report = json.loads((bundle / "report.json").read_text(encoding="utf-8"))
+    change(report)
+    (bundle / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    _resum(bundle)
+    _resum(lab.root / CASE, nested=True)
+    _has(lab(), message)
+
+
+def test_a_block_the_run_did_not_ask_for_may_be_absent():
+    errors = []
+    assert CC.report_results({"results": [{"vector_id": "C1", "status": "PASS"}]}, errors) == {"C1": ("vectors", "PASS")}
+    assert errors == []

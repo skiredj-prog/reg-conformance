@@ -226,14 +226,27 @@ def report_results(report: dict, errors: list = None) -> dict:
     error, and the first result is the one kept.
     """
     out = {}
-    def listed(value):
-        return value if isinstance(value, list) else []
 
-    def block(name):
-        value = report.get(name)
-        return listed(value.get("results")) if isinstance(value, dict) else []
+    def malformed(text):
+        if errors is not None:
+            errors.append(text)
+        return []
 
-    blocks = [("vectors", listed(report.get("results")))] + [
+    # A result list of another form is an error, never an empty set: read as empty,
+    # it would hide the FAILs it holds from rule 5 (cubic review of pull request #92
+    # on 4530449, 16 December 2026). A block the run did not ask for may be absent.
+    def listed(value, where):
+        return value if isinstance(value, list) else malformed(f"the report's {where} is not a list of results")
+
+    def block(key):
+        value = report.get(key)
+        if value is None:
+            return []
+        if not isinstance(value, dict):
+            return malformed(f"the report's {key} is not a mapping")
+        return listed(value.get("results"), f"{key}.results")
+
+    blocks = [("vectors", listed(report.get("results"), "results"))] + [
         (name, block(key)) for name, key in (("probes", "harness_probes"), ("checks", "property_checks"))]
     for name, results in blocks:
         for r in results:
