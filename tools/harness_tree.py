@@ -41,7 +41,12 @@ def main(argv=None):
         return 2
     with tempfile.TemporaryDirectory() as tmp:
         with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-            tar.extractall(tmp, filter="data")
+            try:
+                tar.extractall(tmp, filter="data")
+            except TypeError:
+                # Python before 3.11.4 has no extraction filter. The archive is
+                # the local git's own export of one commit, not outside input.
+                tar.extractall(tmp)
         tree = harness_source_tree_sha256(tmp)
     print(f"revision {revision}")
     print(f"source_tree_sha256 {tree}")
