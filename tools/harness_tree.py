@@ -41,11 +41,19 @@ def main(argv=None):
         return 2
     with tempfile.TemporaryDirectory() as tmp:
         with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            # Only plain files and directories with relative paths inside the
+            # export: a link could point the hash at files outside the commit.
+            # Checked here rather than left to filter="data", which Python
+            # before 3.11.4 lacks.
+            for m in tar.getmembers():
+                parts = Path(m.name).parts
+                if not (m.isfile() or m.isdir()) or Path(m.name).is_absolute() or ".." in parts:
+                    print(f"refusing {ref}: archive member {m.name!r} is not a plain file "
+                          "or directory inside the export", file=sys.stderr)
+                    return 2
             try:
                 tar.extractall(tmp, filter="data")
-            except TypeError:
-                # Python before 3.11.4 has no extraction filter. The archive is
-                # the local git's own export of one commit, not outside input.
+            except TypeError:  # Python before 3.11.4: the check above stands alone
                 tar.extractall(tmp)
         tree = harness_source_tree_sha256(tmp)
     print(f"revision {revision}")
