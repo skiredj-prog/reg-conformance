@@ -27,6 +27,10 @@ def main(argv=None):
     p.add_argument("--subject-version", default="")
     p.add_argument("--subject-worktree-state", choices=["clean", "dirty", "unknown"], default="unknown")
     p.add_argument("--environment-digest", default="")
+    p.add_argument("--harness-revision", default="",
+                   help="where git cannot run: this harness's commit SHA (tools/harness_tree.py)")
+    p.add_argument("--harness-source-tree-sha256", default="",
+                   help="with --harness-revision: that commit's tree, from tools/harness_tree.py")
     p.add_argument("--output", default="results/port-run.json")
     args = p.parse_args(argv)
 
