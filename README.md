@@ -9,6 +9,8 @@
 > real runtime adapter and external outcome evidence exist.
 > See [lifecycle integration](LIFECYCLE_INTEGRATION.md).
 
+Every document of this repository is classified in the [documentation index](docs/README.md): current, reference, historical or superseded.
+
 ## What is in this repository
 
 Four things live here. They answer different questions and are versioned separately.
