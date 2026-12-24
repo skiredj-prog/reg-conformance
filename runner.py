@@ -1063,29 +1063,80 @@ MARKS = {"PASS":"✓","FAIL":"✗","INCONCLUSIVE":"?","NOT_APPLICABLE":"○",
          "NOT_SPECIFIED":"·","EXERCISED_BY_CHECK":"→"}
 
 
-def build_evidence_binding(adapter, args):
-    root = Path(__file__).resolve().parent
-    try:
-        source_revision = subprocess.check_output(
-            ["git", "-C", str(root), "rev-parse", "HEAD"],
-            text=True, stderr=subprocess.DEVNULL).strip()
-        dirty = bool(subprocess.check_output(
-            ["git", "-C", str(root), "status", "--porcelain"],
-            text=True, stderr=subprocess.DEVNULL).strip())
-    except Exception:
-        source_revision, dirty = None, None
+HARNESS_EXCLUDED_DIRS = frozenset({".git", "results", "__pycache__", ".venv", ".pytest_cache"})
+_HEX40 = re.compile(r"[0-9a-f]{40}")
+_HEX64 = re.compile(r"[0-9a-f]{64}")
 
+
+def harness_source_tree_sha256(root):
+    """SHA-256 over every harness file under `root`, path and bytes, in path order.
+
+    The excluded directories are the ones a run or a checkout adds. The same
+    function is applied by `tools/harness_tree.py` to a `git archive` export of
+    a commit, so the two values are equal only when the files the harness runs
+    are, byte for byte, the files of that commit."""
+    root = Path(root)
     tree_hash = hashlib.sha256()
-    excluded_dirs = {".git", "results", "__pycache__", ".venv", ".pytest_cache"}
     source_files = sorted(
         path for path in root.rglob("*")
-        if path.is_file() and not any(part in excluded_dirs for part in path.relative_to(root).parts)
+        if path.is_file() and not any(part in HARNESS_EXCLUDED_DIRS for part in path.relative_to(root).parts)
     )
     for path in source_files:
         rel = path.relative_to(root).as_posix().encode("utf-8")
         tree_hash.update(len(rel).to_bytes(8, "big")); tree_hash.update(rel)
         data = path.read_bytes()
         tree_hash.update(len(data).to_bytes(8, "big")); tree_hash.update(data)
+    return tree_hash.hexdigest()
+
+
+def harness_git_state(root):
+    """(revision, dirty) read with git, or (None, None) where git cannot answer."""
+    try:
+        revision = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            text=True, stderr=subprocess.DEVNULL).strip()
+        dirty = bool(subprocess.check_output(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            text=True, stderr=subprocess.DEVNULL).strip())
+        return revision or None, dirty
+    except Exception:
+        return None, None
+
+
+def resolve_harness_revision(git_revision, git_dirty, tree_sha256,
+                             declared_revision="", declared_tree_sha256=""):
+    """Harness revision, cleanliness, basis and problems (L-CF6-01).
+
+    git answers first. Where it cannot (an image without git, a copy without
+    .git), a revision declared with --harness-revision is taken only together
+    with --harness-source-tree-sha256, and only if that value equals the tree
+    this harness computes on its own files: the declaration is then bound to
+    the bytes that ran. Anything else leaves the revision empty, as before."""
+    declared_revision = (declared_revision or "").strip().lower()
+    declared_tree = (declared_tree_sha256 or "").strip().lower()
+    problems = []
+    declared = bool(declared_revision or declared_tree)
+    if declared and not (_HEX40.fullmatch(declared_revision) and _HEX64.fullmatch(declared_tree)):
+        problems.append("declared harness revision needs a 40-hex revision and a 64-hex source tree")
+        declared = False
+    if git_revision:
+        if declared and (declared_revision != git_revision.lower() or declared_tree != tree_sha256):
+            problems.append("declared harness revision or source tree differs from what git and the files say")
+        return git_revision, git_dirty, "git", problems
+    if declared:
+        if declared_tree == tree_sha256:
+            return declared_revision, False, "declared, source tree matched", problems
+        problems.append("harness source tree differs from the declared revision's tree")
+    return None, None, None, problems
+
+
+def build_evidence_binding(adapter, args):
+    root = Path(__file__).resolve().parent
+    git_revision, git_dirty = harness_git_state(root)
+    tree_sha256 = harness_source_tree_sha256(root)
+    source_revision, dirty, revision_basis, harness_problems = resolve_harness_revision(
+        git_revision, git_dirty, tree_sha256,
+        getattr(args, "harness_revision", ""), getattr(args, "harness_source_tree_sha256", ""))
 
     specifications = {}
     for rfc in ("rfc-3.md", "rfc-4.md"):
@@ -1118,6 +1169,7 @@ def build_evidence_binding(adapter, args):
     missing = []
     if not source_revision: missing.append("harness commit SHA")
     if dirty is not False: missing.append("clean harness worktree")
+    missing.extend(harness_problems)
     if len(specifications) != 2: missing.append("RFC-3/RFC-4 content hashes")
     if not subject["repository"]: missing.append("subject repository")
     if not subject["revision"] or not re.fullmatch(r"[0-9a-fA-F]{40}", subject["revision"]):
@@ -1131,8 +1183,9 @@ def build_evidence_binding(adapter, args):
         "harness": {
             "repository": "skiredj-prog/reg-conformance",
             "revision": source_revision,
+            "revision_basis": revision_basis,
             "worktree_clean": dirty is False,
-            "source_tree_sha256": tree_hash.hexdigest(),
+            "source_tree_sha256": tree_sha256,
         },
         "specification_sha256": specifications,
         "subject": subject,
@@ -1276,12 +1329,11 @@ def summary_by_basis(results):
 def generate_report(adapter, results, endpoint="", evidence_binding=None):
     results = apply_row_rule(results)
     counts = {s.value:0 for s in ReportingState}
-    try:
-        source_revision = subprocess.check_output(
-            ["git", "-C", str(Path(__file__).parent), "rev-parse", "HEAD"],
-            text=True, stderr=subprocess.DEVNULL).strip()
-    except Exception:
-        source_revision = None
+    # One harness revision per report: the bound one where there is a binding.
+    if evidence_binding is not None:
+        source_revision = (evidence_binding.get("harness") or {}).get("revision")
+    else:
+        source_revision, _ = harness_git_state(Path(__file__).resolve().parent)
     for r in results: counts[r.status.value] += 1
     core_results = [r for r in results if r.vector_id in CORE_VECTORS]
     extended_results = [r for r in results if r.vector_id in EXTENDED_VECTORS]
@@ -1351,6 +1403,10 @@ def main():
     p.add_argument("--subject-worktree-state", choices=["clean", "dirty", "unknown"], default="unknown")
     p.add_argument("--environment-digest", default="",
                    help="OCI image digest in sha256:<64 hex> form")
+    p.add_argument("--harness-revision", default="",
+                   help="Where git cannot run: this harness's commit SHA, from tools/harness_tree.py")
+    p.add_argument("--harness-source-tree-sha256", default="",
+                   help="With --harness-revision: the tree tools/harness_tree.py gives for that commit")
     p.add_argument("--output", default="results/tenirlabs-v0.4.0.json")
     args = p.parse_args()
 
