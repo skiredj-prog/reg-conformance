@@ -1108,10 +1108,14 @@ def resolve_harness_revision(git_revision, git_dirty, tree_sha256,
     """Harness revision, cleanliness, basis and problems (L-CF6-01).
 
     git answers first. Where it cannot (an image without git, a copy without
-    .git), a revision declared with --harness-revision is taken only together
+    .git), a revision declared with --harness-revision is written only together
     with --harness-source-tree-sha256, and only if that value equals the tree
-    this harness computes on its own files: the declaration is then bound to
-    the bytes that ran. Anything else leaves the revision empty, as before."""
+    this harness computes on its own files. Even then the harness cannot tell
+    that those files are the declared commit's: the revision is recorded as
+    declared and unverified, the worktree is not called clean, and the binding
+    stays incomplete until someone compares source_tree_sha256 with
+    `tools/harness_tree.py <revision>`. Anything else leaves the revision
+    empty, as before."""
     declared_revision = (declared_revision or "").strip().lower()
     declared_tree = (declared_tree_sha256 or "").strip().lower()
     problems = []
@@ -1125,7 +1129,9 @@ def resolve_harness_revision(git_revision, git_dirty, tree_sha256,
         return git_revision, git_dirty, "git", problems
     if declared:
         if declared_tree == tree_sha256:
-            return declared_revision, False, "declared, source tree matched", problems
+            problems.append("harness revision declared, not verified against its commit "
+                            "(compare source_tree_sha256 with tools/harness_tree.py <revision>)")
+            return declared_revision, None, "declared, unverified", problems
         problems.append("harness source tree differs from the declared revision's tree")
     return None, None, None, problems
 

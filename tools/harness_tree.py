@@ -7,7 +7,9 @@ and applies `runner.harness_source_tree_sha256` to the export. The result
 depends on the commit alone, not on the working tree. The two printed values
 are what `--harness-revision` and `--harness-source-tree-sha256` take where
 the harness runs without git (L-CF6-01). The harness then records that
-revision only if its own files give the same tree.
+revision, as declared and unverified, only if its own files give the same
+tree. Running this tool on the recorded revision and comparing with the
+report's source_tree_sha256 is the verification the harness cannot make.
 
 Exit 0 with two lines `revision <sha>` and `source_tree_sha256 <hex>`;
 exit 2 when git cannot export the revision.

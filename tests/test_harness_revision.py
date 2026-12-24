@@ -14,9 +14,20 @@ def test_no_git_no_declaration_leaves_the_revision_empty():
     assert R.resolve_harness_revision(None, None, TREE) == (None, None, None, [])
 
 
-def test_declared_revision_taken_when_the_tree_matches():
+UNVERIFIED = ("harness revision declared, not verified against its commit "
+              "(compare source_tree_sha256 with tools/harness_tree.py <revision>)")
+
+
+def test_declared_revision_written_but_unverified_when_the_tree_matches():
     assert R.resolve_harness_revision(None, None, TREE, REV, TREE) == (
-        REV, False, "declared, source tree matched", [])
+        REV, None, "declared, unverified", [UNVERIFIED])
+
+
+def test_any_revision_with_the_right_tree_is_never_called_bound():
+    # Codex review of #99: the harness cannot tell which commit a tree belongs to.
+    rev, clean, basis, problems = R.resolve_harness_revision(None, None, TREE, "a" * 40, TREE)
+    assert (rev, clean, basis) == ("a" * 40, None, "declared, unverified")
+    assert UNVERIFIED in problems
 
 
 def test_declared_revision_refused_when_the_tree_differs():
