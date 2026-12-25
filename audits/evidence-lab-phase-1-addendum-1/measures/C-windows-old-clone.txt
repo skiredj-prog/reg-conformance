@@ -1,0 +1,12 @@
+== clone made at 16f45a6 with core.autocrlf=true (kept in its config), 2 s later checked out at d1e83cf
+HEAD: d1e83cf94dcc26470eadef5b7678a3f8fef97104
+files of evidence-lab/ and audits/ written with CRLF: 79
+git status --porcelain: 0 lines
+0 of 1 claims match their evidence. Matching is not truth beyond that evidence.
+check_claims exit=1
+
+$ git rm -r -q --cached .  then  git reset -q --hard
+files of evidence-lab/ and audits/ written with CRLF: 0
+git status --porcelain: 0 lines
+1 of 1 claims match their evidence. Matching is not truth beyond that evidence.
+check_claims exit=0

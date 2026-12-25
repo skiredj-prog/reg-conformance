@@ -1,0 +1,11 @@
+EBC-0001: mechanical replay at e44c7d5 (tree ecab5313), Python 3.12.3
+  instrument check ...... passed
+  experiment ............ COMPLETED (harness exit code 2)
+  scientific result ..... FAIL_OBSERVED
+  C1             stated PASS                 observed PASS                 same
+  CT-R3-001      stated IMPLEMENTATION_GAP   observed IMPLEMENTATION_GAP   same
+  PX-CT-R3-001   stated FAIL                 observed FAIL                 same
+  replay ................ REPRODUCED: 3 of 3 stated results observed again
+  independence .......... not declared; never inferred by this tool
+  record ................ /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/replay-final/replay.json
+exit=0

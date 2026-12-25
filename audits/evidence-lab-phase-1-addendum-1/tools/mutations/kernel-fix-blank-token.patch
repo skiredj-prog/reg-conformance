@@ -1,0 +1,13 @@
+diff --git a/runner.py b/runner.py
+index 1c61c64..1cc373d 100644
+--- a/runner.py
++++ b/runner.py
+@@ -723,7 +723,7 @@ class NativeKernelAdapter(BaseAdapter):
+         if nonce in self._consumed: raise ValueError("NONCE_REPLAY")
+ 
+         action_id = f"act_{uuid.uuid4().hex}"
+-        if credential in ("none","", "invalid") or principal_id in self._revoked:
++        if credential in ("none","", "invalid") or (isinstance(credential, str) and not credential.strip()) or principal_id in self._revoked:
+             g = {"evaluation_id":eid,"action_id":action_id,"action_type":action_type,
+                  "principal_id":principal_id,"final_disposition":"HARD_VETO",
+                  "reason":"STANDING_FAILURE","nonce":nonce,

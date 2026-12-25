@@ -1,0 +1,11 @@
+A: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/final-measures/C-A1-ccfd817-checks.json
+   {'harness': 'ccfd8172bd2458618e27ef7ac47fef808b9725b1', 'tree_sha256': '10d7e4f13b635f26cd5e2feef7ae226dd1c2fffdb5227e258b0dbc4dcf919644', 'python': '3.12.3', 'ran_at': '2026-11-30T01:02:35Z'}
+B: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/final-measures/C-A1-d1e83cf-checks.json
+   {'harness': 'd1e83cf94dcc26470eadef5b7678a3f8fef97104', 'tree_sha256': '278ac06681e9b8c664330989069efd6254cc511047a26c83f040be7b2810ff25', 'python': '3.12.3', 'ran_at': '2026-11-30T01:02:35Z'}
+ids: A 83, B 83; present in one only: none
+status differences: none
+details differences (same status): none
+vector summary equal: True; exit codes: A 2, B 2
+C1: A PASS, B PASS
+PX-CT-R3-001: A FAIL, B FAIL
+exit=0

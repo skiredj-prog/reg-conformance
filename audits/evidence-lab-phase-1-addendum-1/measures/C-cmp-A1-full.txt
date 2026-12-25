@@ -1,0 +1,7 @@
+fields: A 24, B 24; compared 21, skipped ['evidence_binding', 'ran_at', 'source_revision']
+differing fields: none
+  evidence_binding differs, as it names the run: A {"conformance_profile": "REG-v0.3.1-RFC-4-strict-C3", "harness": {"repository": "skiredj-prog/reg-conformance", "revision": "ccfd8172bd2458618e27ef7ac47fef808b9
+                                            B {"conformance_profile": "REG-v0.3.1-RFC-4-strict-C3", "harness": {"repository": "skiredj-prog/reg-conformance", "revision": "d1e83cf94dcc26470eadef5b7678a3f8fef
+  source_revision differs, as it names the run: A "ccfd8172bd2458618e27ef7ac47fef808b9725b1"
+                                           B "d1e83cf94dcc26470eadef5b7678a3f8fef97104"
+exit=0

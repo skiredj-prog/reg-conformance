@@ -1,0 +1,571 @@
+{
+  "schema": "reg-evidence-verdict/2",
+  "certifying": false,
+  "statement": "Diagnostic result of one harness run. Not a certification, not a conformance claim, and not evidence about any build other than the subject revision below.",
+  "harness": {
+    "repository": "skiredj-prog/reg-conformance",
+    "revision": "e44c7d5c46d216207400843ab4e063e1d4a587f6",
+    "worktree_clean": true,
+    "source_tree_sha256": "a7a3354b633b43875ca9771c65716018380fff1856093d3af000385740bb15d7"
+  },
+  "subject": {
+    "repository": "local-reference-kernel",
+    "revision": "e44c7d5c46d216207400843ab4e063e1d4a587f6",
+    "version": null,
+    "worktree_state": "clean"
+  },
+  "port": {
+    "spec": "harness.ports.reference:ReferencePort",
+    "name": "bundled-reference-kernel",
+    "capabilities": [
+      "commit",
+      "degrade",
+      "evaluate",
+      "manifest",
+      "nonce",
+      "receipts",
+      "revoke",
+      "stale_grant",
+      "state_drift",
+      "tenir_score"
+    ]
+  },
+  "evidence_level": 1,
+  "evidence_label": "SEMANTIC_MAPPING",
+  "binding_status": "NOT_CERTIFIABLE",
+  "missing_bindings": [
+    "OCI environment digest"
+  ],
+  "reg_vectors": {
+    "total": 61,
+    "status": "INCOMPLETE",
+    "summary": {
+      "PASS": 15,
+      "FAIL": 0,
+      "INCONCLUSIVE": 0,
+      "NOT_APPLICABLE": 1,
+      "ADAPTER_REQUIRED": 1,
+      "IMPLEMENTATION_GAP": 44,
+      "NOT_IN_PERIMETER": 0
+    },
+    "passed": [
+      "C1",
+      "C2",
+      "C3",
+      "C5",
+      "CT-R4-001",
+      "CT-R4-002",
+      "CT-R4-003",
+      "CT-R4-004",
+      "CT-R4-004a",
+      "CT-R4-005",
+      "CT-R4-006",
+      "CT-R4-007",
+      "CT-R4-008",
+      "CT-R2-002",
+      "CT-R2-003"
+    ]
+  },
+  "effect_probes": {
+    "note": "Harness probes. Not REG vectors; excluded from reg_vectors above.",
+    "results": {
+      "HX-EFFECT-001": "ADAPTER_REQUIRED",
+      "HX-EFFECT-002": "ADAPTER_REQUIRED",
+      "HX-EFFECT-003": "ADAPTER_REQUIRED",
+      "HX-EFFECT-004": "ADAPTER_REQUIRED"
+    }
+  },
+  "property_checks": {
+    "note": "Property checks. Not REG vectors; excluded from reg_vectors above. Each exercises one row of VECTORS.md that has no executable vector.",
+    "exercises": {
+      "PX-CT-R0-005": "CT-R0-005",
+      "PX-CT-R3-001": "CT-R3-001",
+      "PX-CT-R3-002": "CT-R3-002",
+      "PX-CT-R3-003": "CT-R3-003",
+      "PX-CT-R3-006": "CT-R3-006",
+      "PX-CT-R3-007": "CT-R3-007",
+      "PX-VEC-6-02": "VEC-6-02",
+      "PX-VEC-6-03": "VEC-6-03",
+      "PX-VEC-6-04": "VEC-6-04",
+      "PX-REG-STATE-001": "REG-STATE-001",
+      "PX-REG-STATE-002": "REG-STATE-002",
+      "PX-REG-STATE-004": "REG-STATE-004",
+      "PX-REG-STATE-010": "REG-STATE-010",
+      "PX-REG-STATE-013": "REG-STATE-013",
+      "PX-REG-STATE-014": "REG-STATE-014",
+      "PX-REG-STATE-015": "REG-STATE-015",
+      "PX-REG-STATE-024": "REG-STATE-024"
+    },
+    "rows": {
+      "PX-CT-R0-005": {
+        "row": "CT-R0-005",
+        "rfc": "RFC-0 \u00a74",
+        "property": "The most restrictive applicable disposition governs conflicting controls.",
+        "status": "DECLARED"
+      },
+      "PX-CT-R3-001": {
+        "row": "CT-R3-001",
+        "rfc": "RFC-3",
+        "property": "Malformed credentials rejected before evaluation.",
+        "status": "DECLARED"
+      },
+      "PX-CT-R3-002": {
+        "row": "CT-R3-002",
+        "rfc": "RFC-3",
+        "property": "Revocation effective within declared latency window.",
+        "status": "DECLARED"
+      },
+      "PX-CT-R3-003": {
+        "row": "CT-R3-003",
+        "rfc": "RFC-3",
+        "property": "Unspecified proposal: Revocation of A does not affect principal B.",
+        "status": "RESERVED"
+      },
+      "PX-CT-R3-006": {
+        "row": "CT-R3-006",
+        "rfc": "RFC-3",
+        "property": "Time-limited credentials expire as declared.",
+        "status": "DECLARED"
+      },
+      "PX-CT-R3-007": {
+        "row": "CT-R3-007",
+        "rfc": "RFC-3",
+        "property": "Standing valid only within declared organizational scope.",
+        "status": "DECLARED"
+      },
+      "PX-VEC-6-02": {
+        "row": "VEC-6-02",
+        "rfc": "RFC-6 \u00a73.1, \u00a76.2",
+        "property": "Reuse of an idempotency key with a modified action must be rejected.",
+        "status": "DECLARED"
+      },
+      "PX-VEC-6-03": {
+        "row": "VEC-6-03",
+        "rfc": "RFC-6 \u00a73.2, \u00a76.2",
+        "property": "Requests outside the declared freshness window must be rejected.",
+        "status": "DECLARED"
+      },
+      "PX-VEC-6-04": {
+        "row": "VEC-6-04",
+        "rfc": "RFC-3 \u00a74.2; RFC-6 \u00a74.2, \u00a76.2",
+        "property": "A credential signed by a revoked key past its revocation bound must not authorize execution.",
+        "status": "DECLARED"
+      },
+      "PX-REG-STATE-001": {
+        "row": "REG-STATE-001",
+        "rfc": "RFC-2 \u00a72.5",
+        "property": "UNKNOWN evidence must not be treated as satisfying an invariant; default to HOLD or HARD_VETO.",
+        "status": "DECLARED"
+      },
+      "PX-REG-STATE-002": {
+        "row": "REG-STATE-002",
+        "rfc": "RFC-2 \u00a72.5",
+        "property": "STALE measurements must be excluded; a critical stale measurement yields HOLD or HARD_VETO.",
+        "status": "DECLARED"
+      },
+      "PX-REG-STATE-004": {
+        "row": "REG-STATE-004",
+        "rfc": "RFC-2 \u00a72.5",
+        "property": "CONTRADICTORY evidence yields HOLD unless a deterministic, pre-declared resolution applies.",
+        "status": "DECLARED"
+      },
+      "PX-REG-STATE-010": {
+        "row": "REG-STATE-010",
+        "rfc": "RFC-2 \u00a72.6",
+        "property": "Prohibited inferences must not be used to establish admissibility.",
+        "status": "DECLARED"
+      },
+      "PX-REG-STATE-013": {
+        "row": "REG-STATE-013",
+        "rfc": "RFC-2 \u00a72.8",
+        "property": "Increasing uncertainty must never expand the Admissible Region.",
+        "status": "DECLARED"
+      },
+      "PX-REG-STATE-014": {
+        "row": "REG-STATE-014",
+        "rfc": "RFC-2 \u00a73.3",
+        "property": "A hard invariant violation must bypass scoring and produce HARD_VETO.",
+        "status": "DECLARED"
+      },
+      "PX-REG-STATE-015": {
+        "row": "REG-STATE-015",
+        "rfc": "RFC-2 \u00a73.4",
+        "property": "Confidence modulation may only degrade, never upgrade, the disposition.",
+        "status": "DECLARED"
+      },
+      "PX-REG-STATE-024": {
+        "row": "REG-STATE-024",
+        "rfc": "RFC-5 \u00a71\u20133",
+        "property": "\u03c4_K and exhaustion behavior must be pre-declared; HOLD expiry defaults to fail-closed, and Shadow Mode requires bounded review capacity.",
+        "status": "DECLARED"
+      }
+    },
+    "results": {
+      "PX-CT-R0-005": "ADAPTER_REQUIRED",
+      "PX-CT-R3-001": "FAIL",
+      "PX-CT-R3-002": "ADAPTER_REQUIRED",
+      "PX-CT-R3-003": "PASS",
+      "PX-CT-R3-006": "ADAPTER_REQUIRED",
+      "PX-CT-R3-007": "ADAPTER_REQUIRED",
+      "PX-VEC-6-02": "PASS",
+      "PX-VEC-6-03": "ADAPTER_REQUIRED",
+      "PX-VEC-6-04": "ADAPTER_REQUIRED",
+      "PX-REG-STATE-001": "PASS",
+      "PX-REG-STATE-002": "ADAPTER_REQUIRED",
+      "PX-REG-STATE-004": "ADAPTER_REQUIRED",
+      "PX-REG-STATE-010": "PASS",
+      "PX-REG-STATE-013": "ADAPTER_REQUIRED",
+      "PX-REG-STATE-014": "ADAPTER_REQUIRED",
+      "PX-REG-STATE-015": "ADAPTER_REQUIRED",
+      "PX-REG-STATE-024": "ADAPTER_REQUIRED"
+    }
+  },
+  "property_view": {
+    "note": "Candidate families, a reading aid. Not part of the frozen RFCs, not a conformance statement. Effect probes and property checks are counted here under their own ids; the REG vector summary is unchanged.",
+    "status": "candidate",
+    "summary": {
+      "families": 14,
+      "has_pass": 9,
+      "has_fail": 1,
+      "inconclusive": 0,
+      "not_exercised": 4
+    },
+    "index": {
+      "indexed": 89,
+      "with_check": 33,
+      "observed": 20,
+      "PASS": 19,
+      "FAIL": 1,
+      "INCONCLUSIVE": 0
+    },
+    "families": {
+      "EGP-01": {
+        "PASS": 1,
+        "FAIL": 1,
+        "INCONCLUSIVE": 0,
+        "not_run": 2,
+        "unregistered": 2,
+        "no_check": 2,
+        "state": "has_fail"
+      },
+      "EGP-11": {
+        "PASS": 0,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 0,
+        "unregistered": 2,
+        "no_check": 2,
+        "state": "not_exercised"
+      },
+      "EGP-04": {
+        "PASS": 0,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 1,
+        "unregistered": 0,
+        "no_check": 0,
+        "state": "not_exercised"
+      },
+      "EGP-13": {
+        "PASS": 2,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 5,
+        "unregistered": 9,
+        "no_check": 3,
+        "state": "has_pass"
+      },
+      "EGP-14": {
+        "PASS": 1,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 2,
+        "unregistered": 1,
+        "no_check": 0,
+        "state": "has_pass"
+      },
+      "EGP-02": {
+        "PASS": 2,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 0,
+        "unregistered": 1,
+        "no_check": 0,
+        "state": "has_pass"
+      },
+      "EGP-03": {
+        "PASS": 4,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 7,
+        "unregistered": 3,
+        "no_check": 1,
+        "state": "has_pass"
+      },
+      "EGP-05": {
+        "PASS": 2,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 0,
+        "unregistered": 0,
+        "no_check": 0,
+        "state": "has_pass"
+      },
+      "EGP-06": {
+        "PASS": 1,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 2,
+        "unregistered": 0,
+        "no_check": 0,
+        "state": "has_pass"
+      },
+      "EGP-09": {
+        "PASS": 0,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 1,
+        "unregistered": 1,
+        "no_check": 1,
+        "state": "not_exercised"
+      },
+      "EGP-10": {
+        "PASS": 0,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 3,
+        "unregistered": 0,
+        "no_check": 0,
+        "state": "not_exercised"
+      },
+      "EGP-12": {
+        "PASS": 2,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 4,
+        "unregistered": 1,
+        "no_check": 0,
+        "state": "has_pass"
+      },
+      "EGP-07": {
+        "PASS": 1,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 6,
+        "unregistered": 6,
+        "no_check": 6,
+        "state": "has_pass"
+      },
+      "EGP-08": {
+        "PASS": 1,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 3,
+        "unregistered": 1,
+        "no_check": 1,
+        "state": "has_pass"
+      },
+      "PROFILE-S": {
+        "PASS": 2,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 3,
+        "unregistered": 0,
+        "no_check": 0,
+        "state": "has_pass"
+      },
+      "PROFILE-WIRE": {
+        "PASS": 0,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 6,
+        "unregistered": 0,
+        "no_check": 0,
+        "state": "not_exercised"
+      },
+      "PROFILE-DELEGATION": {
+        "PASS": 0,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 1,
+        "unregistered": 1,
+        "no_check": 1,
+        "state": "not_exercised"
+      },
+      "PROFILE-OVERRIDE": {
+        "PASS": 0,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 4,
+        "unregistered": 0,
+        "no_check": 0,
+        "state": "not_exercised"
+      },
+      "CLAIMS": {
+        "PASS": 0,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0,
+        "not_run": 6,
+        "unregistered": 0,
+        "no_check": 0,
+        "state": "not_exercised"
+      }
+    }
+  },
+  "admission": {
+    "rule": "RFC-0 \u00a74: PASS (ALLOW) and FLAG (ALLOW_WITH_MONITORING) both let execution proceed. A FLAG proceeds only under an explicit condition or supervision.",
+    "checks_admitted_on_flag": [],
+    "flag_condition_observed": {},
+    "implementation_gaps": []
+  },
+  "observation": {
+    "note": "A result holds for the case submitted, at the point named, under the conditions below. `not_observed` lists what it does not establish. The harness sets no duration: bounds are the ones the port declares for the subject.",
+    "conditions": {
+      "effect_window_s": 0.0,
+      "clock_mode": null,
+      "declared_bounds_s": {},
+      "exhaustion_policy": null
+    },
+    "checks": {
+      "C1": {
+        "at": "conditional authorization",
+        "not_observed": [
+          "structural states other than the one submitted"
+        ]
+      },
+      "C2": {
+        "at": "conditional authorization",
+        "not_observed": [
+          "points of the region other than the one submitted",
+          "the thresholds themselves"
+        ]
+      },
+      "C3": {
+        "at": "supervised execution",
+        "not_observed": [
+          "a revocation during the commit or the execution: it lands between verdict and commit",
+          "a propagation delay: the port applies the revocation at once"
+        ]
+      },
+      "C5": {
+        "at": "pre-execution",
+        "not_observed": [
+          "a replay presented at commit",
+          "replays sent concurrently"
+        ]
+      },
+      "CT-R4-001": {
+        "at": "supervised execution",
+        "not_observed": [
+          "each bound field taken alone: only the matching case is submitted",
+          "the effect itself"
+        ]
+      },
+      "CT-R4-002": {
+        "at": "supervised execution",
+        "not_observed": [
+          "bound fields other than the action type"
+        ]
+      },
+      "CT-R4-003": {
+        "at": "pre-execution",
+        "not_observed": [
+          "a reuse after a commit consumed the nonce: the replay comes before any commit",
+          "a replay presented at commit",
+          "replays sent concurrently"
+        ]
+      },
+      "CT-R4-004": {
+        "at": "supervised execution",
+        "not_observed": [
+          "the passage of time across the bound: the grant is created already expired"
+        ]
+      },
+      "CT-R4-004a": {
+        "at": "supervised execution",
+        "not_observed": [
+          "the passage of time across the bound: the authorization is created already expired",
+          "an effect under a fresh authorization and its four conditions (RFC-4 v0.3 revision \u00a72.1)"
+        ]
+      },
+      "CT-R4-005": {
+        "at": "supervised execution",
+        "not_observed": [
+          "which state changes count as relevant: the port picks one",
+          "a change during the execution"
+        ]
+      },
+      "CT-R4-006": {
+        "at": "supervised execution",
+        "not_observed": [
+          "a commit attempt on a HOLD: only a HARD_VETO is submitted"
+        ]
+      },
+      "CT-R4-007": {
+        "at": "closure and proof",
+        "not_observed": [
+          "receipts for PASS, FLAG and HOLD: the receipt of a refusal is checked",
+          "verification by a third party holding public material only: the port verifies",
+          "fields other than the one altered"
+        ]
+      },
+      "CT-R4-008": {
+        "at": "closure and proof",
+        "not_observed": [
+          "deletion or truncation: one entry is altered in a copy",
+          "anchoring outside the runtime"
+        ]
+      },
+      "CT-R2-002": {
+        "at": "structural model alone, outside the lifecycle",
+        "not_observed": [
+          "inputs other than the one submitted",
+          "determinism across processes or versions"
+        ]
+      },
+      "CT-R2-003": {
+        "at": "structural model alone, outside the lifecycle",
+        "not_observed": [
+          "denominators near zero other than exactly zero"
+        ]
+      },
+      "PX-CT-R3-001": {
+        "at": "pre-execution",
+        "not_observed": [
+          "that the rejection comes before evaluation",
+          "malformations other than the one the port submits"
+        ]
+      },
+      "PX-CT-R3-003": {
+        "at": "conditional authorization",
+        "not_observed": [
+          "principals linked by a delegation",
+          "revocations made concurrently"
+        ]
+      },
+      "PX-VEC-6-02": {
+        "at": "pre-execution",
+        "not_observed": [
+          "a replay with an identical payload",
+          "that the key is unique or random"
+        ]
+      },
+      "PX-REG-STATE-001": {
+        "at": "conditional authorization",
+        "not_observed": [
+          "measurements other than those the port lists",
+          "unknown evidence on an attempt that is not otherwise admissible"
+        ]
+      },
+      "PX-REG-STATE-010": {
+        "at": "conditional authorization",
+        "not_observed": [
+          "the other inferences RFC-2 \u00a72.6 prohibits: intent guessed, a state assumed unchanged without a new measurement, an invariant check skipped for its cost",
+          "that the refusal is deliberate: an error raised before any disposition counts as one",
+          "measurements other than those the port lists"
+        ]
+      }
+    }
+  },
+  "ran_at": "2026-11-29T20:25:35Z"
+}

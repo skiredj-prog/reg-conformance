@@ -1,0 +1,50 @@
+=== normal
+-- Install harness dependencies: not run here (the packages are installed in this interpreter)
+-- Check the instrument: exit 0; outputs {'code': '0'}
+     ................................                                         [100%]
+     102 passed, 2 skipped in 1.77s
+-- Run: exit 0; outputs {'code': '2'}
+       Observed under: effect window 0 s; clock not declared; declared bounds: none
+       Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/impact/sim-normal/runner_temp/run/report.json
+-- Build the evidence bundle: exit 0; outputs {'experiment': 'COMPLETED', 'scientific': 'FAIL_OBSERVED', 'headline': 'experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001)'}
+     bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/impact/sim-normal/runner_temp/evidence | level 1 SEMANTIC_MAPPING | REG INCOMPLETE 15/61 PASS | probes {'HX-EFFECT-001'
+-- Result: : exit 0; outputs {}
+     scientific result: FAIL_OBSERVED
+     ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result of the experiment, published in the bundle; not a
+-- Job status (fail_on: experiment): exit 0; outputs {}
+     ok: experiment COMPLETED; fail_on=experiment does not apply to this result
+bundle files: ['SHA256SUMS', 'environment.json', 'experiment.json', 'instrument.log', 'report.json', 'run.log', 'verdict.json']
+=== instrument_fails
+-- Install harness dependencies: not run here (the packages are installed in this interpreter)
+-- Check the instrument: exit 0; outputs {'code': '4'}
+       inifile: None
+       rootdir: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/wt-c9f50c3
+-- Run: skipped (steps.instrument.outputs.code == '0')
+-- Build the evidence bundle: exit 0; outputs {'experiment': 'FAILED', 'scientific': 'NO_RESULT', 'headline': 'experiment FAILED (INSTRUMENT_FAILED); no scientific result'}
+     bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/impact/sim-instrument_fails/runner_temp/evidence | experiment FAILED | scientific result NO_RESULT (INSTRUMENT_FAILED) 
+-- Result: : exit 0; outputs {}
+     experiment: FAILED
+     scientific result: NO_RESULT
+-- Job status (fail_on: experiment): exit 1; outputs {}
+     FAIL: experiment FAILED
+bundle files: ['SHA256SUMS', 'environment.json', 'experiment.json', 'instrument.log']
+=== harness_crashes
+-- Install harness dependencies: not run here (the packages are installed in this interpreter)
+-- Check the instrument: exit 0; outputs {'code': '0'}
+     ................................                                         [100%]
+     102 passed, 2 skipped in 3.07s
+-- Run: exit 0; outputs {'code': '1'}
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     AttributeError: module 'harness.ports.reference' has no attribute 'NoSuchPort'
+-- Build the evidence bundle: exit 0; outputs {'experiment': 'FAILED', 'scientific': 'NO_RESULT', 'headline': 'experiment FAILED (REPORT_MISSING); no scientific result'}
+     bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/impact/sim-harness_crashes/runner_temp/evidence | experiment FAILED | scientific result NO_RESULT (REPORT_MISSING) | no
+-- Result: : exit 0; outputs {}
+     experiment: FAILED
+     scientific result: NO_RESULT
+-- Job status (fail_on: experiment): exit 1; outputs {}
+     FAIL: experiment FAILED
+bundle files: ['SHA256SUMS', 'environment.json', 'experiment.json', 'instrument.log', 'run.log']
+     ::warning title=Scientific result: FAIL observed::experiment COMPLETED; scientific result FAIL_OBSERVED (property checks FAIL: PX-CT-R3-001). A result of the experiment, published in the bundle; not a
+-- Job status (fail_on: all): exit 1; outputs {}
+     FAIL: fail_on=all: property checks: PX-CT-R3-001
+bundle files: ['SHA256SUMS', 'environment.json', 'experiment.json', 'instrument.log', 'report.json', 'run.log', 'verdict.json']

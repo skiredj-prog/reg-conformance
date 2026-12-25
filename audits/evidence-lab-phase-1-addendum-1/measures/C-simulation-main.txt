@@ -1,0 +1,64 @@
+
+##### main (ccfd817), scenario normal
+== job run: success
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   success   Check the instrument  [exit 0: 116 passed, 2 skipped in 1.96s]
+   success   Run  [exit 0:   Results → /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-main-normal/run/runner_temp/run/report.json]
+   success   Build the evidence bundle  [exit 0: bundle: /tmp/claude-0/-home-user/7ad1403b-2e87-5a49-b5e7-effea8a1740d/scratchpad/verify/mf/out-main-normal/run/runner_temp/evidence | level 1 SEMANTIC]
+   success   actions/upload-artifact@v4  [stored reg-evidence-reference]
+   success   Fail on FAIL only  [exit 0: no FAIL (code 2: 2 means gaps or adapter required)]
+== job conformance-gate: not in this workflow
+main-vector_regression:  1 file changed, 3 insertions(+), 1 deletion(-)
+
+##### main (ccfd817), scenario vector_regression
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   failure   Check the instrument  [exit 1: 1 failed, 115 passed, 2 skipped in 1.90s]
+   skipped   Run
+   skipped   Build the evidence bundle
+   skipped   actions/upload-artifact@v4
+   skipped   Fail on FAIL only
+== job conformance-gate: not in this workflow
+main-kernel_fix:  1 file changed, 1 insertion(+), 1 deletion(-)
+
+##### main (ccfd817), scenario kernel_fix
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   failure   Check the instrument  [exit 1: 1 failed, 115 passed, 2 skipped in 1.91s]
+   skipped   Run
+   skipped   Build the evidence bundle
+   skipped   actions/upload-artifact@v4
+   skipped   Fail on FAIL only
+== job conformance-gate: not in this workflow
+main-pass_to_gap:  3 files changed, 959 insertions(+), 1 deletion(-)
+
+##### main (ccfd817), scenario pass_to_gap
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   failure   Check the instrument  [exit 1: 1 failed, 115 passed, 2 skipped in 1.70s]
+   skipped   Run
+   skipped   Build the evidence bundle
+   skipped   actions/upload-artifact@v4
+   skipped   Fail on FAIL only
+== job conformance-gate: not in this workflow
+main-outcome_regression:  1 file changed, 1 insertion(+), 1 deletion(-)
+
+##### main (ccfd817), scenario outcome_regression
+== job run: failure
+   success   Check out the harness
+   success   actions/setup-python@v5  [this interpreter: 3.12.3]
+   success   Install harness dependencies  [not run here: the packages are installed in this interpreter]
+   failure   Check the instrument  [exit 1: 2 failed, 114 passed, 2 skipped in 1.79s]
+   skipped   Run
+   skipped   Build the evidence bundle
+   skipped   actions/upload-artifact@v4
+   skipped   Fail on FAIL only
+== job conformance-gate: not in this workflow
