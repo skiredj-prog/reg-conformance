@@ -8,6 +8,7 @@ import sys
 
 import runner as R
 from . import properties
+from . import candidates as cand
 from .adapter import EXIT_CODE_RULE_DATE, PortAdapter, load_port
 from .outcomes import DEPARTS, OUTCOMES, RULE, run_outcomes
 from .scenarios import CHECKS, PHASES, PROBES, SCENARIOS
@@ -21,6 +22,8 @@ def main(argv=None):
                    help="also run the harness effect probes (not REG vectors)")
     p.add_argument("--checks", action="store_true",
                    help="also run the property checks (not REG vectors)")
+    p.add_argument("--candidates", action="store_true",
+                   help="also run the candidate rows (not ratified, never counted)")
     p.add_argument("--conformance-profile", default="REG-v0.3.1-RFC-4-strict-C3")
     p.add_argument("--subject-repository", default="")
     p.add_argument("--subject-revision", default="")
@@ -190,6 +193,19 @@ def main(argv=None):
               f"{sum(observed.values())} of {len(on_flag)}")
         print("  The condition is the port's own declaration; the acknowledgement proves "
               "neither effective dispatch outside this process nor external supervision.")
+
+    # Candidate rows: last, in a block of their own, read by nothing below.
+    if args.candidates:
+        rows, facts = cand.run_candidates(adapter.port)
+        print("\n  Candidate rows (not ratified, not REG vectors, never counted)")
+        for r in rows:
+            print(f"  {R.MARKS.get(r.status.value, '?')}  {r.vector_id:<16}  {r.status.value:<22}  {r.details or r.gap_note}")
+        report["candidate_rows"] = {
+            "note": cand.NOTE,
+            "results": [R.asdict(r) for r in rows],
+            "facts": facts,
+            "observation": {vid: {"at": sc.at, "not_observed": list(sc.not_observed)}
+                            for vid, sc in cand.CANDIDATES.items()}}
 
     s = report["summary"]
     code = 1 if s["FAIL"] else 3 if s["INCONCLUSIVE"] else \

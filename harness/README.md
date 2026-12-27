@@ -317,6 +317,7 @@ written in the port by whoever can answer for them.
 | `ports/reference.py` | bundled reference kernel, not the TENIR-Gov runtime | 1 |
 | `ports/tenir_gov.py` | installed `tenir-governance`, default governor path, in process | 2 |
 | `ports/tenir_gov_576.py` | installed `tenir-governance` 5.7.6, default governor path, one FLAG condition declared and acknowledged at dispatch (candidate: mapping provisional, pending independent review) | 2 |
+| `ports/tenir_gov_58.py` | the 5.8 development line of `tenir-governance` (candidate): the 5.7.6 port, plus the primitives of the candidate rows | 2 |
 
 `tests/test_harness.py` checks the instrument itself: each effect probe and
 each property check is run against a deliberately faulty test double and must
@@ -325,3 +326,29 @@ report `FAIL`, and only the check aimed at that fault may do so.
 doubles that respect every property in different ways and doubles that break
 some, and keeps the `property` column of `VECTORS.md` and the sheets of
 `docs/properties/` equal to `properties.yaml`.
+
+## Candidate rows (`--candidates`)
+
+`candidates.py` holds nine rows on two subjects the registered set does not
+cover: a control gate (CG-01 to CG-05) and a deployment clock (CX-01 to CX-04).
+They are candidates: not ratified, not indexed in `VECTORS.md`, not REG vectors.
+The report shows them in `candidate_rows`; the vector summary,
+`conformance_status`, the exit code and the property view do not read them.
+Without `--candidates` nothing changes.
+
+| Row | What it reads |
+| --- | --- |
+| CG-01 | an objection holds the attempt before any effect, at each stage alone |
+| CG-02 | no usable answer (too slow, unreadable, crash, nothing observed) is never an approval |
+| CG-03 | in shadow mode an objection is recorded and changes nothing |
+| CG-04 | enforcing needs an explicit authorization |
+| CG-05 | an altered control is refused, and each evaluation carries the deployed digests |
+| CX-01 | the trace and the state history are dated by the deployment's clock |
+| CX-02 | each question put to the executor is in the trace |
+| CX-03 | two identical runs export the same bytes |
+| CX-04 | the same, with unique identifiers replaced by their order of appearance |
+
+The controls the 5.8 port deploys are fixtures that answer what the row asks:
+they exercise the gate, not a rule. CX-03 is kept as it was frozen on
+24 December 2026 and fails a runtime that draws random identifiers; CX-04 reads
+the same exports with the identifiers numbered.
